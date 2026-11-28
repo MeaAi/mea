@@ -1,0 +1,40 @@
+name: EXP-050 MEAFLOW-72 duration caps
+on:
+  push:
+    branches: [research/exp050-duration-caps]
+    paths:
+      - "research/funding_carry_duration.py"
+      - "research/exp050_meaflow72_duration_caps.py"
+      - ".github/workflows/exp050-duration-caps.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: exp050-duration-caps
+  cancel-in-progress: false
+jobs:
+  duration-caps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/exp050-duration-caps
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run duration cap tests on Binance Vision data
+        run: |
+          cd research
+          python exp050_meaflow72_duration_caps.py --start 2023-01 --end 2026-10 --out ../research-output/exp050_duration_caps.json
+          cd ..
+      - name: Publish report
+        run: |
+          mkdir -p research-results
+          cp research-output/exp050_duration_caps.json research-results/
+          rm -rf research-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-results/exp050_duration_caps.json
+          git commit -m "Publish EXP-050 duration cap results"
+          git push origin HEAD:research/exp050-duration-caps
