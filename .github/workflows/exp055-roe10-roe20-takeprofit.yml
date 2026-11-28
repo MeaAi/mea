@@ -1,0 +1,40 @@
+name: EXP-055 MEAFLOW-72 ROE 10 and 20 take-profit
+on:
+  push:
+    branches: [research/exp055-roe10-roe20-takeprofit]
+    paths:
+      - "research/funding_carry_duration_exp054.py"
+      - "research/exp055_roe10_roe20_takeprofit.py"
+      - ".github/workflows/exp055-roe10-roe20-takeprofit.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: exp055-roe10-roe20-takeprofit
+  cancel-in-progress: false
+jobs:
+  roe10-roe20-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/exp055-roe10-roe20-takeprofit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run matched 1x, 3x, 5x independent 10% and 20% ROE tests
+        run: |
+          cd research
+          python exp055_roe10_roe20_takeprofit.py --start 2023-01 --end 2026-10 --out ../research-output/exp055_roe10_roe20_takeprofit.json
+          cd ..
+      - name: Publish result
+        run: |
+          mkdir -p research-results
+          cp research-output/exp055_roe10_roe20_takeprofit.json research-results/
+          rm -rf research-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-results/exp055_roe10_roe20_takeprofit.json
+          git commit -m "Publish EXP-055 ROE 10 and 20 take-profit results"
+          git push origin HEAD:research/exp055-roe10-roe20-takeprofit
