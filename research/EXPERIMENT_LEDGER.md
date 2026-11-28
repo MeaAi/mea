@@ -97,8 +97,7 @@ Protected strategy base: `MEAFLOW-72` at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2ab
 4. Binance official public data: Binance Vision provides spot and USD-M archives; USD-M API documents funding history, mark-price klines, index-price klines and premium index. Binance defines Price Index as weighted spot prices; mark price incorporates index, funding and order-book-related components. Binance announced a funding/mark calculation change effective 2025-09-18 08:01 UTC. This is a structural-break candidate to explicitly audit.
 5. Source references from web review: Chi et al. full text/methodology (web refs `turn585544view0`, `turn593878view2`); Edinburgh official research page for 2024 perpetual paper (`turn585544view1`); Binance public data/API/FAQ/announcement refs `turn266020search4`, `turn266020search0`, `turn700212search1`, `turn700212search2`, `turn700212search4`, `turn700212search3`.
 
-## EXP-047 — preregistered next experiment; NOT YET RUN
-**Title:** Does spot/perpetual basis add out-of-sample information beyond MEAFLOW-72's trailing 7-day funding score?
+## EXP-047 — preregistered next experiment; NOT YET RUN**Title:** Does spot/perpetual basis add out-of-sample information beyond MEAFLOW-72's trailing 7-day funding score?
 
 **Why this experiment is distinct:** EXP043 was only a univariate screen and did not condition on the existing funding score. EXP044–046 studied peer-return features, not basis. This experiment tests the unresolved incremental hypothesis, with basis convention and Binance structural break explicitly controlled.
 
@@ -197,8 +196,7 @@ Protected strategy base: `MEAFLOW-72` at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2ab
   | 7 days | 184.955940 USDT | +84.9559% | -52.2234% |
   | 14 days | 235.387463 USDT | +135.3875% | -51.4973% |
   | 30 days | 168.974732 USDT | +68.9747% | -54.7639% |
-- Liquidation flags false for all variants; timestamps null. Same approximate liquidation model limitation as EXP-048/049.
-- 14-day cap attribution: price PnL +146.206716 USDT; funding PnL +20.699280; fees -22.513238; slippage -9.005295; ending equity 235.387463 USDT. Regime timestamp attribution: bull -8.754564; bear +275.009706; sideways -130.867680 USDT (not separate regime-only accounts).
+- Liquidation flags false for all variants; timestamps null. Same approximate liquidation model limitation as EXP-048/049.- 14-day cap attribution: price PnL +146.206716 USDT; funding PnL +20.699280; fees -22.513238; slippage -9.005295; ending equity 235.387463 USDT. Regime timestamp attribution: bull -8.754564; bear +275.009706; sideways -130.867680 USDT (not separate regime-only accounts).
 - Episode statistics: unlimited 357 closed (mean 12.36d, median 7.67d, max 65.33d); 3d cap 590 (mean 2.95d, median 3d, max 3d); 7d cap 477 (mean 6.38d, median 7d, max 7d); 14d cap 412 (mean 9.26d, median 8d, max 14d); 30d cap 367 (mean 11.69d, median 8d, max 30d). Each variant ended with two open positions: XRPUSDT short and SOLUSDT short, age 1.6667d.
 - Decision: 14-day cap is a promising in-sample candidate versus unlimited reference: net return rose +89.14% to +135.39%, and DD improved from -53.02% to -51.50%, so it meets the dual metric gate on this historical run. However DD remains very high and no independent chronological OOS validation or complete simulator/source audit has been completed. Do NOT promote into MEAFLOW-72 yet.
 - Limitations: hourly marks, not tick-level execution; static liquidation assumptions; full sequential portfolio is rerun for each cap, so turnover and future sizing change. Verify exit timing/order relative to mark updates and funding events, and check no double charging of exit turnover before further reliance.
@@ -297,8 +295,7 @@ Protected strategy base: `MEAFLOW-72` at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2ab
   | 5x | 1.306873 / -98.6931% / -96.4914% | 0 / -100.0000% / -99.6730% | 0 / -100.0000% / -100.0551% |
 - Matched deltas (target minus baseline):
   - 1x +10%: final equity +123.472957 USDT; return +123.4730 percentage points; DD improvement +12.2672 pp; dual numeric gate passes.
-  - 1x +20%: +70.688324 USDT; +70.6883 pp; DD improvement +1.1926 pp; dual numeric gate passes.
-  - 3x +10%: +335.984336 USDT; +335.9843 pp; DD improvement +10.4073 pp; dual numeric gate passes.
+  - 1x +20%: +70.688324 USDT; +70.6883 pp; DD improvement +1.1926 pp; dual numeric gate passes.  - 3x +10%: +335.984336 USDT; +335.9843 pp; DD improvement +10.4073 pp; dual numeric gate passes.
   - 3x +20%: +322.389175 USDT; +322.3892 pp; DD improvement +5.1580 pp; dual numeric gate passes.
   - 5x +10%: final equity -1.306873 USDT; return -1.3069 pp; DD worsened by 3.1816 pp; fails.
   - 5x +20%: final equity -1.306873 USDT; return -1.3069 pp; DD worsened by 3.5637 pp; fails.
@@ -313,14 +310,26 @@ Protected strategy base: `MEAFLOW-72` at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2ab
 - Decision: +10% is the strongest full-history numerical candidate at 1x and 3x; it beats +20% on both final equity and DD at each of those leverage levels. However 3x's jump from 44.97 to 380.95 USDT is unusually large and, like EXP-054's +30% result, requires independent sizing/event-order/simulator audit plus chronological OOS before any promotion. 1x +10% is the preferred candidate for the next validation stage, not production promotion. +20% is numerically dual-gate positive at 1x/3x but weaker than +10%; 5x fails and liquidates. **No variant promoted; MEAFLOW-72 remains unchanged.**
 - Limitations: hourly OHLC cannot establish exact intrabar order; static 0.5% maintenance-margin and 1% liquidation-fee assumptions are not Binance's exact symbol/leverage brackets; cross-portfolio approximation rather than exact exchange margin engine; fixed universe may carry survivorship/listing-history bias. Full-history results are in-sample for this experiment and are not OOS proof.
 
+## EXP-056 — independent +50% ROE take-profit test (COMPLETED; NOT PROMOTED)
+- Branch: `research/exp056-roe50-takeprofit`; isolated copy from corrected EXP-055. Protected MEAFLOW-72 parent SHA: `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; main strategy untouched.
+- GitHub Actions run `46191314719` completed successfully; job `141122488645`. Workflow: https://github.com/MeaAi/mea/actions/runs/46191314719
+- Result JSON: https://github.com/MeaAi/mea/blob/research/exp056-roe50-takeprofit/research-results/exp056_roe50_takeprofit.json (blob SHA `5e298d440a77385a72c129f55f276f1993225d4d`).
+- Data/window: free Binance Vision USD-M fundingRate + 1h markPriceKlines; 13 symbols; 2023-01-01 00:00 UTC–2026-10-31 16:00 UTC. Initial equity 100 USDT; 1x/3x/5x; 5bp commission + 2bp slippage per side. MEAFLOW-72 policy: bull both, bear short-only, sideways hold existing/no new entries or additions, unknown flat.
+- Rule: independent per-symbol episode price-ROE target of +50% of original allocated margin; matched against a separate no-target baseline at each leverage. Original margin persists through partial reductions/additions; quantity-weighted average entry updates on adds; funding does not trigger target. Hourly mark OHLC high/low touch inferred; target fills include adverse slippage and one exit commission; adverse liquidation stress checked first.
+- Results (final equity / net return / hourly adverse-mark max DD):
+  | Leverage | No-target baseline | +50% ROE target |
+  |---|---:|---:|
+  | 1x | 191.453769 / +91.4538% / -53.0160% | 234.660162 / +134.6602% / -53.0160% |
+  | 3x | 53.624066 / -46.3759% / -97.9220% | 133.841043 / +33.8410% / -96.4885% |
+  | 5x | 1.745035 / -98.2550% / -95.5326% | 0 / -100.0000% / -96.2734% |
+- Matched deltas (target minus baseline): 1x final equity +43.206393 USDT and return +43.2064 pp, but DD improvement 0.0000 pp (fails dual gate); 3x final equity +80.216977 USDT and return +80.2169 pp, DD improvement +1.4335 pp (passes numeric dual gate); 5x final equity -1.745035 USDT and return -1.7450 pp, DD worsened by 0.7408 pp (fails).
+- Target exit counts: 1x 5; 3x 71; 5x 52. Liquidation: 1x and 3x both matched runs not liquidated. 5x baseline liquidated 2024-03-15 15:00 UTC; +50% target liquidated 2024-03-16 07:00 UTC. Liquidation uses static proxy, not Binance's exact engine.
+- Fees/slippage (USDT): 1x baseline 17.910434 / 7.164174; +50% 19.977961 / 7.991188. 3x baseline 39.867552 / 15.947021; +50% 48.095816 / 19.238251. 5x baseline 28.927527 / 11.571011; +50% 87.906230 / 35.162516.
+- Net market-regime contributions for the +50% target (bull / bear / sideways; continuous-portfolio attribution, not independent regime-only accounts): 1x -9.865488 / +269.392368 / -124.866718 USDT; 3x -129.357398 / +551.219281 / -388.020840; 5x -680.786071 / +675.774321 / +52.647817. These contributions are not independent account returns.
+- Accounting: non-liquidated 1x and 3x terminal equity reconciles within rounding to 100 + price PnL + funding PnL - fees - slippage. 5x rows liquidate and terminal equity includes liquidation write-off; do not interpret component PnL without that write-off.
+- Decision: +50% improves final equity at 1x and 3x, but 1x has no DD improvement and fails the required dual gate. 3x passes the numeric gate (+33.84% vs -46.38%, DD -96.49% vs -97.92%) but DD remains catastrophic and requires independent sizing/event-order/simulator audit plus chronological OOS validation. 5x fails and both matched runs liquidate. **Do not promote any variant; MEAFLOW-72 remains unchanged.**
+- Limitations: hourly OHLC cannot determine exact intrabar ordering; static 0.5% maintenance-margin and 1% liquidation-fee assumptions are not Binance's exact symbol/leverage brackets; cross-portfolio approximation rather than exact exchange margin engine; funding cashflows do not trigger price-based target; fixed universe may carry survivorship/listing-history risk. Full-history results are in-sample, not OOS proof.
 
-## EXP-056 — independent +50% ROE take-profit test (PREREGISTERED; RUN PENDING)
-- Branch: `research/exp056-roe50-takeprofit`, created as an isolated copy from the corrected EXP-055 branch. Protected MEAFLOW-72 parent SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; main remains untouched.
-- Hypothesis: test whether a wider per-position price-ROE target (+50% of original episode margin) improves final net return AND reduces hourly adverse-mark maximum drawdown versus a matched no-target baseline.
-- Exact match to EXP-055 setup except the single independent target is +50% ROE: same 13 symbols, same MEAFLOW-72 regime policy (bull both, bear short-only, sideways hold existing/no new additions, unknown flat), same Binance Vision USD-M fundingRate + 1h markPriceKlines, common aligned Jan 2023–Oct 2026 window, 100 USDT initial equity, leverage 1x/3x/5x, 5bp commission + 2bp slippage per side.
-- Exit: independently close each symbol episode when price-based unrealized PnL reaches +50% of that episode's original allocated margin. Original margin persists through partial reductions/additions; weighted average entry updates on adds. Funding does not trigger the price target. Hourly mark OHLC high/low touch inferred; target fill receives adverse slippage and one exit commission; conservative liquidation stress is checked first. No holding cap; normal strategy rebalance/regime exits remain active.
-- Matched comparisons: at each leverage, run one no-target baseline and one +50% target from identical starting conditions, data, dates, costs and policy. This is not a sequential ladder and does not combine +10/+20/+30/+50 targets.
-- Required outputs: final equity, net return, hourly adverse-mark max DD, liquidation flag/time, target exit count, fees, slippage, price/funding PnL, and bull/bear/sideways contribution. Reconcile non-liquidated equity to 100 + price PnL + funding PnL - fees - slippage; separately account for liquidation write-off.
-- Dual gate: both net return must improve and max DD must become less negative versus matched baseline. No promotion from this in-sample full-history test; candidates require independent accounting/event-order audit and chronological OOS validation.
-- Limitations: hourly OHLC intrabar ambiguity; static 0.5% MMR + 1% liquidation fee proxy is not Binance's exact bracket engine; cross-portfolio approximation; fixed-universe survivorship/listing-history risk.
-- Status: preregistered; numeric results pending.
+## Current status / handoff
+- EXP-056 completed: +50% ROE target failed the dual gate at 1x and 5x; 3x passed numerically but is not a promotion candidate pending independent audit and chronological OOS validation.
+- MEAFLOW-72 remains protected and unchanged at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
