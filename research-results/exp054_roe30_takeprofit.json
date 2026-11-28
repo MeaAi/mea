@@ -1,0 +1,1351 @@
+{
+  "experiment": "EXP-054",
+  "parent_strategy_sha": "a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1",
+  "period_utc": {
+    "start": "2023-01-01T00:00:00+00:00",
+    "end": "2026-10-31T16:00:00+00:00"
+  },
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "XRPUSDT",
+    "ADAUSDT",
+    "DOGEUSDT",
+    "SOLUSDT",
+    "LINKUSDT",
+    "LTCUSDT",
+    "BCHUSDT",
+    "DOTUSDT",
+    "TRXUSDT",
+    "AVAXUSDT"
+  ],
+  "initial_equity_usdt": 100,
+  "leverage_variants": [
+    1,
+    3,
+    5
+  ],
+  "costs": {
+    "commission_bp_one_way": 5,
+    "slippage_bp_one_way": 2
+  },
+  "strategy_policy": {
+    "bull": "both",
+    "bear": "short_only",
+    "sideways": "hold",
+    "unknown": "flat"
+  },
+  "sideways_policy": "hold existing positions; no new entries/additions",
+  "take_profit_rule": "30% price ROE on each episode's original allocated margin. Episode margin is set on initial entry and preserved through partial reductions/additions. Average entry is quantity-weighted on adds and unchanged on reductions. Target price = average entry +/- (0.30 * original margin / current absolute quantity).",
+  "execution": "Hourly mark-price high/low touch; fill at target with adverse slippage and one exit commission. Conservative adverse liquidation stress is evaluated first in each candle.",
+  "comparison": "Each leverage against its matched no-target baseline with identical dates, policy and costs.",
+  "results": {
+    "1x": {
+      "baseline_no_target": {
+        "leverage": 1.0,
+        "fee_bp_one_way": 5,
+        "slippage_bp_one_way": 2,
+        "maintenance_margin_rate_assumption": 0.005,
+        "liquidation_fee_assumption": 0.01,
+        "start_equity_usdt": 100.0,
+        "end_equity_usdt": 189.565937,
+        "net_return_pct": 89.5659,
+        "max_drawdown_pct": -53.016,
+        "liquidated": false,
+        "liquidation_time_utc": null,
+        "equity_at_liquidation_usdt": null,
+        "price_pnl_usdt": 93.8964,
+        "funding_pnl_usdt": 20.701109,
+        "trading_fees_usdt": 17.879694,
+        "slippage_usdt": 7.151878,
+        "rebalance_count": 364,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 362,
+          "mean_closed_days": 12.186003683241253,
+          "median_closed_days": 7.5,
+          "max_closed_days": 65.33333333333333,
+          "min_closed_days": 0.6666666666666666,
+          "open_episode_count": 2,
+          "open_episode_ages": [
+            {
+              "symbol": "XRPUSDT",
+              "entry_ts": 1793318400000,
+              "age_hours": 40.0,
+              "age_days": 1.6666666666666667,
+              "direction": "short"
+            },
+            {
+              "symbol": "SOLUSDT",
+              "entry_ts": 1793318400000,
+              "age_hours": 40.0,
+              "age_days": 1.6666666666666667,
+              "direction": "short"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "hourly_adverse_checks": 33576,
+        "hourly_sideways_exits": 0,
+        "sideways_action": "hold",
+        "max_hold_days": null,
+        "take_profit_roe_pct": null,
+        "take_profit_exit_count": 0,
+        "lookback_days": 7,
+        "rebalance_days": 7,
+        "tail_fraction": 0.2,
+        "side_mode": "both",
+        "regime_filter": null,
+        "regime_policy": {
+          "bull": "both",
+          "bear": "short_only",
+          "sideways": "hold",
+          "unknown": "flat"
+        },
+        "symbol_attribution": {
+          "XRPUSDT": {
+            "price_pnl_usdt": -49.142654,
+            "funding_pnl_usdt": 2.165179,
+            "fees_usdt": 1.256017,
+            "slippage_usdt": 0.502407,
+            "net_contribution_usdt": -48.735899
+          },
+          "LINKUSDT": {
+            "price_pnl_usdt": 26.609672,
+            "funding_pnl_usdt": 2.576078,
+            "fees_usdt": 1.671765,
+            "slippage_usdt": 0.668706,
+            "net_contribution_usdt": 26.84528
+          },
+          "ADAUSDT": {
+            "price_pnl_usdt": 34.247035,
+            "funding_pnl_usdt": 1.484334,
+            "fees_usdt": 1.439495,
+            "slippage_usdt": 0.575798,
+            "net_contribution_usdt": 33.716076
+          },
+          "BNBUSDT": {
+            "price_pnl_usdt": 24.408689,
+            "funding_pnl_usdt": 2.05626,
+            "fees_usdt": 1.147332,
+            "slippage_usdt": 0.458933,
+            "net_contribution_usdt": 24.858684
+          },
+          "DOGEUSDT": {
+            "price_pnl_usdt": 0.49034,
+            "funding_pnl_usdt": 1.925748,
+            "fees_usdt": 1.360869,
+            "slippage_usdt": 0.544348,
+            "net_contribution_usdt": 0.510872
+          },
+          "SOLUSDT": {
+            "price_pnl_usdt": -77.951519,
+            "funding_pnl_usdt": 2.030662,
+            "fees_usdt": 1.28055,
+            "slippage_usdt": 0.51222,
+            "net_contribution_usdt": -77.713626
+          },
+          "ETHUSDT": {
+            "price_pnl_usdt": 30.103075,
+            "funding_pnl_usdt": 1.339409,
+            "fees_usdt": 1.509142,
+            "slippage_usdt": 0.603657,
+            "net_contribution_usdt": 29.329685
+          },
+          "BTCUSDT": {
+            "price_pnl_usdt": -20.899755,
+            "funding_pnl_usdt": 0.606924,
+            "fees_usdt": 1.874785,
+            "slippage_usdt": 0.749914,
+            "net_contribution_usdt": -22.917531
+          },
+          "LTCUSDT": {
+            "price_pnl_usdt": 18.651094,
+            "funding_pnl_usdt": 2.78143,
+            "fees_usdt": 1.680584,
+            "slippage_usdt": 0.672233,
+            "net_contribution_usdt": 19.079707
+          },
+          "BCHUSDT": {
+            "price_pnl_usdt": 54.401076,
+            "funding_pnl_usdt": 0.362323,
+            "fees_usdt": 1.45996,
+            "slippage_usdt": 0.583984,
+            "net_contribution_usdt": 52.719455
+          },
+          "AVAXUSDT": {
+            "price_pnl_usdt": 11.562538,
+            "funding_pnl_usdt": 2.26198,
+            "fees_usdt": 0.962389,
+            "slippage_usdt": 0.384956,
+            "net_contribution_usdt": 12.477172
+          },
+          "TRXUSDT": {
+            "price_pnl_usdt": 22.146412,
+            "funding_pnl_usdt": -0.026755,
+            "fees_usdt": 1.401943,
+            "slippage_usdt": 0.560777,
+            "net_contribution_usdt": 20.156937
+          },
+          "DOTUSDT": {
+            "price_pnl_usdt": 19.270398,
+            "funding_pnl_usdt": 1.137538,
+            "fees_usdt": 0.834865,
+            "slippage_usdt": 0.333946,
+            "net_contribution_usdt": 19.239125
+          }
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": -19.631853,
+            "funding_pnl_usdt": 10.266412,
+            "fees_usdt": 9.991481,
+            "slippage_usdt": 3.996592,
+            "net_contribution_usdt": -23.353514
+          },
+          "bear": {
+            "price_pnl_usdt": 249.701262,
+            "funding_pnl_usdt": 3.816999,
+            "fees_usdt": 7.888214,
+            "slippage_usdt": 3.155286,
+            "net_contribution_usdt": 242.474762
+          },
+          "sideways": {
+            "price_pnl_usdt": -136.173009,
+            "funding_pnl_usdt": 6.617698,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": -129.555311
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "entry_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": 69.17085,
+            "funding_pnl_usdt": 13.309855,
+            "net_contribution_usdt": 82.480705
+          },
+          "bear": {
+            "price_pnl_usdt": 24.725551,
+            "funding_pnl_usdt": 7.391253,
+            "net_contribution_usdt": 32.116804
+          },
+          "sideways": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "entry_regime_attribution_note": "Price and funding PnL are assigned to the regime in which each incremental position quantity was opened. Fees/slippage remain attributed by execution-time regime in market_regime_attribution.",
+        "model_note": "Cross-portfolio conservative hourly OHLC stress approximation; not exact Binance liquidation engine. Uses simultaneous adverse extremes and static 0.5% MMR assumption."
+      },
+      "roe30_take_profit": {
+        "leverage": 1.0,
+        "fee_bp_one_way": 5,
+        "slippage_bp_one_way": 2,
+        "maintenance_margin_rate_assumption": 0.005,
+        "liquidation_fee_assumption": 0.01,
+        "start_equity_usdt": 100.0,
+        "end_equity_usdt": 315.008099,
+        "net_return_pct": 215.0081,
+        "max_drawdown_pct": -53.0134,
+        "liquidated": false,
+        "liquidation_time_utc": null,
+        "equity_at_liquidation_usdt": null,
+        "price_pnl_usdt": 223.04233,
+        "funding_pnl_usdt": 24.850479,
+        "trading_fees_usdt": 23.653286,
+        "slippage_usdt": 9.461316,
+        "rebalance_count": 364,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 369,
+          "mean_closed_days": 11.749322493224932,
+          "median_closed_days": 7.333333333333333,
+          "max_closed_days": 65.33333333333333,
+          "min_closed_days": 0.6666666666666666,
+          "open_episode_count": 2,
+          "open_episode_ages": [
+            {
+              "symbol": "XRPUSDT",
+              "entry_ts": 1793318400000,
+              "age_hours": 40.0,
+              "age_days": 1.6666666666666667,
+              "direction": "short"
+            },
+            {
+              "symbol": "SOLUSDT",
+              "entry_ts": 1793318400000,
+              "age_hours": 40.0,
+              "age_days": 1.6666666666666667,
+              "direction": "short"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "hourly_adverse_checks": 33576,
+        "hourly_sideways_exits": 0,
+        "sideways_action": "hold",
+        "max_hold_days": null,
+        "take_profit_roe_pct": 30.0,
+        "take_profit_exit_count": 20,
+        "lookback_days": 7,
+        "rebalance_days": 7,
+        "tail_fraction": 0.2,
+        "side_mode": "both",
+        "regime_filter": null,
+        "regime_policy": {
+          "bull": "both",
+          "bear": "short_only",
+          "sideways": "hold",
+          "unknown": "flat"
+        },
+        "symbol_attribution": {
+          "XRPUSDT": {
+            "price_pnl_usdt": -68.967044,
+            "funding_pnl_usdt": 2.463323,
+            "fees_usdt": 1.564032,
+            "slippage_usdt": 0.625613,
+            "net_contribution_usdt": -68.693366
+          },
+          "LINKUSDT": {
+            "price_pnl_usdt": 37.578768,
+            "funding_pnl_usdt": 3.231887,
+            "fees_usdt": 2.216586,
+            "slippage_usdt": 0.886632,
+            "net_contribution_usdt": 37.707437
+          },
+          "ADAUSDT": {
+            "price_pnl_usdt": 59.298797,
+            "funding_pnl_usdt": 1.819199,
+            "fees_usdt": 1.870309,
+            "slippage_usdt": 0.748123,
+            "net_contribution_usdt": 58.499564
+          },
+          "BNBUSDT": {
+            "price_pnl_usdt": 16.968705,
+            "funding_pnl_usdt": 2.085436,
+            "fees_usdt": 1.527694,
+            "slippage_usdt": 0.611081,
+            "net_contribution_usdt": 16.915367
+          },
+          "DOGEUSDT": {
+            "price_pnl_usdt": 2.840394,
+            "funding_pnl_usdt": 2.120469,
+            "fees_usdt": 1.744967,
+            "slippage_usdt": 0.697985,
+            "net_contribution_usdt": 2.517911
+          },
+          "SOLUSDT": {
+            "price_pnl_usdt": -46.91762,
+            "funding_pnl_usdt": 2.146343,
+            "fees_usdt": 1.716573,
+            "slippage_usdt": 0.686624,
+            "net_contribution_usdt": -47.174474
+          },
+          "ETHUSDT": {
+            "price_pnl_usdt": 47.128276,
+            "funding_pnl_usdt": 1.662623,
+            "fees_usdt": 1.953067,
+            "slippage_usdt": 0.781227,
+            "net_contribution_usdt": 46.056605
+          },
+          "BTCUSDT": {
+            "price_pnl_usdt": -8.261699,
+            "funding_pnl_usdt": 1.062562,
+            "fees_usdt": 2.614385,
+            "slippage_usdt": 1.04575,
+            "net_contribution_usdt": -10.859271
+          },
+          "LTCUSDT": {
+            "price_pnl_usdt": 26.89694,
+            "funding_pnl_usdt": 3.346437,
+            "fees_usdt": 2.174336,
+            "slippage_usdt": 0.869731,
+            "net_contribution_usdt": 27.19931
+          },
+          "BCHUSDT": {
+            "price_pnl_usdt": 82.55135,
+            "funding_pnl_usdt": 0.64087,
+            "fees_usdt": 2.109174,
+            "slippage_usdt": 0.843688,
+            "net_contribution_usdt": 80.239358
+          },
+          "AVAXUSDT": {
+            "price_pnl_usdt": 14.931615,
+            "funding_pnl_usdt": 2.337225,
+            "fees_usdt": 1.173554,
+            "slippage_usdt": 0.469422,
+            "net_contribution_usdt": 15.625864
+          },
+          "TRXUSDT": {
+            "price_pnl_usdt": 30.19708,
+            "funding_pnl_usdt": 0.359128,
+            "fees_usdt": 1.826979,
+            "slippage_usdt": 0.730792,
+            "net_contribution_usdt": 27.998437
+          },
+          "DOTUSDT": {
+            "price_pnl_usdt": 28.796768,
+            "funding_pnl_usdt": 1.574977,
+            "fees_usdt": 1.16163,
+            "slippage_usdt": 0.464651,
+            "net_contribution_usdt": 28.745464
+          }
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": -25.337587,
+            "funding_pnl_usdt": 12.084171,
+            "fees_usdt": 13.167857,
+            "slippage_usdt": 5.267164,
+            "net_contribution_usdt": -31.688437
+          },
+          "bear": {
+            "price_pnl_usdt": 363.843557,
+            "funding_pnl_usdt": 4.589011,
+            "fees_usdt": 10.405801,
+            "slippage_usdt": 4.162302,
+            "net_contribution_usdt": 353.864465
+          },
+          "sideways": {
+            "price_pnl_usdt": -115.463639,
+            "funding_pnl_usdt": 8.177296,
+            "fees_usdt": 0.079628,
+            "slippage_usdt": 0.031851,
+            "net_contribution_usdt": -107.397822
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "entry_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": 68.785778,
+            "funding_pnl_usdt": 15.931564,
+            "net_contribution_usdt": 84.717342
+          },
+          "bear": {
+            "price_pnl_usdt": 66.108193,
+            "funding_pnl_usdt": 8.918915,
+            "net_contribution_usdt": 75.027108
+          },
+          "sideways": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "entry_regime_attribution_note": "Price and funding PnL are assigned to the regime in which each incremental position quantity was opened. Fees/slippage remain attributed by execution-time regime in market_regime_attribution.",
+        "model_note": "Cross-portfolio conservative hourly OHLC stress approximation; not exact Binance liquidation engine. Uses simultaneous adverse extremes and static 0.5% MMR assumption."
+      },
+      "comparison": {
+        "final_equity_delta_usdt": 125.442162,
+        "net_return_delta_percentage_points": 125.4422,
+        "max_drawdown_improvement_percentage_points": 0.0026,
+        "passes_dual_gate": true
+      }
+    },
+    "3x": {
+      "baseline_no_target": {
+        "leverage": 3.0,
+        "fee_bp_one_way": 5,
+        "slippage_bp_one_way": 2,
+        "maintenance_margin_rate_assumption": 0.005,
+        "liquidation_fee_assumption": 0.01,
+        "start_equity_usdt": 100.0,
+        "end_equity_usdt": 51.910598,
+        "net_return_pct": -48.0894,
+        "max_drawdown_pct": -97.9352,
+        "liquidated": false,
+        "liquidation_time_utc": null,
+        "equity_at_liquidation_usdt": null,
+        "price_pnl_usdt": -51.289472,
+        "funding_pnl_usdt": 58.40688,
+        "trading_fees_usdt": 39.433436,
+        "slippage_usdt": 15.773374,
+        "rebalance_count": 364,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 362,
+          "mean_closed_days": 12.186003683241253,
+          "median_closed_days": 7.5,
+          "max_closed_days": 65.33333333333333,
+          "min_closed_days": 0.6666666666666666,
+          "open_episode_count": 2,
+          "open_episode_ages": [
+            {
+              "symbol": "XRPUSDT",
+              "entry_ts": 1793318400000,
+              "age_hours": 40.0,
+              "age_days": 1.6666666666666667,
+              "direction": "short"
+            },
+            {
+              "symbol": "SOLUSDT",
+              "entry_ts": 1793318400000,
+              "age_hours": 40.0,
+              "age_days": 1.6666666666666667,
+              "direction": "short"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "hourly_adverse_checks": 33576,
+        "hourly_sideways_exits": 0,
+        "sideways_action": "hold",
+        "max_hold_days": null,
+        "take_profit_roe_pct": null,
+        "take_profit_exit_count": 0,
+        "lookback_days": 7,
+        "rebalance_days": 7,
+        "tail_fraction": 0.2,
+        "side_mode": "both",
+        "regime_filter": null,
+        "regime_policy": {
+          "bull": "both",
+          "bear": "short_only",
+          "sideways": "hold",
+          "unknown": "flat"
+        },
+        "symbol_attribution": {
+          "XRPUSDT": {
+            "price_pnl_usdt": -78.383747,
+            "funding_pnl_usdt": 6.614782,
+            "fees_usdt": 2.92375,
+            "slippage_usdt": 1.1695,
+            "net_contribution_usdt": -75.862215
+          },
+          "LINKUSDT": {
+            "price_pnl_usdt": 48.03527,
+            "funding_pnl_usdt": 5.870206,
+            "fees_usdt": 3.472902,
+            "slippage_usdt": 1.389161,
+            "net_contribution_usdt": 49.043413
+          },
+          "ADAUSDT": {
+            "price_pnl_usdt": 46.552244,
+            "funding_pnl_usdt": 3.700494,
+            "fees_usdt": 3.257134,
+            "slippage_usdt": 1.302853,
+            "net_contribution_usdt": 45.692752
+          },
+          "BNBUSDT": {
+            "price_pnl_usdt": 108.871911,
+            "funding_pnl_usdt": 7.462063,
+            "fees_usdt": 2.451123,
+            "slippage_usdt": 0.980449,
+            "net_contribution_usdt": 112.902403
+          },
+          "DOGEUSDT": {
+            "price_pnl_usdt": 14.236713,
+            "funding_pnl_usdt": 6.546663,
+            "fees_usdt": 3.544494,
+            "slippage_usdt": 1.417798,
+            "net_contribution_usdt": 15.821084
+          },
+          "SOLUSDT": {
+            "price_pnl_usdt": -282.273072,
+            "funding_pnl_usdt": 7.921028,
+            "fees_usdt": 3.263142,
+            "slippage_usdt": 1.305257,
+            "net_contribution_usdt": -278.920443
+          },
+          "ETHUSDT": {
+            "price_pnl_usdt": 14.309159,
+            "funding_pnl_usdt": 3.383,
+            "fees_usdt": 3.443356,
+            "slippage_usdt": 1.377342,
+            "net_contribution_usdt": 12.87146
+          },
+          "BTCUSDT": {
+            "price_pnl_usdt": -72.218483,
+            "funding_pnl_usdt": -0.258214,
+            "fees_usdt": 3.584769,
+            "slippage_usdt": 1.433908,
+            "net_contribution_usdt": -77.495374
+          },
+          "LTCUSDT": {
+            "price_pnl_usdt": 7.637595,
+            "funding_pnl_usdt": 7.117792,
+            "fees_usdt": 4.016916,
+            "slippage_usdt": 1.606767,
+            "net_contribution_usdt": 9.131704
+          },
+          "BCHUSDT": {
+            "price_pnl_usdt": 62.22883,
+            "funding_pnl_usdt": 0.84585,
+            "fees_usdt": 2.707839,
+            "slippage_usdt": 1.083135,
+            "net_contribution_usdt": 59.283707
+          },
+          "AVAXUSDT": {
+            "price_pnl_usdt": -2.84168,
+            "funding_pnl_usdt": 8.349158,
+            "fees_usdt": 2.407958,
+            "slippage_usdt": 0.963183,
+            "net_contribution_usdt": 2.136338
+          },
+          "TRXUSDT": {
+            "price_pnl_usdt": 30.81368,
+            "funding_pnl_usdt": -1.476097,
+            "fees_usdt": 2.916322,
+            "slippage_usdt": 1.166529,
+            "net_contribution_usdt": 25.254733
+          },
+          "DOTUSDT": {
+            "price_pnl_usdt": 51.742107,
+            "funding_pnl_usdt": 2.330154,
+            "fees_usdt": 1.443732,
+            "slippage_usdt": 0.577493,
+            "net_contribution_usdt": 52.051036
+          }
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": -130.960163,
+            "funding_pnl_usdt": 31.530955,
+            "fees_usdt": 21.688736,
+            "slippage_usdt": 8.675494,
+            "net_contribution_usdt": -129.793438
+          },
+          "bear": {
+            "price_pnl_usdt": 510.854,
+            "funding_pnl_usdt": 10.502407,
+            "fees_usdt": 17.7447,
+            "slippage_usdt": 7.09788,
+            "net_contribution_usdt": 496.513827
+          },
+          "sideways": {
+            "price_pnl_usdt": -431.18331,
+            "funding_pnl_usdt": 16.373519,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": -414.809791
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "entry_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": 68.197676,
+            "funding_pnl_usdt": 37.950114,
+            "net_contribution_usdt": 106.14779
+          },
+          "bear": {
+            "price_pnl_usdt": -119.487148,
+            "funding_pnl_usdt": 20.456765,
+            "net_contribution_usdt": -99.030383
+          },
+          "sideways": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "entry_regime_attribution_note": "Price and funding PnL are assigned to the regime in which each incremental position quantity was opened. Fees/slippage remain attributed by execution-time regime in market_regime_attribution.",
+        "model_note": "Cross-portfolio conservative hourly OHLC stress approximation; not exact Binance liquidation engine. Uses simultaneous adverse extremes and static 0.5% MMR assumption."
+      },
+      "roe30_take_profit": {
+        "leverage": 3.0,
+        "fee_bp_one_way": 5,
+        "slippage_bp_one_way": 2,
+        "maintenance_margin_rate_assumption": 0.005,
+        "liquidation_fee_assumption": 0.01,
+        "start_equity_usdt": 100.0,
+        "end_equity_usdt": 761.823083,
+        "net_return_pct": 661.8231,
+        "max_drawdown_pct": -88.5977,
+        "liquidated": false,
+        "liquidation_time_utc": null,
+        "equity_at_liquidation_usdt": null,
+        "price_pnl_usdt": 724.922085,
+        "funding_pnl_usdt": 170.600062,
+        "trading_fees_usdt": 175.160282,
+        "slippage_usdt": 70.063301,
+        "rebalance_count": 364,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 423,
+          "mean_closed_days": 8.702915681639086,
+          "median_closed_days": 7.0,
+          "max_closed_days": 65.33333333333333,
+          "min_closed_days": 0.08333333333333333,
+          "open_episode_count": 2,
+          "open_episode_ages": [
+            {
+              "symbol": "XRPUSDT",
+              "entry_ts": 1793318400000,
+              "age_hours": 40.0,
+              "age_days": 1.6666666666666667,
+              "direction": "short"
+            },
+            {
+              "symbol": "SOLUSDT",
+              "entry_ts": 1793318400000,
+              "age_hours": 40.0,
+              "age_days": 1.6666666666666667,
+              "direction": "short"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "hourly_adverse_checks": 33576,
+        "hourly_sideways_exits": 0,
+        "sideways_action": "hold",
+        "max_hold_days": null,
+        "take_profit_roe_pct": 30.0,
+        "take_profit_exit_count": 158,
+        "lookback_days": 7,
+        "rebalance_days": 7,
+        "tail_fraction": 0.2,
+        "side_mode": "both",
+        "regime_filter": null,
+        "regime_policy": {
+          "bull": "both",
+          "bear": "short_only",
+          "sideways": "hold",
+          "unknown": "flat"
+        },
+        "symbol_attribution": {
+          "XRPUSDT": {
+            "price_pnl_usdt": -459.902239,
+            "funding_pnl_usdt": 17.956885,
+            "fees_usdt": 10.310884,
+            "slippage_usdt": 4.12429,
+            "net_contribution_usdt": -456.380528
+          },
+          "LINKUSDT": {
+            "price_pnl_usdt": 99.523076,
+            "funding_pnl_usdt": 16.054183,
+            "fees_usdt": 17.237203,
+            "slippage_usdt": 6.894633,
+            "net_contribution_usdt": 91.445423
+          },
+          "ADAUSDT": {
+            "price_pnl_usdt": 610.045967,
+            "funding_pnl_usdt": 11.082086,
+            "fees_usdt": 13.174343,
+            "slippage_usdt": 5.269462,
+            "net_contribution_usdt": 602.684248
+          },
+          "BNBUSDT": {
+            "price_pnl_usdt": 180.339396,
+            "funding_pnl_usdt": 16.112823,
+            "fees_usdt": 12.356012,
+            "slippage_usdt": 4.942545,
+            "net_contribution_usdt": 179.153661
+          },
+          "DOGEUSDT": {
+            "price_pnl_usdt": -128.227191,
+            "funding_pnl_usdt": 13.804709,
+            "fees_usdt": 11.633858,
+            "slippage_usdt": 4.65343,
+            "net_contribution_usdt": -130.70977
+          },
+          "SOLUSDT": {
+            "price_pnl_usdt": -527.527036,
+            "funding_pnl_usdt": 22.021389,
+            "fees_usdt": 12.760336,
+            "slippage_usdt": 5.104129,
+            "net_contribution_usdt": -523.370111
+          },
+          "ETHUSDT": {
+            "price_pnl_usdt": 245.362476,
+            "funding_pnl_usdt": 9.563997,
+            "fees_usdt": 14.220371,
+            "slippage_usdt": 5.687988,
+            "net_contribution_usdt": 235.018115
+          },
+          "BTCUSDT": {
+            "price_pnl_usdt": -289.712695,
+            "funding_pnl_usdt": 11.32827,
+            "fees_usdt": 19.718604,
+            "slippage_usdt": 7.887331,
+            "net_contribution_usdt": -305.990361
+          },
+          "LTCUSDT": {
+            "price_pnl_usdt": 250.413384,
+            "funding_pnl_usdt": 19.561491,
+            "fees_usdt": 15.404868,
+            "slippage_usdt": 6.16172,
+            "net_contribution_usdt": 248.408287
+          },
+          "BCHUSDT": {
+            "price_pnl_usdt": 388.315519,
+            "funding_pnl_usdt": 5.727813,
+            "fees_usdt": 19.290974,
+            "slippage_usdt": 7.71666,
+            "net_contribution_usdt": 367.035698
+          },
+          "AVAXUSDT": {
+            "price_pnl_usdt": -30.322511,
+            "funding_pnl_usdt": 15.56836,
+            "fees_usdt": 8.558206,
+            "slippage_usdt": 3.423263,
+            "net_contribution_usdt": -26.73562
+          },
+          "TRXUSDT": {
+            "price_pnl_usdt": 186.912232,
+            "funding_pnl_usdt": 2.430298,
+            "fees_usdt": 12.288144,
+            "slippage_usdt": 4.915324,
+            "net_contribution_usdt": 172.139062
+          },
+          "DOTUSDT": {
+            "price_pnl_usdt": 199.701707,
+            "funding_pnl_usdt": 9.387757,
+            "fees_usdt": 8.206479,
+            "slippage_usdt": 3.282527,
+            "net_contribution_usdt": 197.600458
+          }
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": -301.408265,
+            "funding_pnl_usdt": 92.283395,
+            "fees_usdt": 94.068839,
+            "slippage_usdt": 37.627891,
+            "net_contribution_usdt": -340.821599
+          },
+          "bear": {
+            "price_pnl_usdt": 2047.952783,
+            "funding_pnl_usdt": 25.928245,
+            "fees_usdt": 75.281452,
+            "slippage_usdt": 30.11168,
+            "net_contribution_usdt": 1968.487896
+          },
+          "sideways": {
+            "price_pnl_usdt": -1021.622433,
+            "funding_pnl_usdt": 52.388422,
+            "fees_usdt": 5.809992,
+            "slippage_usdt": 2.32373,
+            "net_contribution_usdt": -977.367733
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "entry_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": -363.452349,
+            "funding_pnl_usdt": 114.085404,
+            "net_contribution_usdt": -249.366945
+          },
+          "bear": {
+            "price_pnl_usdt": -240.199128,
+            "funding_pnl_usdt": 56.514657,
+            "net_contribution_usdt": -183.684471
+          },
+          "sideways": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "entry_regime_attribution_note": "Price and funding PnL are assigned to the regime in which each incremental position quantity was opened. Fees/slippage remain attributed by execution-time regime in market_regime_attribution.",
+        "model_note": "Cross-portfolio conservative hourly OHLC stress approximation; not exact Binance liquidation engine. Uses simultaneous adverse extremes and static 0.5% MMR assumption."
+      },
+      "comparison": {
+        "final_equity_delta_usdt": 709.912485,
+        "net_return_delta_percentage_points": 709.9125,
+        "max_drawdown_improvement_percentage_points": 9.3375,
+        "passes_dual_gate": true
+      }
+    },
+    "5x": {
+      "baseline_no_target": {
+        "leverage": 5.0,
+        "fee_bp_one_way": 5,
+        "slippage_bp_one_way": 2,
+        "maintenance_margin_rate_assumption": 0.005,
+        "liquidation_fee_assumption": 0.01,
+        "start_equity_usdt": 100.0,
+        "end_equity_usdt": 1.663976,
+        "net_return_pct": -98.336,
+        "max_drawdown_pct": -95.5326,
+        "liquidated": true,
+        "liquidation_time_utc": "2024-03-15T15:00:00+00:00",
+        "equity_at_liquidation_usdt": 1.663975910952189,
+        "price_pnl_usdt": -76.59416,
+        "funding_pnl_usdt": 61.871985,
+        "trading_fees_usdt": 29.067091,
+        "slippage_usdt": 11.626836,
+        "rebalance_count": 103,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 103,
+          "mean_closed_days": 12.76051779935275,
+          "median_closed_days": 7.333333333333333,
+          "max_closed_days": 57.333333333333336,
+          "min_closed_days": 2.3333333333333335,
+          "open_episode_count": 4,
+          "open_episode_ages": [
+            {
+              "symbol": "SOLUSDT",
+              "entry_ts": 1708876800000,
+              "age_hours": 23496.0,
+              "age_days": 979.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "BCHUSDT",
+              "entry_ts": 1710086400000,
+              "age_hours": 23160.0,
+              "age_days": 965.0,
+              "direction": "long"
+            },
+            {
+              "symbol": "AVAXUSDT",
+              "entry_ts": 1709481600000,
+              "age_hours": 23328.0,
+              "age_days": 972.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "TRXUSDT",
+              "entry_ts": 1710086400000,
+              "age_hours": 23160.0,
+              "age_days": 965.0,
+              "direction": "long"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "hourly_adverse_checks": 10536,
+        "hourly_sideways_exits": 0,
+        "sideways_action": "hold",
+        "max_hold_days": null,
+        "take_profit_roe_pct": null,
+        "take_profit_exit_count": 0,
+        "lookback_days": 7,
+        "rebalance_days": 7,
+        "tail_fraction": 0.2,
+        "side_mode": "both",
+        "regime_filter": null,
+        "regime_policy": {
+          "bull": "both",
+          "bear": "short_only",
+          "sideways": "hold",
+          "unknown": "flat"
+        },
+        "symbol_attribution": {
+          "XRPUSDT": {
+            "price_pnl_usdt": -7.757553,
+            "funding_pnl_usdt": 6.511293,
+            "fees_usdt": 1.893465,
+            "slippage_usdt": 0.757386,
+            "net_contribution_usdt": -3.897111
+          },
+          "LINKUSDT": {
+            "price_pnl_usdt": 69.938707,
+            "funding_pnl_usdt": 6.017944,
+            "fees_usdt": 3.531627,
+            "slippage_usdt": 1.412651,
+            "net_contribution_usdt": 71.012374
+          },
+          "ADAUSDT": {
+            "price_pnl_usdt": 51.102515,
+            "funding_pnl_usdt": 2.30528,
+            "fees_usdt": 1.416683,
+            "slippage_usdt": 0.566673,
+            "net_contribution_usdt": 51.424439
+          },
+          "BNBUSDT": {
+            "price_pnl_usdt": 115.134346,
+            "funding_pnl_usdt": 11.301236,
+            "fees_usdt": 1.79479,
+            "slippage_usdt": 0.717916,
+            "net_contribution_usdt": 123.922876
+          },
+          "DOGEUSDT": {
+            "price_pnl_usdt": -105.970999,
+            "funding_pnl_usdt": 9.280988,
+            "fees_usdt": 4.024821,
+            "slippage_usdt": 1.609929,
+            "net_contribution_usdt": -102.324761
+          },
+          "SOLUSDT": {
+            "price_pnl_usdt": -177.162818,
+            "funding_pnl_usdt": 10.507454,
+            "fees_usdt": 1.922405,
+            "slippage_usdt": 0.768962,
+            "net_contribution_usdt": -169.346731
+          },
+          "ETHUSDT": {
+            "price_pnl_usdt": -52.804061,
+            "funding_pnl_usdt": 0.907115,
+            "fees_usdt": 1.16634,
+            "slippage_usdt": 0.466536,
+            "net_contribution_usdt": -53.529822
+          },
+          "BTCUSDT": {
+            "price_pnl_usdt": 11.086551,
+            "funding_pnl_usdt": -4.608058,
+            "fees_usdt": 2.59982,
+            "slippage_usdt": 1.039928,
+            "net_contribution_usdt": 2.838746
+          },
+          "LTCUSDT": {
+            "price_pnl_usdt": 8.921531,
+            "funding_pnl_usdt": 4.913919,
+            "fees_usdt": 3.138216,
+            "slippage_usdt": 1.255286,
+            "net_contribution_usdt": 9.441948
+          },
+          "BCHUSDT": {
+            "price_pnl_usdt": -13.126283,
+            "funding_pnl_usdt": 1.817103,
+            "fees_usdt": 1.736759,
+            "slippage_usdt": 0.694703,
+            "net_contribution_usdt": -13.740642
+          },
+          "AVAXUSDT": {
+            "price_pnl_usdt": -50.671353,
+            "funding_pnl_usdt": 11.208007,
+            "fees_usdt": 2.349204,
+            "slippage_usdt": 0.939682,
+            "net_contribution_usdt": -42.752232
+          },
+          "TRXUSDT": {
+            "price_pnl_usdt": 26.005702,
+            "funding_pnl_usdt": -1.506979,
+            "fees_usdt": 2.140792,
+            "slippage_usdt": 0.856317,
+            "net_contribution_usdt": 21.501615
+          },
+          "DOTUSDT": {
+            "price_pnl_usdt": 48.709555,
+            "funding_pnl_usdt": 3.216682,
+            "fees_usdt": 1.35217,
+            "slippage_usdt": 0.540868,
+            "net_contribution_usdt": 50.0332
+          }
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": -305.109774,
+            "funding_pnl_usdt": 40.462199,
+            "fees_usdt": 17.210913,
+            "slippage_usdt": 6.884365,
+            "net_contribution_usdt": -288.742853
+          },
+          "bear": {
+            "price_pnl_usdt": 357.016959,
+            "funding_pnl_usdt": 5.069643,
+            "fees_usdt": 11.856178,
+            "slippage_usdt": 4.742471,
+            "net_contribution_usdt": 345.487953
+          },
+          "sideways": {
+            "price_pnl_usdt": -128.501345,
+            "funding_pnl_usdt": 16.340143,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": -112.161202
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "entry_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": -134.898491,
+            "funding_pnl_usdt": 45.022351,
+            "net_contribution_usdt": -89.87614
+          },
+          "bear": {
+            "price_pnl_usdt": 58.304331,
+            "funding_pnl_usdt": 16.849634,
+            "net_contribution_usdt": 75.153965
+          },
+          "sideways": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "entry_regime_attribution_note": "Price and funding PnL are assigned to the regime in which each incremental position quantity was opened. Fees/slippage remain attributed by execution-time regime in market_regime_attribution.",
+        "model_note": "Cross-portfolio conservative hourly OHLC stress approximation; not exact Binance liquidation engine. Uses simultaneous adverse extremes and static 0.5% MMR assumption."
+      },
+      "roe30_take_profit": {
+        "leverage": 5.0,
+        "fee_bp_one_way": 5,
+        "slippage_bp_one_way": 2,
+        "maintenance_margin_rate_assumption": 0.005,
+        "liquidation_fee_assumption": 0.01,
+        "start_equity_usdt": 100.0,
+        "end_equity_usdt": 6.341399,
+        "net_return_pct": -93.6586,
+        "max_drawdown_pct": -96.4125,
+        "liquidated": true,
+        "liquidation_time_utc": "2024-03-16T06:00:00+00:00",
+        "equity_at_liquidation_usdt": 6.341399408210879,
+        "price_pnl_usdt": -39.751477,
+        "funding_pnl_usdt": 157.751262,
+        "trading_fees_usdt": 100.936108,
+        "slippage_usdt": 40.374014,
+        "rebalance_count": 103,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 143,
+          "mean_closed_days": 6.463869463869464,
+          "median_closed_days": 5.166666666666667,
+          "max_closed_days": 40.375,
+          "min_closed_days": 0.125,
+          "open_episode_count": 3,
+          "open_episode_ages": [
+            {
+              "symbol": "SOLUSDT",
+              "entry_ts": 1708876800000,
+              "age_hours": 23496.0,
+              "age_days": 979.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "AVAXUSDT",
+              "entry_ts": 1710086400000,
+              "age_hours": 23160.0,
+              "age_days": 965.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "TRXUSDT",
+              "entry_ts": 1710086400000,
+              "age_hours": 23160.0,
+              "age_days": 965.0,
+              "direction": "long"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "hourly_adverse_checks": 10551,
+        "hourly_sideways_exits": 0,
+        "sideways_action": "hold",
+        "max_hold_days": null,
+        "take_profit_roe_pct": 30.0,
+        "take_profit_exit_count": 81,
+        "lookback_days": 7,
+        "rebalance_days": 7,
+        "tail_fraction": 0.2,
+        "side_mode": "both",
+        "regime_filter": null,
+        "regime_policy": {
+          "bull": "both",
+          "bear": "short_only",
+          "sideways": "hold",
+          "unknown": "flat"
+        },
+        "symbol_attribution": {
+          "XRPUSDT": {
+            "price_pnl_usdt": -87.816195,
+            "funding_pnl_usdt": 20.465082,
+            "fees_usdt": 6.200624,
+            "slippage_usdt": 2.480126,
+            "net_contribution_usdt": -76.031863
+          },
+          "LINKUSDT": {
+            "price_pnl_usdt": 208.191336,
+            "funding_pnl_usdt": 10.465068,
+            "fees_usdt": 13.283419,
+            "slippage_usdt": 5.313126,
+            "net_contribution_usdt": 200.059858
+          },
+          "ADAUSDT": {
+            "price_pnl_usdt": 174.307918,
+            "funding_pnl_usdt": 5.141263,
+            "fees_usdt": 5.091057,
+            "slippage_usdt": 2.036358,
+            "net_contribution_usdt": 172.321766
+          },
+          "BNBUSDT": {
+            "price_pnl_usdt": 251.325554,
+            "funding_pnl_usdt": 25.535278,
+            "fees_usdt": 9.658953,
+            "slippage_usdt": 3.863798,
+            "net_contribution_usdt": 263.33808
+          },
+          "DOGEUSDT": {
+            "price_pnl_usdt": -211.322877,
+            "funding_pnl_usdt": 28.312292,
+            "fees_usdt": 13.289454,
+            "slippage_usdt": 5.315584,
+            "net_contribution_usdt": -201.615622
+          },
+          "SOLUSDT": {
+            "price_pnl_usdt": -638.235776,
+            "funding_pnl_usdt": 34.049219,
+            "fees_usdt": 5.136614,
+            "slippage_usdt": 2.054621,
+            "net_contribution_usdt": -611.377792
+          },
+          "ETHUSDT": {
+            "price_pnl_usdt": -50.308571,
+            "funding_pnl_usdt": 2.021648,
+            "fees_usdt": 2.507946,
+            "slippage_usdt": 1.003149,
+            "net_contribution_usdt": -51.798019
+          },
+          "BTCUSDT": {
+            "price_pnl_usdt": -70.078021,
+            "funding_pnl_usdt": -0.399039,
+            "fees_usdt": 8.59615,
+            "slippage_usdt": 3.438482,
+            "net_contribution_usdt": -82.511692
+          },
+          "LTCUSDT": {
+            "price_pnl_usdt": -30.727892,
+            "funding_pnl_usdt": 15.275629,
+            "fees_usdt": 9.22656,
+            "slippage_usdt": 3.690479,
+            "net_contribution_usdt": -28.369301
+          },
+          "BCHUSDT": {
+            "price_pnl_usdt": 314.43894,
+            "funding_pnl_usdt": -4.867783,
+            "fees_usdt": 7.974393,
+            "slippage_usdt": 3.190003,
+            "net_contribution_usdt": 298.406761
+          },
+          "AVAXUSDT": {
+            "price_pnl_usdt": -163.220707,
+            "funding_pnl_usdt": 19.415449,
+            "fees_usdt": 7.842747,
+            "slippage_usdt": 3.136906,
+            "net_contribution_usdt": -154.78491
+          },
+          "TRXUSDT": {
+            "price_pnl_usdt": 117.864251,
+            "funding_pnl_usdt": -4.122546,
+            "fees_usdt": 7.40274,
+            "slippage_usdt": 2.961215,
+            "net_contribution_usdt": 103.37775
+          },
+          "DOTUSDT": {
+            "price_pnl_usdt": 145.830563,
+            "funding_pnl_usdt": 6.459701,
+            "fees_usdt": 4.725451,
+            "slippage_usdt": 1.890166,
+            "net_contribution_usdt": 145.674647
+          }
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": -597.693044,
+            "funding_pnl_usdt": 114.312629,
+            "fees_usdt": 59.428501,
+            "slippage_usdt": 23.771785,
+            "net_contribution_usdt": -566.5807
+          },
+          "bear": {
+            "price_pnl_usdt": 560.292316,
+            "funding_pnl_usdt": 8.611279,
+            "fees_usdt": 37.73012,
+            "slippage_usdt": 15.091509,
+            "net_contribution_usdt": 516.081965
+          },
+          "sideways": {
+            "price_pnl_usdt": -2.350749,
+            "funding_pnl_usdt": 34.827354,
+            "fees_usdt": 3.777487,
+            "slippage_usdt": 1.51072,
+            "net_contribution_usdt": 27.188398
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "entry_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": -780.119175,
+            "funding_pnl_usdt": 111.622013,
+            "net_contribution_usdt": -668.497163
+          },
+          "bear": {
+            "price_pnl_usdt": -206.873446,
+            "funding_pnl_usdt": 46.129249,
+            "net_contribution_usdt": -160.744196
+          },
+          "sideways": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "entry_regime_attribution_note": "Price and funding PnL are assigned to the regime in which each incremental position quantity was opened. Fees/slippage remain attributed by execution-time regime in market_regime_attribution.",
+        "model_note": "Cross-portfolio conservative hourly OHLC stress approximation; not exact Binance liquidation engine. Uses simultaneous adverse extremes and static 0.5% MMR assumption."
+      },
+      "comparison": {
+        "final_equity_delta_usdt": 4.677423,
+        "net_return_delta_percentage_points": 4.6774,
+        "max_drawdown_improvement_percentage_points": -0.8799,
+        "passes_dual_gate": false
+      }
+    }
+  },
+  "data_errors": {},
+  "limitations": [
+    "Hourly OHLC cannot determine exact intrabar ordering; target touch is inferred from high/low.",
+    "Static 0.5% maintenance margin and 1% liquidation-fee proxy, not Binance exact symbol/leverage brackets.",
+    "Cross-portfolio approximation; not exchange-specific isolated/cross margin engine.",
+    "Funding cashflows affect equity but do not trigger the price-based ROE target."
+  ]
+}
