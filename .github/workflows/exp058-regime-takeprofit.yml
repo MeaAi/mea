@@ -1,0 +1,41 @@
+name: EXP-058 MEAFLOW-72 bull sideways unrestricted take-profit
+on:
+  push:
+    branches: [research/exp058-regime-takeprofit]
+    paths:
+      - "research/funding_carry_duration_exp054.py"
+      - "research/exp058_regime_takeprofit.py"
+      - "research/EXP058_regime_takeprofit_preregistration.md"
+      - ".github/workflows/exp058-regime-takeprofit.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: exp058-regime-takeprofit
+  cancel-in-progress: false
+jobs:
+  regime-takeprofit-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/exp058-regime-takeprofit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run matched bull-only sideways-only and unrestricted tests
+        run: |
+          cd research
+          python exp058_regime_takeprofit.py --start 2023-01 --end 2026-10 --out ../research-output/exp058_regime_takeprofit.json
+          cd ..
+      - name: Publish result
+        run: |
+          mkdir -p research-results
+          cp research-output/exp058_regime_takeprofit.json research-results/
+          rm -rf research-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-results/exp058_regime_takeprofit.json
+          git commit -m "Publish EXP-058 regime take-profit results"
+          git push origin HEAD:research/exp058-regime-takeprofit
