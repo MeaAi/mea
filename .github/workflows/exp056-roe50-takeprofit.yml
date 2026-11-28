@@ -1,0 +1,40 @@
+name: EXP-056 MEAFLOW-72 ROE 50 take-profit
+on:
+  push:
+    branches: [research/exp056-roe50-takeprofit]
+    paths:
+      - "research/funding_carry_duration_exp054.py"
+      - "research/exp056_roe50_takeprofit.py"
+      - ".github/workflows/exp056-roe50-takeprofit.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: exp056-roe50-takeprofit
+  cancel-in-progress: false
+jobs:
+  roe50-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/exp056-roe50-takeprofit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run matched 1x, 3x, 5x independent 50% ROE tests
+        run: |
+          cd research
+          python exp056_roe50_takeprofit.py --start 2023-01 --end 2026-10 --out ../research-output/exp056_roe50_takeprofit.json
+          cd ..
+      - name: Publish result
+        run: |
+          mkdir -p research-results
+          cp research-output/exp056_roe50_takeprofit.json research-results/
+          rm -rf research-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-results/exp056_roe50_takeprofit.json
+          git commit -m "Publish EXP-056 ROE 50 take-profit results"
+          git push origin HEAD:research/exp056-roe50-takeprofit
