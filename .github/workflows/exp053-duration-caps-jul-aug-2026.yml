@@ -1,0 +1,39 @@
+name: EXP-053 MEAFLOW-72 duration caps Jul-Aug 2026 at 3x and 5x
+on:
+  push:
+    branches: [research/exp053-duration-caps-jul-aug-2026]
+    paths:
+      - "research/exp053_meaflow72_duration_caps_jul_aug_2026.py"
+      - ".github/workflows/exp053-duration-caps-jul-aug-2026.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: exp053-duration-caps-jul-aug-2026
+  cancel-in-progress: false
+jobs:
+  duration-caps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/exp053-duration-caps-jul-aug-2026
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run identical 3x and 5x duration-cap test on Jul-Aug 2026
+        run: |
+          cd research
+          python exp053_meaflow72_duration_caps_jul_aug_2026.py --out ../research-output/exp053_duration_caps_jul_aug_2026.json
+          cd ..
+      - name: Publish report
+        run: |
+          mkdir -p research-results
+          cp research-output/exp053_duration_caps_jul_aug_2026.json research-results/
+          rm -rf research-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-results/exp053_duration_caps_jul_aug_2026.json
+          git commit -m "Publish EXP-053 Jul-Aug duration cap results"
+          git push origin HEAD:research/exp053-duration-caps-jul-aug-2026
