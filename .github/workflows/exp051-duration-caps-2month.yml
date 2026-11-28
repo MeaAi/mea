@@ -1,0 +1,39 @@
+name: EXP-051 MEAFLOW-72 duration caps - two month window
+on:
+  push:
+    branches: [research/exp051-duration-caps-2month]
+    paths:
+      - "research/exp051_meaflow72_duration_caps_2month.py"
+      - ".github/workflows/exp051-duration-caps-2month.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: exp051-duration-caps-2month
+  cancel-in-progress: false
+jobs:
+  duration-caps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/exp051-duration-caps-2month
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run two-month duration cap tests on Binance Vision data
+        run: |
+          cd research
+          python exp051_meaflow72_duration_caps_2month.py --start 2026-09 --end 2026-10 --out ../research-output/exp051_duration_caps_2month.json
+          cd ..
+      - name: Publish report
+        run: |
+          mkdir -p research-results
+          cp research-output/exp051_duration_caps_2month.json research-results/
+          rm -rf research-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-results/exp051_duration_caps_2month.json
+          git commit -m "Publish EXP-051 two-month duration cap results"
+          git push origin HEAD:research/exp051-duration-caps-2month
