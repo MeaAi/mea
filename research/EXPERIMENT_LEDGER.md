@@ -209,3 +209,50 @@ Protected strategy base: `MEAFLOW-72` at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2ab
 - EXP-049: duration diagnostic only; actual holding-duration cohort PnL attribution remains uncomputed.
 - EXP-050: 14-day maximum holding cap is a promising candidate, not promoted; requires chronological out-of-sample validation and simulator/source audit.
 - Next logically distinct work: (1) audit EXP-050 simulator event ordering/fees against the frozen MEAFLOW-72 implementation; (2) preregister and run 14-day cap on a strictly later untouched OOS period / multiple chronological blocks; (3) separately implement realized episode PnL attribution by actual holding-duration buckets. Keep all work on isolated copies and record each experiment's plan before execution and results/decision after execution.
+
+
+## EXP-051 — two-month duration-cap test at 1x (COMPLETED; NO VARIANT PASSED)
+- Branch: `research/exp051-duration-caps-2month`; Actions run `46186331663` (success).
+- Window: 2026-09-01 08:00 UTC–2026-10-31 16:00 UTC; August 2026 was warm-up only. 13 Binance Vision symbols; 100 USDT; 1x; 5bp fee + 2bp slippage per side.
+- Results:
+  | Cap | Final equity | Net return | Hourly adverse-mark max DD |
+  |---|---:|---:|---:|
+  | Unlimited | 110.95 | +10.95% | -8.70% |
+  | 3d | 106.77 | +6.77% | -8.14% |
+  | 7d | 106.61 | +6.61% | -7.71% |
+  | 14d | 109.91 | +9.91% | -8.44% |
+  | 30d | 110.74 | +10.74% | -8.70% |
+- Decision: reject all caps under the dual gate. Some caps reduced DD but also reduced return; none improved both. Two-month sample is short and sample-dependent. No promotion.
+
+## EXP-052 — two-month duration-cap test at 3x and 5x (COMPLETED; NO VARIANT PASSED)
+- Branch: `research/exp052-duration-caps-3x-5x`; Actions run `46186600478` (success).
+- Window: 2026-09-01 08:00 UTC–2026-10-31 16:00 UTC; August 2026 warm-up only. 13 Binance Vision symbols; 100 USDT; 5bp fee + 2bp slippage per side. Leverage 3x and 5x; caps unlimited/3/7/14/30d.
+- 3x results (final equity / net return / max DD): unlimited 134.21 / +34.21% / -22.41%; 3d 120.64 / +20.64% / -21.08%; 7d 119.39 / +19.39% / -20.02%; 14d 130.51 / +30.51% / -21.78%; 30d 133.50 / +33.50% / -22.41%.
+- 5x results: unlimited 158.69 / +58.69% / -32.84%; 3d 134.78 / +34.78% / -31.02%; 7d 130.99 / +30.99% / -31.70%; 14d 151.57 / +51.57% / -31.99%; 30d 157.35 / +57.35% / -32.84%.
+- No liquidation flags under the simulator's static proxy; this is not a Binance liquidation guarantee.
+- Decision: no cap passed the dual gate at either leverage. Higher leverage produces materially larger DD; no promotion. Two-month sample is short.
+- Method caveat: the inherited EXP-052 workflow uses `bull=both, bear=short_only, sideways=flat, unknown=flat`; this is not the frozen MEAFLOW-72 sideways hold-existing rule. Results are matched to this test family, not a faithful standalone reproduction of every main-strategy regime behavior.
+
+## EXP-053 — Jul-Aug 2026 duration-cap repeat at 3x and 5x (COMPLETED; NO VARIANT PASSED)
+- Branch: `research/exp053-duration-caps-jul-aug-2026`; parent strategy SHA: `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Actions run `46187149234` (success); job `141109493621`. Workflow: https://github.com/MeaAi/mea/actions/runs/46187149234
+- Result file: https://github.com/MeaAi/mea/blob/research/exp053-duration-caps-jul-aug-2026/research-results/exp053_duration_caps_jul_aug_2026.json
+- Data: free Binance Vision, 13 symbols; requested window 2026-07-01 00:00 UTC–2026-09-01 00:00 UTC (last aligned event 2026-08-30 08:00 UTC); June 2026 loaded only for 30-day BTC regime warm-up. Initial equity 100 USDT; 3x and 5x; 5bp fee + 2bp slippage per side; caps unlimited/3/7/14/30d.
+- Results (final equity / net return / hourly adverse-mark max DD):
+  | Leverage | Cap | Final equity | Net return | Max DD |
+  |---|---|---:|---:|---:|
+  | 3x | Unlimited | 98.45 | -1.55% | -18.30% |
+  | 3x | 3d | 107.29 | +7.29% | -18.30% |
+  | 3x | 7d | 97.53 | -2.47% | -18.30% |
+  | 3x | 14d | 98.45 | -1.55% | -18.30% |
+  | 3x | 30d | 98.45 | -1.55% | -18.30% |
+  | 5x | Unlimited | 96.69 | -3.31% | -28.03% |
+  | 5x | 3d | 111.34 | +11.34% | -28.03% |
+  | 5x | 7d | 95.25 | -4.75% | -28.03% |
+  | 5x | 14d | 96.69 | -3.31% | -28.03% |
+  | 5x | 30d | 96.69 | -3.31% | -28.03% |
+- Rebalance count: 11 for every variant. Liquidation flag false for all; no timestamp. Regime attribution: this window had bull and sideways periods but no bear attribution; 3x unlimited net contributions bull -0.5623 USDT and sideways -0.9894 USDT; 3x 3d bull +8.3596 and sideways -1.0711; 5x unlimited bull -1.6611 and sideways -1.6460; 5x 3d bull +13.1174 and sideways -1.7817. These are contributions within continuous runs, not separate regime-only portfolios.
+- Fees/slippage for 3x unlimited: 0.9533 / 0.3813 USDT; 3x 3d: 1.0382 / 0.4153. For 5x unlimited: 1.5493 / 0.6197; 5x 3d: 1.6998 / 0.6799.
+- Decision: reject all variants under the dual gate. 3d cap improved final equity/return versus unlimited, but max DD was exactly unchanged at each leverage; therefore it did not reduce DD. 7d reduced neither risk nor return; 14d/30d matched unlimited because the sample did not reach those caps. No promotion.
+- Critical method caveat: EXP-053 exactly reproduces EXP-052's policy: `bull=both, bear=short_only, sideways=flat, unknown=flat`. This differs from frozen MEAFLOW-72's sideways hold-existing policy. Treat it only as a repeat of the EXP-052 test family, not a full main-strategy replication. The two-month window is short; hourly marks and static 0.5% MMR / 1% liquidation-fee proxy are not Binance's exact liquidation engine. No liquidation flag is not a guarantee against exchange liquidation.
+- Main strategy remains unchanged and protected at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
