@@ -358,3 +358,10 @@ Protected strategy base: `MEAFLOW-72` at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2ab
 ## Current status / handoff (updated after EXP-057)
 - EXP-057 completed; both bear-only TP candidates passed the numerical dual gate, but neither is promoted. Next: independently audit TP execution ordering, episode margin sizing, exit fee/slippage accounting, and equity reconciliation; then run chronological untouched OOS blocks. Prioritize 1x +10% ROE for risk validation; retain 3x +30% only as a high-risk research candidate.
 - MEAFLOW-72 remains protected and unchanged at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+
+
+### EXP-057 follow-up audit note — event timestamp deduplication
+- Code review found that EXP-055 runner constructed `events` with a sorted generator over every symbol's funding timestamps, without deduplicating timestamps shared by symbols. EXP-057 runner uses `sorted(set(...))`, so each funding timestamp is processed once.
+- This is a material reproducibility difference. Do not compare EXP-055 absolute baseline/candidate equity directly with EXP-057. Re-run any EXP-055 candidate used as a benchmark with a deduplicated event list before treating its historical metrics as validated.
+- EXP-057's matched baseline and bear-only target are both generated from the same deduplicated `period` and event list inside the same simulator call sequence, so its within-experiment matched deltas remain the relevant preliminary comparison. Nevertheless, audit the simulator's hourly event ordering, funding settlement timing, target exit accounting, and position sizing before OOS validation or promotion.
+- EXP-057 remains completed but NOT promoted. Main branch remains protected at the SHA above.
