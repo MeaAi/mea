@@ -1,0 +1,29 @@
+name: EXP-059 all-regime ROE grid
+on:
+  push:
+    branches:
+      - research/exp059-all-regimes-roe10-30-40
+    paths:
+      - "research/exp059_all_regimes_roe10_30_40.py"
+      - "research/funding_carry_duration_exp054.py"
+      - ".github/workflows/exp059-all-regimes-roe10-30-40.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  run-exp059:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run matched regime and ROE grid
+        run: python research/exp059_all_regimes_roe10_30_40.py
+      - name: Upload result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp059-all-regimes-roe10-30-40
+          path: research-results/exp059_all_regimes_roe10_30_40.json
+          if-no-files-found: error
