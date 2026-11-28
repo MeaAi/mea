@@ -1,0 +1,40 @@
+name: EXP-054 MEAFLOW-72 ROE 30 take-profit
+on:
+  push:
+    branches: [research/exp054-roe30-takeprofit]
+    paths:
+      - "research/funding_carry_duration_exp054.py"
+      - "research/exp054_roe30_takeprofit.py"
+      - ".github/workflows/exp054-roe30-takeprofit.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: exp054-roe30-takeprofit
+  cancel-in-progress: false
+jobs:
+  roe30-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/exp054-roe30-takeprofit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run matched 1x, 3x, 5x tests on Binance Vision
+        run: |
+          cd research
+          python exp054_roe30_takeprofit.py --start 2023-01 --end 2026-10 --out ../research-output/exp054_roe30_takeprofit.json
+          cd ..
+      - name: Publish result
+        run: |
+          mkdir -p research-results
+          cp research-output/exp054_roe30_takeprofit.json research-results/
+          rm -rf research-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-results/exp054_roe30_takeprofit.json
+          git commit -m "Publish EXP-054 ROE 30 take-profit results"
+          git push origin HEAD:research/exp054-roe30-takeprofit
