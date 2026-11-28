@@ -1,0 +1,41 @@
+name: EXP-057 MEAFLOW-72 bear-only take-profit candidates
+on:
+  push:
+    branches: [research/exp057-bear-only-takeprofit]
+    paths:
+      - "research/funding_carry_duration_exp054.py"
+      - "research/exp057_bear_only_takeprofit.py"
+      - "research/EXP057_bear_only_preregistration.md"
+      - ".github/workflows/exp057-bear-only-takeprofit.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: exp057-bear-only-takeprofit
+  cancel-in-progress: false
+jobs:
+  bear-only-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/exp057-bear-only-takeprofit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run matched 1x +10% and 3x +30% bear-only ROE tests
+        run: |
+          cd research
+          python exp057_bear_only_takeprofit.py --start 2023-01 --end 2026-10 --out ../research-output/exp057_bear_only_takeprofit.json
+          cd ..
+      - name: Publish result
+        run: |
+          mkdir -p research-results
+          cp research-output/exp057_bear_only_takeprofit.json research-results/
+          rm -rf research-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-results/exp057_bear_only_takeprofit.json
+          git commit -m "Publish EXP-057 bear-only take-profit results"
+          git push origin HEAD:research/exp057-bear-only-takeprofit
