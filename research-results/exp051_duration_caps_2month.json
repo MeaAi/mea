@@ -1,0 +1,394 @@
+{
+  "experiment": "EXP-051",
+  "parent_strategy_sha": "a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1",
+  "period_requested_utc": {
+    "start_month": "2026-09",
+    "end_month": "2026-10"
+  },
+  "period_actual_utc": {
+    "start": "2026-09-01T08:00:00+00:00",
+    "end": "2026-10-31T16:00:00+00:00"
+  },
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "XRPUSDT",
+    "ADAUSDT",
+    "DOGEUSDT",
+    "SOLUSDT",
+    "LINKUSDT",
+    "LTCUSDT",
+    "BCHUSDT",
+    "DOTUSDT",
+    "TRXUSDT",
+    "AVAXUSDT"
+  ],
+  "initial_equity_usdt": 100,
+  "costs": {
+    "fee_bp_one_way": 5,
+    "slippage_bp_one_way": 2
+  },
+  "strategy_policy": {
+    "bull": "both",
+    "bear": "short_only",
+    "sideways": "flat",
+    "unknown": "flat"
+  },
+  "sideways_action": "hold_existing_positions",
+  "method": "Same causal maximum holding-duration-cap portfolio simulation as EXP-050, restricted to the two-month Binance Vision window Sep-Oct 2026. Each cap is a separate sequential portfolio simulation.",
+  "results": {
+    "unlimited": {
+      "end_equity_usdt": 110.948081,
+      "net_return_pct": 10.9481,
+      "max_drawdown_pct": -8.6987,
+      "liquidated": false,
+      "liquidation_time_utc": null,
+      "rebalance_count": 20,
+      "price_pnl_usdt": 11.517105,
+      "funding_pnl_usdt": 0.360562,
+      "trading_fees_usdt": 0.66399,
+      "slippage_usdt": 0.265596,
+      "position_duration_diagnostics": {
+        "closed_episode_count": 21,
+        "mean_closed_days": 9.015873015873016,
+        "median_closed_days": 7.0,
+        "max_closed_days": 44.666666666666664,
+        "min_closed_days": 4.0,
+        "open_episode_count": 2,
+        "open_episode_ages": [
+          {
+            "symbol": "XRPUSDT",
+            "entry_ts": 1793318400000,
+            "age_hours": 40.0,
+            "age_days": 1.6666666666666667,
+            "direction": "short"
+          },
+          {
+            "symbol": "SOLUSDT",
+            "entry_ts": 1793318400000,
+            "age_hours": 40.0,
+            "age_days": 1.6666666666666667,
+            "direction": "short"
+          }
+        ],
+        "duration_unit": "days",
+        "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+      },
+      "market_regime_attribution": {
+        "bull": {
+          "price_pnl_usdt": 6.495352,
+          "funding_pnl_usdt": 0.210278,
+          "fees_usdt": 0.447267,
+          "slippage_usdt": 0.178907,
+          "net_contribution_usdt": 6.079456
+        },
+        "bear": {
+          "price_pnl_usdt": 4.155345,
+          "funding_pnl_usdt": 0.02742,
+          "fees_usdt": 0.216723,
+          "slippage_usdt": 0.086689,
+          "net_contribution_usdt": 3.879353
+        },
+        "sideways": {
+          "price_pnl_usdt": 0.866408,
+          "funding_pnl_usdt": 0.122864,
+          "fees_usdt": 0.0,
+          "slippage_usdt": 0.0,
+          "net_contribution_usdt": 0.989272
+        },
+        "unknown": {
+          "price_pnl_usdt": 0.0,
+          "funding_pnl_usdt": 0.0,
+          "fees_usdt": 0.0,
+          "slippage_usdt": 0.0,
+          "net_contribution_usdt": 0.0
+        }
+      },
+      "max_hold_days": null
+    },
+    "3d": {
+      "end_equity_usdt": 106.773314,
+      "net_return_pct": 6.7733,
+      "max_drawdown_pct": -8.1447,
+      "liquidated": false,
+      "liquidation_time_utc": null,
+      "rebalance_count": 20,
+      "price_pnl_usdt": 7.96265,
+      "funding_pnl_usdt": 0.2194,
+      "trading_fees_usdt": 1.00624,
+      "slippage_usdt": 0.402496,
+      "position_duration_diagnostics": {
+        "closed_episode_count": 34,
+        "mean_closed_days": 3.0,
+        "median_closed_days": 3.0,
+        "max_closed_days": 3.0,
+        "min_closed_days": 3.0,
+        "open_episode_count": 2,
+        "open_episode_ages": [
+          {
+            "symbol": "XRPUSDT",
+            "entry_ts": 1793318400000,
+            "age_hours": 40.0,
+            "age_days": 1.6666666666666667,
+            "direction": "short"
+          },
+          {
+            "symbol": "SOLUSDT",
+            "entry_ts": 1793318400000,
+            "age_hours": 40.0,
+            "age_days": 1.6666666666666667,
+            "direction": "short"
+          }
+        ],
+        "duration_unit": "days",
+        "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+      },
+      "market_regime_attribution": {
+        "bull": {
+          "price_pnl_usdt": 10.638358,
+          "funding_pnl_usdt": 0.131893,
+          "fees_usdt": 0.739098,
+          "slippage_usdt": 0.295639,
+          "net_contribution_usdt": 9.735514
+        },
+        "bear": {
+          "price_pnl_usdt": 0.782743,
+          "funding_pnl_usdt": 0.02558,
+          "fees_usdt": 0.108518,
+          "slippage_usdt": 0.043407,
+          "net_contribution_usdt": 0.656398
+        },
+        "sideways": {
+          "price_pnl_usdt": -3.458451,
+          "funding_pnl_usdt": 0.061927,
+          "fees_usdt": 0.158624,
+          "slippage_usdt": 0.063449,
+          "net_contribution_usdt": -3.618597
+        },
+        "unknown": {
+          "price_pnl_usdt": 0.0,
+          "funding_pnl_usdt": 0.0,
+          "fees_usdt": 0.0,
+          "slippage_usdt": 0.0,
+          "net_contribution_usdt": 0.0
+        }
+      },
+      "max_hold_days": 3
+    },
+    "7d": {
+      "end_equity_usdt": 106.614552,
+      "net_return_pct": 6.6146,
+      "max_drawdown_pct": -7.711,
+      "liquidated": false,
+      "liquidation_time_utc": null,
+      "rebalance_count": 20,
+      "price_pnl_usdt": 7.359401,
+      "funding_pnl_usdt": 0.310033,
+      "trading_fees_usdt": 0.753487,
+      "slippage_usdt": 0.301395,
+      "position_duration_diagnostics": {
+        "closed_episode_count": 25,
+        "mean_closed_days": 6.239999999999999,
+        "median_closed_days": 7.0,
+        "max_closed_days": 7.0,
+        "min_closed_days": 4.0,
+        "open_episode_count": 2,
+        "open_episode_ages": [
+          {
+            "symbol": "XRPUSDT",
+            "entry_ts": 1793318400000,
+            "age_hours": 40.0,
+            "age_days": 1.6666666666666667,
+            "direction": "short"
+          },
+          {
+            "symbol": "SOLUSDT",
+            "entry_ts": 1793318400000,
+            "age_hours": 40.0,
+            "age_days": 1.6666666666666667,
+            "direction": "short"
+          }
+        ],
+        "duration_unit": "days",
+        "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+      },
+      "market_regime_attribution": {
+        "bull": {
+          "price_pnl_usdt": 6.126792,
+          "funding_pnl_usdt": 0.178779,
+          "fees_usdt": 0.555739,
+          "slippage_usdt": 0.222296,
+          "net_contribution_usdt": 5.527537
+        },
+        "bear": {
+          "price_pnl_usdt": 4.431121,
+          "funding_pnl_usdt": 0.025213,
+          "fees_usdt": 0.197748,
+          "slippage_usdt": 0.079099,
+          "net_contribution_usdt": 4.179487
+        },
+        "sideways": {
+          "price_pnl_usdt": -3.198513,
+          "funding_pnl_usdt": 0.106041,
+          "fees_usdt": 0.0,
+          "slippage_usdt": 0.0,
+          "net_contribution_usdt": -3.092472
+        },
+        "unknown": {
+          "price_pnl_usdt": 0.0,
+          "funding_pnl_usdt": 0.0,
+          "fees_usdt": 0.0,
+          "slippage_usdt": 0.0,
+          "net_contribution_usdt": 0.0
+        }
+      },
+      "max_hold_days": 7
+    },
+    "14d": {
+      "end_equity_usdt": 109.906004,
+      "net_return_pct": 9.906,
+      "max_drawdown_pct": -8.4391,
+      "liquidated": false,
+      "liquidation_time_utc": null,
+      "rebalance_count": 20,
+      "price_pnl_usdt": 10.558,
+      "funding_pnl_usdt": 0.344908,
+      "trading_fees_usdt": 0.712074,
+      "slippage_usdt": 0.28483,
+      "position_duration_diagnostics": {
+        "closed_episode_count": 23,
+        "mean_closed_days": 8.057971014492754,
+        "median_closed_days": 7.0,
+        "max_closed_days": 14.0,
+        "min_closed_days": 4.0,
+        "open_episode_count": 2,
+        "open_episode_ages": [
+          {
+            "symbol": "XRPUSDT",
+            "entry_ts": 1793318400000,
+            "age_hours": 40.0,
+            "age_days": 1.6666666666666667,
+            "direction": "short"
+          },
+          {
+            "symbol": "SOLUSDT",
+            "entry_ts": 1793318400000,
+            "age_hours": 40.0,
+            "age_days": 1.6666666666666667,
+            "direction": "short"
+          }
+        ],
+        "duration_unit": "days",
+        "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+      },
+      "market_regime_attribution": {
+        "bull": {
+          "price_pnl_usdt": 6.689303,
+          "funding_pnl_usdt": 0.202674,
+          "fees_usdt": 0.484846,
+          "slippage_usdt": 0.193938,
+          "net_contribution_usdt": 6.213192
+        },
+        "bear": {
+          "price_pnl_usdt": 4.142167,
+          "funding_pnl_usdt": 0.022892,
+          "fees_usdt": 0.201549,
+          "slippage_usdt": 0.08062,
+          "net_contribution_usdt": 3.882891
+        },
+        "sideways": {
+          "price_pnl_usdt": -0.27347,
+          "funding_pnl_usdt": 0.119342,
+          "fees_usdt": 0.025679,
+          "slippage_usdt": 0.010272,
+          "net_contribution_usdt": -0.190079
+        },
+        "unknown": {
+          "price_pnl_usdt": 0.0,
+          "funding_pnl_usdt": 0.0,
+          "fees_usdt": 0.0,
+          "slippage_usdt": 0.0,
+          "net_contribution_usdt": 0.0
+        }
+      },
+      "max_hold_days": 14
+    },
+    "30d": {
+      "end_equity_usdt": 110.744827,
+      "net_return_pct": 10.7448,
+      "max_drawdown_pct": -8.6987,
+      "liquidated": false,
+      "liquidation_time_utc": null,
+      "rebalance_count": 20,
+      "price_pnl_usdt": 11.366678,
+      "funding_pnl_usdt": 0.343695,
+      "trading_fees_usdt": 0.689676,
+      "slippage_usdt": 0.27587,
+      "position_duration_diagnostics": {
+        "closed_episode_count": 22,
+        "mean_closed_days": 8.363636363636363,
+        "median_closed_days": 7.0,
+        "max_closed_days": 30.0,
+        "min_closed_days": 4.0,
+        "open_episode_count": 2,
+        "open_episode_ages": [
+          {
+            "symbol": "XRPUSDT",
+            "entry_ts": 1793318400000,
+            "age_hours": 40.0,
+            "age_days": 1.6666666666666667,
+            "direction": "short"
+          },
+          {
+            "symbol": "SOLUSDT",
+            "entry_ts": 1793318400000,
+            "age_hours": 40.0,
+            "age_days": 1.6666666666666667,
+            "direction": "short"
+          }
+        ],
+        "duration_unit": "days",
+        "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+      },
+      "market_regime_attribution": {
+        "bull": {
+          "price_pnl_usdt": 6.12437,
+          "funding_pnl_usdt": 0.194184,
+          "fees_usdt": 0.473341,
+          "slippage_usdt": 0.189337,
+          "net_contribution_usdt": 5.655875
+        },
+        "bear": {
+          "price_pnl_usdt": 4.147624,
+          "funding_pnl_usdt": 0.02737,
+          "fees_usdt": 0.216335,
+          "slippage_usdt": 0.086534,
+          "net_contribution_usdt": 3.872125
+        },
+        "sideways": {
+          "price_pnl_usdt": 1.094685,
+          "funding_pnl_usdt": 0.122141,
+          "fees_usdt": 0.0,
+          "slippage_usdt": 0.0,
+          "net_contribution_usdt": 1.216826
+        },
+        "unknown": {
+          "price_pnl_usdt": 0.0,
+          "funding_pnl_usdt": 0.0,
+          "fees_usdt": 0.0,
+          "slippage_usdt": 0.0,
+          "net_contribution_usdt": 0.0
+        }
+      },
+      "max_hold_days": 30
+    }
+  },
+  "data_errors": {},
+  "limitations": [
+    "Only about two months of in-period data; August 2026 is loaded solely as a 30-day BTC regime warm-up. Results are highly sample-dependent and do not establish robustness.",
+    "Hourly mark candles; exit occurs at first observed hourly mark at/after cap, not tick-accurate.",
+    "Static 0.5% maintenance margin and 1% liquidation fee proxy; not Binance exact liquidation engine.",
+    "Duration cap changes turnover and subsequent portfolio sizing; each run is a full sequential portfolio simulation."
+  ]
+}
