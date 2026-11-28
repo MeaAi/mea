@@ -1,0 +1,875 @@
+{
+  "experiment": "EXP-053",
+  "parent_strategy_sha": "a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1",
+  "data_period_utc": {
+    "start": "2026-07-01T00:00:00+00:00",
+    "end": "2026-08-30T08:00:00+00:00"
+  },
+  "requested_window_utc": {
+    "start": "2026-07-01T00:00:00+00:00",
+    "end_exclusive": "2026-09-01T00:00:00+00:00"
+  },
+  "warmup": "June 2026 loaded only for 30-day BTC regime calculation; not included in portfolio results.",
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "XRPUSDT",
+    "ADAUSDT",
+    "DOGEUSDT",
+    "SOLUSDT",
+    "LINKUSDT",
+    "LTCUSDT",
+    "BCHUSDT",
+    "DOTUSDT",
+    "TRXUSDT",
+    "AVAXUSDT"
+  ],
+  "initial_equity_usdt": 100,
+  "leverage_multipliers": [
+    3.0,
+    5.0
+  ],
+  "costs": {
+    "fee_bp_one_way": 5,
+    "slippage_bp_one_way": 2
+  },
+  "strategy_policy": {
+    "bull": "both",
+    "bear": "short_only",
+    "sideways": "flat",
+    "unknown": "flat"
+  },
+  "sideways_action": "flat",
+  "method": "Exact EXP-052 sequential portfolio simulation, leverage, caps, fees, slippage and policy, on a distinct Jul-Aug 2026 window.",
+  "results": {
+    "3x": {
+      "unlimited": {
+        "end_equity_usdt": 98.448256,
+        "net_return_pct": -1.5517,
+        "max_drawdown_pct": -18.3041,
+        "liquidated": false,
+        "liquidation_time_utc": null,
+        "rebalance_count": 11,
+        "price_pnl_usdt": -0.320538,
+        "funding_pnl_usdt": 0.10336,
+        "trading_fees_usdt": 0.953261,
+        "slippage_usdt": 0.381304,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 11,
+          "mean_closed_days": 4.212121212121212,
+          "median_closed_days": 6.0,
+          "max_closed_days": 7.0,
+          "min_closed_days": 0.3333333333333333,
+          "open_episode_count": 4,
+          "open_episode_ages": [
+            {
+              "symbol": "DOGEUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "BCHUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "DOTUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "long"
+            },
+            {
+              "symbol": "TRXUSDT",
+              "entry_ts": 1787212800000,
+              "age_hours": 240.0,
+              "age_days": 10.0,
+              "direction": "long"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": 0.276807,
+            "funding_pnl_usdt": 0.083072,
+            "fees_usdt": 0.658699,
+            "slippage_usdt": 0.26348,
+            "net_contribution_usdt": -0.562299
+          },
+          "bear": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "sideways": {
+            "price_pnl_usdt": -0.597345,
+            "funding_pnl_usdt": 0.020288,
+            "fees_usdt": 0.294562,
+            "slippage_usdt": 0.117825,
+            "net_contribution_usdt": -0.989444
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "max_hold_days": null
+      },
+      "3d": {
+        "end_equity_usdt": 107.288549,
+        "net_return_pct": 7.2885,
+        "max_drawdown_pct": -18.3041,
+        "liquidated": false,
+        "liquidation_time_utc": null,
+        "rebalance_count": 11,
+        "price_pnl_usdt": 8.688498,
+        "funding_pnl_usdt": 0.053535,
+        "trading_fees_usdt": 1.038203,
+        "slippage_usdt": 0.415281,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 12,
+          "mean_closed_days": 2.111111111111111,
+          "median_closed_days": 3.0,
+          "max_closed_days": 3.0,
+          "min_closed_days": 0.3333333333333333,
+          "open_episode_count": 4,
+          "open_episode_ages": [
+            {
+              "symbol": "DOGEUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "BCHUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "DOTUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "long"
+            },
+            {
+              "symbol": "TRXUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "long"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": 9.566628,
+            "funding_pnl_usdt": 0.038058,
+            "fees_usdt": 0.889346,
+            "slippage_usdt": 0.355738,
+            "net_contribution_usdt": 8.359602
+          },
+          "bear": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "sideways": {
+            "price_pnl_usdt": -0.87813,
+            "funding_pnl_usdt": 0.015477,
+            "fees_usdt": 0.148857,
+            "slippage_usdt": 0.059543,
+            "net_contribution_usdt": -1.071053
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "max_hold_days": 3
+      },
+      "7d": {
+        "end_equity_usdt": 97.527497,
+        "net_return_pct": -2.4725,
+        "max_drawdown_pct": -18.3041,
+        "liquidated": false,
+        "liquidation_time_utc": null,
+        "rebalance_count": 11,
+        "price_pnl_usdt": -1.222302,
+        "funding_pnl_usdt": 0.132912,
+        "trading_fees_usdt": 0.987938,
+        "slippage_usdt": 0.395175,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 12,
+          "mean_closed_days": 4.444444444444445,
+          "median_closed_days": 6.0,
+          "max_closed_days": 7.0,
+          "min_closed_days": 0.3333333333333333,
+          "open_episode_count": 3,
+          "open_episode_ages": [
+            {
+              "symbol": "DOGEUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "BCHUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "DOTUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "long"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": -0.624956,
+            "funding_pnl_usdt": 0.112624,
+            "fees_usdt": 0.693376,
+            "slippage_usdt": 0.27735,
+            "net_contribution_usdt": -1.483058
+          },
+          "bear": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "sideways": {
+            "price_pnl_usdt": -0.597345,
+            "funding_pnl_usdt": 0.020288,
+            "fees_usdt": 0.294562,
+            "slippage_usdt": 0.117825,
+            "net_contribution_usdt": -0.989444
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "max_hold_days": 7
+      },
+      "14d": {
+        "end_equity_usdt": 98.448256,
+        "net_return_pct": -1.5517,
+        "max_drawdown_pct": -18.3041,
+        "liquidated": false,
+        "liquidation_time_utc": null,
+        "rebalance_count": 11,
+        "price_pnl_usdt": -0.320538,
+        "funding_pnl_usdt": 0.10336,
+        "trading_fees_usdt": 0.953261,
+        "slippage_usdt": 0.381304,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 11,
+          "mean_closed_days": 4.212121212121212,
+          "median_closed_days": 6.0,
+          "max_closed_days": 7.0,
+          "min_closed_days": 0.3333333333333333,
+          "open_episode_count": 4,
+          "open_episode_ages": [
+            {
+              "symbol": "DOGEUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "BCHUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "DOTUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "long"
+            },
+            {
+              "symbol": "TRXUSDT",
+              "entry_ts": 1787212800000,
+              "age_hours": 240.0,
+              "age_days": 10.0,
+              "direction": "long"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": 0.276807,
+            "funding_pnl_usdt": 0.083072,
+            "fees_usdt": 0.658699,
+            "slippage_usdt": 0.26348,
+            "net_contribution_usdt": -0.562299
+          },
+          "bear": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "sideways": {
+            "price_pnl_usdt": -0.597345,
+            "funding_pnl_usdt": 0.020288,
+            "fees_usdt": 0.294562,
+            "slippage_usdt": 0.117825,
+            "net_contribution_usdt": -0.989444
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "max_hold_days": 14
+      },
+      "30d": {
+        "end_equity_usdt": 98.448256,
+        "net_return_pct": -1.5517,
+        "max_drawdown_pct": -18.3041,
+        "liquidated": false,
+        "liquidation_time_utc": null,
+        "rebalance_count": 11,
+        "price_pnl_usdt": -0.320538,
+        "funding_pnl_usdt": 0.10336,
+        "trading_fees_usdt": 0.953261,
+        "slippage_usdt": 0.381304,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 11,
+          "mean_closed_days": 4.212121212121212,
+          "median_closed_days": 6.0,
+          "max_closed_days": 7.0,
+          "min_closed_days": 0.3333333333333333,
+          "open_episode_count": 4,
+          "open_episode_ages": [
+            {
+              "symbol": "DOGEUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "BCHUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "DOTUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "long"
+            },
+            {
+              "symbol": "TRXUSDT",
+              "entry_ts": 1787212800000,
+              "age_hours": 240.0,
+              "age_days": 10.0,
+              "direction": "long"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": 0.276807,
+            "funding_pnl_usdt": 0.083072,
+            "fees_usdt": 0.658699,
+            "slippage_usdt": 0.26348,
+            "net_contribution_usdt": -0.562299
+          },
+          "bear": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "sideways": {
+            "price_pnl_usdt": -0.597345,
+            "funding_pnl_usdt": 0.020288,
+            "fees_usdt": 0.294562,
+            "slippage_usdt": 0.117825,
+            "net_contribution_usdt": -0.989444
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "max_hold_days": 30
+      }
+    },
+    "5x": {
+      "unlimited": {
+        "end_equity_usdt": 96.692858,
+        "net_return_pct": -3.3071,
+        "max_drawdown_pct": -28.0332,
+        "liquidated": false,
+        "liquidation_time_utc": null,
+        "rebalance_count": 11,
+        "price_pnl_usdt": -1.306285,
+        "funding_pnl_usdt": 0.168104,
+        "trading_fees_usdt": 1.549258,
+        "slippage_usdt": 0.619703,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 11,
+          "mean_closed_days": 4.212121212121212,
+          "median_closed_days": 6.0,
+          "max_closed_days": 7.0,
+          "min_closed_days": 0.3333333333333333,
+          "open_episode_count": 4,
+          "open_episode_ages": [
+            {
+              "symbol": "DOGEUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "BCHUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "DOTUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "long"
+            },
+            {
+              "symbol": "TRXUSDT",
+              "entry_ts": 1787212800000,
+              "age_hours": 240.0,
+              "age_days": 10.0,
+              "direction": "long"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": -0.312828,
+            "funding_pnl_usdt": 0.134313,
+            "fees_usdt": 1.058987,
+            "slippage_usdt": 0.423595,
+            "net_contribution_usdt": -1.661096
+          },
+          "bear": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "sideways": {
+            "price_pnl_usdt": -0.993457,
+            "funding_pnl_usdt": 0.033791,
+            "fees_usdt": 0.490271,
+            "slippage_usdt": 0.196108,
+            "net_contribution_usdt": -1.646046
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "max_hold_days": null
+      },
+      "3d": {
+        "end_equity_usdt": 111.335753,
+        "net_return_pct": 11.3358,
+        "max_drawdown_pct": -28.0332,
+        "liquidated": false,
+        "liquidation_time_utc": null,
+        "rebalance_count": 11,
+        "price_pnl_usdt": 13.624734,
+        "funding_pnl_usdt": 0.090759,
+        "trading_fees_usdt": 1.699815,
+        "slippage_usdt": 0.679926,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 12,
+          "mean_closed_days": 2.111111111111111,
+          "median_closed_days": 3.0,
+          "max_closed_days": 3.0,
+          "min_closed_days": 0.3333333333333333,
+          "open_episode_count": 4,
+          "open_episode_ages": [
+            {
+              "symbol": "DOGEUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "BCHUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "DOTUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "long"
+            },
+            {
+              "symbol": "TRXUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "long"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": 15.084884,
+            "funding_pnl_usdt": 0.064964,
+            "fees_usdt": 1.45172,
+            "slippage_usdt": 0.580688,
+            "net_contribution_usdt": 13.11744
+          },
+          "bear": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "sideways": {
+            "price_pnl_usdt": -1.46015,
+            "funding_pnl_usdt": 0.025795,
+            "fees_usdt": 0.248095,
+            "slippage_usdt": 0.099238,
+            "net_contribution_usdt": -1.781687
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "max_hold_days": 3
+      },
+      "7d": {
+        "end_equity_usdt": 95.247363,
+        "net_return_pct": -4.7526,
+        "max_drawdown_pct": -28.0332,
+        "liquidated": false,
+        "liquidation_time_utc": null,
+        "rebalance_count": 11,
+        "price_pnl_usdt": -2.721959,
+        "funding_pnl_usdt": 0.214498,
+        "trading_fees_usdt": 1.603697,
+        "slippage_usdt": 0.641479,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 12,
+          "mean_closed_days": 4.444444444444445,
+          "median_closed_days": 6.0,
+          "max_closed_days": 7.0,
+          "min_closed_days": 0.3333333333333333,
+          "open_episode_count": 3,
+          "open_episode_ages": [
+            {
+              "symbol": "DOGEUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "BCHUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "DOTUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "long"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": -1.728502,
+            "funding_pnl_usdt": 0.180707,
+            "fees_usdt": 1.113426,
+            "slippage_usdt": 0.44537,
+            "net_contribution_usdt": -3.106591
+          },
+          "bear": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "sideways": {
+            "price_pnl_usdt": -0.993457,
+            "funding_pnl_usdt": 0.033791,
+            "fees_usdt": 0.490271,
+            "slippage_usdt": 0.196108,
+            "net_contribution_usdt": -1.646046
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "max_hold_days": 7
+      },
+      "14d": {
+        "end_equity_usdt": 96.692858,
+        "net_return_pct": -3.3071,
+        "max_drawdown_pct": -28.0332,
+        "liquidated": false,
+        "liquidation_time_utc": null,
+        "rebalance_count": 11,
+        "price_pnl_usdt": -1.306285,
+        "funding_pnl_usdt": 0.168104,
+        "trading_fees_usdt": 1.549258,
+        "slippage_usdt": 0.619703,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 11,
+          "mean_closed_days": 4.212121212121212,
+          "median_closed_days": 6.0,
+          "max_closed_days": 7.0,
+          "min_closed_days": 0.3333333333333333,
+          "open_episode_count": 4,
+          "open_episode_ages": [
+            {
+              "symbol": "DOGEUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "BCHUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "DOTUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "long"
+            },
+            {
+              "symbol": "TRXUSDT",
+              "entry_ts": 1787212800000,
+              "age_hours": 240.0,
+              "age_days": 10.0,
+              "direction": "long"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": -0.312828,
+            "funding_pnl_usdt": 0.134313,
+            "fees_usdt": 1.058987,
+            "slippage_usdt": 0.423595,
+            "net_contribution_usdt": -1.661096
+          },
+          "bear": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "sideways": {
+            "price_pnl_usdt": -0.993457,
+            "funding_pnl_usdt": 0.033791,
+            "fees_usdt": 0.490271,
+            "slippage_usdt": 0.196108,
+            "net_contribution_usdt": -1.646046
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "max_hold_days": 14
+      },
+      "30d": {
+        "end_equity_usdt": 96.692858,
+        "net_return_pct": -3.3071,
+        "max_drawdown_pct": -28.0332,
+        "liquidated": false,
+        "liquidation_time_utc": null,
+        "rebalance_count": 11,
+        "price_pnl_usdt": -1.306285,
+        "funding_pnl_usdt": 0.168104,
+        "trading_fees_usdt": 1.549258,
+        "slippage_usdt": 0.619703,
+        "position_duration_diagnostics": {
+          "closed_episode_count": 11,
+          "mean_closed_days": 4.212121212121212,
+          "median_closed_days": 6.0,
+          "max_closed_days": 7.0,
+          "min_closed_days": 0.3333333333333333,
+          "open_episode_count": 4,
+          "open_episode_ages": [
+            {
+              "symbol": "DOGEUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "BCHUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "short"
+            },
+            {
+              "symbol": "DOTUSDT",
+              "entry_ts": 1787817600000,
+              "age_hours": 72.0,
+              "age_days": 3.0,
+              "direction": "long"
+            },
+            {
+              "symbol": "TRXUSDT",
+              "entry_ts": 1787212800000,
+              "age_hours": 240.0,
+              "age_days": 10.0,
+              "direction": "long"
+            }
+          ],
+          "duration_unit": "days",
+          "definition": "continuous non-zero symbol position; partial resize preserves episode; flat or direction flip closes it"
+        },
+        "market_regime_attribution": {
+          "bull": {
+            "price_pnl_usdt": -0.312828,
+            "funding_pnl_usdt": 0.134313,
+            "fees_usdt": 1.058987,
+            "slippage_usdt": 0.423595,
+            "net_contribution_usdt": -1.661096
+          },
+          "bear": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          },
+          "sideways": {
+            "price_pnl_usdt": -0.993457,
+            "funding_pnl_usdt": 0.033791,
+            "fees_usdt": 0.490271,
+            "slippage_usdt": 0.196108,
+            "net_contribution_usdt": -1.646046
+          },
+          "unknown": {
+            "price_pnl_usdt": 0.0,
+            "funding_pnl_usdt": 0.0,
+            "fees_usdt": 0.0,
+            "slippage_usdt": 0.0,
+            "net_contribution_usdt": 0.0
+          }
+        },
+        "max_hold_days": 30
+      }
+    }
+  },
+  "data_errors": {},
+  "limitations": [
+    "Only about two months of in-period data; results are highly sample-dependent and do not establish robustness.",
+    "Hourly mark candles; cap exits occur at the first observed hourly mark at/after the cap, not tick-accurate.",
+    "Static 0.5% maintenance margin and 1% liquidation fee proxy; not Binance exact liquidation engine.",
+    "Higher leverage magnifies equity swings and may cause liquidation; simulator liquidation flag is not an exchange guarantee.",
+    "Each leverage/cap combination is a separate sequential portfolio simulation; cap changes turnover and future sizing."
+  ]
+}
