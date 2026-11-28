@@ -6,6 +6,7 @@ on:
       - "research/exp051_meaflow72_duration_caps_2month.py"
       - ".github/workflows/exp051-duration-caps-2month.yml"
   workflow_dispatch:
+# EXP-051 rerun after short-window alignment fix
 permissions:
   contents: write
 concurrency:
