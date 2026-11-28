@@ -333,3 +333,28 @@ Protected strategy base: `MEAFLOW-72` at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2ab
 ## Current status / handoff
 - EXP-056 completed: +50% ROE target failed the dual gate at 1x and 5x; 3x passed numerically but is not a promotion candidate pending independent audit and chronological OOS validation.
 - MEAFLOW-72 remains protected and unchanged at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+
+
+## EXP-057 — bear-regime-only ROE take-profit (COMPLETED; NUMERIC DUAL GATE PASSED; NOT PROMOTED)
+- Isolated branch: `research/exp057-bear-only-takeprofit`; protected MEAFLOW-72 parent SHA: `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`. Main strategy was not modified.
+- GitHub Actions run `46192152510` completed successfully; job `141125173610`. Workflow: https://github.com/MeaAi/mea/actions/runs/46192152510
+- Result JSON: https://github.com/MeaAi/mea/blob/research/exp057-bear-only-takeprofit/research-results/exp057_bear_only_takeprofit.json
+- Data: free Binance Vision USD-M fundingRate + 1h markPriceKlines; 13-symbol universe; 2023-01-01 00:00 UTC–2026-10-31 16:00 UTC. Initial equity 100 USDT; costs 5bp commission + 2bp slippage per side. Policy matches MEAFLOW-72: bull both, bear short-only, sideways hold existing/no new additions, unknown flat. Regime uses trailing 30-day BTC mark-price return: bull >+5%, bear <-5%, otherwise sideways.
+- Rule: only the per-position price-ROE take-profit is restricted to bear regime. +10% ROE at 1x and +30% ROE at 3x; if target touched outside bear, no TP exit occurs then. Each candidate is matched to a no-target baseline at the same leverage. Hourly mark OHLC high/low touch inferred; target fill includes adverse slippage and one exit commission; conservative adverse liquidation stress checked first.
+- Results (final equity / net return / hourly adverse-mark max DD):
+  | Leverage | Matched baseline | Bear-only TP |
+  |---|---:|---:|
+  | 1x (+10% ROE) | 191.004500 / +91.0045% / -53.0160% | 238.090760 / +138.0908% / -45.0963% |
+  | 3x (+30% ROE) | 53.255239 / -46.7448% / -97.9363% | 261.155087 / +161.1551% / -90.9223% |
+- Matched deltas: 1x final equity +47.086260 USDT, net return +47.0863 percentage points, DD improvement +7.9197 pp; 3x final equity +207.899848 USDT, net return +207.8999 pp, DD improvement +7.0140 pp. Both pass the numerical dual gate.
+- TP exits: 65 at 1x and 65 at 3x. No liquidation flag in any matched run under the simulator proxy.
+- Bear-only target regime PnL attribution (net contributions in continuous portfolios, not independent regime-only accounts):
+  - 1x: bull -8.247835; bear +212.222378; sideways -65.883783 USDT.
+  - 3x: bull -170.620339; bear +647.834552; sideways -316.059126 USDT.
+- Costs (bear-only target): 1x fees 21.334270 / slippage 8.533566 USDT; 3x fees 73.312772 / slippage 29.324665 USDT. Non-liquidated terminal equity reconciles to 100 + price PnL + funding PnL - fees - slippage within rounding.
+- Decision: both candidates pass the numeric dual gate, and the bear-only constraint materially improves both return and drawdown versus matched no-target baselines. **Do not promote yet.** The 3x drawdown remains severe (-90.92%); the very large equity improvement warrants independent simulator/sizing/event-order audit and chronological OOS validation. The 1x candidate is the lower-risk validation priority.
+- Limitations: hourly OHLC cannot establish exact intrabar ordering; static 0.5% maintenance-margin and 1% liquidation-fee assumptions are not Binance's exact symbol/leverage brackets; cross-portfolio approximation is not the exact exchange margin engine; fixed universe may carry survivorship/listing-history risk; full-history results are in-sample and not OOS proof.
+
+## Current status / handoff (updated after EXP-057)
+- EXP-057 completed; both bear-only TP candidates passed the numerical dual gate, but neither is promoted. Next: independently audit TP execution ordering, episode margin sizing, exit fee/slippage accounting, and equity reconciliation; then run chronological untouched OOS blocks. Prioritize 1x +10% ROE for risk validation; retain 3x +30% only as a high-risk research candidate.
+- MEAFLOW-72 remains protected and unchanged at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
