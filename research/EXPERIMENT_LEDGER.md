@@ -256,3 +256,21 @@ Protected strategy base: `MEAFLOW-72` at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2ab
 - Decision: reject all variants under the dual gate. 3d cap improved final equity/return versus unlimited, but max DD was exactly unchanged at each leverage; therefore it did not reduce DD. 7d reduced neither risk nor return; 14d/30d matched unlimited because the sample did not reach those caps. No promotion.
 - Critical method caveat: EXP-053 exactly reproduces EXP-052's policy: `bull=both, bear=short_only, sideways=flat, unknown=flat`. This differs from frozen MEAFLOW-72's sideways hold-existing policy. Treat it only as a repeat of the EXP-052 test family, not a full main-strategy replication. The two-month window is short; hourly marks and static 0.5% MMR / 1% liquidation-fee proxy are not Binance's exact liquidation engine. No liquidation flag is not a guarantee against exchange liquidation.
 - Main strategy remains unchanged and protected at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+
+
+## EXP-054 — per-position +30% ROE take-profit (COMPLETED; PROVISIONAL; AUDIT REQUIRED)
+- Branch: `research/exp054-roe30-takeprofit`; protected parent strategy SHA: `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Actions run: `46188685472` (success). Workflow: https://github.com/MeaAi/mea/actions/runs/46188685472
+- Result artifact: https://github.com/MeaAi/mea/blob/research/exp054-roe30-takeprofit/research-results/exp054_roe30_takeprofit.json
+- Data/window: Binance Vision, 13 symbols; 2023-01-01 00:00 UTC–2026-10-31 16:00 UTC. Initial equity 100 USDT; leverage 1x/3x/5x; 5bp commission + 2bp slippage per side. Strategy policy matches MEAFLOW-72: bull both, bear short-only, sideways hold existing/no new additions, unknown flat.
+- Rule: close a symbol episode when price-based ROE reaches +30% of the episode's original allocated margin. Original margin persists through partial reductions/additions; average entry is quantity-weighted on adds. Target is detected from hourly mark OHLC high/low and filled at target with adverse slippage and one exit commission. Funding cashflows do not trigger the target. Liquidation stress is checked first in each candle.
+- Results (final equity / net return / hourly adverse-mark max DD):
+  | Leverage | No target | +30% ROE target |
+  |---|---:|---:|
+  | 1x | 189.565937 / +89.5659% / -53.0160% | 315.008099 / +215.0081% / -53.0134% |
+  | 3x | 51.910598 / -48.0894% / -97.9352% | 761.823083 / +661.8231% / -88.5977% |
+  | 5x | 1.663976 / -98.3360% / -95.5326% | 6.341399 / -93.6586% / -96.4125% |
+- Take-profit exit counts: 1x 20; 3x 158; 5x 81. Liquidation: 1x and 3x false in both matched runs. 5x baseline liquidated 2024-03-15 15:00 UTC; +30% target run liquidated 2024-03-16 06:00 UTC. These flags use a static proxy, not Binance's exact liquidation engine.
+- Matched comparison: 1x final equity +125.442162 USDT and max-DD improvement only +0.0026 percentage points; 3x final equity +709.912485 USDT and max-DD improvement +9.3375 percentage points; 5x final equity +4.677423 USDT but max DD worsened by 0.8799 percentage points.
+- Provisional decision: 1x technically passes the dual gate, but DD improvement is negligible and not robust evidence. 3x passes the numerical dual gate but the extreme equity jump (51.91 to 761.82 USDT) is a major anomaly requiring independent simulator/accounting audit before any confidence or promotion. 5x fails the dual gate and both runs liquidate. **Do not promote any variant; MEAFLOW-72 remains unchanged.**
+- QA limitations: hourly OHLC cannot establish exact intrabar event ordering; static 0.5% maintenance-margin and 1% liquidation-fee proxy is not Binance's symbol/leverage tier engine; cross-portfolio approximation is not exact exchange isolated/cross margin; funding does not trigger price-based ROE target. Audit position sizing, equity compounding, episode margin/average-entry handling, target exit PnL, fee/slippage accounting, and 3x extreme return before any further decision.
