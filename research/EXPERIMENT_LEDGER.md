@@ -149,3 +149,63 @@ Protected strategy base: `MEAFLOW-72` at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2ab
 - Preregistration: `research/EXP048_meaflow72_leverage_regimes_preregistration.md`; script `research/exp048_meaflow72_leverage_regimes.py`; workflow `.github/workflows/exp048-meaflow72-leverage-regimes.yml`.
 - Initial commits: branch creation from parent SHA; script `fe6dec047e9a4291ad6b7fa398589aa05acb9b57`; workflow `d0c099c5f3012755a2b96423b214650fac34f188`; preregistration `e88884dab98e0c9180a05782f8f6c7eaedc284b1`.
 - Status at preregistration: awaiting Actions run. No performance result exists yet. Do not report final capital or DD until the run and output QA complete.
+
+
+## EXP-048 — MEAFLOW-72 leverage/regime sweep (COMPLETED; ALL LEVERAGE VARIANTS REJECTED)
+- Branch: `research/exp048-meaflow72-leverage-regimes`; protected parent SHA: `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- GitHub Actions run: `46182358522` (completed successfully).
+- Data: free Binance Vision; 13 symbols; Jan 2023–Oct 2026; fundingRate + hourly markPriceKlines. Initial capital 100 USDT; costs 5bp fee + 2bp slippage per side. Continuous portfolio across regimes; bull both legs, bear short-only, sideways hold existing, unknown flat.
+- Results:
+  | Leverage | Final capital | Net return | Hourly adverse-mark max DD |
+  |---:|---:|---:|---:|
+  | 1x | 189.14 USDT | +89.14% | -53.02% |
+  | 1.5x | 197.38 USDT | +97.38% | -71.27% |
+  | 2x | 167.03 USDT | +67.03% | -85.09% |
+  | 3x | 52.20 USDT | -47.80% | -97.98% |
+- Liquidation flag: false for all variants; no liquidation timestamp. This is not a guarantee against real exchange liquidation.
+- 1x regime PnL attribution: bull -26.14 USDT; bear +242.71 USDT; sideways -127.43 USDT; unknown 0. These are timestamp contributions in one continuous portfolio, not independent regime-only accounts.
+- Simulator liquidation approximation: hourly adverse OHLC, static 0.5% MMR and 1% liquidation-fee proxy; not Binance's exact symbol-tier liquidation engine.
+- Decision: reject leverage increases. Although 1.5x increased return, drawdown worsened materially; 2x/3x also fail the dual acceptance gate. Do not change MEAFLOW-72.
+
+## EXP-049 — position-duration measurement (COMPLETED; DIAGNOSTIC)
+- Branch: `research/exp049-position-duration`; parent SHA: `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Corrected successful Actions run: `46183733130`; job `141098862169`. URL: https://github.com/MeaAi/mea/actions/runs/46183733130
+- Data: Binance Vision, 13 symbols, 2023-01-01 through 2026-10-31 16:00 UTC; initial capital 100 USDT; 1x; 5bp fee + 2bp slippage per side.
+- Duration definition: one continuous non-zero symbol position; partial reductions/resizes do not reset the episode; full close or direction flip ends it; open positions at sample end are right-censored.
+- Duration: 357 closed episodes; mean 12.3567 days; median 7.6667 days; max 65.3333 days; min 0.6667 days. Two open episodes at end (XRPUSDT short and SOLUSDT short), each 1.6667 days.
+- Portfolio results (same simulator and costs):
+  | Leverage | Final capital | Net return | Hourly adverse-mark max DD |
+  |---:|---:|---:|---:|
+  | 1x | 189.135548 USDT | +89.1355% | -53.0160% |
+  | 1.5x | 197.382273 USDT | +97.3823% | -71.2732% |
+  | 2x | 167.025193 USDT | +67.0252% | -85.0873% |
+  | 3x | 52.199864 USDT | -47.8001% | -97.9772% |
+- Liquidation flags false; timestamps null. Same approximate liquidation-model limitation as EXP-048.
+- 1x regime PnL attribution: bull -26.142055 USDT; bear +242.711266 USDT; sideways -127.433664 USDT; unknown 0. This is continuous-portfolio timestamp attribution.
+- Decision: diagnostic only. Holding time is not fixed at 7 days: median 7.67d, mean 12.36d, and maximum 65.33d due to the sideways hold-existing policy. EXP-049 did NOT calculate realized PnL/equity grouped into actual holding-duration cohorts (e.g. 1–3d, 3–7d, 7–14d, 14–30d, 30+d). Do not claim it answered that question.
+
+## EXP-050 — maximum holding-duration cap sweep (COMPLETED; 14-DAY CANDIDATE, NOT PROMOTED)
+- Branch: `research/exp050-duration-caps`; parent SHA: `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Actions run: `46184606552`; completed successfully. Artifact `research-results/exp050_duration_caps.json` was fetched and inspected.
+- Data: Binance Vision; 13 symbols; 2023-01-01 through 2026-10-31 16:00 UTC. Initial capital 100 USDT; 1x; 5bp fee + 2bp slippage per side. Same continuous regime policy: bull both legs, bear short-only, sideways hold existing, unknown flat.
+- Method: at each hourly mark, close a continuous symbol position at the first observed hourly mark at/after the selected cap. Regular rebalances may subsequently open new episodes. This is a causal maximum-duration-cap portfolio simulation, not retrospective PnL attribution by actual holding-duration cohort.
+- Results:
+  | Maximum holding cap | Final capital | Net return | Hourly adverse-mark max DD |
+  |---|---:|---:|---:|
+  | Unlimited reference | 189.135548 USDT | +89.1355% | -53.0160% |
+  | 3 days | 173.906550 USDT | +73.9066% | -46.9426% |
+  | 7 days | 184.955940 USDT | +84.9559% | -52.2234% |
+  | 14 days | 235.387463 USDT | +135.3875% | -51.4973% |
+  | 30 days | 168.974732 USDT | +68.9747% | -54.7639% |
+- Liquidation flags false for all variants; timestamps null. Same approximate liquidation model limitation as EXP-048/049.
+- 14-day cap attribution: price PnL +146.206716 USDT; funding PnL +20.699280; fees -22.513238; slippage -9.005295; ending equity 235.387463 USDT. Regime timestamp attribution: bull -8.754564; bear +275.009706; sideways -130.867680 USDT (not separate regime-only accounts).
+- Episode statistics: unlimited 357 closed (mean 12.36d, median 7.67d, max 65.33d); 3d cap 590 (mean 2.95d, median 3d, max 3d); 7d cap 477 (mean 6.38d, median 7d, max 7d); 14d cap 412 (mean 9.26d, median 8d, max 14d); 30d cap 367 (mean 11.69d, median 8d, max 30d). Each variant ended with two open positions: XRPUSDT short and SOLUSDT short, age 1.6667d.
+- Decision: 14-day cap is a promising in-sample candidate versus unlimited reference: net return rose +89.14% to +135.39%, and DD improved from -53.02% to -51.50%, so it meets the dual metric gate on this historical run. However DD remains very high and no independent chronological OOS validation or complete simulator/source audit has been completed. Do NOT promote into MEAFLOW-72 yet.
+- Limitations: hourly marks, not tick-level execution; static liquidation assumptions; full sequential portfolio is rerun for each cap, so turnover and future sizing change. Verify exit timing/order relative to mark updates and funding events, and check no double charging of exit turnover before further reliance.
+
+## Current handoff / next work
+- Protected MEAFLOW-72 remains unchanged at `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`. MEAFLOW-52 also remains separately preserved.
+- EXP-048: leverage increase rejected due to drawdown deterioration.
+- EXP-049: duration diagnostic only; actual holding-duration cohort PnL attribution remains uncomputed.
+- EXP-050: 14-day maximum holding cap is a promising candidate, not promoted; requires chronological out-of-sample validation and simulator/source audit.
+- Next logically distinct work: (1) audit EXP-050 simulator event ordering/fees against the frozen MEAFLOW-72 implementation; (2) preregister and run 14-day cap on a strictly later untouched OOS period / multiple chronological blocks; (3) separately implement realized episode PnL attribution by actual holding-duration buckets. Keep all work on isolated copies and record each experiment's plan before execution and results/decision after execution.
