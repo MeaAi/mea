@@ -314,3 +314,15 @@
 - No parameter optimization or promotion until this audited replay finishes and accounting/data checks pass.
 
 - Final code refinement: commit `293dedc1363be693d5acbb52f97604e4b9e7fba3` adds explicit portfolio PnL reconciliation (initial equity + price PnL + funding - commissions - slippage - liquidation fee) and a <=0.02 USDT invariant. Workflow is configured to execute on pushes to this isolated branch; result remains pending artifact verification.
+
+
+## EXP-067-AUDIT-V2 — first execution failed in accounting instrumentation (2026-11-29)
+- Latest tested code SHA: `293dedc1363be693d5acbb52f97604e4b9e7fba3`; isolated branch: `research/exp067-audit-hourly-v2`.
+- GitHub Actions run [46308255876](https://github.com/MeaAi/mea/actions/runs/46308255876), run number 2, conclusion: **failure**; job `simulate` ID `141488494163`.
+- Data-loading and ranking stages completed: 921 symbols discovered; 90 ranking days; 428 symbols selected at least once. Intraday processing began and progressed through at least 1,200 position/hour events.
+- Failure: `UnboundLocalError: cannot access local variable 'price_delta' where it is not associated with a value`, at `research/exp067_audited_hourly.py` line 181. The PnL-reconciliation instrumentation has a variable-initialization/scope defect.
+- Artifact upload step was skipped; run has **no artifact**. Therefore no valid final equity, net return, max drawdown, trade counts, or accounting reconciliation result exists for this run.
+- This is a **code execution failure**, not evidence of strategy loss or gain. Do not use the previous daily-OHLC -90.9867% result as the corrected result; it remains invalid/unverified for decisions due the previously documented short-PnL and timing defects.
+- Required next action: fix and unit-test initialization/accumulation of `price_delta` (including both long and short paths and liquidation path); verify the accounting identity on small deterministic fixtures before rerunning the full 90-day hourly replay. Then verify workflow completion, artifact presence, data coverage and reconciliation delta.
+- Settings remain: 2026-08-03 to 2026-10-31 UTC; initial 100 USDT; top-10 daily gainers long / bottom-10 losers short; 1.5x gross split 0.75x/0.75x; SL 30% ROE; TP 10% ROE; 5 bp commission and 2 bp slippage per side.
+- No promotion or parameter tuning. MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
