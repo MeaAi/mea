@@ -109,7 +109,8 @@ def replay(label,targets_by_day,daily,hourly,marks,funding):
     eq=INITIAL; peak=INITIAL; maxdd=0.; turnover=fees=slips=fpnl=pricepnl=liqfee=0.
     prevw={}; prevclose={}; reb=0; liq=False; liqday=None; f_events=ambiguous=0
     curve=[]; regimes=defaultdict(lambda:{"days":0,"pnl":0.}); counts=defaultdict(int)
-    skip_diagnostics=[]\n    days=[]; d=START
+    skip_diagnostics=[]
+    days=[]; d=START
     while d<=END: days.append(d); d+=dt.timedelta(days=1)
     for day in days:
         if liq or eq<=0:break
