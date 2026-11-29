@@ -2,7 +2,7 @@ name: EXP-065 Binance Gainers Losers performance proxy # rerun after BTC benchma
 on:
   push:
     branches:
-      - research/exp065-binance-gainers-losers
+      - research/exp067-gainers-losers-1p5x-sl30-tp10
     paths:
       - "research/exp065_gainers_losers_sim.py"
       - ".github/workflows/exp065-gainers-losers-sim.yml"
