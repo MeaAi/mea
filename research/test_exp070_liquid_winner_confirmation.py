@@ -20,8 +20,12 @@ class Exp070Tests(unittest.TestCase):
                 else: close=100*(.98**(31-k))
                 x[day]=(close,close,close,close,1000+k)
             rows[s]=x
-        a,b=make_ranks(rows,d)
+        a,b,diag=make_ranks(rows,d)
+        self.assertEqual(diag["positive_liquidity_symbols"],4)
+        self.assertEqual(diag["liquid_quartile_symbols"],1)
         self.assertTrue(set(a).issubset(set(b)))
     def test_deterministic_empty(self):
-        self.assertEqual(make_ranks({},dt.date(2026,8,3)),([],[]))
+        a,b,diag=make_ranks({},dt.date(2026,8,3))
+        self.assertEqual((a,b),([],[]))
+        self.assertEqual(diag["reason"],"fewer_than_4_eligible")
 if __name__=="__main__":unittest.main()
