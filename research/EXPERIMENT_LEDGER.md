@@ -326,3 +326,67 @@
 - Required next action: fix and unit-test initialization/accumulation of `price_delta` (including both long and short paths and liquidation path); verify the accounting identity on small deterministic fixtures before rerunning the full 90-day hourly replay. Then verify workflow completion, artifact presence, data coverage and reconciliation delta.
 - Settings remain: 2026-08-03 to 2026-10-31 UTC; initial 100 USDT; top-10 daily gainers long / bottom-10 losers short; 1.5x gross split 0.75x/0.75x; SL 30% ROE; TP 10% ROE; 5 bp commission and 2 bp slippage per side.
 - No promotion or parameter tuning. MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+
+
+## EXP-068 — 90-day Gainer/Loser SL-TP grid (RUNNING)
+- Isolated branch: `research/exp068-sl-tp-grid-90d`, based on audited hourly replay SHA `712f6f018fd35abee310295ab96d569fdc104d95`. Protected MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+- Period: 2026-08-03 through 2026-10-31 UTC; initial equity 100 USDT; daily top-10 gainers long / bottom-10 losers short; 1.5x gross exposure (0.75x long + 0.75x short); hourly mark-price stop/target triggers and hourly trade-kline approximate fills.
+- Costs: 5 bp commission + 2 bp slippage per side; same funding treatment, accounting reconciliation and hourly adverse/favorable mark equity bound implementation as audited EXP-067-AUDIT-V2.
+- Grid: SL ROE = 5%, 10%, 15%, 30%; TP ROE = 10%, 20%, 30%, 40%, 50%; 20 combinations. Each matrix job runs the same simulator with only SL/TP parameters changed; max parallel jobs = 4.
+- Workflow: [46311136826](https://github.com/MeaAi/mea/actions/runs/46311136826), code/workflow head SHA `c41b09bd8a7de5b242361c75be006348fb54aeeb`. At registration, 4 jobs were running and all five PnL/accounting unit tests passed in each started job; remaining jobs queued.
+- Results: PENDING. Do not report or rank parameter combinations until each artifact is downloaded and checked for accounting reconciliation <= 0.02 USDT and successful complete 90-day replay.
+- Model limitations inherited from EXP-067-AUDIT-V2: hourly OHLC cannot resolve intrahour ordering or exact fills; SL prioritized if SL and TP both touched in one hourly candle; funding event skipped and counted as ambiguous if same-hour exit; 0.5% maintenance margin and 1% liquidation fee are portfolio-level proxies; historical contract eligibility is archive-presence proxy rather than timestamped exchangeInfo.
+- No promotion before OOS validation. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-068 — 90-day Gainer/Loser SL-TP grid (COMPLETED; ALL 20 ARTIFACTS AUDITED; REJECTED)
+- Isolated branch: `research/exp068-sl-tp-grid-90d`; workflow run [46311136826](https://github.com/MeaAi/mea/actions/runs/46311136826), conclusion **success**; tested head SHA `c41b09bd8a7de5b242361c75be006348fb54aeeb`.
+- All 20 matrix jobs completed successfully and uploaded 20 artifacts. Each artifact JSON was inspected. All 20 report the full period 2026-08-03 through 2026-10-31 UTC, 100 USDT initial equity, 1.5x gross exposure, 90 daily ranking/rebalance sessions, and the requested SL/TP ROE pair.
+- Fixed conditions: daily top-10 trailing-24h gainers long / bottom-10 losers short; 0.75x gross long + 0.75x gross short; 5 bp commission + 2 bp slippage per side; hourly mark-price adverse/favorable extremes for SL/TP triggers; hourly trade-kline approximate fills; same funding timestamp handling and hourly adverse-mark DD calculation as audited EXP-067-AUDIT-V2.
+- Accounting check: all 20 artifacts satisfy equity reconciliation (initial + price PnL + funding - commission - slippage - liquidation fee); largest absolute reconciliation residual across the grid is approximately `3.49e-13 USDT`, well below the 0.02 USDT tolerance. No proxy liquidation flag was raised in any combination.
+- Results table (final equity USDT / net return / hourly adverse-mark maximum DD):
+
+| SL ROE | TP ROE | Final USDT | Net return | Max DD |
+|---:|---:|---:|---:|---:|
+| 5% | 10% | 47.155761 | -52.8442% | -57.1429% |
+| 5% | 20% | 37.085596 | -62.9144% | -67.1758% |
+| 5% | 30% | 33.206649 | -66.7934% | -70.9203% |
+| 5% | 40% | 36.688442 | -63.3116% | -68.5387% |
+| 5% | 50% | 34.556547 | -65.4435% | -70.7748% |
+| 10% | 10% | 43.917099 | -56.0829% | -60.0923% |
+| 10% | 20% | 35.909362 | -64.0906% | -68.5530% |
+| 10% | 30% | 34.069760 | -65.9302% | -70.9497% |
+| 10% | 40% | 35.688557 | -64.3114% | -70.2806% |
+| 10% | 50% | 33.405447 | -66.5946% | -72.5297% |
+| 15% | 10% | 55.761983 | -44.2380% | -54.0601% |
+| 15% | 20% | 37.571656 | -62.4283% | -68.2083% |
+| 15% | 30% | 35.218049 | -64.7820% | -71.1157% |
+| 15% | 40% | 38.434233 | -61.5658% | -69.9442% |
+| 15% | 50% | 37.257534 | -62.7425% | -71.8597% |
+| 30% | 10% | 57.782032 | -42.2180% | -58.7838% |
+| 30% | 20% | 43.762167 | -56.2378% | -70.6790% |
+| 30% | 30% | 42.182575 | -57.8174% | -72.9729% |
+| 30% | 40% | 46.107715 | -53.8923% | -70.2227% |
+| 30% | 50% | 44.219641 | -55.7804% | -73.5282% |
+
+### EXP-068 interpretation and disposition
+- Best final equity in this grid: SL30% / TP10% ROE = 57.782032 USDT, net -42.2180%, max DD -58.7838%.
+- Least severe maximum drawdown: SL15% / TP10% ROE = -54.0601%, but final equity is only 55.761983 USDT (net -44.2380%).
+- Worst final equity: SL5% / TP30% ROE = 33.206649 USDT, net -66.7934%.
+- All 20 configurations lost money; all ended below the 100 USDT starting capital. No combination is a viable candidate and none is promoted.
+- The best-performing parameter pair is still deeply negative and has severe drawdown. Do not select it merely because it ranks first within a uniformly losing grid.
+- This is an in-sample 90-day window. The result does not establish a robust SL/TP optimum. Any further parameter research should first address the underlying Gainer/Loser signal's adverse performance and then use a frozen chronological OOS window.
+- Model limitations: hourly OHLC cannot resolve intrahour event order or exact fills; SL is prioritized when SL and TP are both touched in one hourly candle; same-hour funding/exit ambiguity is skipped and counted; 0.5% maintenance margin and 1% liquidation fee are portfolio-level proxies, not Binance's symbol-specific liquidation engine; historical contract eligibility is an archive-presence proxy rather than timestamped historical exchangeInfo.
+- Protected MEAFLOW72 main and archived MEAFLOW-52 were not modified. EXP-068 remains research-only / rejected.
+
+
+## EXP-069 — single-extreme reversal, 1.5x, TP30, no SL (REGISTERED; RUNNING)
+- Isolated branch: `research/exp069-extreme-reversal-1p5x-tp30-no-sl`; based on audited hourly simulator SHA `712f6f018fd35abee310295ab96d569fdc104d95`. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Signal: each UTC day, rank the full eligible USDT perpetual universe by the previous completed daily candle return (prior close / preceding close - 1). SHORT only the single #1 gainer; LONG only the single #1 loser. Deterministic alphabetical tie-break.
+- Position sizing: exactly one long and one short, each 0.75x current equity notional (1.5x combined gross exposure); initial equity 100 USDT. Daily rebalance at 00:00 UTC.
+- Risk exits: **no stop-loss**. Take-profit is 30% position-margin ROE; at 1.5x this corresponds to approximately 20% favorable underlying price movement. TP triggers use hourly mark-price extremes; approximate fills use hourly trade-kline OHLC.
+- Period/costs: 2026-08-03 through 2026-10-31 UTC; 5 bp commission + 2 bp slippage per side; funding-rate cash flows; same audited hourly replay and adverse-mark drawdown accounting inherited from EXP-067-AUDIT-V2.
+- Workflow: [46314660454](https://github.com/MeaAi/mea/actions/runs/46314660454), latest tested code SHA `fd8fcd367a6ad481602e047425ec424821eceb86`; unit tests passed and 90-day replay is running at this ledger update. A second duplicate workflow [46314660456](https://github.com/MeaAi/mea/actions/runs/46314660456) was also triggered by the same code push; use the first completed audited artifact as authoritative.
+- Initial two attempts failed before simulation: first due a missing quote in result metadata; second exposed an incorrect tie-break expectation in the unit test. Both defects were corrected. The current run passed all four signal/parameter tests before starting the replay. No performance result is available from the failed attempts.
+- Result fields required: final equity, net return, hourly adverse-mark max drawdown, TP exits, stop exits (expected zero), liquidation proxy, funding/cost breakdown, and accounting reconciliation <= 0.02 USDT.
+- Acceptance: compare only after artifact inspection. This is a single in-sample 90-day experiment, not proof of robust edge; do not promote from this result alone. Intrahour ordering/fills, simplified maintenance-margin proxy, and archive-presence listing history limitations remain.
