@@ -68,7 +68,7 @@ def load_symbol(sym,months,root):
   verified_download(f"{BASE}/markPriceKlines/{sym}/1h/{mn}",mp);marks.update(readzip(mp,"mark"))
  return sym,fund,marks
 
-def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,rebalance_days=7,tail_fraction=.20,side_mode='both',regime_filter=None,regime_policy=None,regime_threshold_pct=5.0,trade_universe=None,sideways_action='flat'):
+def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,rebalance_days=7,tail_fraction=.20,side_mode='both',regime_filter=None,regime_policy=None,regime_threshold_pct=5.0,trade_universe=None,sideways_action='flat',stop_loss_roe=None):
  symbols=list(data); trade_symbols=list(trade_universe) if trade_universe is not None else symbols; first,last=period
  if not set(trade_symbols).issubset(set(symbols)) or 'BTCUSDT' not in data: raise ValueError('invalid trade universe or missing BTC regime benchmark')
  mark_times={s:sorted(data[s]["marks"]) for s in symbols}
@@ -88,7 +88,7 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
   ret=btc_marks[btc_times[j]][3]/btc_marks[btc_times[k]][3]-1
   threshold=regime_threshold_pct/100.0
   return 'bull' if ret>threshold else ('bear' if ret<-threshold else 'sideways')
- rebalances=0; hourly_checks=0; hourly_sideways_exits=0
+ rebalances=0; hourly_checks=0; hourly_sideways_exits=0; stop_loss_exits=0
  lookback=lookback_days*DAY; interval=rebalance_days*DAY
  for ix,t in enumerate(events):
   # Walk the union of hourly mark candles once; update portfolio equity close-to-close.
@@ -112,6 +112,26 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
      equity=max(0.,worst-notion*liq_fee);liquidated=True
      liq_time=datetime.fromtimestamp(ht/1000,timezone.utc).isoformat();liq_equity=equity
      break
+    # Stop-loss on hourly mark-price OHLC; liquidation stress has priority.
+    if stop_loss_roe is not None:
+     for z in symbols:
+      q=qty[z];bar=data[z]["marks"].get(ht)
+      if not q or bar is None or entry_px[z] is None or episode_initial_margin[z]<=0: continue
+      loss_budget=stop_loss_roe/100.0*episode_initial_margin[z]
+      stop_px=entry_px[z]-math.copysign(loss_budget/abs(q),q)
+      touched=(bar[2]<=stop_px) if q>0 else (bar[1]>=stop_px)
+      if touched:
+       fill_px=stop_px*(1-slip_bp/10000 if q>0 else 1+slip_bp/10000)
+       pnl=q*(stop_px-current[z])
+       equity+=pnl;price_pnl+=pnl;price_by_symbol[z]+=pnl
+       rg_exit=regime_at(ht);regime_pnl[rg_exit]['price_pnl_usdt']+=pnl
+       exit_notional=abs(q*fill_px);fee_exit=exit_notional*fee_bp/10000;slip_exit=abs(q*(fill_px-stop_px))
+       equity-=fee_exit+slip_exit;fee_total+=fee_exit;slip_total+=slip_exit
+       fees_by_symbol[z]+=fee_exit;slippage_by_symbol[z]+=slip_exit
+       regime_pnl[rg_exit]['fees_usdt']+=fee_exit;regime_pnl[rg_exit]['slippage_usdt']+=slip_exit
+       qty[z]=0.;position_started[z]=None;entry_px[z]=None;episode_initial_margin[z]=0.
+       for cohort in cohort_qty[z]: cohort_qty[z][cohort]=0.
+       stop_loss_exits+=1
     step=0.
     for z in symbols:
      q=qty[z];bar=data[z]["marks"].get(ht)
