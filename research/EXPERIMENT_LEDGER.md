@@ -129,3 +129,13 @@
 - The artifact's metadata `branch` field incorrectly says `research/exp062-stop-takeprofit-leverage-grid`, while GitHub Actions run metadata confirms the actual branch was `research/exp062-1p5x-sl-tp-grid`. Record this as a metadata-label defect; do not confuse the experiment branch with the artifact's internal label.
 - This result is an in-sample historical simulation, not an exchange-verified live result. Simulator uses hourly OHLC stress approximation and static 0.5% maintenance-margin / 1% liquidation-fee assumptions, not Binance's exact liquidation engine. No liquidation flags do not prove real-world liquidation safety.
 - Main MEAFLOW-72 and archived MEAFLOW-52 remain untouched.
+
+
+## EXP-066 — deterministic 1.5x SL30 + TP10 recheck
+- User requested 1.5x leverage with 30% ROE stop-loss and 10% ROE take-profit after the matched 3x EXP-063 run.
+- Prior exact configuration exists in EXP-062; it is not being misrepresented as a new run. EXP-062 historical result: final 556.307540 USDT, +456.3075%, hourly adverse-mark max DD -57.6401%, 26 SL exits, 241 TP exits; 100 USDT initial capital; 13 symbols; Jan 2023–Oct 2026; 5 bp commission + 2 bp slippage per side.
+- EXP-066 recheck branch: `research/exp066-1p5x-deterministic-recheck`, based on EXP-062's frozen data and code lineage.
+- Determinism fix: after parallel symbol downloads complete, rebuild the symbol data dictionary in lexicographically sorted order before simulation. This prevents `as_completed()` completion order from changing simulator loop order and floating-point accumulation.
+- The same 1.5x 9-configuration grid will rerun, including same-leverage baseline; focus comparison is SL30+TP10.
+- Protected MEAFLOW-72 parent SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; MEAFLOW-72 and MEAFLOW-52 are untouched.
+- Status: workflow result pending; no new metrics asserted until artifact review.
