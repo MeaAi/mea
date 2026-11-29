@@ -326,3 +326,14 @@
 - Required next action: fix and unit-test initialization/accumulation of `price_delta` (including both long and short paths and liquidation path); verify the accounting identity on small deterministic fixtures before rerunning the full 90-day hourly replay. Then verify workflow completion, artifact presence, data coverage and reconciliation delta.
 - Settings remain: 2026-08-03 to 2026-10-31 UTC; initial 100 USDT; top-10 daily gainers long / bottom-10 losers short; 1.5x gross split 0.75x/0.75x; SL 30% ROE; TP 10% ROE; 5 bp commission and 2 bp slippage per side.
 - No promotion or parameter tuning. MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+
+
+## EXP-068 — 90-day Gainer/Loser SL-TP grid (RUNNING)
+- Isolated branch: `research/exp068-sl-tp-grid-90d`, based on audited hourly replay SHA `712f6f018fd35abee310295ab96d569fdc104d95`. Protected MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+- Period: 2026-08-03 through 2026-10-31 UTC; initial equity 100 USDT; daily top-10 gainers long / bottom-10 losers short; 1.5x gross exposure (0.75x long + 0.75x short); hourly mark-price stop/target triggers and hourly trade-kline approximate fills.
+- Costs: 5 bp commission + 2 bp slippage per side; same funding treatment, accounting reconciliation and hourly adverse/favorable mark equity bound implementation as audited EXP-067-AUDIT-V2.
+- Grid: SL ROE = 5%, 10%, 15%, 30%; TP ROE = 10%, 20%, 30%, 40%, 50%; 20 combinations. Each matrix job runs the same simulator with only SL/TP parameters changed; max parallel jobs = 4.
+- Workflow: [46311136826](https://github.com/MeaAi/mea/actions/runs/46311136826), code/workflow head SHA `c41b09bd8a7de5b242361c75be006348fb54aeeb`. At registration, 4 jobs were running and all five PnL/accounting unit tests passed in each started job; remaining jobs queued.
+- Results: PENDING. Do not report or rank parameter combinations until each artifact is downloaded and checked for accounting reconciliation <= 0.02 USDT and successful complete 90-day replay.
+- Model limitations inherited from EXP-067-AUDIT-V2: hourly OHLC cannot resolve intrahour ordering or exact fills; SL prioritized if SL and TP both touched in one hourly candle; funding event skipped and counted as ambiguous if same-hour exit; 0.5% maintenance margin and 1% liquidation fee are portfolio-level proxies; historical contract eligibility is archive-presence proxy rather than timestamped exchangeInfo.
+- No promotion before OOS validation. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
