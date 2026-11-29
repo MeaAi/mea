@@ -60,7 +60,7 @@ def inspect_symbol(symbol):
     daily = list_month_files(daily_prefix)
     hourly = list_month_files(hourly_prefix)
     funding = list_month_files(funding_prefix)
-    month_re = re.compile(r"-(\\d{4})-(\\d{2})\\.zip$")
+    month_re = re.compile(r"-(\d{4})-(\d{2})\.zip$")
     def months(keys):
         vals = []
         for key in keys:
