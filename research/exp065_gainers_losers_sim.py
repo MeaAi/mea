@@ -220,15 +220,15 @@ def main():
         adverse_pnl=0.0; close_pnl=0.0
         for s,w in weights.items():
             o,h,l,c=daily[s][day]
-            no,_,_,nc=daily[s][nextday]
+            no,_,_,_ = daily[s][nextday]  # exit/rebalance at next UTC day's open
             notion=abs(w)*equity
             if w>0:
                 adverse_pnl += notion*(l/o-1)
-                p=notion*(nc/o-1)
+                p=notion*(no/o-1)  # non-overlapping open-to-next-open holding interval
                 long_contrib[s]+=p
             else:
                 adverse_pnl += notion*(o/h-1)
-                p=notion*(o/nc-1)
+                p=notion*(o/no-1)  # non-overlapping open-to-next-open holding interval
                 short_contrib[s]+=p
             close_pnl += p
         adverse_equity=equity+adverse_pnl
