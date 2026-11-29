@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """EXP-065 archive-universe daily Binance USD-M top/bottom return portfolio.
 
-This is explicitly a historical archive proxy: daily kline presence is used to
+EXP-065 simulation driver; deterministic sort order is enforced.\n\nThis is explicitly a historical archive proxy: daily kline presence is used to
 infer listing availability; historical exchangeInfo/perpetual status is not
 available in this dataset. DD uses adverse daily OHLC, not hourly mark prices.
 """
