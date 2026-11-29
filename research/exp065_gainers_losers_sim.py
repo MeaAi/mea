@@ -305,5 +305,5 @@ def main():
     OUT.parent.mkdir(parents=True,exist_ok=True)
     OUT.write_text(json.dumps(result,indent=2),encoding="utf-8")
     print(json.dumps({k:v for k,v in result.items() if k not in ("daily_curve","top_long_contributors","top_short_contributors","data_errors","limitations")},indent=2),flush=True)
-    if rebalances<100: raise SystemExit(f"Insufficient completed rebalances: {rebalances}")
+    if rebalances<80: raise SystemExit(f"Insufficient completed rebalances: {rebalances}; expected at least 80 for a 90-day smoke test")
 if __name__=="__main__": main()
