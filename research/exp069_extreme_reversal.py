@@ -108,10 +108,11 @@ def mark_equity_bounds(start_equity, adverse_delta, favorable_delta, cash_delta=
 
 def pick_extreme_reversal(vals):
     """Return the single most oversold coin to long and most overbought coin to short."""
-    ordered=sorted(vals,key=lambda z:(-z[1],z[0]))
-    if len(ordered)<2:
+    if len(vals)<2:
         return [], []
-    return [ordered[-1][0]], [ordered[0][0]]
+    highest=min(vals,key=lambda z:(-z[1],z[0]))[0]
+    lowest=min(vals,key=lambda z:(z[1],z[0]))[0]
+    return [lowest], [highest]
 
 def main():
     t0=time.time(); syms=symbols(); print("symbols",len(syms),flush=True)
