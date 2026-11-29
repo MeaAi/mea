@@ -263,7 +263,8 @@ def main():
             equity-=exit_cost; fees+=exit_notional*FEE; slippage+=exit_notional*SLIP
             stop_tp_exit_costs+=exit_cost
         adverse_equity=equity+adverse_pnl
-        gross_notional=sum(abs(w)*equity for w in weights.values())
+        active_weights={s:w for s,w in weights.items() if s not in exited_today}
+        gross_notional=sum(abs(w)*equity for w in active_weights.values())
         peak=max(peak,equity,adverse_equity)
         maxdd=min(maxdd,adverse_equity/peak-1 if peak else 0)
         maintenance= gross_notional*maintenance_margin_rate
@@ -286,7 +287,7 @@ def main():
             prev_weights={}
             break
         equity_by_day[day]=equity
-        prev_weights=weights
+        prev_weights=active_weights
         rebalances+=1; holdings_count+=len(weights)
     # Close remaining exposure at end, charging exit costs.
     if prev_weights and not liquidated and equity > 0:
