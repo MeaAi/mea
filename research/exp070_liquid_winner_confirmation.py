@@ -109,7 +109,7 @@ def replay(label,targets_by_day,daily,hourly,marks,funding):
     eq=INITIAL; peak=INITIAL; maxdd=0.; turnover=fees=slips=fpnl=pricepnl=liqfee=0.
     prevw={}; prevclose={}; reb=0; liq=False; liqday=None; f_events=ambiguous=0
     curve=[]; regimes=defaultdict(lambda:{"days":0,"pnl":0.}); counts=defaultdict(int)
-    days=[]; d=START
+    skip_diagnostics=[]\n    days=[]; d=START
     while d<=END: days.append(d); d+=dt.timedelta(days=1)
     for day in days:
         if liq or eq<=0:break
@@ -119,7 +119,17 @@ def replay(label,targets_by_day,daily,hourly,marks,funding):
         stamp0=int(dt.datetime.combine(day,dt.time(),tzinfo=dt.timezone.utc).timestamp()*1000)
         stamps=[stamp0+h*3600000 for h in range(24)]
         allnames=set(target)|set(prevw)
-        if any(any(t not in hourly.get(s,{}) or t not in marks.get(s,{}) for t in stamps) for s in allnames):continue
+        missing={}
+        for s in sorted(allnames):
+            trade_missing=sum(t not in hourly.get(s,{}) for t in stamps)
+            mark_missing=sum(t not in marks.get(s,{}) for t in stamps)
+            if trade_missing or mark_missing:
+                missing[s]={"trade_missing_hours":trade_missing,"mark_missing_hours":mark_missing}
+        if missing:
+            # Diagnostic only: preserve the original conservative all-or-nothing
+            # replay rule until missing-position liquidation semantics are audited.
+            skip_diagnostics.append({"date":day.isoformat(),"missing_symbols":missing})
+            continue
         before=eq
         # Overnight gap PnL on existing holdings.
         gap=0.
@@ -169,7 +179,7 @@ def replay(label,targets_by_day,daily,hourly,marks,funding):
       "commission_usdt":fees,"slippage_usdt":slips,"funding_pnl_usdt":fpnl,"price_pnl_usdt":pricepnl,
       "liquidated_proxy":liq,"liquidation_day":liqday,"liquidation_fee_proxy_usdt":liqfee,
       "accounting_residual_usdt":residual,"regime_attribution":dict(regimes),"symbol_days":dict(counts),
-      "hourly_curve":curve,"funding_events":f_events,"funding_ambiguous_skipped":ambiguous}
+      "hourly_curve":curve,"funding_events":f_events,"funding_ambiguous_skipped":ambiguous,"skipped_day_diagnostics":skip_diagnostics}
 def main():
     t0=time.time(); syms=symbols(); print("discovered",len(syms),flush=True)
     daily={}; errors=[]
