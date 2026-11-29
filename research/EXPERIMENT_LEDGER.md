@@ -136,6 +136,12 @@
 - Prior exact configuration exists in EXP-062; it is not being misrepresented as a new run. EXP-062 historical result: final 556.307540 USDT, +456.3075%, hourly adverse-mark max DD -57.6401%, 26 SL exits, 241 TP exits; 100 USDT initial capital; 13 symbols; Jan 2023–Oct 2026; 5 bp commission + 2 bp slippage per side.
 - EXP-066 recheck branch: `research/exp066-1p5x-deterministic-recheck`, based on EXP-062's frozen data and code lineage.
 - Determinism fix: after parallel symbol downloads complete, rebuild the symbol data dictionary in lexicographically sorted order before simulation. This prevents `as_completed()` completion order from changing simulator loop order and floating-point accumulation.
-- The same 1.5x 9-configuration grid will rerun, including same-leverage baseline; focus comparison is SL30+TP10.
-- Protected MEAFLOW-72 parent SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; MEAFLOW-72 and MEAFLOW-52 are untouched.
-- Status: workflow result pending; no new metrics asserted until artifact review.
+- Workflow: [run 46276824853](https://github.com/MeaAi/mea/actions/runs/46276824853), completed successfully; artifact ID `15316985661`; artifact SHA-256 `fa8b52b943dee7ec9c861e62e38d7882def6128bb945ee425b05893777afd961`.
+- Result artifact: `research-results/exp066_1p5x_deterministic_recheck.json`; 13 symbols; 2023-01-01 00:00 UTC through 2026-10-31 16:00 UTC; initial equity 100 USDT; 1.5x; 5 bp commission + 2 bp slippage per side.
+- Deterministic same-leverage baseline: final 199.126181 USDT, +99.1262%, hourly adverse-mark max DD -71.2732%.
+- **SL30+TP10 result:** final 586.827343 USDT, **+486.8273%**, hourly adverse-mark max DD **-57.6401%**, 26 SL exits, 241 TP exits, no simulated liquidation.
+- PnL/cost breakdown for SL30+TP10: price PnL +535.878055 USDT; funding PnL +47.087285 USDT; trading fees 68.670486 USDT; slippage 27.467510 USDT. Net equity reconciles to 586.827343 USDT.
+- Regime net contribution for SL30+TP10: bull +85.7423 USDT; bear +782.8851 USDT; sideways -381.8001 USDT; unknown 0. Sideways remains a major loss source.
+- Relative to the EXP-066 deterministic baseline, SL30+TP10 improves final equity by 387.701162 USDT and improves max DD by 13.6331 percentage points; it passes the numerical dual gate. Relative to the old EXP-062 report, final equity is +30.519803 USDT higher while max DD is unchanged (-57.6401%). This confirms symbol-order nondeterminism materially affected the prior final-equity figure.
+- Disposition: **not promoted**. Absolute DD -57.64% remains far above the user's approximate -15% risk objective. Require simulator accounting audit and chronological out-of-sample validation; no live use based on this in-sample run.
+- Protected MEAFLOW-72 parent SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; MEAFLOW-72 and archived MEAFLOW-52 are untouched.
