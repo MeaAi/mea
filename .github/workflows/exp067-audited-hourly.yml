@@ -1,0 +1,28 @@
+name: EXP-067 audited hourly replay
+on:
+  push:
+    branches:
+      - research/exp067-audit-hourly-v2
+    paths:
+      - "research/exp067_audited_hourly.py"
+      - ".github/workflows/exp067-audited-hourly.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run audited hourly replay
+        run: python research/exp067_audited_hourly.py
+      - name: Upload audited result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp067-audited-hourly-results
+          path: research-results/exp067_audited_hourly.json
+          if-no-files-found: error
