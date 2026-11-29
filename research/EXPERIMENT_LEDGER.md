@@ -297,3 +297,18 @@
 - Accounting invariants in artifact report nonnegative equity, turnover, commission and slippage. However, the model remains approximate: daily OHLC cannot determine intraday SL/TP order or gap fills; funding events on the UTC day are applied before daily stop/target detection and may be charged after an intraday exit; liquidation is a portfolio-level 0.5% maintenance-margin / 1% fee proxy, not Binance's symbol-specific engine; historical exchangeInfo contract membership is not verified; DD is daily adverse OHLC, not hourly mark-price DD.
 - Artifact metadata defect: output labels the experiment as `EXP-065` despite being executed on the EXP-067 branch and containing the 1.5x/SL/TP settings. Record this as an artifact-label defect; the run branch and tested code are the authoritative identity.
 - Disposition: **REJECTED / NOT PROMOTED**. The result loses approximately 91% of starting equity and has -92.41% daily adverse DD. Do not run parameter tuning on this implementation until exit/funding timing and accounting are audited. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-067-AUDIT-V2 — corrected hourly replay (REGISTERED; RESULT PENDING)
+- Isolated branch: `research/exp067-audit-hourly-v2`; created from the prior EXP-067 reporting branch. MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+- New implementation: `research/exp067_audited_hourly.py`; workflow: `.github/workflows/exp067-audited-hourly.yml`.
+- Code commit: `f750c1e0ba62e2250c198473aef15c152ebf28e5`; workflow commit: `12f240e50c74e1e6515131390693756071e6c11c`.
+- Fixed short price-return arithmetic to use signed linear-contract PnL (short: (previous price - current price) / entry price); prior implementation incorrectly used open/close - 1.
+- Replaced daily OHLC stop/target checks with hourly markPriceKlines high/low triggers and hourly trade-kline prices for approximate fills. SL takes precedence if both SL and TP are touched within the same hourly candle; gap-through stop/target uses the worse hourly open where applicable.
+- Funding is read from the documented `calc_time,funding_interval_hours,last_funding_rate` schema and applied at its timestamp only while the position remains active. If a position exits in the same hourly candle as a funding timestamp, event order is unknowable from hourly bars; that funding event is skipped and counted as ambiguous rather than charged after exit.
+- Hourly adverse drawdown is measured from mark-price hourly extremes; report labels this as hourly adverse-mark approximation, not exact tick-level DD.
+- Same test settings retained: 2026-08-03 through 2026-10-31 UTC; initial 100 USDT; daily top-10 gainers long / bottom-10 losers short; 1.5x gross (0.75x each side); SL 30% ROE and TP 10% ROE; 5 bp commission and 2 bp slippage per side.
+- Result: **PENDING**. Workflow file was added on the isolated branch; execution status and artifact must be verified before reporting performance. Do not infer a result from a successful code commit.
+- Remaining model limitations: hourly OHLC cannot resolve intrahour ordering or exact fills; simplified 0.5% maintenance-margin proxy is not Binance's symbol-specific liquidation engine; historical contract eligibility is still inferred from archive presence rather than timestamped exchangeInfo; linear PnL/cost accounting remains a research approximation.
+- Prior EXP-067 result (9.013285 USDT, -90.9867%, daily adverse DD -92.4147%) remains **unverified/invalid for decision-making** and must not be treated as the corrected result.
+- No parameter optimization or promotion until this audited replay finishes and accounting/data checks pass.
