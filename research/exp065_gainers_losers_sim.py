@@ -16,6 +16,11 @@ START = dt.date(2026, 8, 3)
 END = dt.date(2026, 10, 31)
 INITIAL = 100.0
 N_SIDE = 10
+LEVERAGE = 1.5
+SL_ROE = 0.30
+TP_ROE = 0.10
+SL_MOVE = SL_ROE / LEVERAGE
+TP_MOVE = TP_ROE / LEVERAGE
 FEE = 0.0005
 SLIP = 0.0002
 OUT = Path("research-results/exp065_gainers_losers_results.json")
@@ -165,6 +170,7 @@ def main():
     maintenance_margin_rate=0.005; liquidation_fee_rate=0.01
     liquidated=False; liquidation_day=None; liquidation_equity=None; liquidation_fees=0.0
     daily_curve=[]; rebalances=0; long_contrib=defaultdict(float); short_contrib=defaultdict(float)
+    sl_exits=0; tp_exits=0; stop_tp_exit_costs=0.0
     holdings_count=0; equity_by_day={}; funding_events=0; funding_rate_min=None; funding_rate_max=None
     for day in days:
         if liquidated or equity <= 0: break
@@ -173,8 +179,8 @@ def main():
         # Need today's OHLC and next day's open to calculate a full holding interval.
         nextday=day+dt.timedelta(days=1)
         if any(day not in daily.get(s,{}) or nextday not in daily.get(s,{}) for s in longs+shorts): continue
-        weights={s:0.05 for s in longs}
-        weights.update({s:-0.05 for s in shorts})
+        weights={s:0.075 for s in longs}  # 1.5x gross: 0.75x long + 0.75x short
+        weights.update({s:-0.075 for s in shorts})
         # Daily rebalance trades from previous target to today's target.
         names=set(prev_weights)|set(weights)
         traded=sum(abs(weights.get(s,0)-prev_weights.get(s,0))*equity for s in names)
@@ -216,21 +222,46 @@ def main():
             prev_weights={}
             daily_curve.append({"date":day.isoformat(),"equity":round(equity,10),"adverse_equity":round(equity,10)})
             break
-        # Adverse intraday mark-to-market using daily low for longs and high for shorts.
+        # Daily OHLC stop/target proxy. ROE thresholds are converted to price moves
+        # by leverage; if both SL and TP are touched in one candle, SL wins.
         adverse_pnl=0.0; close_pnl=0.0
+        exited_today=set()
         for s,w in weights.items():
             o,h,l,c=daily[s][day]
-            no,_,_,_ = daily[s][nextday]  # exit/rebalance at next UTC day's open
+            no,_,_,_ = daily[s][nextday]  # non-overlapping open-to-open holding interval
             notion=abs(w)*equity
             if w>0:
-                adverse_pnl += notion*(l/o-1)
-                p=notion*(no/o-1)  # non-overlapping open-to-next-open holding interval
+                sl_hit = l <= o*(1.0-SL_MOVE)
+                tp_hit = h >= o*(1.0+TP_MOVE)
+                adverse_ret=max(l/o-1.0,-SL_MOVE)
+                if sl_hit:
+                    ret=-SL_MOVE; sl_exits+=1; exited_today.add(s)
+                elif tp_hit:
+                    ret=TP_MOVE; tp_exits+=1; exited_today.add(s)
+                else:
+                    ret=no/o-1.0
+                adverse_pnl += notion*adverse_ret
+                p=notion*ret
                 long_contrib[s]+=p
             else:
-                adverse_pnl += notion*(o/h-1)
-                p=notion*(o/no-1)  # non-overlapping open-to-next-open holding interval
+                sl_hit = h >= o*(1.0+SL_MOVE)
+                tp_hit = l <= o*(1.0-TP_MOVE)
+                adverse_ret=max(o/h-1.0,-SL_MOVE)
+                if sl_hit:
+                    ret=-SL_MOVE; sl_exits+=1; exited_today.add(s)
+                elif tp_hit:
+                    ret=TP_MOVE; tp_exits+=1; exited_today.add(s)
+                else:
+                    ret=o/no-1.0
+                adverse_pnl += notion*adverse_ret
+                p=notion*ret
                 short_contrib[s]+=p
             close_pnl += p
+        if exited_today:
+            exit_notional=sum(abs(weights[s])*equity for s in exited_today)
+            exit_cost=exit_notional*(FEE+SLIP)
+            equity-=exit_cost; fees+=exit_notional*FEE; slippage+=exit_notional*SLIP
+            stop_tp_exit_costs+=exit_cost
         adverse_equity=equity+adverse_pnl
         gross_notional=sum(abs(w)*equity for w in weights.values())
         peak=max(peak,equity,adverse_equity)
@@ -269,12 +300,15 @@ def main():
     # Deterministic selection sanity benchmark: rotate sorted universe by day index.
     # Kept as a reference only; not used for acceptance.
     result={
-      "experiment":"EXP-065","method":"daily top-10 gainers long / bottom-10 losers short",
+      "experiment":"EXP-065","method":"daily top-10 gainers long / bottom-10 losers short; 1.5x; SL30% ROE / TP10% ROE",
       "status":"completed" if rebalances else "no_complete_rebalances",
       "archive_universe_proxy":True,"historical_exchangeInfo_verified":False,
       "period_start":START.isoformat(),"period_end":END.isoformat(),"initial_equity_usdt":INITIAL,
       "symbols_discovered":len(symbols),"symbols_with_daily_data":len(daily),
       "symbols_selected_at_least_once":len(selected),"ranking_days":len(rankings),"executed_rebalances":rebalances,
+      "leverage":LEVERAGE,"stop_loss_roe_pct":SL_ROE*100,"take_profit_roe_pct":TP_ROE*100,
+      "stop_loss_price_move_pct":SL_MOVE*100,"take_profit_price_move_pct":TP_MOVE*100,
+      "stop_loss_exits":sl_exits,"take_profit_exits":tp_exits,"stop_tp_exit_costs_usdt":stop_tp_exit_costs,
       "average_holdings":holdings_count/rebalances if rebalances else None,
       "final_equity_usdt":max(0.0,equity),"net_return_pct":(max(0.0,equity)/INITIAL-1)*100,
       "liquidated":liquidated,"liquidation_day":liquidation_day,"liquidation_equity_usdt":liquidation_equity,
