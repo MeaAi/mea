@@ -84,3 +84,13 @@
 - Fixed universe may contain survivorship/listing-history bias. No liquidation flags were emitted, but this does not establish safety under the real exchange engine.
 - No same-candle re-entry inside the exit loop; later rebalance can re-enter.
 - Required next work: reconcile EXP-060/061 baseline mismatch; audit equity, margin, exit, fee and drawdown accounting; then run chronological OOS on isolated copies. Keep MEAFLOW-72 main and archived MEAFLOW-52 unchanged.
+
+
+## EXP-062 — 1.5x SL/TP grid (pre-registered)
+- Branch: `research/exp062-1p5x-sl-tp-grid`; isolated from EXP-061; protected MEAFLOW-72 parent SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Status: implementation and GitHub Actions workflow committed; results pending.
+- Leverage: 1.5x only; initial equity 100 USDT.
+- Matrix: same-leverage no-SL/no-TP baseline; SL-only 10% and 30% ROE; TP-only 10% and 30% ROE; combined SL10+TP10, SL10+TP30, SL30+TP10, SL30+TP30 (9 configurations total).
+- Data/costs: same 13-symbol Binance Vision USD-M fundingRate + 1h markPriceKlines; Jan 2023–Oct 2026; 5 bp commission + 2 bp slippage per side.
+- Execution convention unchanged from EXP-061: liquidation stress first; stop uses adverse hourly mark extreme; target uses favorable hourly mark extreme; if both touched in one candle, SL takes precedence.
+- Compare all candidates against the 1.5x baseline. Acceptance requires both higher net return and less-negative hourly adverse-mark max drawdown. No promotion without accounting audit and chronological OOS validation.
