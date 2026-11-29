@@ -1,0 +1,29 @@
+name: EXP-063 3x SL30 TP10 matched test
+on:
+  push:
+    branches:
+      - research/exp063-3x-sl30-tp10
+    paths:
+      - "research/exp063_3x_sl30_tp10.py"
+      - "research/funding_carry_liquidation.py"
+      - ".github/workflows/exp063-3x-sl30-tp10.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  matched-3x-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run matched 3x SL30 TP10 test
+        run: python research/exp063_3x_sl30_tp10.py
+      - name: Upload result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp063-3x-sl30-tp10
+          path: research-results/exp063_3x_sl30_tp10.json
+          if-no-files-found: error
