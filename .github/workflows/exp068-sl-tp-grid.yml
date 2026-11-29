@@ -1,0 +1,42 @@
+name: EXP-068 90-day SL-TP grid
+on:
+  push:
+    branches:
+      - research/exp068-sl-tp-grid-90d
+    paths:
+      - "research/exp068_audited_hourly.py"
+      - "research/test_exp067_audited_hourly.py"
+      - ".github/workflows/exp068-sl-tp-grid.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulate:
+    name: SL ${{ matrix.sl }}% / TP ${{ matrix.tp }}%
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        sl: [5, 10, 15, 30]
+        tp: [10, 20, 30, 40, 50]
+    env:
+      SL_ROE_PCT: ${{ matrix.sl }}
+      TP_ROE_PCT: ${{ matrix.tp }}
+      RESULT_PATH: research-results/exp068_sl${{ matrix.sl }}_tp${{ matrix.tp }}.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Unit-test PnL and accounting primitives
+        run: python -m unittest research/test_exp067_audited_hourly.py -v
+      - name: Run audited hourly replay
+        run: python research/exp068_audited_hourly.py
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp068-sl${{ matrix.sl }}-tp${{ matrix.tp }}
+          path: ${{ env.RESULT_PATH }}
+          if-no-files-found: error
