@@ -83,21 +83,32 @@ def load_funding(s):
     return sorted(set(out))
 def make_ranks(daily, day):
     prev=day-dt.timedelta(days=1); p2=day-dt.timedelta(days=2); p8=day-dt.timedelta(days=8)
+    diag={"universe_symbols":len(daily),"return_history_symbols":0,"full_30d_symbols":0,
+          "positive_liquidity_symbols":0,"liquid_quartile_symbols":0,"positive_7d_symbols":0}
     eligible=[]
     for s,rows in daily.items():
         if all(x in rows for x in (prev,p2,p8)):
+            diag["return_history_symbols"]+=1
             hist=[rows.get(day-dt.timedelta(days=k)) for k in range(1,31)]
             if all(x is not None and x[4]>0 for x in hist):
+                diag["full_30d_symbols"]+=1
                 liqvals=sorted(x[4] for x in hist); liq=(liqvals[14]+liqvals[15])/2
                 r24=rows[prev][3]/rows[p2][3]-1
                 r7=rows[prev][3]/rows[p8][3]-1
                 if liq>0: eligible.append((s,liq,r24,r7))
-    if len(eligible)<4:return [],[]
+    diag["positive_liquidity_symbols"]=len(eligible)
+    if len(eligible)<4:
+        diag["reason"]="fewer_than_4_eligible"
+        return [],[],diag
     eligible.sort(key=lambda x:(-x[1],x[0]))
     liquid=eligible[:max(1,math.ceil(len(eligible)*.25))]
+    diag["liquid_quartile_symbols"]=len(liquid)
+    diag["positive_7d_symbols"]=sum(x[3]>0 for x in liquid)
     control=[x[0] for x in sorted(liquid,key=lambda x:(-x[2],x[0]))[:N]]
     candidate=[x[0] for x in sorted((x for x in liquid if x[3]>0),key=lambda x:(-x[2],x[0]))[:N]]
-    return candidate,control
+    diag["control_selected"]=len(control); diag["candidate_selected"]=len(candidate)
+    diag["reason"]="ok" if candidate and control else "no_positive_7d_confirmation" if control else "no_control_symbols"
+    return candidate,control,diag
 def pnl(side,notional,entry,previous,current):
     return notional*((current-previous) if side>0 else (previous-current))/entry
 def regime(daily,day):
@@ -195,9 +206,10 @@ def main():
             if i%100==0:print("daily",i,flush=True)
     days=[]; d=START
     while d<=END:days.append(d);d+=dt.timedelta(days=1)
-    cand={}; ctrl={}; used=set()
+    cand={}; ctrl={}; used=set(); rank_diagnostics=[]
     for day in days:
-        a,b=make_ranks(daily,day); cand[day]=a; ctrl[day]=b; used.update(a);used.update(b)
+        a,b,diag=make_ranks(daily,day); cand[day]=a; ctrl[day]=b; used.update(a);used.update(b)
+        rank_diagnostics.append({"date":day.isoformat(),**diag})
     used.add("BTCUSDT"); print("daily symbols",len(daily),"intraday union",len(used),flush=True)
     hourly={}; marks={}; funding={}
     with cf.ThreadPoolExecutor(max_workers=24) as ex:
@@ -224,10 +236,16 @@ def main():
         "max_drawdown_pp":a["max_drawdown_hourly_adverse_mark_pct"]-b["max_drawdown_hourly_adverse_mark_pct"]},
       "acceptance_pass":a["final_equity_usdt"]>b["final_equity_usdt"] and a["max_drawdown_hourly_adverse_mark_pct"]>b["max_drawdown_hourly_adverse_mark_pct"],
       "data_symbols":len(daily),"intraday_symbols":len(used),"data_errors":errors[:100],
+      "rank_diagnostics":rank_diagnostics,
+      "rank_diagnostic_summary":{"days":len(rank_diagnostics),
+        "candidate_days":sum(bool(x.get("candidate_selected",0)) for x in rank_diagnostics),
+        "control_days":sum(bool(x.get("control_selected",0)) for x in rank_diagnostics),
+        "zero_candidate_days":[x["date"] for x in rank_diagnostics if not x.get("candidate_selected",0)],
+        "zero_control_days":[x["date"] for x in rank_diagnostics if not x.get("control_selected",0)]},
       "runtime_seconds":round(time.time()-t0,2),
       "limitations":["Archive presence is only a proxy for historical contract eligibility.","Hourly mark OHLC cannot resolve intrahour event order or exact liquidation fills.","Portfolio maintenance margin 0.5% and liquidation fee 1% are simplified proxies.","Hourly close PnL and adverse mark extremes are approximations; funding cash flows use event timestamps.","No position stop/target is used; full gross exposure is long-only 1.0x."]}
     OUT.parent.mkdir(parents=True,exist_ok=True); OUT.write_text(json.dumps(result,indent=2),encoding="utf-8")
-    print(json.dumps({k:v for k,v in result.items() if k not in ("candidate","matched_control","data_errors")},indent=2),flush=True)
+    print(json.dumps({k:v for k,v in result.items() if k not in ("candidate","matched_control","data_errors","rank_diagnostics")},indent=2),flush=True)
     print("CANDIDATE",json.dumps({k:v for k,v in a.items() if k not in ("hourly_curve","symbol_days","regime_attribution")},indent=2),flush=True)
     print("CONTROL",json.dumps({k:v for k,v in b.items() if k not in ("hourly_curve","symbol_days","regime_attribution")},indent=2),flush=True)
     if min(a["rebalances"],b["rebalances"])<80:raise SystemExit("fewer than 80 complete daily rebalances")
