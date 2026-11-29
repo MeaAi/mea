@@ -88,7 +88,7 @@ def make_ranks(daily, day):
         if all(x in rows for x in (prev,p2,p8)):
             hist=[rows.get(day-dt.timedelta(days=k)) for k in range(1,31)]
             if all(x is not None and x[4]>0 for x in hist):
-                liq=sorted(x[4] for x in hist)[14]
+                liqvals=sorted(x[4] for x in hist); liq=(liqvals[14]+liqvals[15])/2
                 r24=rows[prev][3]/rows[p2][3]-1
                 r7=rows[prev][3]/rows[p8][3]-1
                 if liq>0: eligible.append((s,liq,r24,r7))
