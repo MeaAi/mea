@@ -1,0 +1,28 @@
+name: EXP-065 Binance Gainers Losers universe audit
+on:
+  push:
+    branches:
+      - research/exp065-binance-gainers-losers
+    paths:
+      - "research/exp065_universe_audit.py"
+      - ".github/workflows/exp065-universe-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  universe-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Enumerate Binance Vision historical USD-M symbols and audit archives
+        run: python research/exp065_universe_audit.py
+      - name: Upload universe audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp065-universe-audit
+          path: research-results/exp065_universe_audit.json
+          if-no-files-found: error
