@@ -68,7 +68,7 @@ def load_symbol(sym,months,root):
   verified_download(f"{BASE}/markPriceKlines/{sym}/1h/{mn}",mp);marks.update(readzip(mp,"mark"))
  return sym,fund,marks
 
-def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,rebalance_days=7,tail_fraction=.20,side_mode='both',regime_filter=None,regime_policy=None,regime_threshold_pct=5.0,trade_universe=None,sideways_action='flat',stop_loss_roe=None):
+def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,rebalance_days=7,tail_fraction=.20,side_mode='both',regime_filter=None,regime_policy=None,regime_threshold_pct=5.0,trade_universe=None,sideways_action='flat',stop_loss_roe=None,take_profit_roe=None):
  symbols=list(data); trade_symbols=list(trade_universe) if trade_universe is not None else symbols; first,last=period
  if not set(trade_symbols).issubset(set(symbols)) or 'BTCUSDT' not in data: raise ValueError('invalid trade universe or missing BTC regime benchmark')
  mark_times={s:sorted(data[s]["marks"]) for s in symbols}
@@ -88,7 +88,7 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
   ret=btc_marks[btc_times[j]][3]/btc_marks[btc_times[k]][3]-1
   threshold=regime_threshold_pct/100.0
   return 'bull' if ret>threshold else ('bear' if ret<-threshold else 'sideways')
- rebalances=0; hourly_checks=0; hourly_sideways_exits=0; stop_loss_exits=0
+ rebalances=0; hourly_checks=0; hourly_sideways_exits=0; stop_loss_exits=0; take_profit_exits=0
  lookback=lookback_days*DAY; interval=rebalance_days*DAY
  for ix,t in enumerate(events):
   # Walk the union of hourly mark candles once; update portfolio equity close-to-close.
@@ -132,6 +132,27 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
        qty[z]=0.;entry_px[z]=None;episode_initial_margin[z]=0.
        for cohort in cohort_qty[z]: cohort_qty[z][cohort]=0.
        stop_loss_exits+=1
+    # Take-profit uses the favorable hourly mark extreme. If stop and target
+    # are both touched in one OHLC candle, stop-loss is processed first.
+    if take_profit_roe is not None:
+     for z in symbols:
+      q=qty[z];bar=data[z]["marks"].get(ht)
+      if not q or bar is None or entry_px[z] is None or episode_initial_margin[z]<=0: continue
+      profit_budget=take_profit_roe/100.0*episode_initial_margin[z]
+      target_px=entry_px[z]+math.copysign(profit_budget/abs(q),q)
+      touched=(bar[1]>=target_px) if q>0 else (bar[2]<=target_px)
+      if touched:
+       fill_px=target_px*(1-slip_bp/10000 if q>0 else 1+slip_bp/10000)
+       pnl=q*(target_px-current[z])
+       equity+=pnl;price_pnl+=pnl;price_by_symbol[z]+=pnl
+       rg_exit=regime_at(ht);regime_pnl[rg_exit]['price_pnl_usdt']+=pnl
+       exit_notional=abs(q*fill_px);fee_exit=exit_notional*fee_bp/10000;slip_exit=abs(q*(fill_px-target_px))
+       equity-=fee_exit+slip_exit;fee_total+=fee_exit;slip_total+=slip_exit
+       fees_by_symbol[z]+=fee_exit;slippage_by_symbol[z]+=slip_exit
+       regime_pnl[rg_exit]['fees_usdt']+=fee_exit;regime_pnl[rg_exit]['slippage_usdt']+=slip_exit
+       qty[z]=0.;entry_px[z]=None;episode_initial_margin[z]=0.
+       for cohort in cohort_qty[z]: cohort_qty[z][cohort]=0.
+       take_profit_exits+=1
     step=0.
     for z in symbols:
      q=qty[z];bar=data[z]["marks"].get(ht)
@@ -240,7 +261,7 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
   "liquidated":liquidated,"liquidation_time_utc":liq_time,"equity_at_liquidation_usdt":liq_equity,
   "price_pnl_usdt":round(price_pnl,6),"funding_pnl_usdt":round(funding_pnl,6),
   "trading_fees_usdt":round(fee_total,6),"slippage_usdt":round(slip_total,6),
-  "rebalance_count":rebalances,"hourly_adverse_checks":hourly_checks,"hourly_sideways_exits":hourly_sideways_exits,"sideways_action":sideways_action,"lookback_days":lookback_days,"rebalance_days":rebalance_days,"tail_fraction":tail_fraction,"side_mode":side_mode,"regime_filter":regime_filter,"regime_policy":regime_policy,
+  "rebalance_count":rebalances,"hourly_adverse_checks":hourly_checks,"hourly_sideways_exits":hourly_sideways_exits,"stop_loss_exits":stop_loss_exits,"take_profit_exits":take_profit_exits,"stop_loss_roe":stop_loss_roe,"take_profit_roe":take_profit_roe,"sideways_action":sideways_action,"lookback_days":lookback_days,"rebalance_days":rebalance_days,"tail_fraction":tail_fraction,"side_mode":side_mode,"regime_filter":regime_filter,"regime_policy":regime_policy,
   "symbol_attribution":{z:{"price_pnl_usdt":round(price_by_symbol[z],6),"funding_pnl_usdt":round(funding_by_symbol[z],6),"fees_usdt":round(fees_by_symbol[z],6),"slippage_usdt":round(slippage_by_symbol[z],6),"net_contribution_usdt":round(price_by_symbol[z]+funding_by_symbol[z]-fees_by_symbol[z]-slippage_by_symbol[z],6)} for z in symbols},
   "market_regime_attribution":{k:{q:round(v,6) for q,v in vals.items()}|{"net_contribution_usdt":round(vals['price_pnl_usdt']+vals['funding_pnl_usdt']-vals['fees_usdt']-vals['slippage_usdt'],6)} for k,vals in regime_pnl.items()},
   "entry_regime_attribution":{k:{q:round(v,6) for q,v in vals.items()}|{"net_contribution_usdt":round(vals['price_pnl_usdt']+vals['funding_pnl_usdt'],6)} for k,vals in entry_regime_pnl.items()},
