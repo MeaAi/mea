@@ -241,7 +241,7 @@
 - Added portfolio-level cross-margin liquidation proxy: 0.5% maintenance margin against gross notional and 1.0% liquidation-fee proxy; conservative daily adverse-OHLC trigger; halt all further rebalances after liquidation; floor equity at zero.
 - Added hard guards against negative turnover, commission and slippage, plus output accounting-invariant flags.
 - These are explicit approximations, not Binance's exact historical symbol-specific maintenance-margin tiers or liquidation engine.
-- Corrected workflow run: [46292937364](https://github.com/MeaAi/mea/actions/runs/46292937364) — **in progress at ledger update**.
+- Corrected workflow run: [46292937364](https://github.com/MeaAi/mea/actions/runs/46292937364) — completed successfully as a workflow, but its artifact was later found invalid because funding interval hours were parsed as funding rates; see the funding-parser correction section below.
 - The rerun remains a daily-OHLC archive-universe proxy, not an hourly mark-price DD result or a verified historical exchangeInfo universe. A deterministic random-selection control is still outstanding and must be completed before treating the strategy comparison as decision-grade.
 - MEAFLOW72 main and archived MEAFLOW-52 remain untouched. No promotion.
 
@@ -250,7 +250,7 @@
 
 - Root cause found in Binance USD-M funding archive parser: CSV columns are `calc_time, funding_interval_hours, last_funding_rate`; the prior parser mistakenly treated column 2 (interval hours) as the funding rate. Corrected parser now reads column 3 (`last_funding_rate`), validates interval/rate bounds, tolerates header rows, deduplicates events, and records event counts and observed rate extrema.
 - Funding-parser correction commit: `226080aed6579ba1860d9433b12f8bb27695b9b6`.
-- A full-period run using the corrected parser was started: [46302247530](https://github.com/MeaAi/mea/actions/runs/46302247530), tested SHA `226080aed6579ba1860d9433b12f8bb27695b9b6). At this ledger update it is still **in progress**; no verified final artifact/result is available.
+- A full-period run using the corrected parser was started: [46302247530](https://github.com/MeaAi/mea/actions/runs/46302247530), tested SHA `226080aed6579ba1860d9433b12f8bb27695b9b6`. At this ledger update it is still **in progress**; no verified final artifact/result is available.
 - A 90-day smoke test was run for 2026-08-03 through 2026-10-31: [46302257234](https://github.com/MeaAi/mea/actions/runs/46302257234). The simulation itself completed, but the workflow exited failure because a validation gate incorrectly required at least 100 rebalances although a 90-day window yields 89 executed daily rebalances. This was a gate/configuration failure, not a simulator crash.
 - Provisional raw smoke-test metrics (not accepted as a final strategy result): initial equity 100 USDT; final equity 467.530231 USDT; net return +367.5302%; daily adverse-OHLC max DD -30.2629%; turnover 51,478.7451 USDT; commission 25.9733 USDT; slippage 10.3893 USDT; funding PnL +23.4915 USDT; 11,071 funding events across 428 symbols; 90 ranking days / 89 executed rebalances; average holdings 20; BTC buy-and-hold final 121.9868 USDT; no liquidation under the proxy.
 - The smoke-test output reported observed funding-rate minimum -0.02 and maximum +0.02. These unusually wide extrema require distribution/outlier inspection and validation against source rows before relying on the funding contribution.
