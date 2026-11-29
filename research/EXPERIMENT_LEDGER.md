@@ -312,3 +312,5 @@
 - Remaining model limitations: hourly OHLC cannot resolve intrahour ordering or exact fills; simplified 0.5% maintenance-margin proxy is not Binance's symbol-specific liquidation engine; historical contract eligibility is still inferred from archive presence rather than timestamped exchangeInfo; linear PnL/cost accounting remains a research approximation.
 - Prior EXP-067 result (9.013285 USDT, -90.9867%, daily adverse DD -92.4147%) remains **unverified/invalid for decision-making** and must not be treated as the corrected result.
 - No parameter optimization or promotion until this audited replay finishes and accounting/data checks pass.
+
+- Final code refinement: commit `293dedc1363be693d5acbb52f97604e4b9e7fba3` adds explicit portfolio PnL reconciliation (initial equity + price PnL + funding - commissions - slippage - liquidation fee) and a <=0.02 USDT invariant. Workflow is configured to execute on pushes to this isolated branch; result remains pending artifact verification.
