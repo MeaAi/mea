@@ -301,7 +301,7 @@ def main():
     # Deterministic selection sanity benchmark: rotate sorted universe by day index.
     # Kept as a reference only; not used for acceptance.
     result={
-      "experiment":"EXP-065","method":"daily top-10 gainers long / bottom-10 losers short; 1.5x; SL30% ROE / TP10% ROE",
+      "experiment":"EXP-067","method":"daily top-10 gainers long / bottom-10 losers short; 1.5x; SL30% ROE / TP10% ROE",
       "status":"completed" if rebalances else "no_complete_rebalances",
       "archive_universe_proxy":True,"historical_exchangeInfo_verified":False,
       "period_start":START.isoformat(),"period_end":END.isoformat(),"initial_equity_usdt":INITIAL,
@@ -323,8 +323,14 @@ def main():
       "funding_events_applied":funding_events,"funding_rate_min":funding_rate_min,"funding_rate_max":funding_rate_max,
       "funding_schema":"calc_time,funding_interval_hours,last_funding_rate; rate parsed from column index 2",
       "btc_buy_hold_final_usdt":btc_final,
-      "top_long_contributors":sorted(long_contrib.items(),key=lambda x:-x[1])[:10],
-      "top_short_contributors":sorted(short_contrib.items(),key=lambda x:-x[1])[:10],
+      "long_price_pnl_total_usdt":sum(long_contrib.values()),
+      "short_price_pnl_total_usdt":sum(short_contrib.values()),
+      "long_symbol_price_pnl_usdt":[{"symbol":s,"price_pnl_usdt":p} for s,p in sorted(long_contrib.items(),key=lambda x:(-x[1],x[0]))],
+      "short_symbol_price_pnl_usdt":[{"symbol":s,"price_pnl_usdt":p} for s,p in sorted(short_contrib.items(),key=lambda x:(-x[1],x[0]))],
+      "top_long_contributors":sorted(long_contrib.items(),key=lambda x:(-x[1],x[0]))[:10],
+      "worst_long_contributors":sorted(long_contrib.items(),key=lambda x:(x[1],x[0]))[:10],
+      "top_short_contributors":sorted(short_contrib.items(),key=lambda x:(-x[1],x[0]))[:10],
+      "worst_short_contributors":sorted(short_contrib.items(),key=lambda x:(x[1],x[0]))[:10],
       "daily_curve":daily_curve,"data_errors":errors[:100],
       "limitations":[
         "Liquidation is a conservative portfolio-level proxy using 0.5% maintenance margin and 1% liquidation fee; historical symbol-specific Binance risk tiers are unavailable.",
