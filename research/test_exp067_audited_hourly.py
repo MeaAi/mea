@@ -27,6 +27,17 @@ class LinearPnlTests(unittest.TestCase):
         final_equity = 100 + pnl + 2 - 1 - 0.5 - 0.5
         self.assertAlmostEqual(final_equity, 105.0)
 
+    def test_intrahour_adverse_and_favorable_bounds(self):
+        adverse, favorable = MODULE.mark_equity_bounds(
+            start_equity=100.0,
+            adverse_delta=-10.0,
+            favorable_delta=10.0,
+            cash_delta=0.0,
+            exit_cost=0.0,
+        )
+        self.assertAlmostEqual(adverse, 90.0)
+        self.assertAlmostEqual(favorable, 110.0)
+
     def test_invalid_entry_rejected(self):
         with self.assertRaises(ValueError):
             MODULE.linear_pnl(1, 100, 0, 100, 110)
