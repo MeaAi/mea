@@ -133,7 +133,7 @@ def main():
                 else:funding[s]=x
             except Exception as e:errors.append({kind+"_symbol":s,"error":repr(e)})
             if i%100==0:print("intraday",i,flush=True)
-    equity=INITIAL; peak=INITIAL; maxdd=0.; fee_sum=slip_sum=turnover=fpnl=0.
+    equity=INITIAL; peak=INITIAL; maxdd=0.; fee_sum=slip_sum=turnover=fpnl=price_pnl_total=0.
     prev_weights={}; prev_close={}; longp=defaultdict(float);shortp=defaultdict(float)
     sl=tp=ambiguous_funding=events=0; curve=[]; reb=0; liquidated=False;liqday=None;liqfee=0.
     fmin=None;fmax=None; held=0
@@ -178,7 +178,7 @@ def main():
                         next_equity_delta+=notion*(fill-prev)/entry
                         hour_exits.append((s,fill,notion))
                     else:
-                        next_equity_delta+=notion*(c-prev)/entry
+                        delta=notion*(c-prev)/entry; next_equity_delta+=delta; price_delta+=delta
                 else:
                     stop=entry*(1+SL_MOVE);take=entry*(1-TP_MOVE)
                     sh=mh>=stop;th=ml<=take
@@ -192,7 +192,7 @@ def main():
                         next_equity_delta+=notion*(prev-fill)/entry
                         hour_exits.append((s,fill,notion))
                     else:
-                        next_equity_delta+=notion*(prev-c)/entry
+                        delta=notion*(prev-c)/entry; next_equity_delta+=delta; price_delta+=delta
             # Funding events exactly timestamped in this hour. If an exit is triggered
             # in the same hourly candle, ordering is unknowable: skip and flag that event.
             exited={x[0] for x in hour_exits}
@@ -238,12 +238,12 @@ def main():
       "leverage":LEV,"sl_roe_pct":SL_ROE*100,"tp_roe_pct":TP_ROE*100,"sl_price_move_pct":SL_MOVE*100,"tp_price_move_pct":TP_MOVE*100,
       "stop_exits":sl,"target_exits":tp,"liquidated_proxy":liquidated,"liquidation_day":liqday,"liquidation_fee_proxy_usdt":liqfee,
       "rebalances":reb,"symbols_discovered":len(syms),"symbols_daily_data":len(daily),"selected_union":len(chosen),
-      "turnover_usdt":turnover,"commission_usdt":fee_sum,"slippage_usdt":slip_sum,"funding_pnl_usdt":fpnl,
+      "turnover_usdt":turnover,"commission_usdt":fee_sum,"slippage_usdt":slip_sum,"funding_pnl_usdt":fpnl,"price_pnl_usdt":price_pnl_total,"accounting_reconciliation_delta_usdt":equity-(INITIAL+price_pnl_total+fpnl-fee_sum-slip_sum-liqfee),
       "funding_events_applied":events,"funding_events_ambiguous_skipped":ambiguous_funding,"funding_rate_min":fmin,"funding_rate_max":fmax,
       "long_price_pnl_usdt":sum(longp.values()),"short_price_pnl_usdt":sum(shortp.values()),
       "long_coin_pnl":[{"symbol":s,"pnl":v} for s,v in sorted(longp.items(),key=lambda x:(-x[1],x[0]))],
       "short_coin_pnl":[{"symbol":s,"pnl":v} for s,v in sorted(shortp.items(),key=lambda x:(-x[1],x[0]))],
-      "btc_buy_hold_final_usdt":btc_final,"accounting":{"equity_nonnegative":equity>=-1e-9,"turnover_nonnegative":turnover>=-1e-9,"fees_nonnegative":fee_sum>=-1e-9,"slippage_nonnegative":slip_sum>=-1e-9},
+      "btc_buy_hold_final_usdt":btc_final,"accounting":{"equity_nonnegative":equity>=-1e-9,"turnover_nonnegative":turnover>=-1e-9,"fees_nonnegative":fee_sum>=-1e-9,"slippage_nonnegative":slip_sum>=-1e-9,"reconciles_within_0_02":abs(equity-(INITIAL+price_pnl_total+fpnl-fee_sum-slip_sum-liqfee))<=0.02},
       "data_errors":errors[:100],"hourly_curve":curve,
       "limitations":["Hourly mark-price OHLC still cannot determine intrahour event order or exact fills; SL prioritized over TP when both hit.","Same-hour funding events are skipped and counted as ambiguous if that symbol exits in that hour.","Portfolio maintenance margin is a simplified 0.5% proxy, not Binance symbol-specific risk tiers/liquidation engine.","Historical contract eligibility uses archive presence, not timestamped exchangeInfo.","Daily rebalance weights use equal 0.075 equity fractions per side; fees/funding and linear USDT-margined PnL are modeled, not exchange wallet mechanics."]}
     OUT.parent.mkdir(parents=True,exist_ok=True);OUT.write_text(json.dumps(result,indent=2),encoding="utf-8")
