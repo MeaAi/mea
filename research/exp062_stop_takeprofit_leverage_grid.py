@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EXP-062 matched stop-loss / take-profit / leverage grid for MEAFLOW-72."""
+"""EXP-066 deterministic 1.5x SL30+TP10 recheck for MEAFLOW-72."""
 import json
 from pathlib import Path
 from datetime import datetime, timezone
