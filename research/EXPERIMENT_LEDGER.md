@@ -337,3 +337,11 @@
 - Current full replay result and artifact: **PENDING**. Do not report equity, return, or drawdown until run #7 completes, artifact is available, and accounting reconciliation is within 0.02 USDT.
 - Current test configuration unchanged: 2026-08-03 to 2026-10-31 UTC; initial equity 100 USDT; daily top-10 gainers long / bottom-10 losers short; 1.5x gross exposure (0.75x long and 0.75x short); SL 30% ROE; TP 10% ROE; 5 bp commission and 2 bp slippage per side.
 - No promotion or parameter tuning. MEAFLOW72 main and MEAFLOW-52 archive remain untouched.
+
+
+### EXP-067-AUDIT-V2 run #3 — preliminary PnL reconciliation result (not authoritative for DD)
+- Run [46309187462](https://github.com/MeaAi/mea/actions/runs/46309187462) completed successfully on code SHA `6636ae0ea974ab679f700eec901938e5e1821a3c`; artifact ID `15329506405`; artifact SHA-256 `d70700dbc0f7d761b9c464827ee429055ecdb7868ca42dba8315864a0bd0d20a`.
+- Preliminary output: final equity **57.782032 USDT**; net return **-42.2180%**; 90 rebalances; 179 stop exits; 897 target exits; no liquidation under proxy.
+- Accounting reconciliation delta: `2.20e-13 USDT` (passes 0.02 USDT invariant). Price PnL -24.871755 USDT; funding -0.842147 USDT; commission 11.788619 USDT; slippage 4.715448 USDT.
+- **Do not use run #3 maximum drawdown (-57.1381%)**: that code revision had the subsequently discovered intrahour DD calculation defect (adverse mark movement was added to post-hour equity). It is invalid for DD comparison. Run #3 is useful only as an intermediate cross-check for final equity/PnL reconciliation.
+- The authoritative run #7 on code SHA `712f6f018fd35abee310295ab96d569fdc104d95` includes the corrected adverse/favorable mark-equity bounds and five passing unit tests; its full replay and artifact are still pending.
