@@ -168,3 +168,8 @@
 - Matched control: same 1.5x unseen-coin universe and costs, without SL/TP. Acceptance requires candidate net return AND hourly adverse-mark max DD to improve versus this same-universe control.
 - Deterministic symbol insertion order is fixed. Missing pre-listing monthly archives are tolerated; the workflow aborts if any required symbol has insufficient data or common aligned events.
 - Status at registration: workflow result pending. Result must be inspected before interpretation. This is an in-sample transfer test on previously unused symbols, not a future OOS test. Simulator retains hourly OHLC and approximate cross-margin/liquidation limitations.
+
+
+### EXP-064 execution note — first run failed safely
+- First GitHub Actions run `46265744105` failed before simulation because the requested Binance USD-M contract was incorrectly named `PEPEUSDT`; Binance Vision returned no monthly archives for that symbol. No result artifact was produced and no performance figures are reported from that run.
+- Corrected the contract identifier to Binance's `1000PEPEUSDT` and re-triggered the isolated workflow. This is a data-symbol correction only; leverage, SL/TP, remaining universe, benchmark and comparison protocol are unchanged.
