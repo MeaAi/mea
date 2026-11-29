@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Unit-test PnL and accounting primitives
+        run: python -m unittest research/test_exp067_audited_hourly.py -v
       - name: Run audited hourly replay
         run: python research/exp067_audited_hourly.py
       - name: Upload audited result
