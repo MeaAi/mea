@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import funding_carry_liquidation as sim
 
 # None of these tradable symbols appeared in the earlier 13-symbol research universe.
-TRADE_SYMBOLS = ["ARBUSDT","SUIUSDT","SEIUSDT","TIAUSDT","WIFUSDT","PEPEUSDT","JUPUSDT","ONDOUSDT"]
+TRADE_SYMBOLS = ["ARBUSDT","SUIUSDT","SEIUSDT","TIAUSDT","WIFUSDT","1000PEPEUSDT","JUPUSDT","ONDOUSDT"]
 # BTC is loaded only for the causal market-regime benchmark and is never traded.
 START_MONTH = {
     "BTCUSDT":"2023-01",
@@ -16,7 +16,7 @@ START_MONTH = {
     "SEIUSDT":"2023-08",
     "TIAUSDT":"2023-10",
     "WIFUSDT":"2023-12",
-    "PEPEUSDT":"2023-05",
+    "1000PEPEUSDT":"2023-05",
     "JUPUSDT":"2024-01",
     "ONDOUSDT":"2024-01",
 }
