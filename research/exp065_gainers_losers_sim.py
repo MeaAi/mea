@@ -12,7 +12,7 @@ from collections import defaultdict
 from pathlib import Path
 
 BASE = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
-START = dt.date(2025, 1, 1)
+START = dt.date(2026, 8, 3)
 END = dt.date(2026, 10, 31)
 INITIAL = 100.0
 N_SIDE = 10
