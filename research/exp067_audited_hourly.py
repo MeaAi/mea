@@ -94,6 +94,12 @@ def load_funding(s):
                 if r and r[0].strip().lower()!="calc_time":raise
     return sorted(set(out))
 
+def linear_pnl(side, notional, entry, previous, current):
+    """Signed linear USDT-margined PnL for a price move."""
+    if entry <= 0:
+        raise ValueError("entry must be positive")
+    return notional * ((current-previous) if side > 0 else (previous-current)) / entry
+
 def main():
     t0=time.time(); syms=symbols(); print("symbols",len(syms),flush=True)
     daily={}; errors=[]
@@ -149,7 +155,7 @@ def main():
         for s,w in prev_weights.items():
             if s in prev_close and stamps[0] in hourly.get(s,{}):
                 op=hourly[s][stamps[0]][0]; gap+=abs(w)*equity*(op/prev_close[s]-1)*(1 if w>0 else -1)
-        equity+=gap
+        equity+=gap; price_pnl_total+=gap
         if equity<=0:
             equity=0.;liquidated=True;liqday=day.isoformat();break
         target={s:.075 for s in ls};target.update({s:-.075 for s in ss})
@@ -160,7 +166,7 @@ def main():
         active={s:{"w":w,"notion":abs(w)*equity,"entry":hourly[s][stamps[0]][0],"prev":hourly[s][stamps[0]][0]} for s,w in target.items()}
         day_exits=set()
         for ts in stamps:
-            next_equity_delta=0.; adverse_delta=0.; hour_exits=[]
+            next_equity_delta=0.; adverse_delta=0.; price_delta=0.; hour_exits=[]
             for s,pos in list(active.items()):
                 w=pos["w"];o,h,l,c=hourly[s][ts]; mo,mh,ml,mc=mark[s][ts]
                 entry=pos["entry"]; prev=pos["prev"]; notion=pos["notion"]
@@ -175,10 +181,10 @@ def main():
                             fill=min(o,stop) if o<=stop else stop;sl+=1
                         else:
                             fill=max(o,take) if o>=take else take;tp+=1
-                        next_equity_delta+=notion*(fill-prev)/entry
+                        delta=linear_pnl(1,notion,entry,prev,fill); next_equity_delta+=delta; price_delta+=delta
                         hour_exits.append((s,fill,notion))
                     else:
-                        delta=notion*(c-prev)/entry; next_equity_delta+=delta; price_delta+=delta
+                        delta=linear_pnl(1,notion,entry,prev,c); next_equity_delta+=delta; price_delta+=delta
                 else:
                     stop=entry*(1+SL_MOVE);take=entry*(1-TP_MOVE)
                     sh=mh>=stop;th=ml<=take
@@ -189,10 +195,10 @@ def main():
                             fill=max(o,stop) if o>=stop else stop;sl+=1
                         else:
                             fill=min(o,take) if o<=take else take;tp+=1
-                        next_equity_delta+=notion*(prev-fill)/entry
+                        delta=linear_pnl(-1,notion,entry,prev,fill); next_equity_delta+=delta; price_delta+=delta
                         hour_exits.append((s,fill,notion))
                     else:
-                        delta=notion*(prev-c)/entry; next_equity_delta+=delta; price_delta+=delta
+                        delta=linear_pnl(-1,notion,entry,prev,c); next_equity_delta+=delta; price_delta+=delta
             # Funding events exactly timestamped in this hour. If an exit is triggered
             # in the same hourly candle, ordering is unknowable: skip and flag that event.
             exited={x[0] for x in hour_exits}
@@ -209,7 +215,7 @@ def main():
             exit_cost=sum(n*(FEE+SLIP) for _,_,n in hour_exits)
             next_equity_delta-=exit_cost
             fee_sum+=sum(n*FEE for _,_,n in hour_exits);slip_sum+=sum(n*SLIP for _,_,n in hour_exits)
-            equity+=next_equity_delta
+            equity+=next_equity_delta; price_pnl_total+=price_delta
             peak=max(peak,equity,adverse_equity)
             if peak>0:maxdd=min(maxdd,adverse_equity/peak-1)
             gross=sum(p["notion"] for s,p in active.items() if s not in exited)
