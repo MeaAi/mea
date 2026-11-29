@@ -211,3 +211,14 @@
 - This confirms archive presence only. It does NOT yet establish exact contract-status timelines, continuous bar coverage, or absence of monthly gaps. The performance simulation has NOT been run.
 - Do not interpret 923 as 923 simultaneously listed contracts. Eligibility must be timestamped from first available archive/bar and validated before each ranking.
 - Protected MEAFLOW72 and archived MEAFLOW-52 remain unchanged; no promotion.
+
+
+## EXP-065 — archived-universe Gainers/Losers executable pass (in progress)
+- Performance simulator: `research/exp065_gainers_losers_sim.py`; workflow: `.github/workflows/exp065-gainers-losers-sim.yml`.
+- Implementation commit: `8b4498b12931868fbc112d5d76e917baefbbd3be`; workflow commit: `9215fa6ed77fe5aaa3ac2149be2d776cc290e876`; trigger commit: `df7c3caeaea849c6dee606edc73b026f369a8b21`.
+- GitHub Actions run: [46273397071](https://github.com/MeaAi/mea/actions/runs/46273397071), status observed: in progress.
+- Method: daily top 10 trailing 24h close-to-close return long / bottom 10 short; signal uses only prior completed daily bars; execute at current UTC daily open; equal 5% equity weights per side; 1x gross; initial 100 USDT; 5 bp commission + 2 bp slippage per side; historical funding files applied where available.
+- Period: 2025-01-01 to 2026-10-31.
+- Important limitations of this first executable pass: archive presence is only a listing proxy, not verified historical exchangeInfo/perpetual status; DD is daily adverse OHLC, not hourly adverse mark; no random control in this pass. Results must not be compared directly to hourly-DD experiments.
+- Final performance metrics: PENDING artifact and accounting review. No result figures are asserted yet.
+- Protected MEAFLOW-72 and archived MEAFLOW-52 remain unchanged.
