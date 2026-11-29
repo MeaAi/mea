@@ -233,3 +233,14 @@
 - Further limitations: this is an archive-universe proxy, not historical exchangeInfo-verified membership; adverse DD is daily OHLC, not hourly mark-price DD; no random control. Data errors list was empty but does not cure universe/market-microstructure limitations.
 - Disposition: FAIL / INVALID MODEL — do not compare with MEAFLOW72 or EXP-060–064, do not promote, and do not use for live decisions. The workflow's green status means code execution and artifact upload completed, not that the simulation passed accounting validation.
 - Required correction before rerun: implement cross-margin equity / maintenance-margin and liquidation mechanics that prevent equity going negative; stop opening/rebalancing when insolvent; ensure turnover, fees and slippage are nonnegative; add accounting invariants and a deterministic control; then rerun on the isolated branch. Main MEAFLOW-72 and archived MEAFLOW-52 remain unchanged.
+
+## EXP-065 correction / rerun — 2026-11-29
+
+- The first performance artifact was **invalid**: equity could pass below zero without liquidation; after insolvency the simulator generated negative turnover, fees and slippage. Its near-zero ending equity and -693.81% adverse drawdown are not accepted as valid strategy results.
+- Corrective code commit: `ad6ad3721b5c9bacd232a5165ec8f4934e3666cc` on isolated branch `research/exp065-binance-gainers-losers`.
+- Added portfolio-level cross-margin liquidation proxy: 0.5% maintenance margin against gross notional and 1.0% liquidation-fee proxy; conservative daily adverse-OHLC trigger; halt all further rebalances after liquidation; floor equity at zero.
+- Added hard guards against negative turnover, commission and slippage, plus output accounting-invariant flags.
+- These are explicit approximations, not Binance's exact historical symbol-specific maintenance-margin tiers or liquidation engine.
+- Corrected workflow run: [46292937364](https://github.com/MeaAi/mea/actions/runs/46292937364) — **in progress at ledger update**.
+- The rerun remains a daily-OHLC archive-universe proxy, not an hourly mark-price DD result or a verified historical exchangeInfo universe. A deterministic random-selection control is still outstanding and must be completed before treating the strategy comparison as decision-grade.
+- MEAFLOW72 main and archived MEAFLOW-52 remain untouched. No promotion.
