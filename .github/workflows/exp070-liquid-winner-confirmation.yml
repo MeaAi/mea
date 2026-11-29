@@ -1,0 +1,31 @@
+name: EXP-070 liquid-winner confirmation
+on:
+  push:
+    branches:
+      - research/exp070-liquid-winner-confirmation
+    paths:
+      - "research/exp070_liquid_winner_confirmation.py"
+      - "research/test_exp070_liquid_winner_confirmation.py"
+      - ".github/workflows/exp070-liquid-winner-confirmation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Unit tests
+        run: python -m unittest research/test_exp070_liquid_winner_confirmation.py -v
+      - name: Full replay
+        run: python research/exp070_liquid_winner_confirmation.py
+      - name: Upload audited candidate/control results
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp070-liquid-winner-confirmation-results
+          path: research-results/exp070_liquid_winner_confirmation.json
+          if-no-files-found: error
