@@ -5,6 +5,7 @@ on:
       - research/exp067-audit-hourly-v2
     paths:
       - "research/exp067_audited_hourly.py"
+      - "research/test_exp067_audited_hourly.py"
       - ".github/workflows/exp067-audited-hourly.yml"
   workflow_dispatch:
 permissions:
