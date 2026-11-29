@@ -129,3 +129,15 @@
 - The artifact's metadata `branch` field incorrectly says `research/exp062-stop-takeprofit-leverage-grid`, while GitHub Actions run metadata confirms the actual branch was `research/exp062-1p5x-sl-tp-grid`. Record this as a metadata-label defect; do not confuse the experiment branch with the artifact's internal label.
 - This result is an in-sample historical simulation, not an exchange-verified live result. Simulator uses hourly OHLC stress approximation and static 0.5% maintenance-margin / 1% liquidation-fee assumptions, not Binance's exact liquidation engine. No liquidation flags do not prove real-world liquidation safety.
 - Main MEAFLOW-72 and archived MEAFLOW-52 remain untouched.
+
+
+## EXP-063 — 3x SL30 + TP10 matched test (REGISTERED; RESULT PENDING)
+- Isolated branch: `research/exp063-3x-sl30-tp10`, created from `research/exp062-1p5x-sl-tp-grid`; protected MEAFLOW-72 parent remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Test: 3x leverage, 30% position-margin ROE stop-loss + 10% position-margin ROE take-profit, matched against a 3x no-SL/no-TP baseline.
+- Initial capital: 100 USDT; 13-symbol Binance Vision USD-M universe; Jan 2023–Oct 2026; 5 bp one-way commission + 2 bp one-way slippage.
+- Policy: bull both sides, bear short-only, sideways hold, unknown flat; trailing 30-day BTC mark-price return thresholds ±5%.
+- Execution convention: liquidation stress first; SL uses adverse hourly mark extreme; TP favorable hourly mark extreme; SL takes precedence if both thresholds touched in one hourly candle.
+- Determinism: symbols are reinserted in fixed declared order after concurrent data loading to avoid asynchronous load-order tie-breaking.
+- Workflow: `.github/workflows/exp063-3x-sl30-tp10.yml`; result artifact expected at `research-results/exp063_3x_sl30_tp10.json`.
+- Acceptance: candidate must beat its same-3x baseline on both net return and hourly adverse-mark maximum drawdown. Absolute drawdown and liquidation risk must also be considered; no promotion from in-sample results.
+- Status at registration: workflow trigger commit created; result not yet inspected. MEAFLOW-72 main and archived MEAFLOW-52 remain untouched.
