@@ -284,3 +284,16 @@
 - Decision: no promotion and no SL/TP grid yet. The 90-day result is positive but its -37.37% adverse daily drawdown is severe and it underperforms BTC buy-and-hold in this period. Need validate funding and compounding, add deterministic control, then rerun full historical period on the corrected non-overlapping code.
 - Previous overlapping-interval result (467.530231 USDT, +367.53%) remains marked invalid and must not be cited as performance.
 - MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+
+## EXP-067 — Gainers/Losers 1.5x, SL30% ROE + TP10% ROE (COMPLETED; REJECTED)
+- Isolated branch: `research/exp067-gainers-losers-1p5x-sl30-tp10`; run [46305552913](https://github.com/MeaAi/mea/actions/runs/46305552913), conclusion: success; artifact ID `15327668603`; artifact SHA-256 `4fa9af10d01930b7f62a320ced271e315d137750b874faaf2b39997e1650c8ac`.
+- Tested period: 2026-08-03 through 2026-10-31 UTC; initial equity 100 USDT; daily top-10 trailing 24h gainers long / bottom-10 losers short; 89 daily rebalances; 885 symbols with daily data; 428 selected at least once.
+- Settings: 1.5x gross exposure split equally long/short; 30% position-margin ROE SL and 10% position-margin ROE TP. At 1.5x, underlying price thresholds are approximately -20%/+6.6667% for longs (reverse for shorts). If both thresholds touched in a daily candle, SL is prioritized.
+- Result: final equity **9.013285 USDT**; net return **-90.9867%**; daily adverse-OHLC maximum DD **-92.4147%**; 291 SL exits; 816 TP exits; no liquidation under the approximate portfolio-level proxy.
+- Costs/funding: turnover 6,796.0349 USDT; commission 5.0559 USDT; slippage 2.0224 USDT; SL/TP exit costs 2.3191 USDT; funding PnL +2.4316 USDT across 11,071 events.
+- Reference from EXP-065 same-window 1x corrected base: final equity 117.708626 USDT (+17.7086%), daily adverse-OHLC DD -37.3664%; BTC buy-and-hold final 121.986782 USDT (+21.9868%). The 1.5x SL/TP candidate materially underperforms both references on final equity and drawdown.
+- Accounting invariants in artifact report nonnegative equity, turnover, commission and slippage. However, the model remains approximate: daily OHLC cannot determine intraday SL/TP order or gap fills; funding events on the UTC day are applied before daily stop/target detection and may be charged after an intraday exit; liquidation is a portfolio-level 0.5% maintenance-margin / 1% fee proxy, not Binance's symbol-specific engine; historical exchangeInfo contract membership is not verified; DD is daily adverse OHLC, not hourly mark-price DD.
+- Artifact metadata defect: output labels the experiment as `EXP-065` despite being executed on the EXP-067 branch and containing the 1.5x/SL/TP settings. Record this as an artifact-label defect; the run branch and tested code are the authoritative identity.
+- Disposition: **REJECTED / NOT PROMOTED**. The result loses approximately 91% of starting equity and has -92.41% daily adverse DD. Do not run parameter tuning on this implementation until exit/funding timing and accounting are audited. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
