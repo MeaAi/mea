@@ -88,9 +88,44 @@
 
 ## EXP-062 — 1.5x SL/TP grid (pre-registered)
 - Branch: `research/exp062-1p5x-sl-tp-grid`; isolated from EXP-061; protected MEAFLOW-72 parent SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
-- Status: implementation and GitHub Actions workflow committed; results pending.
+- Status: completed successfully; final results recorded below.
 - Leverage: 1.5x only; initial equity 100 USDT.
 - Matrix: same-leverage no-SL/no-TP baseline; SL-only 10% and 30% ROE; TP-only 10% and 30% ROE; combined SL10+TP10, SL10+TP30, SL30+TP10, SL30+TP30 (9 configurations total).
 - Data/costs: same 13-symbol Binance Vision USD-M fundingRate + 1h markPriceKlines; Jan 2023–Oct 2026; 5 bp commission + 2 bp slippage per side.
 - Execution convention unchanged from EXP-061: liquidation stress first; stop uses adverse hourly mark extreme; target uses favorable hourly mark extreme; if both touched in one candle, SL takes precedence.
 - Compare all candidates against the 1.5x baseline. Acceptance requires both higher net return and less-negative hourly adverse-mark max drawdown. No promotion without accounting audit and chronological OOS validation.
+
+## EXP-062 — 1.5x SL/TP grid (completed result)
+- Branch actually used by GitHub Actions: `research/exp062-1p5x-sl-tp-grid`; run [46261004362](https://github.com/MeaAi/mea/actions/runs/46261004362), conclusion: success; artifact ID `15309139954`.
+- Workflow commit: `07ac1c3f50a12a5e06d24f2f0e092745b85256d1`; driver commit: `3dbdabe12bd280a2f9f7af75bb1401a7f1cfb853`; preregistration commit: `8c49e9262e5fb3cdbe9b08e88930f374f5a895d2`.
+- Period: 2023-01-01 00:00 UTC to 2026-10-31 16:00 UTC; initial capital 100 USDT; 13 symbols; 1.5x leverage; 5 bp commission + 2 bp slippage per side.
+- Data: Binance Vision USD-M fundingRate + 1h markPriceKlines. Regime policy in artifact: bull both sides; bear short-only; sideways hold; unknown flat. Regime: trailing 30-day BTC mark-price return > +5% bull, < -5% bear, otherwise sideways.
+- Artifact fields report hourly adverse-mark max DD, stop/target exits and liquidation flag. All nine configurations report `liquidated=false`.
+- Table: final equity / net return / max DD / SL exits / TP exits.
+
+| Variant | Final USDT | Net return | Max DD | SL exits | TP exits | Liquidated |
+|---|---:|---:|---:|---:|---:|---|
+| Baseline | 192.633096 | +92.6331% | -71.3666% | 0 | 0 | No |
+| SL10 | 182.762295 | +82.7623% | -49.7179% | 189 | 0 | No |
+| SL30 | 281.282331 | +181.2823% | -69.6498% | 31 | 0 | No |
+| TP10 | 345.512781 | +245.5128% | -59.9276% | 0 | 232 | No |
+| TP30 | 282.334037 | +182.3340% | -68.6194% | 0 | 39 | No |
+| SL10+TP10 | 145.307022 | +45.3070% | -43.4435% | 201 | 224 | No |
+| SL10+TP30 | 166.745807 | +66.7458% | -43.5240% | 209 | 40 | No |
+| SL30+TP10 | 556.307540 | +456.3075% | -57.6401% | 26 | 241 | No |
+| SL30+TP30 | 525.556688 | +425.5567% | -67.4770% | 31 | 43 | No |
+
+### EXP-062 strict gate vs 1.5x control
+- Control: 192.633096 USDT, +92.6331%, DD -71.3666%.
+- Dual gate requires higher net return AND less-negative max DD. Artifact comparison flags `passes_dual_gate=true` for SL30, TP10, TP30, SL30+TP10, SL30+TP30. It flags false for SL10, SL10+TP10, SL10+TP30.
+- Best ending equity: SL30+TP10 = 556.307540 USDT (+456.3075%, DD -57.6401%); vs control final equity +363.674444 USDT and max-DD improvement 13.7265 percentage points.
+- SL30-only passes numerically but DD improves by only 1.7168 percentage points (-71.3666% to -69.6498%), which is a weak risk improvement.
+- TP10-only: 345.512781 USDT (+245.5128%, DD -59.9276%); TP30-only: 282.334037 USDT (+182.3340%, DD -68.6194%).
+- SL10+TP10 and SL10+TP30 improve drawdown materially but fail the return requirement; final equity is below the control.
+- Regime net contribution for the leading SL30+TP10 candidate: bull +85.794896 USDT; bear +747.279852 USDT; sideways -376.767208 USDT; unknown 0. The sideways loss remains a significant weakness.
+- Disposition: research candidate only; do NOT promote to MEAFLOW-72. Despite dual-gate pass, absolute max DD of -57.6401% is still severe. Require accounting audit and chronological out-of-sample validation before any promotion or live consideration.
+
+### EXP-062 data integrity note
+- The artifact's metadata `branch` field incorrectly says `research/exp062-stop-takeprofit-leverage-grid`, while GitHub Actions run metadata confirms the actual branch was `research/exp062-1p5x-sl-tp-grid`. Record this as a metadata-label defect; do not confuse the experiment branch with the artifact's internal label.
+- This result is an in-sample historical simulation, not an exchange-verified live result. Simulator uses hourly OHLC stress approximation and static 0.5% maintenance-margin / 1% liquidation-fee assumptions, not Binance's exact liquidation engine. No liquidation flags do not prove real-world liquidation safety.
+- Main MEAFLOW-72 and archived MEAFLOW-52 remain untouched.
