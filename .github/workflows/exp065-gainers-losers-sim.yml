@@ -1,0 +1,28 @@
+name: EXP-065 Binance Gainers Losers performance proxy
+on:
+  push:
+    branches:
+      - research/exp065-binance-gainers-losers
+    paths:
+      - "research/exp065_gainers_losers_sim.py"
+      - ".github/workflows/exp065-gainers-losers-sim.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run full archived-symbol daily ranking proxy
+        run: python research/exp065_gainers_losers_sim.py
+      - name: Upload EXP-065 result artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp065-gainers-losers-results
+          path: research-results/exp065_gainers_losers_results.json
+          if-no-files-found: error
