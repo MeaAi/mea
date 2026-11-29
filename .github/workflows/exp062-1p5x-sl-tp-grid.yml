@@ -6,7 +6,7 @@ on:
     paths:
       - "research/exp062_stop_takeprofit_leverage_grid.py"
       - "research/funding_carry_liquidation.py"
-      - ".github/workflows/exp066-1p5x-deterministic-recheck.yml"
+      - ".github/workflows/exp062-1p5x-sl-tp-grid.yml"
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +24,6 @@ jobs:
       - name: Upload result JSON
         uses: actions/upload-artifact@v4
         with:
-          name: exp062-1p5x-sl-tp-grid
+          name: exp066-1p5x-deterministic-recheck
           path: research-results/exp066_1p5x_deterministic_recheck.json
           if-no-files-found: error
