@@ -222,3 +222,14 @@
 - Important limitations of this first executable pass: archive presence is only a listing proxy, not verified historical exchangeInfo/perpetual status; DD is daily adverse OHLC, not hourly adverse mark; no random control in this pass. Results must not be compared directly to hourly-DD experiments.
 - Final performance metrics: PENDING artifact and accounting review. No result figures are asserted yet.
 - Protected MEAFLOW-72 and archived MEAFLOW-52 remain unchanged.
+
+
+### EXP-065 executable pass — completed, INVALID / NOT ACCEPTED
+- Corrected workflow run: [46283697040](https://github.com/MeaAi/mea/actions/runs/46283697040), conclusion: success; artifact ID `15321909825`; artifact SHA-256 `b5e9c67663b669e030fb75d013306c75ee44cefad8ae731e9ad7d94512c5ec14`.
+- Tested code commit: `d9a11ede9acd4f04685b3c42621dc06cfad37205`. Runtime: 5,408.17 seconds (about 90.1 minutes).
+- Period: 2025-01-01 through 2026-10-31; initial equity 100 USDT; 921 symbols discovered, 890 with daily data, 729 selected at least once; 667 ranking days; 666 executed daily rebalance intervals; average 20 holdings.
+- Raw simulator output: final equity approximately -0.000000034 USDT; net return approximately -100.0000%; reported daily adverse-OHLC DD -693.8068%; BTC buy-and-hold reference 82.8686 USDT. These are raw output only and MUST NOT be treated as valid strategy performance.
+- Accounting audit FAILED: the simulation allows portfolio equity to pass below zero without modeling Binance liquidation / margin closeout. Once equity becomes negative, the script calculates negative turnover, commission and slippage (reported turnover -255,948.75 USDT; fees -127.97 USDT; slippage -51.19 USDT), which is economically impossible. Therefore final equity, DD, cost totals and contributor ranking are invalid after the first insolvency event.
+- Further limitations: this is an archive-universe proxy, not historical exchangeInfo-verified membership; adverse DD is daily OHLC, not hourly mark-price DD; no random control. Data errors list was empty but does not cure universe/market-microstructure limitations.
+- Disposition: FAIL / INVALID MODEL — do not compare with MEAFLOW72 or EXP-060–064, do not promote, and do not use for live decisions. The workflow's green status means code execution and artifact upload completed, not that the simulation passed accounting validation.
+- Required correction before rerun: implement cross-margin equity / maintenance-margin and liquidation mechanics that prevent equity going negative; stop opening/rebalancing when insolvent; ensure turnover, fees and slippage are nonnegative; add accounting invariants and a deterministic control; then rerun on the isolated branch. Main MEAFLOW-72 and archived MEAFLOW-52 remain unchanged.
