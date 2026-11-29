@@ -1,0 +1,29 @@
+name: EXP-061 matched stop-loss take-profit leverage grid
+on:
+  push:
+    branches:
+      - research/exp061-stop-takeprofit-leverage-grid
+    paths:
+      - "research/exp061_stop_takeprofit_leverage_grid.py"
+      - "research/funding_carry_liquidation.py"
+      - ".github/workflows/exp061-stop-takeprofit-leverage-grid.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stop-tp-leverage-grid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run matched SL TP leverage grid
+        run: python research/exp061_stop_takeprofit_leverage_grid.py
+      - name: Upload result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp061-stop-takeprofit-leverage-grid
+          path: research-results/exp061_stop_takeprofit_leverage_grid.json
+          if-no-files-found: error
