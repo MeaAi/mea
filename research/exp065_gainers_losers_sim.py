@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""EXP-065 archive-universe daily Binance USD-M top/bottom return portfolio.
+
+This is explicitly a historical archive proxy: daily kline presence is used to
+infer listing availability; historical exchangeInfo/perpetual status is not
+available in this dataset. DD uses adverse daily OHLC, not hourly mark prices.
+"""
+from __future__ import annotations
+import concurrent.futures as cf
+import csv, datetime as dt, io, json, math, os, time, urllib.parse, urllib.request, zipfile
+from collections import defaultdict
+from pathlib import Path
+
+BASE = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
+START = dt.date(2025, 1, 1)
+END = dt.date(2026, 10, 31)
+INITIAL = 100.0
+N_SIDE = 10
+FEE = 0.0005
+SLIP = 0.0002
+OUT = Path("research-results/exp065_gainers_losers_results.json")
+CACHE = Path("/tmp/exp065-cache")
+STABLE_BASES = {"USDC","BUSD","TUSD","FDUSD","USDP","DAI","USDE","UST","USTC","EUR","USDS"}
+
+def months():
+    d = START.replace(day=1)
+    last = END.replace(day=1)
+    while d <= last:
+        yield d.strftime("%Y-%m")
+        d = (d.replace(year=d.year+1, month=1) if d.month == 12 else d.replace(month=d.month+1))
+
+def http(url, tries=4):
+    err = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent":"MEAFLOW-EXP065/1.0"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read()
+        except Exception as e:
+            err = e
+            time.sleep(1.0 + i)
+    raise err
+
+def list_symbols():
+    ns = {"s3":"http://s3.amazonaws.com/doc/2006-03-01/"}
+    token, prefixes = None, []
+    while True:
+        q = {"list-type":"2","prefix":"data/futures/um/monthly/klines/","delimiter":"/","max-keys":"1000"}
+        if token: q["continuation-token"] = token
+        import xml.etree.ElementTree as ET
+        root = ET.fromstring(http(BASE+"?"+urllib.parse.urlencode(q)))
+        prefixes.extend(x.text for x in root.findall("s3:CommonPrefixes/s3:Prefix",ns) if x.text)
+        if root.findtext("s3:IsTruncated",default="false",namespaces=ns)!="true": break
+        token = root.findtext("s3:NextContinuationToken",namespaces=ns)
+    out=[]
+    for p in prefixes:
+        s=p.rstrip("/").split("/")[-1]
+        if not s.endswith("USDT") or "_" in s: continue
+        base=s[:-4]
+        if base in STABLE_BASES: continue
+        out.append(s)
+    return sorted(set(out))
+
+def get_zip_csv(key):
+    path=CACHE/(key.replace("/","__"))
+    path.parent.mkdir(parents=True,exist_ok=True)
+    if path.exists(): data=path.read_bytes()
+    else:
+        data=http(BASE+"/"+key)
+        path.write_bytes(data)
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        names=sorted(n for n in z.namelist() if n.lower().endswith(".csv"))
+        if not names: return []
+        raw=z.read(names[0]).decode("utf-8-sig")
+    return list(csv.reader(io.StringIO(raw)))
+
+def load_daily(symbol):
+    rows=[]
+    for ym in months():
+        key=f"data/futures/um/monthly/klines/{symbol}/1d/{symbol}-1d-{ym}.zip"
+        try: data=get_zip_csv(key)
+        except Exception: continue
+        for r in data:
+            if len(r)<6: continue
+            try:
+                ts=int(float(r[0])); op=float(r[1]); hi=float(r[2]); lo=float(r[3]); cl=float(r[4])
+                day=dt.datetime.fromtimestamp(ts/1000,dt.timezone.utc).date()
+                if START-dt.timedelta(days=3) <= day <= END+dt.timedelta(days=1) and min(op,hi,lo,cl)>0:
+                    rows.append((day,op,hi,lo,cl))
+            except Exception: continue
+    rows.sort(key=lambda x:x[0])
+    # deterministic de-duplication by day
+    return {r[0]:r[1:] for r in rows}
+
+def load_funding(symbol):
+    out=[]
+    for ym in months():
+        key=f"data/futures/um/monthly/fundingRate/{symbol}/{symbol}-fundingRate-{ym}.zip"
+        try: data=get_zip_csv(key)
+        except Exception: continue
+        for r in data:
+            if len(r)<2: continue
+            try: out.append((int(float(r[0])),float(r[1])))
+            except Exception: pass
+    return sorted(out)
+
+def main():
+    t0=time.time()
+    symbols=list_symbols()
+    print(f"symbols={len(symbols)}; loading daily archives",flush=True)
+    daily={}
+    errors=[]
+    with cf.ThreadPoolExecutor(max_workers=32) as ex:
+        fut={ex.submit(load_daily,s):s for s in symbols}
+        for i,f in enumerate(cf.as_completed(fut),1):
+            s=fut[f]
+            try:
+                x=f.result()
+                if x: daily[s]=x
+            except Exception as e: errors.append({"symbol":s,"error":repr(e)})
+            if i%100==0: print(f"daily loaded {i}/{len(symbols)}",flush=True)
+    days=[]; d=START
+    while d<=END:
+        days.append(d); d+=dt.timedelta(days=1)
+    # ranking: trailing 24h close-to-close return known before today's open.
+    rankings={}
+    selected=set(["BTCUSDT"])
+    for day in days:
+        prev=day-dt.timedelta(days=1); prev2=day-dt.timedelta(days=2)
+        vals=[]
+        for s,series in daily.items():
+            a=series.get(prev); b=series.get(prev2); today=series.get(day)
+            if a and b and today and b[3]>0 and today[0]>0:
+                vals.append((s,a[3]/b[3]-1.0))
+        vals.sort(key=lambda z:(-z[1],z[0]))
+        if len(vals)<2*N_SIDE: continue
+        longs=[s for s,r in vals[:N_SIDE]]
+        shorts=[s for s,r in vals[-N_SIDE:]]
+        rankings[day]=(longs,shorts)
+        selected.update(longs); selected.update(shorts)
+    print(f"rankings={len(rankings)} selected_union={len(selected)}; loading funding",flush=True)
+    funding={}
+    with cf.ThreadPoolExecutor(max_workers=24) as ex:
+        fut={ex.submit(load_funding,s):s for s in sorted(selected)}
+        for i,f in enumerate(cf.as_completed(fut),1):
+            s=fut[f]
+            try: funding[s]=f.result()
+            except Exception as e: errors.append({"funding_symbol":s,"error":repr(e)})
+            if i%50==0: print(f"funding loaded {i}/{len(selected)}",flush=True)
+
+    equity=INITIAL; peak=INITIAL; maxdd=0.0
+    prev_weights={}; turnover=fees=slippage=funding_pnl=0.0
+    daily_curve=[]; rebalances=0; long_contrib=defaultdict(float); short_contrib=defaultdict(float)
+    holdings_count=0; equity_by_day={}
+    for day in days:
+        if day not in rankings: continue
+        longs,shorts=rankings[day]
+        # Need today's OHLC and next day's open to calculate a full holding interval.
+        nextday=day+dt.timedelta(days=1)
+        if any(day not in daily.get(s,{}) or nextday not in daily.get(s,{}) for s in longs+shorts): continue
+        weights={s:0.05 for s in longs}
+        weights.update({s:-0.05 for s in shorts})
+        # Daily rebalance trades from previous target to today's target.
+        names=set(prev_weights)|set(weights)
+        traded=sum(abs(weights.get(s,0)-prev_weights.get(s,0))*equity for s in names)
+        turnover+=traded
+        fee=traded*FEE; slip=traded*SLIP
+        equity-=fee+slip; fees+=fee; slippage+=slip
+        # Funding cashflow during this UTC day, signed from position holder perspective.
+        day_start=int(dt.datetime.combine(day,dt.time(),tzinfo=dt.timezone.utc).timestamp()*1000)
+        day_end=day_start+86400000
+        fp=0.0
+        for s,w in weights.items():
+            if not w: continue
+            notion=abs(w)*equity
+            for ts,rate in funding.get(s,[]):
+                if day_start <= ts < day_end:
+                    # Positive funding: longs pay, shorts receive.
+                    fp += (-1 if w>0 else 1)*notion*rate
+        equity+=fp; funding_pnl+=fp
+        # Adverse intraday mark-to-market using daily low for longs and high for shorts.
+        adverse_pnl=0.0; close_pnl=0.0
+        for s,w in weights.items():
+            o,h,l,c=daily[s][day]
+            no,_,_,nc=daily[s][nextday]
+            notion=abs(w)*equity
+            if w>0:
+                adverse_pnl += notion*(l/o-1)
+                p=notion*(nc/o-1)
+                long_contrib[s]+=p
+            else:
+                adverse_pnl += notion*(o/h-1)
+                p=notion*(o/nc-1)
+                short_contrib[s]+=p
+            close_pnl += p
+        adverse_equity=equity+adverse_pnl
+        peak=max(peak,equity,adverse_equity)
+        maxdd=min(maxdd,adverse_equity/peak-1 if peak else 0)
+        equity += close_pnl
+        peak=max(peak,equity)
+        maxdd=min(maxdd,equity/peak-1 if peak else 0)
+        daily_curve.append({"date":day.isoformat(),"equity":round(equity,10),"adverse_equity":round(adverse_equity,10)})
+        equity_by_day[day]=equity
+        prev_weights=weights
+        rebalances+=1; holdings_count+=len(weights)
+    # Close remaining exposure at end, charging exit costs.
+    if prev_weights:
+        exit_notional=sum(abs(w)*equity for w in prev_weights.values())
+        exit_cost=exit_notional*(FEE+SLIP)
+        equity-=exit_cost; fees+=exit_notional*FEE; slippage+=exit_notional*SLIP
+    # BTC buy-and-hold reference using first/last available daily open.
+    btc=daily.get("BTCUSDT",{})
+    btc_days=sorted(d for d in btc if START<=d<=END)
+    btc_final=INITIAL*(btc[btc_days[-1]][4]/btc[btc_days[0]][0]) if len(btc_days)>1 else None
+    # Deterministic selection sanity benchmark: rotate sorted universe by day index.
+    # Kept as a reference only; not used for acceptance.
+    result={
+      "experiment":"EXP-065","method":"daily top-10 gainers long / bottom-10 losers short",
+      "status":"completed" if rebalances else "no_complete_rebalances",
+      "archive_universe_proxy":True,"historical_exchangeInfo_verified":False,
+      "period_start":START.isoformat(),"period_end":END.isoformat(),"initial_equity_usdt":INITIAL,
+      "symbols_discovered":len(symbols),"symbols_with_daily_data":len(daily),
+      "symbols_selected_at_least_once":len(selected),"ranking_days":len(rankings),"executed_rebalances":rebalances,
+      "average_holdings":holdings_count/rebalances if rebalances else None,
+      "final_equity_usdt":equity,"net_return_pct":(equity/INITIAL-1)*100,
+      "max_drawdown_daily_adverse_ohlc_pct":maxdd*100,
+      "drawdown_frequency":"daily adverse OHLC approximation; NOT hourly mark-price DD",
+      "turnover_usdt":turnover,"commission_usdt":fees,"slippage_usdt":slippage,
+      "funding_pnl_usdt":funding_pnl,"funding_coverage_symbols":sum(bool(x) for x in funding.values()),
+      "btc_buy_hold_final_usdt":btc_final,
+      "top_long_contributors":sorted(long_contrib.items(),key=lambda x:-x[1])[:10],
+      "top_short_contributors":sorted(short_contrib.items(),key=lambda x:-x[1])[:10],
+      "daily_curve":daily_curve,"data_errors":errors[:100],
+      "limitations":[
+        "Archive symbol presence is used as a listing proxy; historical exchangeInfo and exact perpetual contract status are not verified.",
+        "Daily kline OHLC is used for adverse drawdown; it is not comparable to hourly adverse mark-price DD.",
+        "Funding files are applied only for symbols selected in the portfolio; missing archive rows are treated as unavailable, not zero certainty.",
+        "Daily candle close-to-close return ranks signals known before today's open; trades execute at today's open.",
+        "No deterministic random control was implemented in this first executable pass."
+      ],
+      "runtime_seconds":round(time.time()-t0,2)
+    }
+    OUT.parent.mkdir(parents=True,exist_ok=True)
+    OUT.write_text(json.dumps(result,indent=2),encoding="utf-8")
+    print(json.dumps({k:v for k,v in result.items() if k not in ("daily_curve","top_long_contributors","top_short_contributors","data_errors","limitations")},indent=2),flush=True)
+    if rebalances<100: raise SystemExit(f"Insufficient completed rebalances: {rebalances}")
+if __name__=="__main__": main()
