@@ -75,7 +75,7 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
  all_events=sorted(set(t for s in symbols for t in data[s]["fund"] if first<=t<=last))
  events=[t for t in all_events if sum(t in data[s]["fund"] and t in data[s]["marks"] for s in symbols)>=math.ceil(.8*len(symbols))]
  if len(events)<100:raise RuntimeError("insufficient aligned funding events")
- equity=100.; peak=100.; maxdd=0.; qty={s:0. for s in symbols}; prev={}; last_rebal=None
+ equity=100.; peak=100.; maxdd=0.; qty={s:0. for s in symbols}; prev={}; last_rebal=None; entry_px={s:None for s in symbols}; episode_initial_margin={s:0. for s in symbols}
  fee_total=slip_total=price_pnl=funding_pnl=0.; liquidated=False; liq_time=None; liq_equity=None; last_regime=None
  price_by_symbol={z:0. for z in symbols}; funding_by_symbol={z:0. for z in symbols}; fees_by_symbol={z:0. for z in symbols}; slippage_by_symbol={z:0. for z in symbols}
  cohort_qty={z:{k:0. for k in ('bull','bear','sideways','unknown')} for z in symbols}
@@ -215,6 +215,18 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
      else: remaining=0.
      add_q=new_q-remaining
      cohort_qty[z][rg]+=add_q
+    for z in symbols:
+     old_q=qty[z];new_q=target[z]
+     if old_q and (not new_q or old_q*new_q<0):
+      entry_px[z]=None;episode_initial_margin[z]=0.
+     if new_q and not old_q:
+      entry_px[z]=px[z];episode_initial_margin[z]=abs(new_q*px[z])/lev
+     elif new_q and old_q*new_q>0 and abs(new_q)>abs(old_q) and entry_px[z] is not None:
+      added=abs(new_q)-abs(old_q)
+      entry_px[z]=(abs(old_q)*entry_px[z]+added*px[z])/abs(new_q)
+      episode_initial_margin[z]=abs(new_q*px[z])/lev
+     elif not new_q:
+      entry_px[z]=None;episode_initial_margin[z]=0.
     qty=target;last_rebal=t;last_regime=rg;rebalances+=1
   # Save latest event mark as anchor for next interval.
   prev=px.copy()
