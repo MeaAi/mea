@@ -189,3 +189,14 @@
 - Disposition: NOT PROMOTED. The candidate passes only the relative two-part gate against an extremely poor matched control, but absolute max DD -83.7352% is unacceptable. The result does not meet the project's practical risk objective and is not suitable for live trading or main-strategy promotion.
 - Caveats: this is in-sample transfer to previously unused symbols, not future chronological OOS. Common window starts in Jan 2024 because the new universe did not have sufficient aligned data earlier. Hourly OHLC execution and static 0.5% maintenance-margin / 1% liquidation-fee proxy are approximate, not Binance's exact liquidation engine. Fixed 2 bp slippage has no market-impact model. No liquidation flag does not prove real exchange liquidation safety.
 - Main MEAFLOW-72 and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-065 — Binance USD-M Futures daily Top-10 Gainers / Top-10 Losers
+- Branch: `research/exp065-binance-gainers-losers`; isolated from the EXP-064 research lineage. Protected MEAFLOW-72 parent remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Preregistration: `research/exp065_binance_gainers_losers_preregistration.md`.
+- Strategy: at 00:00 UTC, rank eligible USDT-margined perpetual contracts by trailing 24h return; long top 10 and short bottom 10; enter at next available bar open; rebalance daily; 1.0x gross exposure, 50% long / 50% short; initial equity 100 USDT.
+- Planned costs: 5 bp taker commission and 2 bp slippage per side; include historical funding.
+- Critical data gate: EXP-064's fixed 8-alt universe is not a valid proxy for Binance's full historical Top-10 rankings. Historical contract membership/listing/delisting coverage must be audited before the definitive test. A current-contract-only universe is survivorship-biased and may only be labelled a preliminary proxy.
+- Status: methodology registered; **performance simulation NOT RUN**. No final-equity, return, or drawdown figures exist yet. No claims of strategy profitability are made.
+- Required next step: build and validate timestamped historical USD-M contract universe plus complete daily/hourly price and funding data; then run causally lagged rankings and report full costs, turnover and adverse-mark drawdown.
+- Disposition: no promotion. MEAFLOW-72 main and archived MEAFLOW-52 remain unchanged.
