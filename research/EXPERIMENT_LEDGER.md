@@ -157,3 +157,14 @@
 - Important cross-leverage note: EXP-062's 1.5x SL30+TP10 in-sample result was 556.307540 USDT (+456.3075%, DD -57.6401%). EXP-063 at 3x is worse on both final equity and max DD than that 1.5x candidate. This is not a clean isolated leverage comparison because EXP-062 used asynchronous symbol insertion and its branch/artifact metadata has defects; EXP-063 corrected deterministic symbol order. Re-run matched 1.5x and 3x on the same corrected deterministic driver before drawing a firm leverage conclusion.
 - Next required work: (1) rerun 1.5x SL30+TP10 with the corrected deterministic driver; (2) independently audit hourly adverse-mark DD, stop/target fill logic and position sizing; (3) chronological OOS validation with frozen parameters. Keep MEAFLOW-72 and archived MEAFLOW-52 unchanged.
 - Artifact retained in Actions: `exp063-3x-sl30-tp10`, ID `15311751436`, SHA256 `b36a8154390e31acce19bd54d660e87119100e7dd032d5759cc073565532dda6`.
+
+
+## EXP-064 — 1.5x SL30 + TP10 on unseen altcoins (REGISTERED)
+- Isolated branch: `research/exp064-1p5x-unseen-coins`; created from EXP-063 research branch. Protected MEAFLOW-72 parent SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; MEAFLOW-72 and archived MEAFLOW-52 are unchanged.
+- Question: does the fixed 1.5x + 30% position-margin ROE stop + 10% position-margin ROE target configuration transfer to tradable coins absent from the earlier 13-symbol universe?
+- Tradable unseen universe: ARB, SUI, SEI, TIA, WIF, PEPE, JUP, ONDO (USDT perpetuals). BTCUSDT is loaded only as the causal 30-day market-regime benchmark and is excluded from trading.
+- Data: official Binance Vision USD-M monthly fundingRate + 1h markPriceKlines; each symbol is loaded from its documented start month through 2026-10. The common test window starts at the first aligned funding event with at least 80% of the nine loaded symbols available.
+- Initial equity 100 USDT; leverage 1.5x; 5 bp one-way commission + 2 bp one-way slippage; same regime policy as EXP-063 (bull both, bear short-only, sideways hold, unknown flat).
+- Matched control: same 1.5x unseen-coin universe and costs, without SL/TP. Acceptance requires candidate net return AND hourly adverse-mark max DD to improve versus this same-universe control.
+- Deterministic symbol insertion order is fixed. Missing pre-listing monthly archives are tolerated; the workflow aborts if any required symbol has insufficient data or common aligned events.
+- Status at registration: workflow result pending. Result must be inspected before interpretation. This is an in-sample transfer test on previously unused symbols, not a future OOS test. Simulator retains hourly OHLC and approximate cross-margin/liquidation limitations.
