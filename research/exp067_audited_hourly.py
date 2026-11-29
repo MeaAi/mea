@@ -100,6 +100,12 @@ def linear_pnl(side, notional, entry, previous, current):
         raise ValueError("entry must be positive")
     return notional * ((current-previous) if side > 0 else (previous-current)) / entry
 
+def mark_equity_bounds(start_equity, adverse_delta, favorable_delta, cash_delta=0.0, exit_cost=0.0):
+    """Intrahour equity bounds from mark-price extremes, before/after known cash flows."""
+    adverse = start_equity + adverse_delta + cash_delta - exit_cost
+    favorable = start_equity + favorable_delta + cash_delta
+    return adverse, favorable
+
 def main():
     t0=time.time(); syms=symbols(); print("symbols",len(syms),flush=True)
     daily={}; errors=[]
@@ -166,7 +172,8 @@ def main():
         active={s:{"w":w,"notion":abs(w)*equity,"entry":hourly[s][stamps[0]][0],"prev":hourly[s][stamps[0]][0]} for s,w in target.items()}
         day_exits=set()
         for ts in stamps:
-            next_equity_delta=0.; adverse_delta=0.; price_delta=0.; hour_exits=[]
+            hour_start_equity=equity
+            next_equity_delta=0.; adverse_delta=0.; favorable_delta=0.; funding_delta=0.; price_delta=0.; hour_exits=[]
             for s,pos in list(active.items()):
                 w=pos["w"];o,h,l,c=hourly[s][ts]; mo,mh,ml,mc=mark[s][ts]
                 entry=pos["entry"]; prev=pos["prev"]; notion=pos["notion"]
@@ -175,7 +182,9 @@ def main():
                     stop=entry*(1-SL_MOVE);take=entry*(1+TP_MOVE)
                     sh=ml<=stop;th=mh>=take
                     adverse_px=min(ml,prev)
+                    favorable_px=max(mh,prev)
                     adverse_delta+=notion*(adverse_px-prev)/entry
+                    favorable_delta+=notion*(favorable_px-prev)/entry
                     if sh or th:
                         if sh:
                             fill=min(o,stop) if o<=stop else stop;sl+=1
@@ -189,7 +198,9 @@ def main():
                     stop=entry*(1+SL_MOVE);take=entry*(1-TP_MOVE)
                     sh=mh>=stop;th=ml<=take
                     adverse_px=max(mh,prev)
+                    favorable_px=min(ml,prev)
                     adverse_delta+=notion*(prev-adverse_px)/entry
+                    favorable_delta+=notion*(prev-favorable_px)/entry
                     if sh or th:
                         if sh:
                             fill=max(o,stop) if o>=stop else stop;sl+=1
@@ -208,15 +219,16 @@ def main():
                         if s in exited:
                             ambiguous_funding+=1;continue
                         cash=(-1 if pos["w"]>0 else 1)*pos["notion"]*rate
-                        next_equity_delta+=cash;fpnl+=cash;events+=1
+                        next_equity_delta+=cash;funding_delta+=cash;fpnl+=cash;events+=1
                         fmin=rate if fmin is None else min(fmin,rate);fmax=rate if fmax is None else max(fmax,rate)
-            adverse_equity=equity+adverse_delta
             # Costs on stop/target exits; use the executed notional once.
             exit_cost=sum(n*(FEE+SLIP) for _,_,n in hour_exits)
             next_equity_delta-=exit_cost
             fee_sum+=sum(n*FEE for _,_,n in hour_exits);slip_sum+=sum(n*SLIP for _,_,n in hour_exits)
+            adverse_equity,favorable_equity=mark_equity_bounds(
+                hour_start_equity,adverse_delta,favorable_delta,funding_delta,exit_cost)
             equity+=next_equity_delta; price_pnl_total+=price_delta
-            peak=max(peak,equity,adverse_equity)
+            peak=max(peak,equity,favorable_equity)
             if peak>0:maxdd=min(maxdd,adverse_equity/peak-1)
             gross=sum(p["notion"] for s,p in active.items() if s not in exited)
             if equity<=gross*MMR:
