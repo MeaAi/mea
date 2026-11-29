@@ -173,3 +173,19 @@
 ### EXP-064 execution note — first run failed safely
 - First GitHub Actions run `46265744105` failed before simulation because the requested Binance USD-M contract was incorrectly named `PEPEUSDT`; Binance Vision returned no monthly archives for that symbol. No result artifact was produced and no performance figures are reported from that run.
 - Corrected the contract identifier to Binance's `1000PEPEUSDT` and re-triggered the isolated workflow. This is a data-symbol correction only; leverage, SL/TP, remaining universe, benchmark and comparison protocol are unchanged.
+
+
+## EXP-064 — 1.5x SL30 + TP10 on unseen altcoins (COMPLETED; RESEARCH ONLY)
+- Corrected workflow run: [46266824951](https://github.com/MeaAi/mea/actions/runs/46266824951), conclusion success; artifact ID `15312780732`; artifact SHA256 `49cdb7bf3245a34599a622b14008d5848e2750c86bab6b8b162bdb7ae141d122`.
+- Branch: `research/exp064-1p5x-unseen-coins`; tested code commit `fae9d0ea860ffb87320206f1b6390527dc458433`; protected MEAFLOW-72 parent SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Correct Binance USD-M contract for PEPE exposure is `1000PEPEUSDT`; first attempt using `PEPEUSDT` failed before simulation and produced no performance result.
+- Period: 2024-01-20 16:00 UTC to 2026-10-31 16:00 UTC; common aligned funding event count 1,927; at least 8 of 9 symbols per event. Tradable symbols: ARB, SUI, SEI, TIA, WIF, 1000PEPE, JUP, ONDO; BTC is benchmark-only. All 8 alts were absent from the earlier 13-symbol EXP-063 tradable universe.
+- Settings: 100 USDT initial equity; 1.5x; SL 30% and TP 10% position-margin ROE; 5 bp one-way commission + 2 bp one-way slippage; bull both sides, bear short-only, sideways hold, unknown flat.
+- Matched control (no SL/TP): final equity 1.032459 USDT; net return -98.9675%; hourly adverse-mark max DD -99.9075%; 0 SL exits, 0 TP exits; liquidated=false.
+- Candidate: final equity 144.990411 USDT; net return +44.9904%; hourly adverse-mark max DD -83.7352%; 32 SL exits, 135 TP exits; liquidated=false.
+- Matched deltas: final equity +143.957952 USDT; net-return improvement +143.9579 percentage points; max-DD improvement 16.1723 percentage points; artifact dual-gate flag=true versus the same-universe 1.5x control.
+- Candidate market-regime net contributions: bull -30.573504 USDT; bear +167.803276 USDT; sideways -92.239360 USDT; unknown 0. Sideways remains materially loss-making; bear regime generated nearly all net gains.
+- Candidate symbol net contributions: ARB +26.833855; SUI -20.766657; SEI +17.085665; TIA +17.990662; WIF +58.843969; 1000PEPE +41.333707; JUP -7.309425; ONDO -89.021365 USDT. ONDO and SUI/JUP are material drags; WIF and ONDO contributed substantial absolute swings.
+- Disposition: NOT PROMOTED. The candidate passes only the relative two-part gate against an extremely poor matched control, but absolute max DD -83.7352% is unacceptable. The result does not meet the project's practical risk objective and is not suitable for live trading or main-strategy promotion.
+- Caveats: this is in-sample transfer to previously unused symbols, not future chronological OOS. Common window starts in Jan 2024 because the new universe did not have sufficient aligned data earlier. Hourly OHLC execution and static 0.5% maintenance-margin / 1% liquidation-fee proxy are approximate, not Binance's exact liquidation engine. Fixed 2 bp slippage has no market-impact model. No liquidation flag does not prove real exchange liquidation safety.
+- Main MEAFLOW-72 and archived MEAFLOW-52 remain unchanged.
