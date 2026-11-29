@@ -1,12 +1,12 @@
-name: EXP-062 1.5x stop-loss take-profit grid
+name: EXP-066 deterministic 1.5x SL30 TP10 recheck
 on:
   push:
     branches:
-      - research/exp062-1p5x-sl-tp-grid
+      - research/exp066-1p5x-deterministic-recheck
     paths:
       - "research/exp062_stop_takeprofit_leverage_grid.py"
       - "research/funding_carry_liquidation.py"
-      - ".github/workflows/exp062-1p5x-sl-tp-grid.yml"
+      - ".github/workflows/exp066-1p5x-deterministic-recheck.yml"
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,5 +25,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: exp062-1p5x-sl-tp-grid
-          path: research-results/exp062_stop_takeprofit_leverage_grid.json
+          path: research-results/exp066_1p5x_deterministic_recheck.json
           if-no-files-found: error
