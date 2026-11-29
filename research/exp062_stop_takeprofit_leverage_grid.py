@@ -37,8 +37,8 @@ def main():
     if len(events)<100: raise RuntimeError("Insufficient aligned funding events")
     period=(events[0],events[-1])
     common=dict(fee_bp=5,slip_bp=2,regime_policy=POLICY,sideways_action="hold")
-    report={"experiment":"EXP-062","parent_strategy_sha":"a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1",
-      "branch":"research/exp062-stop-takeprofit-leverage-grid",
+    report={"experiment":"EXP-066 deterministic recheck","parent_strategy_sha":"a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1",
+      "branch":"research/exp066-1p5x-deterministic-recheck",
       "period_utc":{"start":datetime.fromtimestamp(period[0]/1000,timezone.utc).isoformat(),
                     "end":datetime.fromtimestamp(period[-1]/1000,timezone.utc).isoformat()},
       "symbols":SYMBOLS,"initial_equity_usdt":100,"leverage_levels":LEVERAGES,
@@ -48,7 +48,7 @@ def main():
       "grid_definition":{"stop_only_roe_pct":STOP_LEVELS,"take_profit_only_roe_pct":TP_LEVELS,
         "combined_stop_and_tp_roe_pct":[[s,t] for s in STOP_LEVELS for t in TP_LEVELS],
         "control":"No stop and no take-profit at each leverage"},
-      "results":{},"comparisons":{}}
+      "results":{},"comparisons":{},"determinism_note":"Loaded data dictionary is rebuilt in sorted symbol order before any simulator loops; symbol ranking tie-breaks use deterministic lexical symbol order."}
     for lev in LEVERAGES:
         baseline=sim.run(data,period,lev=lev,**common)
         baseline_key=f"{lev:g}x|baseline_no_SL_no_TP"
@@ -90,7 +90,7 @@ def main():
       "Full-history results are in-sample; any apparent winner requires chronological OOS validation.",
       "A stop/target exit can be followed by a later strategy rebalance; no same-candle re-entry occurs in the hourly exit loop."]
     Path("research-results").mkdir(exist_ok=True)
-    Path("research-results/exp062_stop_takeprofit_leverage_grid.json").write_text(json.dumps(report,indent=2))
-    print("REPORT research-results/exp062_stop_takeprofit_leverage_grid.json",flush=True)
+    Path("research-results/exp066_1p5x_deterministic_recheck.json").write_text(json.dumps(report,indent=2))
+    print("REPORT research-results/exp066_1p5x_deterministic_recheck.json",flush=True)
 
 if __name__=="__main__": main()
