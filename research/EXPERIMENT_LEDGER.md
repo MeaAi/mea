@@ -433,3 +433,11 @@
 
 
 - Diagnostic implementation check: the first coverage-diagnostic push (`35ce33c10a896de3242511a1934c3a6d9268977e`) failed at import due to an escaped-newline syntax error before unit tests; no replay occurred. The syntax was corrected in `af30bc2337522c56ad47282d32c13dac49b9b703`. The corrected commit has not yet produced a GitHub Actions run, so the diagnostic code is **not yet runtime-verified**. Do not treat the coverage diagnostics as completed or use them to alter execution semantics until a successful test run is available.
+
+
+### EXP-070 rank-eligibility diagnosis (2026-11-30)
+- Audit of completed run [46321056754](https://github.com/MeaAi/mea/actions/runs/46321056754), job log, shows **4/4 unit tests passed**, but the replay failed its 80-rebalance gate with 62 rebalances. Crucially, both candidate and control returned `skipped_day_diagnostics: []`. Therefore the prior working hypothesis that 28 days were skipped due to missing hourly trade/mark bars is **not supported by this run**; do not repeat it as the cause.
+- Code inspection shows `rebalances` increments only when the daily target list is non-empty. A day with no qualifying rank selection is not counted as a rebalance. This points to daily rank eligibility/selection, not proven hourly coverage failure, as the immediate cause of the 62 count.
+- Added daily diagnostics to `make_ranks`: universe count, return-history coverage, full 30-day positive quote-volume coverage, eligible count, top-quartile count, positive 7-day confirmation count, and selected candidate/control counts, by date. Code commit `b071c39b89b5a141778199adb83740d269c5303a`.
+- Updated unit tests for the diagnostic return contract in commit `55646d89252a6bace9db9ad07e5a5d216412acfd`. The corresponding Actions run [46321737322](https://github.com/MeaAi/mea/actions/runs/46321737322) has passed unit tests and is currently running the full replay; no new rank-eligibility result is yet confirmed.
+- No performance or 90-day acceptance conclusion changes. Protected MEAFLOW72 and MEAFLOW-52 remain untouched.
