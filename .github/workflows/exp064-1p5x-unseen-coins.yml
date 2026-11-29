@@ -1,0 +1,29 @@
+name: EXP-064 1.5x SL30 TP10 unseen coins
+on:
+  push:
+    branches:
+      - research/exp064-1p5x-unseen-coins
+    paths:
+      - "research/exp064_1p5x_unseen_coins.py"
+      - "research/funding_carry_liquidation.py"
+      - ".github/workflows/exp064-1p5x-unseen-coins.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unseen-coin-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run 1.5x SL30 TP10 on unseen coins
+        run: python research/exp064_1p5x_unseen_coins.py
+      - name: Upload result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp064-1p5x-unseen-coins
+          path: research-results/exp064_1p5x_unseen_coins.json
+          if-no-files-found: error
