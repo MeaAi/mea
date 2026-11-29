@@ -99,10 +99,22 @@ def load_funding(symbol):
         try: data=get_zip_csv(key)
         except Exception: continue
         for r in data:
-            if len(r)<2: continue
-            try: out.append((int(float(r[0])),float(r[1])))
-            except Exception: pass
-    return sorted(out)
+            # Binance USD-M fundingRate schema:
+            # calc_time, funding_interval_hours, last_funding_rate
+            if len(r)<3: continue
+            try:
+                ts=int(float(r[0]))
+                interval_hours=float(r[1])
+                rate=float(r[2])
+                if interval_hours <= 0 or abs(rate) > 0.05:
+                    raise ValueError(f"implausible funding row: {r[:3]}")
+                out.append((ts,rate))
+            except (ValueError, TypeError, IndexError):
+                # Header rows are expected; malformed numeric rows are rejected
+                # by the caller's data-quality audit rather than misread as rates.
+                if r and r[0].strip().lower() not in ("calc_time",):
+                    raise
+    return sorted(set(out))
 
 def main():
     t0=time.time()
@@ -153,7 +165,7 @@ def main():
     maintenance_margin_rate=0.005; liquidation_fee_rate=0.01
     liquidated=False; liquidation_day=None; liquidation_equity=None; liquidation_fees=0.0
     daily_curve=[]; rebalances=0; long_contrib=defaultdict(float); short_contrib=defaultdict(float)
-    holdings_count=0; equity_by_day={}
+    holdings_count=0; equity_by_day={}; funding_events=0; funding_rate_min=None; funding_rate_max=None
     for day in days:
         if liquidated or equity <= 0: break
         if day not in rankings: continue
@@ -185,7 +197,25 @@ def main():
                 if day_start <= ts < day_end:
                     # Positive funding: longs pay, shorts receive.
                     fp += (-1 if w>0 else 1)*notion*rate
+                    funding_events += 1
+                    funding_rate_min = rate if funding_rate_min is None else min(funding_rate_min,rate)
+                    funding_rate_max = rate if funding_rate_max is None else max(funding_rate_max,rate)
         equity+=fp; funding_pnl+=fp
+        # Funding is a cashflow: insolvency/maintenance must be checked BEFORE
+        # calculating PnL from prices, otherwise negative equity flips notionals.
+        if equity <= 0:
+            equity=0.0; liquidated=True; liquidation_day=day.isoformat()
+            liquidation_equity=0.0; prev_weights={}
+            daily_curve.append({"date":day.isoformat(),"equity":0.0,"adverse_equity":0.0})
+            break
+        gross_after_funding=sum(abs(w)*equity for w in weights.values())
+        if equity <= gross_after_funding*maintenance_margin_rate:
+            liquidation_fees=min(equity,max(0.0,gross_after_funding*liquidation_fee_rate))
+            equity=max(0.0,equity-liquidation_fees)
+            liquidated=True; liquidation_day=day.isoformat(); liquidation_equity=equity
+            prev_weights={}
+            daily_curve.append({"date":day.isoformat(),"equity":round(equity,10),"adverse_equity":round(equity,10)})
+            break
         # Adverse intraday mark-to-market using daily low for longs and high for shorts.
         adverse_pnl=0.0; close_pnl=0.0
         for s,w in weights.items():
@@ -255,6 +285,8 @@ def main():
       "drawdown_frequency":"daily adverse OHLC approximation; NOT hourly mark-price DD",
       "turnover_usdt":turnover,"commission_usdt":fees,"slippage_usdt":slippage,
       "funding_pnl_usdt":funding_pnl,"funding_coverage_symbols":sum(bool(x) for x in funding.values()),
+      "funding_events_applied":funding_events,"funding_rate_min":funding_rate_min,"funding_rate_max":funding_rate_max,
+      "funding_schema":"calc_time,funding_interval_hours,last_funding_rate; rate parsed from column index 2",
       "btc_buy_hold_final_usdt":btc_final,
       "top_long_contributors":sorted(long_contrib.items(),key=lambda x:-x[1])[:10],
       "top_short_contributors":sorted(short_contrib.items(),key=lambda x:-x[1])[:10],
