@@ -200,3 +200,14 @@
 - Status: methodology registered; **performance simulation NOT RUN**. No final-equity, return, or drawdown figures exist yet. No claims of strategy profitability are made.
 - Required next step: build and validate timestamped historical USD-M contract universe plus complete daily/hourly price and funding data; then run causally lagged rankings and report full costs, turnover and adverse-mark drawdown.
 - Disposition: no promotion. MEAFLOW-72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-065 data-universe audit update — 2026-11-29
+- GitHub Actions audit run: [46268500656](https://github.com/MeaAi/mea/actions/runs/46268500656), conclusion: success.
+- Source: public Binance Vision USD-M monthly archive index.
+- Enumerated 923 USDT-suffixed symbol directories; inspected all 923 successfully; 0 symbol inspection errors.
+- All 923 had at least one monthly archive for each of daily klines, hourly klines, and fundingRate.
+- Artifact: `exp065-universe-audit`, SHA-256 `8be7c27871ef7a276846da9db661bae3ef7ca21c566670c1d12193438d9a327a`.
+- This confirms archive presence only. It does NOT yet establish exact contract-status timelines, continuous bar coverage, or absence of monthly gaps. The performance simulation has NOT been run.
+- Do not interpret 923 as 923 simultaneously listed contracts. Eligibility must be timestamped from first available archive/bar and validated before each ranking.
+- Protected MEAFLOW72 and archived MEAFLOW-52 remain unchanged; no promotion.
