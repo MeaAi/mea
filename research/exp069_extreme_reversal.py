@@ -154,7 +154,7 @@ def main():
             if i%100==0:print("intraday",i,flush=True)
     equity=INITIAL; peak=INITIAL; maxdd=0.; fee_sum=slip_sum=turnover=fpnl=price_pnl_total=0.
     prev_weights={}; prev_close={}; longp=defaultdict(float);shortp=defaultdict(float)
-    sl=tp=ambiguous_funding=events=0; curve=[]; reb=0; liquidated=False;liqday=None;liqfee=0.
+    sl=tp=ambiguous_funding=events=0; curve=[]; reb=0; liquidated=False;liqday=None;liqfee=0.;loss_beyond_collateral=0.
     fmin=None;fmax=None; held=0
     for day in days:
         if liquidated or equity<=0:break
@@ -170,11 +170,14 @@ def main():
                 op=hourly[s][stamps[0]][0]; gap+=abs(w)*equity*(op/prev_close[s]-1)*(1 if w>0 else -1)
         equity+=gap; price_pnl_total+=gap
         if equity<=0:
+            loss_beyond_collateral+=-equity
             equity=0.;liquidated=True;liqday=day.isoformat();break
         target={s:LEV/2 for s in ls};target.update({s:-LEV/2 for s in ss})
         traded=sum(abs(target.get(s,0)-prev_weights.get(s,0))*equity for s in set(target)|set(prev_weights))
         turnover+=traded; c=traded*FEE; z=traded*SLIP;fee_sum+=c;slip_sum+=z;equity-=c+z
-        if equity<=0:equity=0.;liquidated=True;liqday=day.isoformat();break
+        if equity<=0:
+            loss_beyond_collateral+=-equity
+            equity=0.;liquidated=True;liqday=day.isoformat();break
         # New daily positions enter at the 00:00 UTC trade open; SL/TP reset on each rebalance.
         active={s:{"w":w,"notion":abs(w)*equity,"entry":hourly[s][stamps[0]][0],"prev":hourly[s][stamps[0]][0]} for s,w in target.items()}
         day_exits=set()
@@ -234,13 +237,24 @@ def main():
             fee_sum+=sum(n*FEE for _,_,n in hour_exits);slip_sum+=sum(n*SLIP for _,_,n in hour_exits)
             adverse_equity,favorable_equity=mark_equity_bounds(
                 hour_start_equity,adverse_delta,favorable_delta,funding_delta,exit_cost)
-            equity+=next_equity_delta; price_pnl_total+=price_delta
-            peak=max(peak,equity,favorable_equity)
-            if peak>0:maxdd=min(maxdd,adverse_equity/peak-1)
             gross=sum(p["notion"] for s,p in active.items() if s not in exited)
-            if equity<=gross*MMR:
-                liqfee=min(max(0.,equity),gross*LIQ_FEE);equity=max(0.,equity-liqfee)
-                liquidated=True;liqday=day.isoformat();liqfee=liqfee
+            close_equity=hour_start_equity+next_equity_delta
+            # Conservative hourly liquidation proxy: adverse mark extremes can
+            # trigger liquidation before the hourly close is reached.
+            liquidation_equity=min(adverse_equity,close_equity)
+            if gross>0 and liquidation_equity<=gross*MMR:
+                liqfee=min(max(0.,liquidation_equity),gross*LIQ_FEE)
+                raw_liquidation_equity=liquidation_equity-liqfee
+                if raw_liquidation_equity<0:
+                    loss_beyond_collateral+=-raw_liquidation_equity
+                equity=max(0.,raw_liquidation_equity)
+                price_pnl_total+=adverse_delta if adverse_equity<=close_equity else price_delta
+                liquidated=True;liqday=day.isoformat()
+            else:
+                equity=close_equity
+                price_pnl_total+=price_delta
+            peak=max(peak,equity,favorable_equity)
+            if peak>0:maxdd=min(maxdd,max(0.,adverse_equity)/peak-1)
             for s,fill,n in hour_exits:
                 p=active[s];ret=(fill-p["entry"])/p["entry"] if p["w"]>0 else (p["entry"]-fill)/p["entry"]
                 (longp if p["w"]>0 else shortp)[s]+=n*ret
@@ -263,14 +277,14 @@ def main():
       "signal":"daily #1 gainer SHORT; daily #1 loser LONG","selection_count_per_side":1,"leverage":LEV,"gross_long_leverage":LEV/2,"gross_short_leverage":LEV/2,"sl_roe_pct":None,"tp_roe_pct":TP_ROE*100,"sl_price_move_pct":None,"tp_price_move_pct":TP_MOVE*100,
       "stop_exits":sl,"target_exits":tp,"liquidated_proxy":liquidated,"liquidation_day":liqday,"liquidation_fee_proxy_usdt":liqfee,
       "rebalances":reb,"symbols_discovered":len(syms),"symbols_daily_data":len(daily),"selected_union":len(chosen),
-      "turnover_usdt":turnover,"commission_usdt":fee_sum,"slippage_usdt":slip_sum,"funding_pnl_usdt":fpnl,"price_pnl_usdt":price_pnl_total,"accounting_reconciliation_delta_usdt":equity-(INITIAL+price_pnl_total+fpnl-fee_sum-slip_sum-liqfee),
+      "turnover_usdt":turnover,"commission_usdt":fee_sum,"slippage_usdt":slip_sum,"funding_pnl_usdt":fpnl,"price_pnl_usdt":price_pnl_total,"liquidation_fee_proxy_usdt":liqfee,"loss_beyond_collateral_usdt":loss_beyond_collateral,"accounting_reconciliation_delta_usdt":equity-(INITIAL+price_pnl_total+fpnl-fee_sum-slip_sum-liqfee+loss_beyond_collateral),
       "funding_events_applied":events,"funding_events_ambiguous_skipped":ambiguous_funding,"funding_rate_min":fmin,"funding_rate_max":fmax,
       "long_price_pnl_usdt":sum(longp.values()),"short_price_pnl_usdt":sum(shortp.values()),
       "long_coin_pnl":[{"symbol":s,"pnl":v} for s,v in sorted(longp.items(),key=lambda x:(-x[1],x[0]))],
       "short_coin_pnl":[{"symbol":s,"pnl":v} for s,v in sorted(shortp.items(),key=lambda x:(-x[1],x[0]))],
-      "btc_buy_hold_final_usdt":btc_final,"accounting":{"equity_nonnegative":equity>=-1e-9,"turnover_nonnegative":turnover>=-1e-9,"fees_nonnegative":fee_sum>=-1e-9,"slippage_nonnegative":slip_sum>=-1e-9,"reconciles_within_0_02":abs(equity-(INITIAL+price_pnl_total+fpnl-fee_sum-slip_sum-liqfee))<=0.02},
+      "btc_buy_hold_final_usdt":btc_final,"accounting":{"equity_nonnegative":equity>=-1e-9,"turnover_nonnegative":turnover>=-1e-9,"fees_nonnegative":fee_sum>=-1e-9,"slippage_nonnegative":slip_sum>=-1e-9,"reconciles_within_0_02":abs(equity-(INITIAL+price_pnl_total+fpnl-fee_sum-slip_sum-liqfee+loss_beyond_collateral))<=0.02},
       "data_errors":errors[:100],"hourly_curve":curve,
-      "limitations":["Hourly mark-price OHLC still cannot determine intrahour event order or exact fills; SL prioritized over TP when both hit.","Same-hour funding events are skipped and counted as ambiguous if that symbol exits in that hour.","Portfolio maintenance margin is a simplified 0.5% proxy, not Binance symbol-specific risk tiers/liquidation engine.","Historical contract eligibility uses archive presence, not timestamped exchangeInfo.","Daily rebalance uses exactly one long and one short, each at 0.75x equity notional; no stop-loss; TP is 30% position-margin ROE (20% underlying price move at 1.5x)."]}
+      "limitations":["Hourly mark-price OHLC still cannot determine intrahour event order or exact liquidation fills; liquidation uses a conservative adverse-extreme proxy.","Same-hour funding events are skipped and counted as ambiguous if that symbol exits in that hour.","Portfolio maintenance margin is a simplified 0.5% proxy, not Binance symbol-specific risk tiers/liquidation engine.","Historical contract eligibility uses archive presence, not timestamped exchangeInfo.","Daily rebalance uses exactly one long and one short, each at 0.75x equity notional; no stop-loss; TP is 30% position-margin ROE (20% underlying price move at 1.5x)."]}
     OUT.parent.mkdir(parents=True,exist_ok=True);OUT.write_text(json.dumps(result,indent=2),encoding="utf-8")
     print(json.dumps({k:v for k,v in result.items() if k not in ("hourly_curve","long_coin_pnl","short_coin_pnl","data_errors")},indent=2),flush=True)
     if reb<80:raise SystemExit(f"only {reb} complete rebalances")
