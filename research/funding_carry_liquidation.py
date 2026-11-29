@@ -129,7 +129,7 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
        equity-=fee_exit+slip_exit;fee_total+=fee_exit;slip_total+=slip_exit
        fees_by_symbol[z]+=fee_exit;slippage_by_symbol[z]+=slip_exit
        regime_pnl[rg_exit]['fees_usdt']+=fee_exit;regime_pnl[rg_exit]['slippage_usdt']+=slip_exit
-       qty[z]=0.;position_started[z]=None;entry_px[z]=None;episode_initial_margin[z]=0.
+       qty[z]=0.;entry_px[z]=None;episode_initial_margin[z]=0.
        for cohort in cohort_qty[z]: cohort_qty[z][cohort]=0.
        stop_loss_exits+=1
     step=0.
