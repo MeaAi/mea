@@ -326,3 +326,14 @@
 - Required next action: fix and unit-test initialization/accumulation of `price_delta` (including both long and short paths and liquidation path); verify the accounting identity on small deterministic fixtures before rerunning the full 90-day hourly replay. Then verify workflow completion, artifact presence, data coverage and reconciliation delta.
 - Settings remain: 2026-08-03 to 2026-10-31 UTC; initial 100 USDT; top-10 daily gainers long / bottom-10 losers short; 1.5x gross split 0.75x/0.75x; SL 30% ROE; TP 10% ROE; 5 bp commission and 2 bp slippage per side.
 - No promotion or parameter tuning. MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+
+
+## EXP-067-AUDIT-V2 — corrected PnL and intrahour drawdown implementation (2026-11-29; replay pending)
+- Fixed prior run-2 failure `UnboundLocalError: price_delta` by initializing a per-hour accumulator and adding every hourly long/short price PnL segment, including SL/TP fills, to the portfolio price-PnL ledger. Daily overnight gap PnL is also included in `price_pnl_total`.
+- Added signed linear USDT PnL helper `linear_pnl(side, notional, entry, previous, current)`; short PnL uses (previous-current)/entry, long uses (current-previous)/entry.
+- A further audit found the previous adverse-DD expression added the adverse move to post-hour close equity, which could understate the actual intrahour drawdown. Replaced it with separate hourly mark-price adverse and favorable equity bounds from hour-start equity. Peak tracks favorable mark-price equity; drawdown uses adverse mark-price equity. This remains an hourly OHLC approximation and cannot resolve within-hour ordering.
+- Added deterministic unit tests for long PnL, short PnL, split-path reconciliation, invalid entry rejection, and intrahour adverse/favorable equity bounds. GitHub Actions run [46309463134](https://github.com/MeaAi/mea/actions/runs/46309463134), run #7, has passed all unit tests; full replay step is still running.
+- Additional concurrent runs #3–#6 were triggered during successive code commits and use older revisions; do not use their output if they complete. The authoritative current revision is branch head `712f6f018fd35abee310295ab96d569fdc104d95`, run #7.
+- Current full replay result and artifact: **PENDING**. Do not report equity, return, or drawdown until run #7 completes, artifact is available, and accounting reconciliation is within 0.02 USDT.
+- Current test configuration unchanged: 2026-08-03 to 2026-10-31 UTC; initial equity 100 USDT; daily top-10 gainers long / bottom-10 losers short; 1.5x gross exposure (0.75x long and 0.75x short); SL 30% ROE; TP 10% ROE; 5 bp commission and 2 bp slippage per side.
+- No promotion or parameter tuning. MEAFLOW72 main and MEAFLOW-52 archive remain untouched.
