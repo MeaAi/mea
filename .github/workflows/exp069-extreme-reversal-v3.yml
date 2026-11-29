@@ -1,0 +1,31 @@
+name: EXP-069 single-extreme reversal validation v3
+on:
+  push:
+    branches:
+      - research/exp069-extreme-reversal-1p5x-tp30-no-sl
+    paths:
+      - "research/exp069_extreme_reversal.py"
+      - "research/test_exp069_extreme_reversal.py"
+      - ".github/workflows/exp069-extreme-reversal-v3.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Unit-test signal and accounting primitives
+        run: python -m unittest research/test_exp069_extreme_reversal.py -v
+      - name: Run 90-day hourly replay
+        run: python research/exp069_extreme_reversal.py
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp069-extreme-reversal-results
+          path: research-results/exp069_extreme_reversal.json
+          if-no-files-found: error
