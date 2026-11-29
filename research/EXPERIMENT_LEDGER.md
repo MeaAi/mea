@@ -259,3 +259,14 @@
 - The 90-day run's workflow gate was corrected from 100 to 80 minimum rebalances in commit `98f798b66f83e60c7a6bc762e42c00e341a50d8c`. This commit triggered a new workflow run: [46303162094](https://github.com/MeaAi/mea/actions/runs/46303162094), tested SHA `98f798b66f83e60c7a6bc762e42c00e341a50d8c`; it is **in progress** at this update.
 - Status/disposition: EXP-065 remains **PROVISIONAL / NOT ACCEPTED / NOT PROMOTED**. Before accepting any result: verify funding-rate distribution and raw samples; inspect completed corrected full-period artifact; verify compounding, sizing, ranking causality, contract eligibility and missing-data handling; add a deterministic comparison/control; and use a risk metric comparable to the main strategy. The 923-symbol archive audit only proves archive presence, not continuous coverage or historical perpetual listing status.
 - All EXP-065 work remains on `research/exp065-binance-gainers-losers`. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-065 critical audit finding — overlapping holding-period PnL (2026-11-29)
+
+- During source review after the corrected-funding 90-day smoke test, a material execution/accounting defect was identified in the daily price-PnL calculation.
+- The strategy rebalances at each UTC daily open, but the prior implementation calculated each day's price PnL from today's open through the **next day's close**. The following rebalance interval then started again at that next day's open. This overlaps holding intervals and double-counts part of the price movement.
+- Therefore the 90-day smoke-test result (final equity 467.530231 USDT, +367.5302%, daily adverse-OHLC DD -30.2629%) is **INVALID for performance interpretation** and must not be used as evidence of profitability. Its workflow success only confirms execution and artifact upload.
+- Fix commit: `315b1eb536c002baae75809eda9c3c8c806739ad` on isolated branch `research/exp065-binance-gainers-losers`. Long and short price PnL now exits at the next UTC daily open, matching the next daily rebalance. Daily adverse OHLC remains measured over the held UTC day.
+- The full-period corrected-funding run [46302247530](https://github.com/MeaAi/mea/actions/runs/46302247530) was still running against the pre-fix SHA when checked; it must be discarded for performance conclusions even if it completes. Rerun only after the corrected code is committed.
+- Next required gates: rerun the 90-day smoke test with the non-overlapping interval; audit funding-rate distribution and source samples (observed extrema +/-2% remain suspicious); verify equity compounding, turnover and funding timing; add a deterministic control; then run the full period. Do not begin SL/TP optimization until these base-model checks pass.
+- EXP-065 remains **INVALID / NOT ACCEPTED / NOT PROMOTED** pending corrected reruns. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
