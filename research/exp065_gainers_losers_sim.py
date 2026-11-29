@@ -150,9 +150,12 @@ def main():
 
     equity=INITIAL; peak=INITIAL; maxdd=0.0
     prev_weights={}; turnover=fees=slippage=funding_pnl=0.0
+    maintenance_margin_rate=0.005; liquidation_fee_rate=0.01
+    liquidated=False; liquidation_day=None; liquidation_equity=None; liquidation_fees=0.0
     daily_curve=[]; rebalances=0; long_contrib=defaultdict(float); short_contrib=defaultdict(float)
     holdings_count=0; equity_by_day={}
     for day in days:
+        if liquidated or equity <= 0: break
         if day not in rankings: continue
         longs,shorts=rankings[day]
         # Need today's OHLC and next day's open to calculate a full holding interval.
@@ -165,7 +168,12 @@ def main():
         traded=sum(abs(weights.get(s,0)-prev_weights.get(s,0))*equity for s in names)
         turnover+=traded
         fee=traded*FEE; slip=traded*SLIP
+        if traded < -1e-10 or fee < -1e-10 or slip < -1e-10:
+            raise AssertionError("negative turnover/commission/slippage")
         equity-=fee+slip; fees+=fee; slippage+=slip
+        if equity <= 0:
+            equity=0.0; liquidated=True; liquidation_day=day.isoformat(); liquidation_equity=0.0
+            break
         # Funding cashflow during this UTC day, signed from position holder perspective.
         day_start=int(dt.datetime.combine(day,dt.time(),tzinfo=dt.timezone.utc).timestamp()*1000)
         day_end=day_start+86400000
@@ -194,17 +202,33 @@ def main():
                 short_contrib[s]+=p
             close_pnl += p
         adverse_equity=equity+adverse_pnl
+        gross_notional=sum(abs(w)*equity for w in weights.values())
         peak=max(peak,equity,adverse_equity)
         maxdd=min(maxdd,adverse_equity/peak-1 if peak else 0)
-        equity += close_pnl
+        maintenance= gross_notional*maintenance_margin_rate
+        if adverse_equity <= maintenance:
+            liquidation_fees=max(0.0,gross_notional*liquidation_fee_rate)
+            equity=max(0.0,adverse_equity-liquidation_fees)
+            liquidated=True; liquidation_day=day.isoformat(); liquidation_equity=equity
+        else:
+            close_equity=equity+close_pnl
+            if close_equity <= gross_notional*maintenance_margin_rate:
+                liquidation_fees=max(0.0,gross_notional*liquidation_fee_rate)
+                equity=max(0.0,close_equity-liquidation_fees)
+                liquidated=True; liquidation_day=day.isoformat(); liquidation_equity=equity
+            else:
+                equity=close_equity
         peak=max(peak,equity)
         maxdd=min(maxdd,equity/peak-1 if peak else 0)
         daily_curve.append({"date":day.isoformat(),"equity":round(equity,10),"adverse_equity":round(adverse_equity,10)})
+        if liquidated:
+            prev_weights={}
+            break
         equity_by_day[day]=equity
         prev_weights=weights
         rebalances+=1; holdings_count+=len(weights)
     # Close remaining exposure at end, charging exit costs.
-    if prev_weights:
+    if prev_weights and not liquidated and equity > 0:
         exit_notional=sum(abs(w)*equity for w in prev_weights.values())
         exit_cost=exit_notional*(FEE+SLIP)
         equity-=exit_cost; fees+=exit_notional*FEE; slippage+=exit_notional*SLIP
@@ -222,7 +246,11 @@ def main():
       "symbols_discovered":len(symbols),"symbols_with_daily_data":len(daily),
       "symbols_selected_at_least_once":len(selected),"ranking_days":len(rankings),"executed_rebalances":rebalances,
       "average_holdings":holdings_count/rebalances if rebalances else None,
-      "final_equity_usdt":equity,"net_return_pct":(equity/INITIAL-1)*100,
+      "final_equity_usdt":max(0.0,equity),"net_return_pct":(max(0.0,equity)/INITIAL-1)*100,
+      "liquidated":liquidated,"liquidation_day":liquidation_day,"liquidation_equity_usdt":liquidation_equity,
+      "maintenance_margin_rate_proxy":maintenance_margin_rate,"liquidation_fee_rate_proxy":liquidation_fee_rate,
+      "liquidation_fees_usdt":liquidation_fees,
+      "accounting_invariants":{"equity_nonnegative":equity>=-1e-9,"turnover_nonnegative":turnover>=-1e-9,"commission_nonnegative":fees>=-1e-9,"slippage_nonnegative":slippage>=-1e-9},
       "max_drawdown_daily_adverse_ohlc_pct":maxdd*100,
       "drawdown_frequency":"daily adverse OHLC approximation; NOT hourly mark-price DD",
       "turnover_usdt":turnover,"commission_usdt":fees,"slippage_usdt":slippage,
@@ -232,6 +260,8 @@ def main():
       "top_short_contributors":sorted(short_contrib.items(),key=lambda x:-x[1])[:10],
       "daily_curve":daily_curve,"data_errors":errors[:100],
       "limitations":[
+        "Liquidation is a conservative portfolio-level proxy using 0.5% maintenance margin and 1% liquidation fee; historical symbol-specific Binance risk tiers are unavailable.",
+        "After liquidation the portfolio is frozen and no further rebalances are opened.",
         "Archive symbol presence is used as a listing proxy; historical exchangeInfo and exact perpetual contract status are not verified.",
         "Daily kline OHLC is used for adverse drawdown; it is not comparable to hourly adverse mark-price DD.",
         "Funding files are applied only for symbols selected in the portfolio; missing archive rows are treated as unavailable, not zero certainty.",
