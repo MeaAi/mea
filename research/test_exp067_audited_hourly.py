@@ -25,7 +25,7 @@ class LinearPnlTests(unittest.TestCase):
         pnl += MODULE.linear_pnl(1, 100, 100, 110, 105)
         self.assertAlmostEqual(pnl, 5.0)
         final_equity = 100 + pnl + 2 - 1 - 0.5 - 0.5
-        self.assertAlmostEqual(final_equity, 100.0)
+        self.assertAlmostEqual(final_equity, 105.0)
 
     def test_invalid_entry_rejected(self):
         with self.assertRaises(ValueError):
