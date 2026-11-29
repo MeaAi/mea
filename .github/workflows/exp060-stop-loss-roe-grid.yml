@@ -1,0 +1,29 @@
+name: EXP-060 isolated stop-loss ROE grid
+on:
+  push:
+    branches:
+      - research/exp060-stop-loss-roe-grid
+    paths:
+      - "research/exp060_stop_loss_roe_grid.py"
+      - "research/funding_carry_liquidation.py"
+      - ".github/workflows/exp060-stop-loss-roe-grid.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stop-loss-grid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run matched stop-loss grid
+        run: python research/exp060_stop_loss_roe_grid.py
+      - name: Upload result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp060-stop-loss-roe-grid
+          path: research-results/exp060_stop_loss_roe_grid.json
+          if-no-files-found: error
