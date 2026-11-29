@@ -270,3 +270,17 @@
 - The full-period corrected-funding run [46302247530](https://github.com/MeaAi/mea/actions/runs/46302247530) was still running against the pre-fix SHA when checked; it must be discarded for performance conclusions even if it completes. Rerun only after the corrected code is committed.
 - Next required gates: rerun the 90-day smoke test with the non-overlapping interval; audit funding-rate distribution and source samples (observed extrema +/-2% remain suspicious); verify equity compounding, turnover and funding timing; add a deterministic control; then run the full period. Do not begin SL/TP optimization until these base-model checks pass.
 - EXP-065 remains **INVALID / NOT ACCEPTED / NOT PROMOTED** pending corrected reruns. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-065 corrected 90-day smoke test — non-overlapping daily PnL (2026-11-29)
+
+- Corrected code SHA: `315b1eb536c002baae75809eda9c3c8c806739ad`; workflow run [46303796253](https://github.com/MeaAi/mea/actions/runs/46303796253), conclusion: success; artifact ID `15327018112`; artifact ZIP SHA-256 `e4485720b0a661c5c5a74236cc25d78f388d9067b5483694845a066c94984f5f`.
+- Period: 2026-08-03 through 2026-10-31; initial equity 100 USDT; 921 symbols discovered, 885 with daily data, 428 selected at least once; 90 ranking days; 89 executed daily rebalances; average 20 holdings.
+- Corrected result: final equity **117.708626 USDT**; net return **+17.7086%**; maximum drawdown **-37.3664%** using daily adverse OHLC; no liquidation under the portfolio-level proxy.
+- Costs and funding: turnover 20,494.5955 USDT; commission 10.3062 USDT; slippage 4.1225 USDT; funding PnL +8.2554 USDT across 11,071 funding events and 428 symbols.
+- BTC buy-and-hold reference: final 121.986782 USDT (+21.9868%), higher than the strategy over this smoke-test window.
+- Accounting output invariants passed (equity, turnover, commission and slippage nonnegative). The result remains **provisional**, not accepted: historical contract membership is an archive-presence proxy; maintenance margin/liquidation is approximate; DD is daily adverse OHLC rather than hourly mark DD; no deterministic equal-risk/random control yet.
+- Funding rate extrema remain exactly -0.02 and +0.02. This is unusually wide and requires raw source-row inspection and distribution analysis; funding contribution is not yet fully validated.
+- Decision: no promotion and no SL/TP grid yet. The 90-day result is positive but its -37.37% adverse daily drawdown is severe and it underperforms BTC buy-and-hold in this period. Need validate funding and compounding, add deterministic control, then rerun full historical period on the corrected non-overlapping code.
+- Previous overlapping-interval result (467.530231 USDT, +367.53%) remains marked invalid and must not be cited as performance.
+- MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
