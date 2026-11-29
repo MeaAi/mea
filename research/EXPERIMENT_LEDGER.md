@@ -141,3 +141,19 @@
 - Workflow: `.github/workflows/exp063-3x-sl30-tp10.yml`; result artifact expected at `research-results/exp063_3x_sl30_tp10.json`.
 - Acceptance: candidate must beat its same-3x baseline on both net return and hourly adverse-mark maximum drawdown. Absolute drawdown and liquidation risk must also be considered; no promotion from in-sample results.
 - Status at registration: workflow trigger commit created; result not yet inspected. MEAFLOW-72 main and archived MEAFLOW-52 remain untouched.
+
+
+## EXP-063 — 3x SL30 + TP10 matched test (COMPLETED; RESEARCH ONLY)
+- GitHub Actions run: [46265311837](https://github.com/MeaAi/mea/actions/runs/46265311837), conclusion success; job `matched-3x-test` completed; artifact ID `15311751436`.
+- Isolated branch: `research/exp063-3x-sl30-tp10`; protected MEAFLOW-72 parent SHA `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Period: 2023-01-01 00:00 UTC to 2026-10-31 16:00 UTC; 100 USDT start; 13 symbols; 3x; 5 bp one-way commission + 2 bp one-way slippage.
+- Candidate: SL 30% ROE + TP 10% ROE. Matched control: same 3x settings with no SL/TP. Regime policy bull both sides, bear short-only, sideways hold, unknown flat; trailing 30-day BTC mark return thresholds ±5%.
+- Control: final equity 52.199864 USDT; net return -47.8001%; hourly adverse-mark max DD -97.9772%; no SL/TP exits; liquidated=false.
+- Candidate: final equity 357.183891 USDT; net return +257.1839%; hourly adverse-mark max DD -79.4088%; 84 SL exits; 393 TP exits; liquidated=false.
+- Matched deltas: final equity +304.984027 USDT; net-return improvement +304.9840 percentage points; max-DD improvement +18.5684 percentage points; dual-gate=true versus same-3x control.
+- Accounting reconciliation: true for both control and candidate (end equity equals initial + price PnL + funding PnL - fees - slippage within 0.02 USDT).
+- Candidate regime net contributions: bull +183.988945 USDT; bear +514.311059 USDT; sideways -441.116113 USDT; unknown 0. Sideways losses remain a major weakness.
+- Disposition: NOT PROMOTED. Despite beating the same-3x control on both relative metrics, absolute max DD of -79.4088% is unacceptable under the project's risk objective. No liquidation flag in this approximate simulator is not proof of real Binance liquidation safety.
+- Important cross-leverage note: EXP-062's 1.5x SL30+TP10 in-sample result was 556.307540 USDT (+456.3075%, DD -57.6401%). EXP-063 at 3x is worse on both final equity and max DD than that 1.5x candidate. This is not a clean isolated leverage comparison because EXP-062 used asynchronous symbol insertion and its branch/artifact metadata has defects; EXP-063 corrected deterministic symbol order. Re-run matched 1.5x and 3x on the same corrected deterministic driver before drawing a firm leverage conclusion.
+- Next required work: (1) rerun 1.5x SL30+TP10 with the corrected deterministic driver; (2) independently audit hourly adverse-mark DD, stop/target fill logic and position sizing; (3) chronological OOS validation with frozen parameters. Keep MEAFLOW-72 and archived MEAFLOW-52 unchanged.
+- Artifact retained in Actions: `exp063-3x-sl30-tp10`, ID `15311751436`, SHA256 `b36a8154390e31acce19bd54d660e87119100e7dd032d5759cc073565532dda6`.
