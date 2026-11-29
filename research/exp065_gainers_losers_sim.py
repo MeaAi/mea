@@ -211,7 +211,7 @@ def main():
     # BTC buy-and-hold reference using first/last available daily open.
     btc=daily.get("BTCUSDT",{})
     btc_days=sorted(d for d in btc if START<=d<=END)
-    btc_final=INITIAL*(btc[btc_days[-1]][4]/btc[btc_days[0]][0]) if len(btc_days)>1 else None
+    btc_final=INITIAL*(btc[btc_days[-1]][3]/btc[btc_days[0]][0]) if len(btc_days)>1 else None
     # Deterministic selection sanity benchmark: rotate sorted universe by day index.
     # Kept as a reference only; not used for acceptance.
     result={
