@@ -27,3 +27,5 @@ jobs:
           name: exp078-2x-sl30-tp10-tp15
           path: research-results/exp078_2x_sl30_tp10_tp15.json
           if-no-files-found: error
+
+# Trigger rerun with the corrected 90-day scoring window.
