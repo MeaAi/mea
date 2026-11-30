@@ -671,3 +671,29 @@
 - Fixed 13-symbol MEAFLOW72 universe, 100 USDT, Binance Vision fundingRate + 1h markPriceKlines, 5bp commission + 2bp slippage per side.
 - Strategy and regime policy unchanged from EXP-078. SL/TP thresholds are position-margin ROE percentages.
 - Strict gate: TP10 and TP15 each must improve both net return and adverse-mark max DD versus same-leverage baseline. No promotion without OOS and accounting validation.
+
+
+### EXP-079 — FINAL VERIFIED RESULT
+- GitHub Actions run [46472730455](https://github.com/MeaAi/mea/actions/runs/46472730455) completed successfully; artifact ID `15402484615`; SHA256 `f82c0d4d4b663637e2143ff566386e2aa6de459113cac7ee4631c0a0231aa116`.
+- Period: 2026-08-03 00:00 UTC through 2026-11-01 00:00 UTC exclusive; 90 scoring days. July warmup loaded.
+- Start capital 100 USDT; fixed 13-symbol MEAFLOW72 universe; 5bp commission + 2bp slippage per side; same frozen MEAFLOW72 strategy/regime rules as EXP-078.
+- 1.5x results (final equity / net return / adverse-mark max DD / SL exits / TP exits / liquidation):
+  - Baseline: **125.801316 / +25.8013% / -12.5267% / 0 / 0 / No**.
+  - SL30 only: **123.643691 / +23.6437% / -14.0275% / 1 / 0 / No**.
+  - SL30+TP10: **111.479107 / +11.4791% / -13.1723% / 1 / 16 / No**.
+  - SL30+TP15: **113.928512 / +13.9285% / -13.9486% / 1 / 9 / No**.
+- 1x results:
+  - Baseline: **116.742784 / +16.7428% / -8.6984% / 0 / 0 / No**.
+  - SL30 only: **116.742784 / +16.7428% / -8.6984% / 0 / 0 / No** (stop never triggered; identical to baseline).
+  - SL30+TP10: **110.636540 / +10.6365% / -8.3924% / 0 / 9 / No**.
+  - SL30+TP15: **114.821716 / +14.8217% / -7.9046% / 0 / 6 / No**.
+- Same-leverage baseline comparison:
+  - 1.5x SL30-only: return -2.1576 pp, DD worsens by 1.5008 pp; fails.
+  - 1.5x SL30+TP10: return -14.3222 pp, DD worsens by 0.6456 pp; fails.
+  - 1.5x SL30+TP15: return -11.8728 pp, DD worsens by 1.4219 pp; fails.
+  - 1x SL30-only: unchanged; no SL event; fails strict improvement gate.
+  - 1x SL30+TP10: return -6.1063 pp, DD improves by 0.3060 pp; fails because return falls.
+  - 1x SL30+TP15: return -1.9211 pp, DD improves by 0.7938 pp; fails because return falls.
+- Decision: none of the requested SL30+TP10/TP15 variants at 1.5x or 1x passed the dual gate. Do not promote any. Best risk-adjusted DD in this set was 1x SL30+TP15 (-7.9046%), but it ended at 114.821716 USDT, below the 1x baseline's 116.742784 USDT.
+- Caveats: hourly OHLC cannot reconstruct intrabar ordering/gaps; static maintenance/liquidation proxy and cross-portfolio margin approximation are not Binance's exact liquidation engine; fixed universe has survivorship/listing-history risk; 90-day in-sample result only.
+- Protected main branch remains at SHA `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; archived MEAFLOW-52 untouched.
