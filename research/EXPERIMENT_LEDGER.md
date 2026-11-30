@@ -1004,3 +1004,12 @@
 - Disposition: REJECT 5x and 10x; do not promote any configuration to MEAFLOW72. Although 4x SL80/90 show high in-sample terminal equity, their -88% to -89% drawdowns fail the project's practical risk objective. No candidate is promoted.
 - Limitations: hourly OHLC cannot reconstruct intrabar order/gaps; static 0.5% maintenance margin and 1% liquidation-fee proxy are not Binance's symbol-specific leverage brackets or exact liquidation engine; cross-portfolio margin is approximate; fixed 13-symbol universe may contain survivorship/listing-history bias; full-period aggregate is in-sample. Require independent accounting/margin audit and chronological out-of-sample/rolling validation before further consideration.
 - Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+### EXP-088 — 3x SL60 with TP10 vs TP15 (pending)
+- Branch: `research/exp088-3x-sl60-tp10-tp15-full-history`; created from EXP-087 ledger commit `b3164a9f91d9ae0892003846febad311ba0159aa`; MEAFLOW72 main and MEAFLOW-52 archive untouched.
+- Driver: `research/exp088_3x_sl60_tp10_tp15_full_history.py`; workflow: `.github/workflows/exp088-3x-sl60-tp10-tp15-full-history.yml`.
+- Matched configurations: 3x no-SL/no-TP baseline, 3x SL60+TP10, 3x SL60+TP15. TP10 is deliberately rerun alongside TP15 rather than relying only on prior EXP-085 output.
+- Conditions retained from EXP-085: 100 USDT; 2023-01-01 through 2026-11-01 exclusive (1,400 days); December 2022 warmup; fixed 13-symbol universe; 5bp commission + 2bp slippage one-way; bull both directions, bear short-only, sideways hold, unknown flat; BTC trailing 30-day +/-5% regime threshold; hourly mark-price OHLC; liquidation stress first; SL adverse extreme, TP favorable extreme, SL wins same-candle conflict; SL/TP thresholds are ROE % of initial position margin; static 0.5% MMR and 1% liquidation-fee proxy; approximate cross-portfolio margin.
+- Acceptance: candidate must improve both net return and hourly adverse-mark maximum drawdown versus the matched 3x no-SL/no-TP control. No promotion without independent chronological out-of-sample validation.
+- Status: pending workflow execution; results and disposition to be appended after successful run.
