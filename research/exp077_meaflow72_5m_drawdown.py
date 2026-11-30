@@ -14,9 +14,10 @@ SYMBOLS = "BTCUSDT,ETHUSDT,BNBUSDT,XRPUSDT,ADAUSDT,DOGEUSDT,SOLUSDT,LINKUSDT,LTC
 START = int(datetime(2026, 8, 3, tzinfo=timezone.utc).timestamp()*1000)
 END = int(datetime(2026, 11, 1, tzinfo=timezone.utc).timestamp()*1000)
 DAY = 86_400_000
+WARM_START = START - 7*DAY
 HOUR = 3_600_000
 FIVE_MIN = 300_000
-POLICY = {"bull":"both", "bear":"short_only", "sideways":"flat", "unknown":"flat"}
+POLICY = {"bull":"both", "bear":"short_only", "sideways":"hold", "unknown":"flat"}
 
 def months():
     return ["2026-07", "2026-08", "2026-09", "2026-10"]
@@ -108,7 +109,7 @@ def load_data(root):
 
 def aligned_events(data, mark_times):
     symbols = sorted(data)
-    all_events = sorted(set(t for sym in symbols for t in data[sym]["fund"] if START <= t < END))
+    all_events = sorted(set(t for sym in symbols for t in data[sym]["fund"] if WARM_START <= t < END))
     return [t for t in all_events
             if sum(t in data[sym]["fund"] and bisect.bisect_left(mark_times[sym], t) > 0
                    for sym in symbols) >= math.ceil(.8*len(symbols))]
@@ -195,7 +196,7 @@ def run(data, step):
             equity = 0.0
             break
 
-        if ((last_rebal is None and t >= START+lookback) or
+        if ((last_rebal is None and t >= WARM_START+lookback) or
             (last_rebal is not None and (t-last_rebal >= interval or rg != last_regime))):
             scores = {}
             for s in symbols:
@@ -205,13 +206,15 @@ def run(data, step):
             k = max(1, int(len(ordered)*.20))
             if len(ordered) >= 2*k:
                 longs, shorts = ordered[:k], ordered[-k:]
-                target = {s:0.0 for s in symbols}
+                target = qty.copy() if rg == "sideways" else {s:0.0 for s in symbols}
                 mode = POLICY.get(rg, "flat")
                 leg = max(0.0,equity)*.5
                 if mode in ("both","long_only"):
                     for s in longs: target[s] = leg/k/px[s]
                 if mode in ("both","short_only"):
                     for s in shorts: target[s] = -leg/k/px[s]
+                if rg == "sideways" and mode == "hold":
+                    target = qty.copy()
                 turnover = sum(abs((target[s]-qty[s])*px[s]) for s in symbols if s in px)
                 fee = turnover*5/10000
                 slip = turnover*2/10000
@@ -258,12 +261,13 @@ def main():
         "protected_parent_sha":"a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1",
         "period":"2026-08-03 through 2026-10-31 UTC (90 days)",
         "universe":SYMBOLS,"capital_usdt":100,"leverage":1,
-        "frozen_rules":"7d funding lookback; 7d rebalance or regime change; bottom 20% funding-score longs and top 20% shorts; BTC trailing 30d hourly mark return; bull both, bear short-only, sideways/unknown flat.",
+        "frozen_rules":"7d funding lookback; 7d rebalance or regime change; bottom 20% funding-score longs and top 20% shorts; BTC trailing 30d hourly mark return; bull both, bear short-only, sideways hold existing positions, unknown flat.",
         "costs":"5 bp commission + 2 bp slippage per side",
         "only_change":"The copied strategy is unchanged. Recompute adverse mark DD using either 1h or 5m mark OHLC; 5m run also marks portfolio equity at every 5m close.",
         "data_source":"Official Binance Vision USD-M fundingRate and markPriceKlines 5m monthly archives; hourly regime candles aggregated from complete 12x5m bars.",
         "coverage":coverage,
         "hourly_control":hourly,"five_minute_measurement":five,
+        "warmup":"7 days flat warm-up before scoring starts; 30d BTC hourly regime history loaded from July",
         "comparison_note":"Compare hourly_control to prior frozen MEAFLOW72 90d comparator (119.845984 USDT, +19.845984%, -8.8677% hourly DD). The 5m result is the fair same-method comparator for EXP-076 5m DD. If hourly control does not reproduce the frozen baseline closely, investigate before interpreting the 5m result.",
         "limitations":["This is a research replay on an isolated copy, not live trading.","5m OHLC adverse extremes are conservative sampled marks, not tick-by-tick liquidation prices.","Hourly regime decisions are retained; no parameter or portfolio-rule change.","Static cross-margin maintenance/liquidation assumptions are unchanged and are not Binance's exact liquidation engine."]
     }
