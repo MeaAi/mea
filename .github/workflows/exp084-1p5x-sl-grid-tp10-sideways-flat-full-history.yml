@@ -1,0 +1,29 @@
+name: EXP-084 MEAFLOW72 1.5x SL grid with immediate sideways flattening
+on:
+  push:
+    branches:
+      - research/exp084-1p5x-sl-grid-tp10-sideways-flat-full-history
+    paths:
+      - "research/exp084_1p5x_sl_grid_tp10_sideways_flat_full_history.py"
+      - "research/funding_carry_liquidation.py"
+      - ".github/workflows/exp084-1p5x-sl-grid-tp10-sideways-flat-full-history.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  full-history-1p5x-sideways-flat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run full-history matched 1.5x SL grid with immediate sideways flattening
+        run: python research/exp084_1p5x_sl_grid_tp10_sideways_flat_full_history.py
+      - name: Upload result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp084-1p5x-sl-grid-tp10-sideways-flat-full-history
+          path: research-results/exp084_1.5x_sl_grid_tp10_sideways_flat_full_history.json
+          if-no-files-found: error
