@@ -106,6 +106,13 @@ def load_data(root):
         print(f"LOADED {sym}: funding={len(fund)} 5m={len(m5)} 1h={len(h1)}", flush=True)
     return data
 
+def aligned_events(data, mark_times):
+    symbols = sorted(data)
+    all_events = sorted(set(t for sym in symbols for t in data[sym]["fund"] if START <= t < END))
+    return [t for t in all_events
+            if sum(t in data[sym]["fund"] and bisect.bisect_left(mark_times[sym], t) > 0
+                   for sym in symbols) >= math.ceil(.8*len(symbols))]
+
 def run(data, step):
     symbols = sorted(data)
     mark_key = "m5" if step == FIVE_MIN else "h1"
@@ -120,10 +127,7 @@ def run(data, step):
         ret = hourly_btc[hourly_times[j]][3] / hourly_btc[hourly_times[k]][3] - 1
         return "bull" if ret > .05 else ("bear" if ret < -.05 else "sideways")
 
-    all_events = sorted(t for s in symbols for t in data[s]["fund"] if START <= t < END)
-    events = [t for t in all_events
-              if sum(t in data[s]["fund"] and bisect.bisect_left(mark_times[s], t) > 0
-                     for s in symbols) >= math.ceil(.8*len(symbols))]
+    events = aligned_events(data, mark_times)
     if len(events) < 20: raise RuntimeError(f"Too few aligned funding events: {len(events)}")
 
     equity = peak = 100.0
@@ -133,6 +137,7 @@ def run(data, step):
     last_rebal = last_regime = None
     fee_total = slip_total = price_pnl = funding_pnl = 0.0
     adverse_checks = 0
+    rebalances = 0
     liquidated = False
     liq_time = None
     lookback = 7*DAY
@@ -216,6 +221,7 @@ def run(data, step):
                 qty = target
                 last_rebal = t
                 last_regime = rg
+                rebalances += 1
 
         prev = px.copy()
         peak = max(peak,equity)
@@ -233,7 +239,7 @@ def run(data, step):
         "net_return_pct":round((equity/100-1)*100,4),
         "max_adverse_mark_drawdown_pct":round(maxdd,4),
         "adverse_mark_checks":adverse_checks,"aligned_funding_events":len(events),
-        "rebalance_count":None,"price_pnl_usdt":round(price_pnl,6),
+        "rebalance_count":rebalances,"price_pnl_usdt":round(price_pnl,6),
         "funding_pnl_usdt":round(funding_pnl,6),
         "commission_usdt":round(fee_total,6),"slippage_usdt":round(slip_total,6),
         "liquidated":liquidated,"liquidation_time_utc":liq_time,
