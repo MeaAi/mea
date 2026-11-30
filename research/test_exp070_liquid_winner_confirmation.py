@@ -1,5 +1,5 @@
 import datetime as dt, unittest
-from research.exp070_liquid_winner_confirmation import pnl, make_ranks
+from research.exp070_liquid_winner_confirmation import pnl, make_ranks, months
 
 class Exp070Tests(unittest.TestCase):
     def test_long_pnl(self):
@@ -24,6 +24,11 @@ class Exp070Tests(unittest.TestCase):
         self.assertEqual(diag["positive_liquidity_symbols"],4)
         self.assertEqual(diag["liquid_quartile_symbols"],1)
         self.assertTrue(set(a).issubset(set(b)))
+    def test_months_include_liquidity_lookback_month(self):
+        loaded = list(months())
+        self.assertEqual(loaded[0], "2026-07")
+        self.assertEqual(loaded[-1], "2026-10")
+
     def test_deterministic_empty(self):
         a,b,diag=make_ranks({},dt.date(2026,8,3))
         self.assertEqual((a,b),([],[]))
