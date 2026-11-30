@@ -8,6 +8,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 from collections import defaultdict
 import bisect
+import funding_carry_liquidation_causal as sim
 
 BASE = "https://data.binance.vision/data/futures/um/monthly"
 SYMBOLS = "BTCUSDT,ETHUSDT,BNBUSDT,XRPUSDT,ADAUSDT,DOGEUSDT,SOLUSDT,LINKUSDT,LTCUSDT,BCHUSDT,DOTUSDT,TRXUSDT,AVAXUSDT".split(",")
@@ -93,9 +94,13 @@ def load_data(root):
             fetch_zip(f"{BASE}/markPriceKlines/{sym}/5m/{mf.name}", mf)
             fund.update(read_archive(ff, "fund"))
             m5.update(read_archive(mf, "mark"))
+        # Load the original official 1h mark archives too, so the hourly control
+        # can be run through the exact frozen MEAFLOW72 simulator.
+        _, original_fund, h1 = sim.load_symbol(sym, months(), root)
+        fund = original_fund
         m5 = dict(sorted(m5.items()))
-        h1 = aggregate_hourly(m5)
-        if not h1: raise RuntimeError(f"{sym}: no complete hourly mark bars derived from 5m")
+        h1 = dict(sorted(h1.items()))
+        if not h1: raise RuntimeError(f"{sym}: original 1h mark data unavailable")
         # Exact 90-day scoring coverage: every symbol must have all 25,920 bars.
         expected = range(START, END, FIVE_MIN)
         missing = [t for t in expected if t not in m5]
@@ -110,8 +115,9 @@ def load_data(root):
 def aligned_events(data, mark_times):
     symbols = sorted(data)
     all_events = sorted(set(t for sym in symbols for t in data[sym]["fund"] if WARM_START <= t < END))
+    mark_key = "m5" if len(mark_times[symbols[0]]) > 10000 else "h1"
     return [t for t in all_events
-            if sum(t in data[sym]["fund"] and bisect.bisect_left(mark_times[sym], t) > 0
+            if sum(t in data[sym]["fund"] and t in data[sym][mark_key]
                    for sym in symbols) >= math.ceil(.8*len(symbols))]
 
 def run(data, step):
@@ -251,7 +257,25 @@ def run(data, step):
 def main():
     root = Path("research-output")
     data = load_data(root)
-    hourly = run(data, HOUR)
+    baseline_data = {s:{"fund":data[s]["fund"],"marks":data[s]["h1"]} for s in SYMBOLS}
+    raw_hourly = sim.run(
+        baseline_data, (WARM_START, END), lev=1.0, fee_bp=5, slip_bp=2,
+        lookback_days=7, rebalance_days=7, tail_fraction=.20,
+        regime_threshold_pct=5.0, regime_policy=POLICY, sideways_action="hold")
+    hourly = {
+        "sampling_interval":"1h", "starting_equity_usdt":100.0,
+        "ending_equity_usdt":raw_hourly["end_equity_usdt"],
+        "net_return_pct":raw_hourly["net_return_pct"],
+        "max_adverse_mark_drawdown_pct":raw_hourly["max_drawdown_pct"],
+        "adverse_mark_checks":raw_hourly["hourly_adverse_checks"],
+        "aligned_funding_events":raw_hourly.get("aligned_funding_events"),
+        "rebalance_count":raw_hourly["rebalance_count"],
+        "price_pnl_usdt":raw_hourly["price_pnl_usdt"],
+        "funding_pnl_usdt":raw_hourly["funding_pnl_usdt"],
+        "commission_usdt":raw_hourly["trading_fees_usdt"],
+        "slippage_usdt":raw_hourly["slippage_usdt"],
+        "liquidated":raw_hourly["liquidated"],
+        "liquidation_time_utc":raw_hourly["liquidation_time_utc"]}
     five = run(data, FIVE_MIN)
     coverage = {s:{"5m_bars_in_scoring_window":data[s]["m5_count_scoring"],
                    "hourly_bars_in_scoring_window":data[s]["h1_count_scoring"]}
@@ -263,8 +287,8 @@ def main():
         "universe":SYMBOLS,"capital_usdt":100,"leverage":1,
         "frozen_rules":"7d funding lookback; 7d rebalance or regime change; bottom 20% funding-score longs and top 20% shorts; BTC trailing 30d hourly mark return; bull both, bear short-only, sideways hold existing positions, unknown flat.",
         "costs":"5 bp commission + 2 bp slippage per side",
-        "only_change":"The copied strategy is unchanged. Recompute adverse mark DD using either 1h or 5m mark OHLC; 5m run also marks portfolio equity at every 5m close.",
-        "data_source":"Official Binance Vision USD-M fundingRate and markPriceKlines 5m monthly archives; hourly regime candles aggregated from complete 12x5m bars.",
+        "only_change":"The copied strategy is unchanged. Hourly control uses the original frozen MEAFLOW72 simulator and original 1h marks; 5m replay uses the same strategy accounting and 5m marks for adverse DD/close-to-close equity.",
+        "data_source":"Official Binance Vision USD-M fundingRate, original 1h markPriceKlines for exact baseline control, and 5m markPriceKlines for the matched DD replay.",
         "coverage":coverage,
         "hourly_control":hourly,"five_minute_measurement":five,
         "warmup":"7 days flat warm-up before scoring starts; 30d BTC hourly regime history loaded from July",
