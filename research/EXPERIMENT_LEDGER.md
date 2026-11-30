@@ -1012,7 +1012,7 @@
 - Matched configurations: 3x no-SL/no-TP baseline, 3x SL60+TP10, 3x SL60+TP15. TP10 is deliberately rerun alongside TP15 rather than relying only on prior EXP-085 output.
 - Conditions retained from EXP-085: 100 USDT; 2023-01-01 through 2026-11-01 exclusive (1,400 days); December 2022 warmup; fixed 13-symbol universe; 5bp commission + 2bp slippage one-way; bull both directions, bear short-only, sideways hold, unknown flat; BTC trailing 30-day +/-5% regime threshold; hourly mark-price OHLC; liquidation stress first; SL adverse extreme, TP favorable extreme, SL wins same-candle conflict; SL/TP thresholds are ROE % of initial position margin; static 0.5% MMR and 1% liquidation-fee proxy; approximate cross-portfolio margin.
 - Acceptance: candidate must improve both net return and hourly adverse-mark maximum drawdown versus the matched 3x no-SL/no-TP control. No promotion without independent chronological out-of-sample validation.
-- Status: pending workflow execution; results and disposition to be appended after successful run.
+- Status: completed successfully; final metrics and disposition are recorded in the EXP-088 result section below.
 
 
 ## EXP-089 — 3x SL60 + TP10 sideways-policy diagnostic (REGISTERED)
@@ -1021,4 +1021,47 @@
 - Matrix: (1) hold existing positions in sideways, no additions; (2) close at the next regime-triggered/7-day rebalance and remain flat while sideways; (3) close on the first hourly sideways observation and remain flat while sideways.
 - Fixed parameters: 3x; SL60 and TP10 ROE of initial position margin; 100 USDT; Jan 1 2023 through Nov 1 2026 exclusive; 13-symbol fixed universe; 5bp commission + 2bp slippage one-way; 7-day funding lookback and rebalance; 20% cross-sectional tails; bull both directions, bear short-only, unknown flat; BTC trailing 30-day +/-5% regime thresholds.
 - All three variants use identical Binance Vision fundingRate + hourly markPriceKlines, simulator, costs, execution ordering and data period. Compare final equity, net return, adverse-mark max DD, SL/TP counts, hourly forced exits, funding/price PnL, execution costs, and market-regime + entry-regime attribution.
-- Status at registration: workflow result pending. No strategy promotion planned; diagnostic only.
+- Status: completed successfully; final metrics and disposition are recorded in the EXP-089 result section below. Diagnostic only; no strategy promotion.
+
+
+### EXP-088 results — completed successfully (2026-11-30)
+- Workflow run [46495185615](https://github.com/MeaAi/mea/actions/runs/46495185615), successful; job `142118056974`; artifact ID `15414021273`.
+- Branch: `research/exp088-3x-sl60-tp10-tp15-full-history`.
+- Period: 2023-01-01 through 2026-11-01 exclusive; 1,400 scoring days; December 2022 warmup. Start equity 100 USDT; 3x; fixed 13-symbol universe; 5bp commission + 2bp slippage one-way.
+- Results: final equity / net return / hourly adverse-mark max DD / SL exits / TP exits / liquidation.
+
+| Variant | Final USDT | Net return | Max DD | SL exits | TP exits | Liquidated |
+|---|---:|---:|---:|---:|---:|---|
+| Baseline, no SL/TP | 60.089564 | -39.9104% | -97.9772% | 0 | 0 | No |
+| SL60 + TP10 | 2249.651595 | +2149.6516% | -68.9805% | 17 | 399 | No |
+| SL60 + TP15 | 1592.613358 | +1492.6134% | -72.9984% | 24 | 309 | No |
+
+#### EXP-088 regime attribution and disposition
+- TP10: bull +393.181449; bear +3491.931262; sideways -1735.461115; unknown 0 USDT.
+- TP15: bull +248.131139; bear +2344.709465; sideways -1100.227245; unknown 0 USDT.
+- TP10 exceeds TP15 ending equity by 657.038237 USDT and improves max DD by 4.0179 percentage points. Both pass the numerical dual gate against the weak matched 3x baseline, but their absolute DDs remain severe. Neither is promoted.
+- The SL60+TP10 figures are repeated as the hold-policy control in EXP-089. Keep MEAFLOW72 main and archived MEAFLOW-52 unchanged.
+
+### EXP-089 results — completed successfully (2026-11-30)
+- Workflow run [46496743712](https://github.com/MeaAi/mea/actions/runs/46496743712), successful; job `142123568053`; artifact ID `15415396488`.
+- Artifact SHA256: `ef2fc38657d521b86ab46c600155edabc454806146460f8cbb594c546005ac4d`.
+- Branch: `research/exp089-3x-sl60-tp10-sideways-policy-diagnostic`; report: `research/EXP089_RESULTS.md`.
+- Period: 2023-01-01 through 2026-11-01 exclusive; 1,400 days; December 2022 warmup. Start equity 100 USDT; 3x; SL60 + TP10 as ROE percentages of initial position margin; 13-symbol universe; 5bp commission + 2bp slippage one-way. Same data, simulator, costs and execution ordering; only sideways policy differs.
+- Results: final equity / net return / hourly adverse-mark max DD / SL exits / TP exits / hourly forced exits / liquidation.
+
+| Sideways policy | Final USDT | Net return | Max DD | SL exits | TP exits | Hourly forced exits | Liquidated |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Hold existing positions; no additions | 2249.651595 | +2149.6516% | -68.9805% | 17 | 399 | 0 | No |
+| Flat at next scheduled/regime rebalance | 1055.684545 | +955.6845% | -70.6302% | 11 | 349 | 0 | No |
+| Immediate flat at first sideways hour | 257.984995 | +157.9850% | -68.6514% | 10 | 287 | 110 | No |
+
+#### EXP-089 PnL attribution and interpretation
+- Hold: price PnL +2642.807142; funding PnL +212.948626; fees 504.364826; slippage 201.739348 USDT.
+- Scheduled flat: price PnL +1293.158769; funding PnL +74.784010; fees 294.472300; slippage 117.785935 USDT.
+- Immediate flat: price PnL +278.364179; funding PnL +24.145796; fees 103.232704; slippage 41.292277 USDT.
+- Market-regime time attribution, hold: bull +393.181449; bear +3491.931262; sideways -1735.461115; unknown 0 USDT.
+- Scheduled-flat attribution: bull +634.886947; bear +839.541689; sideways -518.744091; unknown 0 USDT.
+- Immediate-flat attribution: bull +105.539750; bear +176.747086; sideways -124.301841; unknown 0 USDT.
+- Scheduled flattening reduced final equity by 1193.967050 USDT versus hold and worsened max DD by 1.6497 percentage points. Immediate flattening reduced final equity by 1991.666600 USDT; max DD improved only 0.3291 percentage points.
+- Regime buckets are attribution by the regime during which PnL/execution was recorded, not a causal counterfactual. The results indicate flattening reduces losses recorded during sideways hours but sacrifices later bull/bear exposure and funding capture.
+- Disposition: retain sideways hold for this tested configuration; neither flattening method offers a meaningful drawdown improvement. Diagnostic only; no promotion. Severe absolute DD (-68.98% even for hold) remains unacceptable. Hourly OHLC, approximate cross-margin, static MMR/liquidation-fee proxy, fixed-universe bias and in-sample period limitations remain. No simulated liquidation is not proof of live safety. MEAFLOW72 main and archived MEAFLOW-52 were not modified.
