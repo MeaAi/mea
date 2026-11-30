@@ -957,3 +957,50 @@
 - Execution: same frozen simulator as EXP-085/086; hourly mark-price OHLC; liquidation stress check first; SL adverse extreme; TP favorable extreme; SL takes precedence if both thresholds touched in one hourly candle. SL/TP are ROE percentages of initial position margin.
 - Acceptance: each SL/TP candidate must improve both net return and hourly adverse-mark maximum drawdown versus the no-SL/no-TP baseline at its own leverage. Results pending; no promotion to main.
 - Driver: `research/exp087_4x_5x_10x_sl_grid_tp10_full_history.py`; workflow: `.github/workflows/exp087-4x-5x-10x-sl-grid-tp10-full-history.yml`.
+
+
+### EXP-087 results — completed successfully (2026-11-30)
+- Corrected workflow run: [46493593836](https://github.com/MeaAi/mea/actions/runs/46493593836), conclusion success; job `142112396674`; artifact ID `15412549909`; artifact ZIP SHA256 `082cde8402ad351eeadfd3fb4340e3fbffb5de667ae900652c52036af7a2b516`.
+- Tested branch commit: `1d6b6e54a950f7d70ac1c705fdb54627afaec96d`. An earlier run `46493501087` had a report metadata variable-name defect and is excluded; corrected run above is the only accepted result.
+- Period: 2023-01-01 through 2026-11-01 exclusive (1,400 scoring days); December 2022 warmup. Initial capital 100 USDT; fixed 13-symbol universe; 5 bp one-way commission + 2 bp one-way slippage.
+- Same EXP-085/086 frozen simulator and hold-sideways regime policy. 366 rebalances and 33,592 hourly adverse checks per candidate; baseline check counts are lower when liquidation ends the run.
+- Results: final equity / net return / hourly adverse-mark max DD / SL exits / TP exits / liquidation.
+
+| Leverage | Variant | Final USDT | Net return | Max DD | SL exits | TP exits | Liquidated |
+|---:|---|---:|---:|---:|---:|---:|---|
+| 4x | Baseline | 6.447385 | -93.5526% | -94.8404% | 0 | 0 | Yes |
+| 4x | SL5+TP10 | 68.803937 | -31.1961% | -62.1786% | 423 | 235 | No |
+| 4x | SL40+TP10 | 181.171529 | +81.1715% | -89.9843% | 72 | 449 | No |
+| 4x | SL50+TP10 | 333.743338 | +233.7433% | -89.9355% | 47 | 446 | No |
+| 4x | SL60+TP10 | 392.224438 | +292.2244% | -92.8510% | 32 | 449 | No |
+| 4x | SL70+TP10 | 655.584638 | +555.5846% | -89.9426% | 20 | 448 | No |
+| 4x | SL80+TP10 | 1000.058938 | +900.0589% | -88.8815% | 13 | 447 | No |
+| 4x | SL90+TP10 | 952.985718 | +852.9857% | -89.4195% | 9 | 447 | No |
+| 5x | Baseline | 2.134675 | -97.8653% | -95.5326% | 0 | 0 | Yes |
+| 5x | SL5+TP10 | 33.870958 | -66.1290% | -79.0330% | 432 | 234 | No |
+| 5x | SL40+TP10 | 86.634948 | -13.3651% | -87.9604% | 89 | 495 | No |
+| 5x | SL50+TP10 | 194.571541 | +94.5715% | -92.1288% | 60 | 503 | No |
+| 5x | SL60+TP10 | 379.384139 | +279.3841% | -91.5415% | 42 | 503 | No |
+| 5x | SL70+TP10 | 301.260881 | +201.2609% | -95.7161% | 31 | 499 | No |
+| 5x | SL80+TP10 | 454.868297 | +354.8683% | -96.0079% | 22 | 501 | No |
+| 5x | SL90+TP10 | 576.852383 | +476.8524% | -94.1482% | 16 | 501 | No |
+| 10x | Baseline | 0.000000 | -100.0000% | -94.4147% | 0 | 0 | Yes |
+| 10x | SL5+TP10 | 8.449089 | -91.5509% | -92.4026% | 433 | 238 | No |
+| 10x | SL40+TP10 | 0.395608 | -99.6044% | -99.8026% | 132 | 519 | No |
+| 10x | SL50+TP10 | 0.264597 | -99.7354% | -99.8807% | 103 | 545 | No |
+| 10x | SL60+TP10 | 0.176910 | -99.8231% | -99.9276% | 82 | 560 | No |
+| 10x | SL70+TP10 | 0.027616 | -99.9724% | -99.9899% | 69 | 561 | No |
+| 10x | SL80+TP10 | 0.000000 | -100.0000% | -100.0009% | 49 | 431 | Yes |
+| 10x | SL90+TP10 | 0.889523 | -99.1105% | -97.7935% | 20 | 201 | Yes |
+
+#### EXP-087 matched dual-gate comparison
+- Each candidate compared only with its own leverage's no-SL/no-TP control. Numeric dual-gate pass counts: 4x 7/7; 5x 5/7 (SL5, SL40, SL50, SL60, SL90; SL70 and SL80 fail DD); 10x 1/7 (SL5 only).
+- This is a relative comparison against extremely weak same-leverage controls that liquidate. It does not mean absolute risk is acceptable.
+- Best final equity in the entire matrix: 4x SL80+TP10 = 1,000.058938 USDT (+900.0589%), but max DD is still -88.8815%.
+- Best 4x DD: SL5+TP10 at -62.1786%, but final equity is only 68.803937 USDT (-31.1961%).
+- Best 5x final equity: SL90+TP10 = 576.852383 USDT (+476.8524%), DD -94.1482%.
+- 10x is catastrophic: every candidate loses at least 91.55%; SL80 and SL90 are liquidated. SL5 is the only relative dual-gate pass, but ends at just 8.449089 USDT.
+- Regime net contribution for 4x SL80+TP10: bull +949.253138 USDT; bear +2320.799764 USDT; sideways -2369.993964 USDT; unknown 0. For 4x SL90: bull +870.790340; bear +2408.490966; sideways -2426.295587. For 5x SL90: bull +1416.955523; bear +1718.704645; sideways -2658.807784. Sideways losses absorb a substantial portion of bull/bear gains.
+- Disposition: REJECT 5x and 10x; do not promote any configuration to MEAFLOW72. Although 4x SL80/90 show high in-sample terminal equity, their -88% to -89% drawdowns fail the project's practical risk objective. No candidate is promoted.
+- Limitations: hourly OHLC cannot reconstruct intrabar order/gaps; static 0.5% maintenance margin and 1% liquidation-fee proxy are not Binance's symbol-specific leverage brackets or exact liquidation engine; cross-portfolio margin is approximate; fixed 13-symbol universe may contain survivorship/listing-history bias; full-period aggregate is in-sample. Require independent accounting/margin audit and chronological out-of-sample/rolling validation before further consideration.
+- Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
