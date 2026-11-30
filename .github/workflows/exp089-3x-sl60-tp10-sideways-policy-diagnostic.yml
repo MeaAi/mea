@@ -1,0 +1,29 @@
+name: EXP-089 3x SL60 TP10 sideways policy diagnostic
+on:
+  push:
+    branches:
+      - research/exp089-3x-sl60-tp10-sideways-policy-diagnostic
+    paths:
+      - "research/exp089_3x_sl60_tp10_sideways_diagnostic.py"
+      - "research/funding_carry_liquidation.py"
+      - ".github/workflows/exp089-3x-sl60-tp10-sideways-policy-diagnostic.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run 3x SL60 TP10 sideways policy diagnostic
+        run: python research/exp089_3x_sl60_tp10_sideways_diagnostic.py
+      - name: Upload result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp089-3x-sl60-tp10-sideways-diagnostic
+          path: research-results/exp089_3x_sl60_tp10_sideways_diagnostic.json
+          if-no-files-found: error
