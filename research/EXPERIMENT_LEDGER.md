@@ -784,3 +784,14 @@
 - Regime attribution shows sideways regime was materially negative for every configuration (e.g. SL30+TP10: -494.296379 USDT; SL30+TP5: -287.601765 USDT). Most positive contribution came from bear regime. Full-period aggregate performance therefore depends strongly on market-regime mix.
 - Window sensitivity: the same six candidate configurations failed the return gate in EXP-080's recent 90-day replay, but pass both metrics in this 1,400-day aggregate. Treat this as a significant sample-period dependence warning, not robust confirmation.
 - Disposition: research-only; no promotion. Next validation required: chronological train/validation/OOS or rolling-window testing, and independent accounting/margin audit. Hourly OHLC, static 0.5% MMR and 1% liquidation-fee proxy, and cross-portfolio margin approximation remain non-exchange-exact.
+
+
+## EXP-082 — 2x SL5/40/50/60/70 + TP10, full-history replay (REGISTERED)
+- Isolated branch: `research/exp082-2x-sl5-40-50-60-70-tp10-full-history`, created from the completed EXP-081 research copy; protected MEAFLOW-72 main SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; archived MEAFLOW-52 untouched.
+- Matrix: same-2x no-SL/no-TP baseline plus SL5+TP10, SL40+TP10, SL50+TP10, SL60+TP10, SL70+TP10.
+- Period: 2023-01-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (1,400 days); December 2022 warmup.
+- Initial capital 100 USDT; fixed 13-symbol MEAFLOW72 universe; 2x leverage; 5 bp one-way commission + 2 bp one-way slippage.
+- Strategy, regime policy, simulator, hourly mark OHLC execution ordering, ROE threshold semantics and liquidation/margin approximation copied unchanged from EXP-081. Only the SL grid, output/cache names and report identity changed.
+- Acceptance: each SLx+TP10 candidate must beat the same-2x no-SL/no-TP baseline on BOTH net return and less-negative hourly adverse-mark maximum drawdown.
+- Workflow: `.github/workflows/exp082-2x-sl-grid-tp10-full-history.yml`; driver: `research/exp082_2x_sl_grid_tp10_full_history.py`.
+- Status: registered; workflow execution/result pending. Research only; no promotion.
