@@ -160,9 +160,9 @@ def replay(label,targets_by_day,daily,hourly,marks,funding):
             start_eq=eq; delta=adverse=favorable=funddelta=pricedelta=0.; exits=[]
             for s,p in list(active.items()):
                 o,h,l,c=hourly[s][ts]; mo,mh,ml,mc=marks[s][ts]; prev=p["prev"]; entry=p["entry"]; n=p["notion"]
-                adverse+=n*(min(ml,prev)-prev)/entry
-                favorable+=n*(max(mh,prev)-prev)/entry
-                delta_p=pnl(1,n,entry,prev,c); delta+=delta_p; pricedelta+=delta_p
+                adverse+=n*((min(ml,prev)-prev) if p["side"]>0 else (prev-max(mh,prev)))/entry
+                favorable+=n*((max(mh,prev)-prev) if p["side"]>0 else (prev-min(ml,prev)))/entry
+                delta_p=pnl(p["side"],n,entry,prev,c); delta+=delta_p; pricedelta+=delta_p
                 # No SL/TP: mark adverse extremes are used for DD/liquidation, close for PnL.
             for s,p in active.items():
                 for fts,rate in funding.get(s,[]):
