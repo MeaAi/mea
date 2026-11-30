@@ -57,17 +57,25 @@ def spot_day_from_timestamp(value):
     scale=1_000_000 if ts>=100_000_000_000_000 else 1_000
     return dt.datetime.fromtimestamp(ts/scale,dt.timezone.utc).date()
 def load_spot_daily(s):
-    out={}; failures=[]
-    for ym in months():
-        try: rows=archive(f"data/spot/monthly/klines/{s}/1d/{s}-1d-{ym}.zip")
-        except Exception as e:
-            failures.append((ym,repr(e))); continue
-        for r in rows:
-            try:
-                day=spot_day_from_timestamp(r[0])
-                if START-dt.timedelta(days=2)<=day<=END+dt.timedelta(days=1):
-                    out[day]=(float(r[1]),float(r[2]),float(r[3]),float(r[4]),float(r[7]))
-            except Exception: pass
+    # Public Spot REST klines are used here because the monthly Spot ZIP coverage
+    # returned only two filtered rows per symbol in the archive diagnostic.
+    start=int(dt.datetime.combine(START-dt.timedelta(days=2),dt.time(),tzinfo=dt.timezone.utc).timestamp()*1000)
+    end=int(dt.datetime.combine(END+dt.timedelta(days=1),dt.time(),tzinfo=dt.timezone.utc).timestamp()*1000)
+    q=urllib.parse.urlencode({"symbol":s,"interval":"1d","startTime":start,"endTime":end,"limit":1000})
+    failures=[]; raw=None
+    for host in ("https://data-api.binance.vision","https://api.binance.com","https://api1.binance.com"):
+        try:
+            raw=http(host+"/api/v3/klines?"+q)
+            break
+        except Exception as e: failures.append((host,repr(e)))
+    if raw is None: return {},failures
+    out={}
+    for r in json.loads(raw.decode("utf-8")):
+        try:
+            day=dt.datetime.fromtimestamp(int(r[0])/1000,dt.timezone.utc).date()
+            if START-dt.timedelta(days=2)<=day<=END+dt.timedelta(days=1):
+                out[day]=(float(r[1]),float(r[2]),float(r[3]),float(r[4]),float(r[7]))
+        except Exception: pass
     return out,failures
 def load_intraday(s,kind):
     out={}
