@@ -24,5 +24,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: exp083-1p5x-sl-grid-tp10-full-history
-          path: research-results/exp083_1p5x_sl_grid_tp10_full_history.json
+          path: research-results/exp083_1.5x_sl_grid_tp10_full_history.json
           if-no-files-found: error
