@@ -831,3 +831,15 @@
 - Regime attribution remains concerning: SL60+TP10 sideways contribution -272.670747 USDT; SL40+TP10 sideways -327.562060 USDT. Bear regime contributed +613.741041 and +638.425339 USDT respectively.
 - Caveat: the first workflow simulator step succeeded, but artifact upload failed because workflow expected the wrong filename. The output file path was corrected and workflow run #2 (46485636232) was started to verify artifact publication. Values above are read directly from the first run's completed simulator stdout, not inferred.
 - No promotion. Full-period results remain in-sample and drawdown is still severe (-56% to -62% for the dual-gate candidates); sideways regime losses and liquidation proxy limitations require independent out-of-sample validation and margin audit.
+
+
+## EXP-084 — 1.5x SL5/40/50/60/70 + TP10; yatay rejime girince tüm pozisyonları kapat (REGISTERED)
+- İzole dal: `research/exp084-1p5x-sl-grid-tp10-sideways-flat-full-history`; EXP-083 araştırma kopyasından türetildi. MEAFLOW72 ana sürümü ve MEAFLOW-52 arşivi değiştirilmedi.
+- Kural: BTC'nin son 30 günlük getirisi +5% üstüyse boğa, -5% altındaysa ayı; aradaysa yatay. Yatay rejim ilk saatlik gözlemde algılandığında açık tüm pozisyonlar kapatılacak; yatay rejimde yeni pozisyon açılmayacak. Bilinmeyen rejimde de pozisyon açılmayacak.
+- Matris: aynı koşullu 1.5x no-SL/no-TP kontrolü ve SL5/40/50/60/70 + TP10; tümü aynı anında-flat davranışıyla test edilecek.
+- Dönem: 2023-01-01 00:00 UTC – 2026-11-01 00:00 UTC (bitiş hariç), 1.400 gün; Aralık 2022 ısınma verisi.
+- Sermaye 100 USDT; sabit 13 sembol; 1.5x kaldıraç; tek yön 5 bp komisyon + 2 bp kayma. SL/TP eşikleri pozisyon başlangıç marjına göre ROE yüzdesi.
+- Uygulama: `sideways_action="immediate_flat"`; rejim politikası `sideways="flat"`. İlk yatay saatlik işarette tüm miktarlar sıfırlanır ve çıkış komisyon/kayması hesaba katılır.
+- Kabul kapısı: her SL/TP adayı aynı anında-flat kontrolüne göre hem net getiriyi artırmalı hem saatlik adverse-mark maksimum düşüşü azaltmalı.
+- Workflow: `.github/workflows/exp084-1p5x-sl-grid-tp10-sideways-flat-full-history.yml`; driver: `research/exp084_1p5x_sl_grid_tp10_sideways_flat_full_history.py`.
+- Sonuçlar bekleniyor. Araştırma amaçlı; sonuçlar ana sürüme aktarılmayacak.
