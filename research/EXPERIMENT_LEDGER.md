@@ -707,3 +707,33 @@
 - SL/TP thresholds are ROE percentages of position initial margin, not underlying-price percentages. Hourly mark OHLC; liquidation stress first; SL adverse extreme, TP favorable extreme; SL wins if both touched in one hourly candle.
 - Acceptance: each candidate must improve both net return and adverse-mark max drawdown against the same 2x no-SL/no-TP control. No promotion without accounting audit and chronological OOS validation.
 - Status at preregistration: implementation committed; workflow execution pending.
+
+
+## EXP-080 — 2x take-profit grid (completed)
+- Workflow: [run 46474051989](https://github.com/MeaAi/mea/actions/runs/46474051989), conclusion: success; artifact ID `15404003643`; artifact SHA-256 `8a5bc9a40dd6560e088155385183bb8645923d57462c7c6d9e8fa76a8d8660d2`.
+- Branch: `research/exp080-2x-tp5-tp10-tp15-tp30-sl30`; isolated test only. Protected MEAFLOW-72 main SHA independently rechecked as `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- All results below: final equity / net return / hourly adverse-mark max DD / SL exits / TP exits / liquidation.
+  
+| 2x variant | Final USDT | Net return | Max DD | SL exits | TP exits | Liquidated |
+|---|---:|---:|---:|---:|---:|---|
+| Baseline (no SL/TP) | 135.324909 | +35.3249% | -16.0655% | 0 | 0 | No |
+| SL30 only (diagnostic) | 130.567562 | +30.5676% | -15.9767% | 4 | 0 | No |
+| TP5 only | 125.598404 | +25.5984% | -14.1915% | 0 | 33 | No |
+| TP10 only | 123.058817 | +23.0588% | -14.4816% | 0 | 20 | No |
+| TP15 only | 113.910349 | +13.9103% | -14.6039% | 0 | 11 | No |
+| TP30 only | 130.434735 | +30.4347% | -15.3725% | 0 | 6 | No |
+| SL30 + TP5 | 121.256993 | +21.2570% | -15.3292% | 2 | 33 | No |
+| SL30 + TP10 | 118.606176 | +18.6062% | -14.9474% | 3 | 21 | No |
+
+### EXP-080 matched 2x comparison and disposition
+- Matched control: 135.324909 USDT, +35.3249%, DD -16.0655%.
+- TP5 only: final equity -9.726505 USDT vs control; return -9.7265 percentage points; DD improved 1.8740 pp. Fails return gate.
+- TP10 only: final equity -12.266092; return -12.2661 pp; DD improved 1.5839 pp. Fails return gate.
+- TP15 only: final equity -21.414560; return -21.4146 pp; DD improved 1.4616 pp. Fails return gate.
+- TP30 only: final equity -4.890174; return -4.8902 pp; DD improved 0.6930 pp. Fails return gate.
+- SL30+TP5: final equity -14.067916; return -14.0679 pp; DD improved 0.7363 pp. Fails return gate.
+- SL30+TP10: final equity -16.718733; return -16.7187 pp; DD improved 1.1181 pp. Fails return gate.
+- SL30-only diagnostic also fails: return -4.7573 pp, DD improves only 0.0888 pp.
+- No tested candidate passed the strict dual gate (higher net return AND less-negative maximum drawdown). No promotion; MEAFLOW72 and MEAFLOW-52 remain unchanged.
+- Regime observation: TP5-only net contribution was bull +16.884730 USDT, bear +17.158981, sideways -8.445307. Frequent small profit-taking reduced return, with sideways performance especially weak. TP30-only had bull +23.224590, bear +9.001171, sideways -1.791026.
+- Thresholds are ROE percentages of position initial margin, not raw price percentage moves. This remains a 90-day in-sample hourly-OHLC replay; static maintenance-margin/liquidation-fee proxy and cross-portfolio margin approximation are not Binance's exact liquidation engine. No liquidation flags do not guarantee live safety.
