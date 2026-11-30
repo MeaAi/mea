@@ -1,0 +1,32 @@
+name: EXP-073 unsigned price-volume
+on:
+  push:
+    branches:
+      - research/exp073-unsigned-price-volume
+    paths:
+      - 'research/exp073_unsigned_price_volume.py'
+      - 'research/test_exp073_unsigned_price_volume.py'
+      - '.github/workflows/exp073-unsigned-price-volume.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Unit tests
+        working-directory: research
+        run: python -m unittest -v test_exp073_unsigned_price_volume.py
+      - name: Run EXP-073
+        run: python research/exp073_unsigned_price_volume.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exp073-unsigned-price-volume
+          path: research-results/exp073_unsigned_price_volume.json
+          if-no-files-found: error
+          retention-days: 30
