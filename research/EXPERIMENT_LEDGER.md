@@ -540,3 +540,5 @@
 - Important terminology: archive-first-observed month is NOT an official Binance listing timestamp or exchangeInfo status history. Monthly archive continuity does NOT prove intramonth candle continuity or valid OHLCV. The audit alone cannot authorize a strategy backtest.
 - Acceptance: inspect at least 95% of enumerated prefixes; report all errors and missing months; no duplicate symbols/months; no silent dropping of partial symbols. Performance simulation is explicitly disabled.
 - Status at registration: source and workflow committed; GitHub Actions result/artifact not yet verified. No performance figures exist. No candidate is promoted.
+
+- Initial GitHub Actions execution: [run 46433893888](https://github.com/MeaAi/mea/actions/runs/46433893888), tested workflow/source commit `90f714f74b31fc974d8b4f4723552092d6b3e34b`; observed status: in progress. Artifact and counts are not yet available; do not infer results from a running job.
