@@ -101,7 +101,14 @@ def validate_month(symbol, month, onboard_ms):
         duplicates = len(ordered) - len(set(ordered))
         off_hour = sum(1 for ts in ordered if ts % 3_600_000 != 0)
         in_month = [ts for ts in ordered if start <= ts < end and ts >= onboard_ms]
-        expected_start = max(start, (onboard_ms // 3_600_000) * 3_600_000)
+        # Without authoritative onboardDate, do not falsely count pre-listing
+        # hours as missing. Coverage before the first observed row remains unknown.
+        if onboard_ms > 0:
+            expected_start = max(start, (onboard_ms // 3_600_000) * 3_600_000)
+            expected_start_basis = "official_onboard_date"
+        else:
+            expected_start = min(in_month) if in_month else end
+            expected_start_basis = "first_observed_archive_row_onboard_unknown"
         expected = set(range(expected_start, end, 3_600_000))
         present = set(in_month)
         missing = len(expected - present)
@@ -112,6 +119,8 @@ def validate_month(symbol, month, onboard_ms):
             "header_rows": header_rows, "bad_numeric_rows": bad_numeric, "bad_shape_rows": bad_shape,
             "duplicate_timestamps": duplicates, "off_hour_timestamps": off_hour,
             "missing_expected_hours": missing, "unexpected_hours": extra,
+            "expected_start_basis": expected_start_basis,
+            "leading_month_coverage_verifiable": onboard_ms > 0,
             "first_open_time_ms": min(in_month) if in_month else None,
             "last_open_time_ms": max(in_month) if in_month else None,
         }
