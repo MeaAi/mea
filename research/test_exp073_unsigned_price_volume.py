@@ -9,7 +9,7 @@ class EXP073Tests(unittest.TestCase):
         bars={}
         for i in range(10):
             s=f"S{i:02d}"
-            bars[s]={t-16*exp.HOUR:(100+i,10),t-8*exp.HOUR:(110+i,10)}
+            bars[s]={t-8*exp.HOUR:(100+i,10),t:(110+i,10)}
         targets,diag=exp.make_targets(bars,16*exp.HOUR)
         self.assertEqual(diag[0]["eligible"],10)
         self.assertEqual(diag[0]["status"],"ok")
