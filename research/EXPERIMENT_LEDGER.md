@@ -737,3 +737,15 @@
 - No tested candidate passed the strict dual gate (higher net return AND less-negative maximum drawdown). No promotion; MEAFLOW72 and MEAFLOW-52 remain unchanged.
 - Regime observation: TP5-only net contribution was bull +16.884730 USDT, bear +17.158981, sideways -8.445307. Frequent small profit-taking reduced return, with sideways performance especially weak. TP30-only had bull +23.224590, bear +9.001171, sideways -1.791026.
 - Thresholds are ROE percentages of position initial margin, not raw price percentage moves. This remains a 90-day in-sample hourly-OHLC replay; static maintenance-margin/liquidation-fee proxy and cross-portfolio margin approximation are not Binance's exact liquidation engine. No liquidation flags do not guarantee live safety.
+
+
+## EXP-081 — EXP-080 exact 2x TP grid, full-history replay (pre-registered)
+- Branch: `research/exp081-2x-tp-grid-full-history`; separate isolated research branch. Parent is the completed EXP-080 research branch; protected MEAFLOW-72 main SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; archived MEAFLOW-52 untouched.
+- Purpose: repeat the exact EXP-080 configuration matrix across the full historical data period, not just the 90-day test.
+- Matrix unchanged: 2x baseline (no SL/no TP); SL30-only diagnostic; TP-only 5/10/15/30; SL30+TP5 and SL30+TP10.
+- Scoring period: 2023-01-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (last complete month October 2026); December 2022 loaded solely for 30-day BTC regime and 7-day funding warmup.
+- Fixed 13-symbol universe: BTC, ETH, BNB, XRP, ADA, DOGE, SOL, LINK, LTC, BCH, DOT, TRX, AVAX (USDT perpetuals); abort if any symbol's required archives are unavailable rather than silently changing universe.
+- Initial equity 100 USDT; leverage 2x; commission 5 bp one-way + slippage 2 bp one-way; bull both sides, bear short-only, sideways hold, unknown flat.
+- Same EXP-080 simulator, regime thresholds, ROE-based SL/TP semantics, hourly mark OHLC execution ordering, margin/liquidation approximation, and strict dual gate. Only the date range is extended.
+- Acceptance: candidate must beat full-history 2x no-SL/no-TP baseline on BOTH net return and less-negative hourly adverse-mark maximum drawdown. No promotion without accounting audit and chronological OOS review.
+- Status at registration: workflow execution pending.
