@@ -441,3 +441,13 @@
 - Added daily diagnostics to `make_ranks`: universe count, return-history coverage, full 30-day positive quote-volume coverage, eligible count, top-quartile count, positive 7-day confirmation count, and selected candidate/control counts, by date. Code commit `b071c39b89b5a141778199adb83740d269c5303a`.
 - Updated unit tests for the diagnostic return contract in commit `55646d89252a6bace9db9ad07e5a5d216412acfd`. The corresponding Actions run [46321737322](https://github.com/MeaAi/mea/actions/runs/46321737322) has passed unit tests and is currently running the full replay; no new rank-eligibility result is yet confirmed.
 - No performance or 90-day acceptance conclusion changes. Protected MEAFLOW72 and MEAFLOW-52 remain untouched.
+
+
+### EXP-070 root-cause fix — prior-month liquidity history omitted (2026-11-30)
+- Root cause identified by inspecting the actual loader: `load_daily()` filters for `START - 35 days`, but `months()` downloaded only months from August 2026 onward. The required July 2026 daily archive was therefore never loaded. The first 28 signal dates (2026-08-03 through 2026-08-30) lacked the full trailing 30 completed daily quote-volume history, so both candidate and control had empty rankings. This explains the 62/90 count; it was not an hourly-bar gap.
+- Fix committed on the isolated EXP-070 branch: `months()` now begins with the month containing `START - 35 days` (July 2026). No signal, portfolio sizing, execution, or risk rule was changed.
+- Added a unit test asserting the loader includes July 2026 and runs through October 2026. Existing rank/pnl tests remain.
+- Source fix commit: `08d34e3efd4440aa162c0fc3273d76b71108c74a`; test commit: `77e13ef50630807e10f35afe65d4a25c4b68f9e4`.
+- New replay status: pending GitHub Actions after the test commit. Do not treat the 90-day result as verified until the workflow completes, artifacts are inspected, daily rebalances meet the 80-day gate, and accounting reconciles.
+- This supersedes the earlier unresolved rank-eligibility explanation: missing prior-month daily history is the identified cause. It does not retroactively validate the earlier 62-day performance as a complete 90-day result.
+- Protected MEAFLOW72 and archived MEAFLOW-52 were not modified.
