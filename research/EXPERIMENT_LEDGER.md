@@ -662,3 +662,12 @@
 - Regime net contributions (USDT): baseline bull +23.6903, bear +9.3381, sideways +2.2965; SL30+TP10 bull +13.3359, bear +7.4677, sideways -2.1975; SL30+TP15 bull +5.1685, bear +7.6821, sideways -1.5305.
 - Supplementary superseded full-history run [46470216119](https://github.com/MeaAi/mea/actions/runs/46470216119), artifact `15402973029`, used Jan 2023–Oct 2026 rather than the requested 90-day window; retain only as a separate long-window reference, not as the primary decision. Its 2x baseline was 167.025193 USDT (+67.0252%, DD -85.0873%); SL30+TP10 814.859569 USDT (+714.8596%, DD -61.3399%); SL30+TP15 656.093958 USDT (+556.0940%, DD -74.0726%). These figures must not be mixed with the 90-day results.
 - Model caveats: hourly OHLC cannot reconstruct intrabar order/gaps; simulator uses static 0.5% maintenance margin and 1% liquidation-fee proxies, not Binance's exact symbol-specific liquidation engine; cross-portfolio margin approximation; fixed-universe survivorship/listing-history risk. Research only, not live trading.
+
+
+## EXP-079 — 1.5x and 1x SL30 TP10 TP15 (registered; results pending)
+- Isolated branch: `research/exp079-1p5x-1x-sl30-tp10-tp15`, copied from the verified EXP-078 research line; protected MEAFLOW-72 SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- 90-day scoring window: 2026-08-03 through 2026-10-31 UTC; July archives supply regime/funding warmup.
+- For both 1.5x and 1x, test no-SL/no-TP baseline, SL30-only diagnostic, SL30+TP10, SL30+TP15.
+- Fixed 13-symbol MEAFLOW72 universe, 100 USDT, Binance Vision fundingRate + 1h markPriceKlines, 5bp commission + 2bp slippage per side.
+- Strategy and regime policy unchanged from EXP-078. SL/TP thresholds are position-margin ROE percentages.
+- Strict gate: TP10 and TP15 each must improve both net return and adverse-mark max DD versus same-leverage baseline. No promotion without OOS and accounting validation.
