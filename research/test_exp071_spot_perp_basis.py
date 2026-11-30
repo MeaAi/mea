@@ -3,7 +3,7 @@ from research.exp071_spot_perp_basis import make_ranks, spot_day_from_timestamp
 class BasisRankTests(unittest.TestCase):
     def test_spot_microsecond_timestamp(self):
         ts=1790899200000000
-        self.assertEqual(spot_day_from_timestamp(ts),dt.date(2026,10,1))
+        self.assertEqual(spot_day_from_timestamp(ts),dt.date(2026,10,2))
     def test_spot_millisecond_timestamp_compatibility(self):
         ts=1601510400000
         self.assertEqual(spot_day_from_timestamp(ts),dt.date(2020,10,1))
