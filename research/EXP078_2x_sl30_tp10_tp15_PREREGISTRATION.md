@@ -4,7 +4,7 @@
 - Parent protected strategy SHA: `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`
 - Isolated research copy; neither MEAFLOW-72 nor archived MEAFLOW-52 is modified.
 - Capital: 100 USDT; leverage: 2x.
-- Period: full available Binance Vision monthly archive, Jan 2023 through Oct 2026.
+- Period: 90 scoring days, 2026-08-03 00:00 UTC through 2026-11-01 00:00 UTC exclusive; July 2026 archives supply warm-up history for the trailing 30-day BTC regime and 7-day funding lookback.
 - Universe: frozen 13 symbols from MEAFLOW-72.
 - Strategy: same 7-day funding lookback, 7-day rebalance, bottom/top 20% cross-sectional funding ranks, trailing 30-day BTC regime; bull both sides, bear short-only, sideways hold, unknown flat.
 - Configurations: 2x baseline; 2x SL30 only; 2x SL30+TP10; 2x SL30+TP15.
