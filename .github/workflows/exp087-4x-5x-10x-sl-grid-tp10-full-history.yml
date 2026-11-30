@@ -1,0 +1,29 @@
+name: EXP-087 MEAFLOW72 4x 5x 10x SL grid with sideways hold
+on:
+  push:
+    branches:
+      - research/exp087-4x-5x-10x-sl-grid-tp10-full-history
+    paths:
+      - "research/exp087_4x_5x_10x_sl_grid_tp10_full_history.py"
+      - "research/funding_carry_liquidation.py"
+      - ".github/workflows/exp087-4x-5x-10x-sl-grid-tp10-full-history.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  full-history-leverage-grid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run full-history 4x 5x 10x SL grid with sideways hold
+        run: python research/exp087_4x_5x_10x_sl_grid_tp10_full_history.py
+      - name: Upload result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp087-4x-5x-10x-sl-grid-tp10-full-history
+          path: research-results/exp087_4x_5x_10x_sl_grid_tp10_full_history.json
+          if-no-files-found: error
