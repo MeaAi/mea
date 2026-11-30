@@ -876,3 +876,29 @@
 - Period: 2023-01-01 through 2026-11-01 exclusive; 1,400 scoring days; December 2022 warmup; same fixed 13-symbol universe; 100 USDT initial equity; 5 bp one-way commission + 2 bp one-way slippage.
 - Execution: same frozen simulator and hourly mark-price OHLC ordering as EXP-083/084; liquidation stress check first; SL adverse extreme; TP favorable extreme; SL wins if both touched in one hourly candle.
 - Acceptance: each SL/TP candidate must beat the same 3x hold-sideways baseline in both net return and hourly adverse-mark max drawdown. No promotion without chronological OOS validation and accounting audit.
+
+
+### EXP-085 results — completed successfully (2026-11-30)
+- Workflow run [46489773699](https://github.com/MeaAi/mea/actions/runs/46489773699), successful; job `142098896649`; artifact ID `15411526555`; artifact ZIP SHA256 `0b44b1dab62425d262cbebc62bb937b414a59eed1b8e02fc208c93ade0fa7885`.
+- Tested branch commit: `422de53e216c39acc1af910de47aaa75456bc890`.
+- Period: 2023-01-01 through 2026-11-01 exclusive (1,400 days); December 2022 warmup. Initial capital 100 USDT; fixed 13-symbol universe; 3x leverage; 5 bp one-way commission + 2 bp one-way slippage.
+- Sideways semantics: `hold` freezes current holdings at regime rebalance; no forced close and no new entries/additions while sideways. Existing positions remain exposed and continue mark-to-market/funding. Bull both directions; bear short-only; unknown flat. 366 rebalances and 33,592 hourly adverse checks for each variant.
+- Results below: final equity / net return / hourly adverse-mark max DD / SL exits / TP exits / liquidation.
+
+| 3x variant | Final USDT | Net return | Max DD | SL exits | TP exits | Liquidated |
+|---|---:|---:|---:|---:|---:|---|
+| Baseline (no SL/TP) | 60.089564 | -39.9104% | -97.9772% | 0 | 0 | No |
+| SL5 + TP10 | 102.218407 | +2.2184% | -52.6763% | 410 | 227 | No |
+| SL40 + TP10 | 823.527669 | +723.5277% | -75.6891% | 49 | 397 | No |
+| SL50 + TP10 | 1878.570514 | +1778.5705% | -66.7422% | 26 | 400 | No |
+| SL60 + TP10 | 2249.651595 | +2149.6516% | -68.9805% | 17 | 399 | No |
+| SL70 + TP10 | 1772.341354 | +1672.3414% | -73.0638% | 12 | 398 | No |
+
+#### EXP-085 matched comparison and interpretation
+- Matched control: 60.089564 USDT; -39.9104% return; max DD -97.9772%.
+- All five SL/TP candidates numerically pass the strict dual gate versus this same 3x hold-sideways control (higher return and less-negative DD). This is a relative comparison against an extremely poor control, not evidence of acceptable absolute risk.
+- Highest final equity/return: SL60+TP10 at 2249.651595 USDT (+2149.6516%); its DD is -68.9805%.
+- Least-negative DD: SL5+TP10 at -52.6763%, but final equity is only 102.218407 USDT (+2.2184%). Among the high-return candidates, SL50+TP10 has the least-negative DD (-66.7422%) and final equity 1878.570514 USDT.
+- Regime net contributions for SL50+TP10: bull +547.554925 USDT; bear +3260.421768 USDT; sideways -2029.406180 USDT; unknown 0. For SL60+TP10: bull +393.181449; bear +3491.931262; sideways -1735.461115; unknown 0. Sideways losses remain very large even though positions are held rather than forcibly closed.
+- No simulated liquidation flags for any variant. This uses static 0.5% MMR and 1% liquidation-fee proxy and approximate cross-portfolio margin, not Binance's exact liquidation engine. Hourly OHLC cannot resolve intrabar ordering/gaps; fixed universe can create survivorship/listing-history bias.
+- Disposition: RESEARCH ONLY; do not promote to MEAFLOW72. Absolute DD of -52.68% to -75.69% among candidates remains severe, and the 3x hold baseline itself loses 39.91%. The spectacular aggregate returns at SL40–70 are highly regime-dependent; bear profits are partly offset by substantial sideways losses. Require independent accounting/margin audit and chronological out-of-sample/rolling validation before considering any further step. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
