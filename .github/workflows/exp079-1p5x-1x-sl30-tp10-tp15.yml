@@ -27,3 +27,5 @@ jobs:
           name: exp079-1p5x-1x-sl30-tp10-tp15
           path: research-results/exp079_1p5x_1x_sl30_tp10_tp15.json
           if-no-files-found: error
+
+# Trigger EXP-079 registered leverage grid.
