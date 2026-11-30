@@ -129,24 +129,46 @@ def classify(meta):
 
 def main():
     started = dt.datetime.now(dt.timezone.utc).isoformat()
-    info = json.loads(request_bytes(EXCHANGE_INFO))
-    live = {x["symbol"]: x for x in info.get("symbols", [])}
+    exchange_info_error = None
+    try:
+        info = json.loads(request_bytes(EXCHANGE_INFO))
+        live = {x["symbol"]: x for x in info.get("symbols", [])}
+    except Exception as exc:
+        exchange_info_error = repr(exc)
+        live = {}
     archive_symbols = list_symbols()
+
+    # Keep metadata claims conservative. If the official endpoint is inaccessible,
+    # classify every archive-only symbol as unresolved and still validate actual rows.
     rows = []
+    tasks = [(symbol, month) for symbol in archive_symbols for month in MONTHS]
+    month_results = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+        future_map = {
+            pool.submit(validate_month, symbol, month, int(live.get(symbol, {}).get("onboardDate", 0) or 0)): (symbol, month)
+            for symbol, month in tasks
+        }
+        for future in concurrent.futures.as_completed(future_map):
+            symbol, month = future_map[future]
+            try:
+                month_results[(symbol, month)] = future.result()
+            except Exception as exc:
+                month_results[(symbol, month)] = {"month": month, "archive_found": False, "error": repr(exc)}
+
     for symbol in archive_symbols:
         meta = live.get(symbol)
         if not meta:
             rows.append({
-                "symbol": symbol, "classification": "archived_absent_from_current_exchangeInfo",
+                "symbol": symbol,
+                "classification": "unresolved_exchange_info_unavailable" if exchange_info_error else "archived_absent_from_current_exchangeInfo",
                 "current_exchange_info_present": False,
-                "historical_contract_status": "unresolved_delisted_or_removed",
-                "archive_month_validation": []
+                "historical_contract_status": "unresolved",
+                "archive_month_validation": [month_results[(symbol, m)] for m in MONTHS]
             })
             continue
-        classification = classify(meta)
         onboard = int(meta.get("onboardDate", 0) or 0)
-        rec = {
-            "symbol": symbol, "classification": classification,
+        rows.append({
+            "symbol": symbol, "classification": classify(meta),
             "current_exchange_info_present": True,
             "contract_type": meta.get("contractType"), "status": meta.get("status"),
             "base_asset": meta.get("baseAsset"), "quote_asset": meta.get("quoteAsset"),
@@ -155,43 +177,47 @@ def main():
             "onboard_date_utc": dt.datetime.fromtimestamp(onboard / 1000, dt.timezone.utc).isoformat() if onboard else None,
             "delivery_date_utc": dt.datetime.fromtimestamp(meta["deliveryDate"] / 1000, dt.timezone.utc).isoformat() if meta.get("deliveryDate") else None,
             "historical_contract_status": "current_snapshot_only",
-            "archive_month_validation": []
-        }
-        if classification == "crypto_candidate" and meta.get("quoteAsset") == "USDT" and meta.get("contractType") == "PERPETUAL" and meta.get("status") == "TRADING" and onboard:
-            rec["archive_month_validation"] = [validate_month(symbol, month, onboard) for month in MONTHS]
-        rows.append(rec)
+            "archive_month_validation": [month_results[(symbol, m)] for m in MONTHS]
+        })
 
     counts = Counter(r["classification"] for r in rows)
-    tested = [r for r in rows if r["archive_month_validation"]]
-    checks = [m for r in tested for m in r["archive_month_validation"]]
+    checks = [m for r in rows for m in r["archive_month_validation"]]
     present = [m for m in checks if m.get("archive_found") and not m.get("error")]
-    data_errors = [m for m in checks if not m.get("archive_found") or m.get("error")]
+    missing_archives = [m for m in checks if not m.get("archive_found")]
+    parse_errors = [m for m in checks if m.get("error")]
     gaps = sum(int(m.get("missing_expected_hours", 0)) for m in present)
     duplicates = sum(int(m.get("duplicate_timestamps", 0)) for m in present)
     bad_numeric = sum(int(m.get("bad_numeric_rows", 0)) for m in present)
+    bad_shape = sum(int(m.get("bad_shape_rows", 0)) for m in present)
+    off_hour = sum(int(m.get("off_hour_timestamps", 0)) for m in present)
     payload = {
         "experiment": "EXP-075", "audit_only": True, "performance_simulation_run": False,
         "started_utc": started, "finished_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
         "source": {"exchange_info": EXCHANGE_INFO, "archive_index": S3},
+        "exchange_info_access": "failed" if exchange_info_error else "success",
+        "exchange_info_error": exchange_info_error,
         "archive_symbol_count": len(archive_symbols),
         "current_exchange_info_symbol_count": len(live),
         "classification_counts": dict(sorted(counts.items())),
-        "current_crypto_perpetuals_selected_for_hourly_validation": len(tested),
-        "hourly_months_requested_per_selected_symbol": list(MONTHS),
-        "hourly_month_checks": len(checks), "hourly_month_archives_validated": len(present),
-        "hourly_month_archive_errors_or_missing": len(data_errors),
+        "hourly_months_requested": list(MONTHS),
+        "hourly_month_checks": len(checks),
+        "hourly_month_archives_validated": len(present),
+        "hourly_month_archives_missing": len(missing_archives),
+        "hourly_month_parse_errors": len(parse_errors),
         "missing_expected_hourly_candles_total": gaps,
         "duplicate_hourly_timestamps_total": duplicates,
+        "off_hour_timestamps_total": off_hour,
         "bad_numeric_rows_total": bad_numeric,
-        "all_hourly_month_checks_clean": bool(checks) and not data_errors and gaps == 0 and duplicates == 0 and bad_numeric == 0,
-        "historical_universe_gate": "FAIL_UNRESOLVED_DELISTED_CONTRACT_TIMELINES",
+        "bad_shape_rows_total": bad_shape,
+        "all_present_hourly_archives_clean": bool(present) and not parse_errors and gaps == 0 and duplicates == 0 and off_hour == 0 and bad_numeric == 0 and bad_shape == 0,
+        "historical_universe_gate": "FAIL_OFFICIAL_METADATA_UNAVAILABLE" if exchange_info_error else "FAIL_UNRESOLVED_DELISTED_CONTRACT_TIMELINES",
         "limitations": [
-            "exchangeInfo is a current snapshot; it is not a historical daily contract-status time series.",
-            "Archived symbols absent from current exchangeInfo cannot be assigned exact delisting/status dates from this data alone.",
+            "The official current USD-M exchangeInfo endpoint was inaccessible from the GitHub Actions runner; no official current contract metadata or onboardDate values were asserted." if exchange_info_error else "exchangeInfo is a current snapshot, not a historical daily contract-status time series.",
+            "Archived symbols absent from a current snapshot cannot be assigned exact delisting/status dates from archive presence alone.",
             "Archive first-observed month is not an official listing timestamp.",
-            "Hourly validation covers only Aug-Oct 2026 for current eligible crypto perpetuals; it does not establish Jan 2023-Oct 2026 continuity.",
-            "Unknown classifications and non-crypto instruments are excluded from the crypto candidate set pending evidence.",
-            "This is a data audit only; no strategy PnL or return/drawdown result was calculated."
+            "Hourly validation covers Aug-Oct 2026 only; it does not establish Jan 2023-Oct 2026 continuity.",
+            "Missing monthly archives may mean not listed, delisted, or unavailable; they are not interpolated.",
+            "This is a data audit only; no strategy PnL, final equity, return, or drawdown was calculated."
         ],
         "symbols": rows
     }
@@ -200,11 +226,12 @@ def main():
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
     print(json.dumps({k: payload[k] for k in (
-        "archive_symbol_count", "current_exchange_info_symbol_count", "classification_counts",
-        "current_crypto_perpetuals_selected_for_hourly_validation", "hourly_month_checks",
-        "hourly_month_archives_validated", "hourly_month_archive_errors_or_missing",
-        "missing_expected_hourly_candles_total", "duplicate_hourly_timestamps_total",
-        "bad_numeric_rows_total", "historical_universe_gate"
+        "exchange_info_access", "exchange_info_error", "archive_symbol_count",
+        "current_exchange_info_symbol_count", "classification_counts", "hourly_month_checks",
+        "hourly_month_archives_validated", "hourly_month_archives_missing",
+        "hourly_month_parse_errors", "missing_expected_hourly_candles_total",
+        "duplicate_hourly_timestamps_total", "off_hour_timestamps_total",
+        "bad_numeric_rows_total", "bad_shape_rows_total", "historical_universe_gate"
     )}, indent=2))
     if len(archive_symbols) < 0.95 * 900:
         raise SystemExit("Archive inventory unexpectedly incomplete")
