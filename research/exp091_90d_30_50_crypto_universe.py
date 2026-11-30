@@ -166,7 +166,7 @@ def main():
         ok, reason = is_crypto_candidate(s, cg)
         if ok: eligible.append(s)
         else: exclusions[s] = reason
-    print(json.dumps({"archive_symbols":len(symbols),"coingecko_list_rows":cg_count,"crypto_candidates":len(eligible)},flush=True))
+    print(json.dumps({"archive_symbols":len(symbols),"coingecko_list_rows":cg_count,"crypto_candidates":len(eligible)}), flush=True)
 
     daily_rank = []
     daily_errors = {}
