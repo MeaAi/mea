@@ -549,3 +549,16 @@
 - Interpretation: inventory scan only; monthly archive presence is not proof of historical listing status, intramonth candle continuity, or valid funding/candle rows. USDT-suffix filter can include non-crypto/tokenized-equity instruments. Some symbols have only one month of three-way overlap; not enough for multi-year testing.
 - Decision: technical scan threshold passed, but no performance simulation and no promotion. Next: crypto/non-crypto classification, historical contract-status metadata, and exact hourly candle/funding timestamp validation before any wider-universe backtest.
 - Final report: `research/EXP074_FINAL_RESULT_2026-11-30.md`; workflow `46433893888`; artifact `15386117255` SHA256 `7ce403174e12c09aa7ffd4ca1aa1ccfc525a768090735f40ec4fc2155033f01b`.
+
+## EXP-075 — historical contract classification and hourly archive validation (IN PROGRESS; DATA AUDIT ONLY)
+- Isolated branch: `research/exp075-contract-classification-hourly-validation`, based on EXP-074 final ledger commit `d1282b690a9d445fb3038aa74ecdd859a9047ee3`.
+- Protected MEAFLOW72 SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; MEAFLOW72 and archived MEAFLOW-52 are not modified.
+- Question: can the 918-symbol USDT-suffixed Binance USD-M archive inventory be classified as crypto/non-crypto and validated against actual hourly rows without claiming survivorship-free historical membership?
+- Preregistration: `research/exp075_contract_classification_hourly_validation_preregistration.md`.
+- Implementation: `research/exp075_contract_classification_hourly_validation.py`; workflow: `.github/workflows/exp075-contract-classification-hourly-validation.yml`.
+- Official Binance USD-M `/fapi/v1/exchangeInfo` is documented to expose current `contractType`, `status`, `onboardDate`, `underlyingType`, and `underlyingSubType`; see Binance developer docs. However, the first GitHub Actions attempt was blocked with HTTP 451 from the runner. No official current symbol metadata or onboardDate values were inferred from that failed request.
+- The script was revised to preserve this access failure explicitly and independently inspect actual 1h kline ZIP/CSV rows for Aug, Sep, and Oct 2026 across the EXP-074 archive symbol inventory. This is recent data-quality validation only, not proof of 2023–2026 completeness.
+- Initial run `46441613330` failed at exchangeInfo access (HTTP 451) before any artifact. Corrected fallback runs: `46441803950` and `46441858889`; status pending at ledger update time. These duplicate runs were triggered by sequential commits; do not treat them as independent experiments.
+- Performance simulation: NOT RUN. No final equity, net return, or drawdown exists for EXP-075.
+- Historical-universe acceptance remains blocked until official contract metadata / historical delisting timelines are available. Archive presence and recent hourly candle integrity alone do not establish a point-in-time complete universe.
+- No candidate promoted. MEAFLOW72 and MEAFLOW-52 remain unchanged.
