@@ -20,7 +20,9 @@ def compact(v):
     return {k:v.get(k) for k in keys}
 
 def main():
-    months = list(sim.months_between("2023-01","2026-10"))
+    months = ["2026-07","2026-08","2026-09","2026-10"]
+    start_ms = int(datetime(2026,8,3,tzinfo=timezone.utc).timestamp()*1000)
+    end_ms = int(datetime(2026,11,1,tzinfo=timezone.utc).timestamp()*1000)
     root = Path("research-output/exp078-shared-cache")
     loaded, errors = {}, {}
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -39,10 +41,11 @@ def main():
         raise RuntimeError("Incomplete frozen MEAFLOW72 universe; aborting: "+json.dumps(errors))
     data = {s:loaded[s] for s in SYMBOLS}
     events = sorted(t for s in SYMBOLS for t in data[s]["fund"]
-                    if sum(t in data[z]["fund"] and t in data[z]["marks"] for z in SYMBOLS) >= 10)
+                    if start_ms <= t < end_ms
+                    and sum(t in data[z]["fund"] and t in data[z]["marks"] for z in SYMBOLS) >= 10)
     if len(events) < 100:
         raise RuntimeError("Insufficient aligned funding events")
-    period = (events[0], events[-1])
+    period = (start_ms, end_ms - 1)
     common = dict(lev=LEVERAGE, fee_bp=5, slip_bp=2,
                   regime_policy=POLICY, sideways_action="hold")
     configs = [
@@ -55,8 +58,8 @@ def main():
         "experiment":"EXP-078 — MEAFLOW72 isolated-copy 2x SL30 TP10 vs TP15",
         "protected_parent_sha":"a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1",
         "code_base":"isolated EXP-062 SL/TP-capable simulator; strategy logic and symbol universe retained",
-        "period_utc":{"start":datetime.fromtimestamp(period[0]/1000,timezone.utc).isoformat(),
-                      "end":datetime.fromtimestamp(period[-1]/1000,timezone.utc).isoformat()},
+        "warmup":"July 2026 archives loaded to supply trailing 30-day BTC regime history and 7-day funding lookback before 2026-08-03.",
+        "period_utc":{"start":"2026-08-03T00:00:00+00:00","end_exclusive":"2026-11-01T00:00:00+00:00","scoring_days":90},
         "symbols":SYMBOLS,"initial_equity_usdt":100.0,"leverage":LEVERAGE,
         "costs":{"commission_bp_one_way":5,"slippage_bp_one_way":2},
         "regime_policy":POLICY,"sideways_action":"hold",
