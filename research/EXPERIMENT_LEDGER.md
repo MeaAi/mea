@@ -1,0 +1,630 @@
+# Experiment ledger — MEAFLOW-72
+
+## Protected main
+- Protected parent SHA: `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`
+- Main strategy and MEAFLOW-52 are not modified by EXP-060.
+
+## EXP-060 — stop-loss ROE grid
+- Branch: `research/exp060-stop-loss-roe-grid`
+- Status: implementation committed; workflow result pending.
+- Tests: 1x; no stop baseline vs 5%, 10%, 15%, 20%, 30% position ROE stop-loss.
+- Data: Binance Vision USD-M fundingRate + 1h markPriceKlines; 13 symbols; Jan 2023–Oct 2026.
+- Costs: 5 bp commission + 2 bp slippage per side.
+- Acceptance: both net return and hourly adverse-mark maximum drawdown must improve.
+- Do not promote any in-sample result without chronological OOS validation.
+
+## EXP-061 — matched stop-loss / take-profit / leverage grid
+- Branch: `research/exp061-stop-takeprofit-leverage-grid`
+- Base: isolated EXP-060 research branch; protected strategy parent remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Status: implementation committed; workflow pending.
+- Matrix: 1x and 3x; same-leverage no-SL/no-TP controls; SL-only 5/10/15% ROE; TP-only 10/30% ROE; all six combined SL x TP pairs.
+- Data: Binance Vision USD-M fundingRate + 1h markPriceKlines; same 13-symbol universe; Jan 2023–Oct 2026.
+- Costs: 5 bp one-way commission + 2 bp one-way slippage.
+- Execution: liquidation check first; SL uses adverse hourly extreme; TP uses favorable hourly extreme; SL wins if both touched in same hourly candle.
+- Acceptance: compare each candidate to baseline at the same leverage; both net return and hourly adverse-mark maximum drawdown must improve.
+- No candidate promotion without chronological OOS and accounting audit.
+
+
+## EXP-060 — stop-loss ROE grid (result note)
+- Reported 1x results: baseline 184.27 USDT (+84.27%, DD -53.02%); SL5 196.80 (+96.80%, DD -33.00%); SL10 181.38 (+81.38%, DD -45.31%); SL15 209.17 (+109.17%, DD -51.38%); SL20 229.20 (+129.20%, DD -52.85%); SL30 179.18 (+79.18%, DD -58.78%).
+- Reported SL5 regime attribution: bull +18.83, bear +172.53, sideways -94.56 USDT.
+- Workflow initially failed (run 46249546107; undefined `position_started`); corrected run 46249738199 succeeded.
+- Important unresolved reproducibility issue: EXP-060 baseline 184.27 differs from EXP-061 matched baseline 185.656971. Do not compare the two experiments directly until code/data/accounting inputs are reconciled.
+
+## EXP-061 — matched stop-loss / take-profit / leverage grid (final result)
+- Branch: `research/exp061-stop-takeprofit-leverage-grid`
+- Workflow: completed successfully; run [46250715509](https://github.com/MeaAi/mea/actions/runs/46250715509); artifact ID `15305693304`.
+- Commit recorded during implementation: `2854f0f53a570d78cfd4c6094bedc214f3bf8078`; ledger update lineage included `0f05ef681ff5191ea5367073438017fe981a2add`.
+- Period: 2023-01-01 00:00 UTC through 2026-10-31 16:00 UTC; initial capital 100 USDT; 13-symbol universe; 5 bp commission + 2 bp slippage per side.
+- Result columns below: final equity USDT / net return / hourly adverse-mark max DD / SL exits / TP exits / liquidation flag.
+
+| Leverage | Variant | Final USDT | Net return | Max DD | SL exits | TP exits | Liquidated |
+|---:|---|---:|---:|---:|---:|---:|---|
+| 1x | Baseline | 185.656971 | +85.6570% | -53.0160% | 0 | 0 | No |
+| 1x | SL5 | 190.318095 | +90.3181% | -33.0033% | 246 | 0 | No |
+| 1x | SL10 | 183.565695 | +83.5657% | -45.3129% | 114 | 0 | No |
+| 1x | SL15 | 213.725121 | +113.7251% | -51.3790% | 56 | 0 | No |
+| 1x | TP10 | 318.125508 | +218.1255% | -41.6478% | 0 | 149 | No |
+| 1x | TP30 | 258.761581 | +158.7616% | -53.0134% | 0 | 16 | No |
+| 1x | SL5+TP10 | 155.647228 | +55.6472% | -28.2437% | 279 | 138 | No |
+| 1x | SL5+TP30 | 194.468257 | +94.4683% | -33.1862% | 257 | 14 | No |
+| 1x | SL10+TP10 | 210.166874 | +110.1669% | -40.4887% | 126 | 153 | No |
+| 1x | SL10+TP30 | 184.131975 | +84.1320% | -43.5038% | 120 | 16 | No |
+| 1x | SL15+TP10 | 382.390127 | +282.3901% | -42.7530% | 54 | 157 | No |
+| 1x | SL15+TP30 | 286.723388 | +186.7234% | -51.3769% | 57 | 15 | No |
+| 3x | Baseline | 49.374662 | -50.6253% | -97.9901% | 0 | 0 | No |
+| 3x | SL5 | 93.991119 | -6.0089% | -67.4547% | 459 | 0 | No |
+| 3x | SL10 | 124.929865 | +24.9299% | -83.7513% | 342 | 0 | No |
+| 3x | SL15 | 172.158477 | +72.1585% | -78.7509% | 246 | 0 | No |
+| 3x | TP10 | 581.035727 | +481.0357% | -88.7773% | 0 | 387 | No |
+| 3x | TP30 | 695.591246 | +595.5912% | -89.0474% | 0 | 149 | No |
+| 3x | SL5+TP10 | 102.127742 | +2.1277% | -52.6903% | 403 | 223 | No |
+| 3x | SL5+TP30 | 146.448851 | +46.4489% | -47.9820% | 479 | 79 | No |
+| 3x | SL10+TP10 | 106.585645 | +6.5856% | -77.0377% | 291 | 306 | No |
+| 3x | SL10+TP30 | 111.711057 | +11.7111% | -77.4743% | 367 | 112 | No |
+| 3x | SL15+TP10 | 145.558248 | +45.5582% | -72.6500% | 210 | 355 | No |
+| 3x | SL15+TP30 | 155.479017 | +55.4790% | -71.5942% | 278 | 138 | No |
+
+### EXP-061 interpretation and disposition
+- 1x same-leverage baseline: 185.656971 USDT, +85.6570%, DD -53.0160%.
+- Numerically passes the strict two-part gate (higher return AND less-negative DD): SL5; SL15; TP10; SL5+TP30; SL10+TP10; SL15+TP10; SL15+TP30. TP30-only technically passes by a negligible DD difference (~0.0026 percentage points), so it is not a meaningful risk improvement.
+- 1x SL10-only, SL5+TP10, and SL10+TP30 fail the two-part gate.
+- Best 1x final equity: SL15+TP10 = 382.390127 USDT (+282.3901%, DD -42.7530%).
+- Best 1x DD reduction: SL5+TP10 = 155.647228 USDT (+55.6472%, DD -28.2437%); rejected by the return gate.
+- Balanced 1x candidate: SL5+TP30 = 194.468257 USDT (+94.4683%, DD -33.1862%); passes the numerical dual gate.
+- TP10-only: 318.125508 USDT (+218.1255%, DD -41.6478%); passes the numerical dual gate.
+- 3x candidates all improve both metrics relative to the very poor 3x baseline, but absolute DD remains severe: best is SL5+TP30 at -47.9820%; other candidates range roughly -52.69% to -89.05%. Do not treat 3x as acceptable under the current risk objective.
+- No candidate promoted. Results are in-sample and remain provisional pending chronological out-of-sample validation and accounting audit.
+
+### EXP-061 execution/accounting caveats
+- SL thresholds are ROE percentages of position initial margin; SL checks adverse hourly mark extremes (long low / short high); TP checks favorable hourly extremes (long high / short low).
+- Liquidation stress check precedes SL/TP; when SL and TP are both touched in one hourly candle, SL takes precedence.
+- Exit applies adverse slippage and commission. Exit counts are per-symbol exits, not necessarily portfolio-level stop events.
+- Hourly OHLC cannot resolve intrabar ordering or gaps. Simulator uses approximate cross-portfolio margin and static 0.5% maintenance-margin / 1% liquidation-fee proxy, not Binance's exact liquidation engine.
+- Fixed universe may contain survivorship/listing-history bias. No liquidation flags were emitted, but this does not establish safety under the real exchange engine.
+- No same-candle re-entry inside the exit loop; later rebalance can re-enter.
+- Required next work: reconcile EXP-060/061 baseline mismatch; audit equity, margin, exit, fee and drawdown accounting; then run chronological OOS on isolated copies. Keep MEAFLOW-72 main and archived MEAFLOW-52 unchanged.
+
+
+## EXP-062 — 1.5x SL/TP grid (pre-registered)
+- Branch: `research/exp062-1p5x-sl-tp-grid`; isolated from EXP-061; protected MEAFLOW-72 parent SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Status: completed successfully; final results recorded below.
+- Leverage: 1.5x only; initial equity 100 USDT.
+- Matrix: same-leverage no-SL/no-TP baseline; SL-only 10% and 30% ROE; TP-only 10% and 30% ROE; combined SL10+TP10, SL10+TP30, SL30+TP10, SL30+TP30 (9 configurations total).
+- Data/costs: same 13-symbol Binance Vision USD-M fundingRate + 1h markPriceKlines; Jan 2023–Oct 2026; 5 bp commission + 2 bp slippage per side.
+- Execution convention unchanged from EXP-061: liquidation stress first; stop uses adverse hourly mark extreme; target uses favorable hourly mark extreme; if both touched in one candle, SL takes precedence.
+- Compare all candidates against the 1.5x baseline. Acceptance requires both higher net return and less-negative hourly adverse-mark max drawdown. No promotion without accounting audit and chronological OOS validation.
+
+## EXP-062 — 1.5x SL/TP grid (completed result)
+- Branch actually used by GitHub Actions: `research/exp062-1p5x-sl-tp-grid`; run [46261004362](https://github.com/MeaAi/mea/actions/runs/46261004362), conclusion: success; artifact ID `15309139954`.
+- Workflow commit: `07ac1c3f50a12a5e06d24f2f0e092745b85256d1`; driver commit: `3dbdabe12bd280a2f9f7af75bb1401a7f1cfb853`; preregistration commit: `8c49e9262e5fb3cdbe9b08e88930f374f5a895d2`.
+- Period: 2023-01-01 00:00 UTC to 2026-10-31 16:00 UTC; initial capital 100 USDT; 13 symbols; 1.5x leverage; 5 bp commission + 2 bp slippage per side.
+- Data: Binance Vision USD-M fundingRate + 1h markPriceKlines. Regime policy in artifact: bull both sides; bear short-only; sideways hold; unknown flat. Regime: trailing 30-day BTC mark-price return > +5% bull, < -5% bear, otherwise sideways.
+- Artifact fields report hourly adverse-mark max DD, stop/target exits and liquidation flag. All nine configurations report `liquidated=false`.
+- Table: final equity / net return / max DD / SL exits / TP exits.
+
+| Variant | Final USDT | Net return | Max DD | SL exits | TP exits | Liquidated |
+|---|---:|---:|---:|---:|---:|---|
+| Baseline | 192.633096 | +92.6331% | -71.3666% | 0 | 0 | No |
+| SL10 | 182.762295 | +82.7623% | -49.7179% | 189 | 0 | No |
+| SL30 | 281.282331 | +181.2823% | -69.6498% | 31 | 0 | No |
+| TP10 | 345.512781 | +245.5128% | -59.9276% | 0 | 232 | No |
+| TP30 | 282.334037 | +182.3340% | -68.6194% | 0 | 39 | No |
+| SL10+TP10 | 145.307022 | +45.3070% | -43.4435% | 201 | 224 | No |
+| SL10+TP30 | 166.745807 | +66.7458% | -43.5240% | 209 | 40 | No |
+| SL30+TP10 | 556.307540 | +456.3075% | -57.6401% | 26 | 241 | No |
+| SL30+TP30 | 525.556688 | +425.5567% | -67.4770% | 31 | 43 | No |
+
+### EXP-062 strict gate vs 1.5x control
+- Control: 192.633096 USDT, +92.6331%, DD -71.3666%.
+- Dual gate requires higher net return AND less-negative max DD. Artifact comparison flags `passes_dual_gate=true` for SL30, TP10, TP30, SL30+TP10, SL30+TP30. It flags false for SL10, SL10+TP10, SL10+TP30.
+- Best ending equity: SL30+TP10 = 556.307540 USDT (+456.3075%, DD -57.6401%); vs control final equity +363.674444 USDT and max-DD improvement 13.7265 percentage points.
+- SL30-only passes numerically but DD improves by only 1.7168 percentage points (-71.3666% to -69.6498%), which is a weak risk improvement.
+- TP10-only: 345.512781 USDT (+245.5128%, DD -59.9276%); TP30-only: 282.334037 USDT (+182.3340%, DD -68.6194%).
+- SL10+TP10 and SL10+TP30 improve drawdown materially but fail the return requirement; final equity is below the control.
+- Regime net contribution for the leading SL30+TP10 candidate: bull +85.794896 USDT; bear +747.279852 USDT; sideways -376.767208 USDT; unknown 0. The sideways loss remains a significant weakness.
+- Disposition: research candidate only; do NOT promote to MEAFLOW-72. Despite dual-gate pass, absolute max DD of -57.6401% is still severe. Require accounting audit and chronological out-of-sample validation before any promotion or live consideration.
+
+### EXP-062 data integrity note
+- The artifact's metadata `branch` field incorrectly says `research/exp062-stop-takeprofit-leverage-grid`, while GitHub Actions run metadata confirms the actual branch was `research/exp062-1p5x-sl-tp-grid`. Record this as a metadata-label defect; do not confuse the experiment branch with the artifact's internal label.
+- This result is an in-sample historical simulation, not an exchange-verified live result. Simulator uses hourly OHLC stress approximation and static 0.5% maintenance-margin / 1% liquidation-fee assumptions, not Binance's exact liquidation engine. No liquidation flags do not prove real-world liquidation safety.
+- Main MEAFLOW-72 and archived MEAFLOW-52 remain untouched.
+
+
+## EXP-063 — 3x SL30 + TP10 matched test (REGISTERED; RESULT PENDING)
+- Isolated branch: `research/exp063-3x-sl30-tp10`, created from `research/exp062-1p5x-sl-tp-grid`; protected MEAFLOW-72 parent remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Test: 3x leverage, 30% position-margin ROE stop-loss + 10% position-margin ROE take-profit, matched against a 3x no-SL/no-TP baseline.
+- Initial capital: 100 USDT; 13-symbol Binance Vision USD-M universe; Jan 2023–Oct 2026; 5 bp one-way commission + 2 bp one-way slippage.
+- Policy: bull both sides, bear short-only, sideways hold, unknown flat; trailing 30-day BTC mark-price return thresholds ±5%.
+- Execution convention: liquidation stress first; SL uses adverse hourly mark extreme; TP favorable hourly mark extreme; SL takes precedence if both thresholds touched in one hourly candle.
+- Determinism: symbols are reinserted in fixed declared order after concurrent data loading to avoid asynchronous load-order tie-breaking.
+- Workflow: `.github/workflows/exp063-3x-sl30-tp10.yml`; result artifact expected at `research-results/exp063_3x_sl30_tp10.json`.
+- Acceptance: candidate must beat its same-3x baseline on both net return and hourly adverse-mark maximum drawdown. Absolute drawdown and liquidation risk must also be considered; no promotion from in-sample results.
+- Status at registration: workflow trigger commit created; result not yet inspected. MEAFLOW-72 main and archived MEAFLOW-52 remain untouched.
+
+
+## EXP-063 — 3x SL30 + TP10 matched test (COMPLETED; RESEARCH ONLY)
+- GitHub Actions run: [46265311837](https://github.com/MeaAi/mea/actions/runs/46265311837), conclusion success; job `matched-3x-test` completed; artifact ID `15311751436`.
+- Isolated branch: `research/exp063-3x-sl30-tp10`; protected MEAFLOW-72 parent SHA `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Period: 2023-01-01 00:00 UTC to 2026-10-31 16:00 UTC; 100 USDT start; 13 symbols; 3x; 5 bp one-way commission + 2 bp one-way slippage.
+- Candidate: SL 30% ROE + TP 10% ROE. Matched control: same 3x settings with no SL/TP. Regime policy bull both sides, bear short-only, sideways hold, unknown flat; trailing 30-day BTC mark return thresholds ±5%.
+- Control: final equity 52.199864 USDT; net return -47.8001%; hourly adverse-mark max DD -97.9772%; no SL/TP exits; liquidated=false.
+- Candidate: final equity 357.183891 USDT; net return +257.1839%; hourly adverse-mark max DD -79.4088%; 84 SL exits; 393 TP exits; liquidated=false.
+- Matched deltas: final equity +304.984027 USDT; net-return improvement +304.9840 percentage points; max-DD improvement +18.5684 percentage points; dual-gate=true versus same-3x control.
+- Accounting reconciliation: true for both control and candidate (end equity equals initial + price PnL + funding PnL - fees - slippage within 0.02 USDT).
+- Candidate regime net contributions: bull +183.988945 USDT; bear +514.311059 USDT; sideways -441.116113 USDT; unknown 0. Sideways losses remain a major weakness.
+- Disposition: NOT PROMOTED. Despite beating the same-3x control on both relative metrics, absolute max DD of -79.4088% is unacceptable under the project's risk objective. No liquidation flag in this approximate simulator is not proof of real Binance liquidation safety.
+- Important cross-leverage note: EXP-062's 1.5x SL30+TP10 in-sample result was 556.307540 USDT (+456.3075%, DD -57.6401%). EXP-063 at 3x is worse on both final equity and max DD than that 1.5x candidate. This is not a clean isolated leverage comparison because EXP-062 used asynchronous symbol insertion and its branch/artifact metadata has defects; EXP-063 corrected deterministic symbol order. Re-run matched 1.5x and 3x on the same corrected deterministic driver before drawing a firm leverage conclusion.
+- Next required work: (1) rerun 1.5x SL30+TP10 with the corrected deterministic driver; (2) independently audit hourly adverse-mark DD, stop/target fill logic and position sizing; (3) chronological OOS validation with frozen parameters. Keep MEAFLOW-72 and archived MEAFLOW-52 unchanged.
+- Artifact retained in Actions: `exp063-3x-sl30-tp10`, ID `15311751436`, SHA256 `b36a8154390e31acce19bd54d660e87119100e7dd032d5759cc073565532dda6`.
+
+
+## EXP-064 — 1.5x SL30 + TP10 on unseen altcoins (REGISTERED)
+- Isolated branch: `research/exp064-1p5x-unseen-coins`; created from EXP-063 research branch. Protected MEAFLOW-72 parent SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; MEAFLOW-72 and archived MEAFLOW-52 are unchanged.
+- Question: does the fixed 1.5x + 30% position-margin ROE stop + 10% position-margin ROE target configuration transfer to tradable coins absent from the earlier 13-symbol universe?
+- Tradable unseen universe: ARB, SUI, SEI, TIA, WIF, PEPE, JUP, ONDO (USDT perpetuals). BTCUSDT is loaded only as the causal 30-day market-regime benchmark and is excluded from trading.
+- Data: official Binance Vision USD-M monthly fundingRate + 1h markPriceKlines; each symbol is loaded from its documented start month through 2026-10. The common test window starts at the first aligned funding event with at least 80% of the nine loaded symbols available.
+- Initial equity 100 USDT; leverage 1.5x; 5 bp one-way commission + 2 bp one-way slippage; same regime policy as EXP-063 (bull both, bear short-only, sideways hold, unknown flat).
+- Matched control: same 1.5x unseen-coin universe and costs, without SL/TP. Acceptance requires candidate net return AND hourly adverse-mark max DD to improve versus this same-universe control.
+- Deterministic symbol insertion order is fixed. Missing pre-listing monthly archives are tolerated; the workflow aborts if any required symbol has insufficient data or common aligned events.
+- Status at registration: workflow result pending. Result must be inspected before interpretation. This is an in-sample transfer test on previously unused symbols, not a future OOS test. Simulator retains hourly OHLC and approximate cross-margin/liquidation limitations.
+
+
+### EXP-064 execution note — first run failed safely
+- First GitHub Actions run `46265744105` failed before simulation because the requested Binance USD-M contract was incorrectly named `PEPEUSDT`; Binance Vision returned no monthly archives for that symbol. No result artifact was produced and no performance figures are reported from that run.
+- Corrected the contract identifier to Binance's `1000PEPEUSDT` and re-triggered the isolated workflow. This is a data-symbol correction only; leverage, SL/TP, remaining universe, benchmark and comparison protocol are unchanged.
+
+
+## EXP-064 — 1.5x SL30 + TP10 on unseen altcoins (COMPLETED; RESEARCH ONLY)
+- Corrected workflow run: [46266824951](https://github.com/MeaAi/mea/actions/runs/46266824951), conclusion success; artifact ID `15312780732`; artifact SHA256 `49cdb7bf3245a34599a622b14008d5848e2750c86bab6b8b162bdb7ae141d122`.
+- Branch: `research/exp064-1p5x-unseen-coins`; tested code commit `fae9d0ea860ffb87320206f1b6390527dc458433`; protected MEAFLOW-72 parent SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Correct Binance USD-M contract for PEPE exposure is `1000PEPEUSDT`; first attempt using `PEPEUSDT` failed before simulation and produced no performance result.
+- Period: 2024-01-20 16:00 UTC to 2026-10-31 16:00 UTC; common aligned funding event count 1,927; at least 8 of 9 symbols per event. Tradable symbols: ARB, SUI, SEI, TIA, WIF, 1000PEPE, JUP, ONDO; BTC is benchmark-only. All 8 alts were absent from the earlier 13-symbol EXP-063 tradable universe.
+- Settings: 100 USDT initial equity; 1.5x; SL 30% and TP 10% position-margin ROE; 5 bp one-way commission + 2 bp one-way slippage; bull both sides, bear short-only, sideways hold, unknown flat.
+- Matched control (no SL/TP): final equity 1.032459 USDT; net return -98.9675%; hourly adverse-mark max DD -99.9075%; 0 SL exits, 0 TP exits; liquidated=false.
+- Candidate: final equity 144.990411 USDT; net return +44.9904%; hourly adverse-mark max DD -83.7352%; 32 SL exits, 135 TP exits; liquidated=false.
+- Matched deltas: final equity +143.957952 USDT; net-return improvement +143.9579 percentage points; max-DD improvement 16.1723 percentage points; artifact dual-gate flag=true versus the same-universe 1.5x control.
+- Candidate market-regime net contributions: bull -30.573504 USDT; bear +167.803276 USDT; sideways -92.239360 USDT; unknown 0. Sideways remains materially loss-making; bear regime generated nearly all net gains.
+- Candidate symbol net contributions: ARB +26.833855; SUI -20.766657; SEI +17.085665; TIA +17.990662; WIF +58.843969; 1000PEPE +41.333707; JUP -7.309425; ONDO -89.021365 USDT. ONDO and SUI/JUP are material drags; WIF and ONDO contributed substantial absolute swings.
+- Disposition: NOT PROMOTED. The candidate passes only the relative two-part gate against an extremely poor matched control, but absolute max DD -83.7352% is unacceptable. The result does not meet the project's practical risk objective and is not suitable for live trading or main-strategy promotion.
+- Caveats: this is in-sample transfer to previously unused symbols, not future chronological OOS. Common window starts in Jan 2024 because the new universe did not have sufficient aligned data earlier. Hourly OHLC execution and static 0.5% maintenance-margin / 1% liquidation-fee proxy are approximate, not Binance's exact liquidation engine. Fixed 2 bp slippage has no market-impact model. No liquidation flag does not prove real exchange liquidation safety.
+- Main MEAFLOW-72 and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-065 — Binance USD-M Futures daily Top-10 Gainers / Top-10 Losers
+- Branch: `research/exp065-binance-gainers-losers`; isolated from the EXP-064 research lineage. Protected MEAFLOW-72 parent remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Preregistration: `research/exp065_binance_gainers_losers_preregistration.md`.
+- Strategy: at 00:00 UTC, rank eligible USDT-margined perpetual contracts by trailing 24h return; long top 10 and short bottom 10; enter at next available bar open; rebalance daily; 1.0x gross exposure, 50% long / 50% short; initial equity 100 USDT.
+- Planned costs: 5 bp taker commission and 2 bp slippage per side; include historical funding.
+- Critical data gate: EXP-064's fixed 8-alt universe is not a valid proxy for Binance's full historical Top-10 rankings. Historical contract membership/listing/delisting coverage must be audited before the definitive test. A current-contract-only universe is survivorship-biased and may only be labelled a preliminary proxy.
+- Status: methodology registered; **performance simulation NOT RUN**. No final-equity, return, or drawdown figures exist yet. No claims of strategy profitability are made.
+- Required next step: build and validate timestamped historical USD-M contract universe plus complete daily/hourly price and funding data; then run causally lagged rankings and report full costs, turnover and adverse-mark drawdown.
+- Disposition: no promotion. MEAFLOW-72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-065 data-universe audit update — 2026-11-29
+- GitHub Actions audit run: [46268500656](https://github.com/MeaAi/mea/actions/runs/46268500656), conclusion: success.
+- Source: public Binance Vision USD-M monthly archive index.
+- Enumerated 923 USDT-suffixed symbol directories; inspected all 923 successfully; 0 symbol inspection errors.
+- All 923 had at least one monthly archive for each of daily klines, hourly klines, and fundingRate.
+- Artifact: `exp065-universe-audit`, SHA-256 `8be7c27871ef7a276846da9db661bae3ef7ca21c566670c1d12193438d9a327a`.
+- This confirms archive presence only. It does NOT yet establish exact contract-status timelines, continuous bar coverage, or absence of monthly gaps. The performance simulation has NOT been run.
+- Do not interpret 923 as 923 simultaneously listed contracts. Eligibility must be timestamped from first available archive/bar and validated before each ranking.
+- Protected MEAFLOW72 and archived MEAFLOW-52 remain unchanged; no promotion.
+
+
+## EXP-065 — archived-universe Gainers/Losers executable pass (in progress)
+- Performance simulator: `research/exp065_gainers_losers_sim.py`; workflow: `.github/workflows/exp065-gainers-losers-sim.yml`.
+- Implementation commit: `8b4498b12931868fbc112d5d76e917baefbbd3be`; workflow commit: `9215fa6ed77fe5aaa3ac2149be2d776cc290e876`; trigger commit: `df7c3caeaea849c6dee606edc73b026f369a8b21`.
+- GitHub Actions run: [46273397071](https://github.com/MeaAi/mea/actions/runs/46273397071), status observed: in progress.
+- Method: daily top 10 trailing 24h close-to-close return long / bottom 10 short; signal uses only prior completed daily bars; execute at current UTC daily open; equal 5% equity weights per side; 1x gross; initial 100 USDT; 5 bp commission + 2 bp slippage per side; historical funding files applied where available.
+- Period: 2025-01-01 to 2026-10-31.
+- Important limitations of this first executable pass: archive presence is only a listing proxy, not verified historical exchangeInfo/perpetual status; DD is daily adverse OHLC, not hourly adverse mark; no random control in this pass. Results must not be compared directly to hourly-DD experiments.
+- Final performance metrics: PENDING artifact and accounting review. No result figures are asserted yet.
+- Protected MEAFLOW-72 and archived MEAFLOW-52 remain unchanged.
+
+
+### EXP-065 executable pass — completed, INVALID / NOT ACCEPTED
+- Corrected workflow run: [46283697040](https://github.com/MeaAi/mea/actions/runs/46283697040), conclusion: success; artifact ID `15321909825`; artifact SHA-256 `b5e9c67663b669e030fb75d013306c75ee44cefad8ae731e9ad7d94512c5ec14`.
+- Tested code commit: `d9a11ede9acd4f04685b3c42621dc06cfad37205`. Runtime: 5,408.17 seconds (about 90.1 minutes).
+- Period: 2025-01-01 through 2026-10-31; initial equity 100 USDT; 921 symbols discovered, 890 with daily data, 729 selected at least once; 667 ranking days; 666 executed daily rebalance intervals; average 20 holdings.
+- Raw simulator output: final equity approximately -0.000000034 USDT; net return approximately -100.0000%; reported daily adverse-OHLC DD -693.8068%; BTC buy-and-hold reference 82.8686 USDT. These are raw output only and MUST NOT be treated as valid strategy performance.
+- Accounting audit FAILED: the simulation allows portfolio equity to pass below zero without modeling Binance liquidation / margin closeout. Once equity becomes negative, the script calculates negative turnover, commission and slippage (reported turnover -255,948.75 USDT; fees -127.97 USDT; slippage -51.19 USDT), which is economically impossible. Therefore final equity, DD, cost totals and contributor ranking are invalid after the first insolvency event.
+- Further limitations: this is an archive-universe proxy, not historical exchangeInfo-verified membership; adverse DD is daily OHLC, not hourly mark-price DD; no random control. Data errors list was empty but does not cure universe/market-microstructure limitations.
+- Disposition: FAIL / INVALID MODEL — do not compare with MEAFLOW72 or EXP-060–064, do not promote, and do not use for live decisions. The workflow's green status means code execution and artifact upload completed, not that the simulation passed accounting validation.
+- Required correction before rerun: implement cross-margin equity / maintenance-margin and liquidation mechanics that prevent equity going negative; stop opening/rebalancing when insolvent; ensure turnover, fees and slippage are nonnegative; add accounting invariants and a deterministic control; then rerun on the isolated branch. Main MEAFLOW-72 and archived MEAFLOW-52 remain unchanged.
+
+## EXP-065 correction / rerun — 2026-11-29
+
+- The first performance artifact was **invalid**: equity could pass below zero without liquidation; after insolvency the simulator generated negative turnover, fees and slippage. Its near-zero ending equity and -693.81% adverse drawdown are not accepted as valid strategy results.
+- Corrective code commit: `ad6ad3721b5c9bacd232a5165ec8f4934e3666cc` on isolated branch `research/exp065-binance-gainers-losers`.
+- Added portfolio-level cross-margin liquidation proxy: 0.5% maintenance margin against gross notional and 1.0% liquidation-fee proxy; conservative daily adverse-OHLC trigger; halt all further rebalances after liquidation; floor equity at zero.
+- Added hard guards against negative turnover, commission and slippage, plus output accounting-invariant flags.
+- These are explicit approximations, not Binance's exact historical symbol-specific maintenance-margin tiers or liquidation engine.
+- Corrected workflow run: [46292937364](https://github.com/MeaAi/mea/actions/runs/46292937364) — completed successfully as a workflow, but its artifact was later found invalid because funding interval hours were parsed as funding rates; see the funding-parser correction section below.
+- The rerun remains a daily-OHLC archive-universe proxy, not an hourly mark-price DD result or a verified historical exchangeInfo universe. A deterministic random-selection control is still outstanding and must be completed before treating the strategy comparison as decision-grade.
+- MEAFLOW72 main and archived MEAFLOW-52 remain untouched. No promotion.
+
+
+## EXP-065 — funding parser correction and 90-day smoke test (2026-11-29)
+
+- Root cause found in Binance USD-M funding archive parser: CSV columns are `calc_time, funding_interval_hours, last_funding_rate`; the prior parser mistakenly treated column 2 (interval hours) as the funding rate. Corrected parser now reads column 3 (`last_funding_rate`), validates interval/rate bounds, tolerates header rows, deduplicates events, and records event counts and observed rate extrema.
+- Funding-parser correction commit: `226080aed6579ba1860d9433b12f8bb27695b9b6`.
+- A full-period run using the corrected parser was started: [46302247530](https://github.com/MeaAi/mea/actions/runs/46302247530), tested SHA `226080aed6579ba1860d9433b12f8bb27695b9b6`. At this ledger update it is still **in progress**; no verified final artifact/result is available.
+- A 90-day smoke test was run for 2026-08-03 through 2026-10-31: [46302257234](https://github.com/MeaAi/mea/actions/runs/46302257234). The simulation itself completed, but the workflow exited failure because a validation gate incorrectly required at least 100 rebalances although a 90-day window yields 89 executed daily rebalances. This was a gate/configuration failure, not a simulator crash.
+- Provisional raw smoke-test metrics (not accepted as a final strategy result): initial equity 100 USDT; final equity 467.530231 USDT; net return +367.5302%; daily adverse-OHLC max DD -30.2629%; turnover 51,478.7451 USDT; commission 25.9733 USDT; slippage 10.3893 USDT; funding PnL +23.4915 USDT; 11,071 funding events across 428 symbols; 90 ranking days / 89 executed rebalances; average holdings 20; BTC buy-and-hold final 121.9868 USDT; no liquidation under the proxy.
+- The smoke-test output reported observed funding-rate minimum -0.02 and maximum +0.02. These unusually wide extrema require distribution/outlier inspection and validation against source rows before relying on the funding contribution.
+- Accounting invariants in the smoke-test output were all true (equity, turnover, commission and slippage nonnegative). However, this alone does not validate the return compounding, ranking universe, funding series or execution model.
+- The smoke-test drawdown is daily adverse-OHLC approximation, not hourly adverse mark-price DD; it is not directly comparable with MEAFLOW72 or EXP-060–064 hourly-DD results.
+- The 90-day run's workflow gate was corrected from 100 to 80 minimum rebalances in commit `98f798b66f83e60c7a6bc762e42c00e341a50d8c`. This commit triggered a new workflow run: [46303162094](https://github.com/MeaAi/mea/actions/runs/46303162094), tested SHA `98f798b66f83e60c7a6bc762e42c00e341a50d8c`; it is **in progress** at this update.
+- Status/disposition: EXP-065 remains **PROVISIONAL / NOT ACCEPTED / NOT PROMOTED**. Before accepting any result: verify funding-rate distribution and raw samples; inspect completed corrected full-period artifact; verify compounding, sizing, ranking causality, contract eligibility and missing-data handling; add a deterministic comparison/control; and use a risk metric comparable to the main strategy. The 923-symbol archive audit only proves archive presence, not continuous coverage or historical perpetual listing status.
+- All EXP-065 work remains on `research/exp065-binance-gainers-losers`. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-065 critical audit finding — overlapping holding-period PnL (2026-11-29)
+
+- During source review after the corrected-funding 90-day smoke test, a material execution/accounting defect was identified in the daily price-PnL calculation.
+- The strategy rebalances at each UTC daily open, but the prior implementation calculated each day's price PnL from today's open through the **next day's close**. The following rebalance interval then started again at that next day's open. This overlaps holding intervals and double-counts part of the price movement.
+- Therefore the 90-day smoke-test result (final equity 467.530231 USDT, +367.5302%, daily adverse-OHLC DD -30.2629%) is **INVALID for performance interpretation** and must not be used as evidence of profitability. Its workflow success only confirms execution and artifact upload.
+- Fix commit: `315b1eb536c002baae75809eda9c3c8c806739ad` on isolated branch `research/exp065-binance-gainers-losers`. Long and short price PnL now exits at the next UTC daily open, matching the next daily rebalance. Daily adverse OHLC remains measured over the held UTC day.
+- The full-period corrected-funding run [46302247530](https://github.com/MeaAi/mea/actions/runs/46302247530) was still running against the pre-fix SHA when checked; it must be discarded for performance conclusions even if it completes. Rerun only after the corrected code is committed.
+- Next required gates: rerun the 90-day smoke test with the non-overlapping interval; audit funding-rate distribution and source samples (observed extrema +/-2% remain suspicious); verify equity compounding, turnover and funding timing; add a deterministic control; then run the full period. Do not begin SL/TP optimization until these base-model checks pass.
+- EXP-065 remains **INVALID / NOT ACCEPTED / NOT PROMOTED** pending corrected reruns. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-065 corrected 90-day smoke test — non-overlapping daily PnL (2026-11-29)
+
+- Corrected code SHA: `315b1eb536c002baae75809eda9c3c8c806739ad`; workflow run [46303796253](https://github.com/MeaAi/mea/actions/runs/46303796253), conclusion: success; artifact ID `15327018112`; artifact ZIP SHA-256 `e4485720b0a661c5c5a74236cc25d78f388d9067b5483694845a066c94984f5f`.
+- Period: 2026-08-03 through 2026-10-31; initial equity 100 USDT; 921 symbols discovered, 885 with daily data, 428 selected at least once; 90 ranking days; 89 executed daily rebalances; average 20 holdings.
+- Corrected result: final equity **117.708626 USDT**; net return **+17.7086%**; maximum drawdown **-37.3664%** using daily adverse OHLC; no liquidation under the portfolio-level proxy.
+- Costs and funding: turnover 20,494.5955 USDT; commission 10.3062 USDT; slippage 4.1225 USDT; funding PnL +8.2554 USDT across 11,071 funding events and 428 symbols.
+- BTC buy-and-hold reference: final 121.986782 USDT (+21.9868%), higher than the strategy over this smoke-test window.
+- Accounting output invariants passed (equity, turnover, commission and slippage nonnegative). The result remains **provisional**, not accepted: historical contract membership is an archive-presence proxy; maintenance margin/liquidation is approximate; DD is daily adverse OHLC rather than hourly mark DD; no deterministic equal-risk/random control yet.
+- Funding rate extrema remain exactly -0.02 and +0.02. This is unusually wide and requires raw source-row inspection and distribution analysis; funding contribution is not yet fully validated.
+- Decision: no promotion and no SL/TP grid yet. The 90-day result is positive but its -37.37% adverse daily drawdown is severe and it underperforms BTC buy-and-hold in this period. Need validate funding and compounding, add deterministic control, then rerun full historical period on the corrected non-overlapping code.
+- Previous overlapping-interval result (467.530231 USDT, +367.53%) remains marked invalid and must not be cited as performance.
+- MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+
+## EXP-067 — Gainers/Losers 1.5x, SL30% ROE + TP10% ROE (COMPLETED; REJECTED)
+- Isolated branch: `research/exp067-gainers-losers-1p5x-sl30-tp10`; run [46305552913](https://github.com/MeaAi/mea/actions/runs/46305552913), conclusion: success; artifact ID `15327668603`; artifact SHA-256 `4fa9af10d01930b7f62a320ced271e315d137750b874faaf2b39997e1650c8ac`.
+- Tested period: 2026-08-03 through 2026-10-31 UTC; initial equity 100 USDT; daily top-10 trailing 24h gainers long / bottom-10 losers short; 89 daily rebalances; 885 symbols with daily data; 428 selected at least once.
+- Settings: 1.5x gross exposure split equally long/short; 30% position-margin ROE SL and 10% position-margin ROE TP. At 1.5x, underlying price thresholds are approximately -20%/+6.6667% for longs (reverse for shorts). If both thresholds touched in a daily candle, SL is prioritized.
+- Result: final equity **9.013285 USDT**; net return **-90.9867%**; daily adverse-OHLC maximum DD **-92.4147%**; 291 SL exits; 816 TP exits; no liquidation under the approximate portfolio-level proxy.
+- Costs/funding: turnover 6,796.0349 USDT; commission 5.0559 USDT; slippage 2.0224 USDT; SL/TP exit costs 2.3191 USDT; funding PnL +2.4316 USDT across 11,071 events.
+- Reference from EXP-065 same-window 1x corrected base: final equity 117.708626 USDT (+17.7086%), daily adverse-OHLC DD -37.3664%; BTC buy-and-hold final 121.986782 USDT (+21.9868%). The 1.5x SL/TP candidate materially underperforms both references on final equity and drawdown.
+- Accounting invariants in artifact report nonnegative equity, turnover, commission and slippage. However, the model remains approximate: daily OHLC cannot determine intraday SL/TP order or gap fills; funding events on the UTC day are applied before daily stop/target detection and may be charged after an intraday exit; liquidation is a portfolio-level 0.5% maintenance-margin / 1% fee proxy, not Binance's symbol-specific engine; historical exchangeInfo contract membership is not verified; DD is daily adverse OHLC, not hourly mark-price DD.
+- Artifact metadata defect: output labels the experiment as `EXP-065` despite being executed on the EXP-067 branch and containing the 1.5x/SL/TP settings. Record this as an artifact-label defect; the run branch and tested code are the authoritative identity.
+- Disposition: **REJECTED / NOT PROMOTED**. The result loses approximately 91% of starting equity and has -92.41% daily adverse DD. Do not run parameter tuning on this implementation until exit/funding timing and accounting are audited. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-067-AUDIT-V2 — corrected hourly replay (REGISTERED; RESULT PENDING)
+- Isolated branch: `research/exp067-audit-hourly-v2`; created from the prior EXP-067 reporting branch. MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+- New implementation: `research/exp067_audited_hourly.py`; workflow: `.github/workflows/exp067-audited-hourly.yml`.
+- Code commit: `f750c1e0ba62e2250c198473aef15c152ebf28e5`; workflow commit: `12f240e50c74e1e6515131390693756071e6c11c`.
+- Fixed short price-return arithmetic to use signed linear-contract PnL (short: (previous price - current price) / entry price); prior implementation incorrectly used open/close - 1.
+- Replaced daily OHLC stop/target checks with hourly markPriceKlines high/low triggers and hourly trade-kline prices for approximate fills. SL takes precedence if both SL and TP are touched within the same hourly candle; gap-through stop/target uses the worse hourly open where applicable.
+- Funding is read from the documented `calc_time,funding_interval_hours,last_funding_rate` schema and applied at its timestamp only while the position remains active. If a position exits in the same hourly candle as a funding timestamp, event order is unknowable from hourly bars; that funding event is skipped and counted as ambiguous rather than charged after exit.
+- Hourly adverse drawdown is measured from mark-price hourly extremes; report labels this as hourly adverse-mark approximation, not exact tick-level DD.
+- Same test settings retained: 2026-08-03 through 2026-10-31 UTC; initial 100 USDT; daily top-10 gainers long / bottom-10 losers short; 1.5x gross (0.75x each side); SL 30% ROE and TP 10% ROE; 5 bp commission and 2 bp slippage per side.
+- Result: **PENDING**. Workflow file was added on the isolated branch; execution status and artifact must be verified before reporting performance. Do not infer a result from a successful code commit.
+- Remaining model limitations: hourly OHLC cannot resolve intrahour ordering or exact fills; simplified 0.5% maintenance-margin proxy is not Binance's symbol-specific liquidation engine; historical contract eligibility is still inferred from archive presence rather than timestamped exchangeInfo; linear PnL/cost accounting remains a research approximation.
+- Prior EXP-067 result (9.013285 USDT, -90.9867%, daily adverse DD -92.4147%) remains **unverified/invalid for decision-making** and must not be treated as the corrected result.
+- No parameter optimization or promotion until this audited replay finishes and accounting/data checks pass.
+
+- Final code refinement: commit `293dedc1363be693d5acbb52f97604e4b9e7fba3` adds explicit portfolio PnL reconciliation (initial equity + price PnL + funding - commissions - slippage - liquidation fee) and a <=0.02 USDT invariant. Workflow is configured to execute on pushes to this isolated branch; result remains pending artifact verification.
+
+
+## EXP-067-AUDIT-V2 — first execution failed in accounting instrumentation (2026-11-29)
+- Latest tested code SHA: `293dedc1363be693d5acbb52f97604e4b9e7fba3`; isolated branch: `research/exp067-audit-hourly-v2`.
+- GitHub Actions run [46308255876](https://github.com/MeaAi/mea/actions/runs/46308255876), run number 2, conclusion: **failure**; job `simulate` ID `141488494163`.
+- Data-loading and ranking stages completed: 921 symbols discovered; 90 ranking days; 428 symbols selected at least once. Intraday processing began and progressed through at least 1,200 position/hour events.
+- Failure: `UnboundLocalError: cannot access local variable 'price_delta' where it is not associated with a value`, at `research/exp067_audited_hourly.py` line 181. The PnL-reconciliation instrumentation has a variable-initialization/scope defect.
+- Artifact upload step was skipped; run has **no artifact**. Therefore no valid final equity, net return, max drawdown, trade counts, or accounting reconciliation result exists for this run.
+- This is a **code execution failure**, not evidence of strategy loss or gain. Do not use the previous daily-OHLC -90.9867% result as the corrected result; it remains invalid/unverified for decisions due the previously documented short-PnL and timing defects.
+- Required next action: fix and unit-test initialization/accumulation of `price_delta` (including both long and short paths and liquidation path); verify the accounting identity on small deterministic fixtures before rerunning the full 90-day hourly replay. Then verify workflow completion, artifact presence, data coverage and reconciliation delta.
+- Settings remain: 2026-08-03 to 2026-10-31 UTC; initial 100 USDT; top-10 daily gainers long / bottom-10 losers short; 1.5x gross split 0.75x/0.75x; SL 30% ROE; TP 10% ROE; 5 bp commission and 2 bp slippage per side.
+- No promotion or parameter tuning. MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+
+
+## EXP-068 — 90-day Gainer/Loser SL-TP grid (RUNNING)
+- Isolated branch: `research/exp068-sl-tp-grid-90d`, based on audited hourly replay SHA `712f6f018fd35abee310295ab96d569fdc104d95`. Protected MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+- Period: 2026-08-03 through 2026-10-31 UTC; initial equity 100 USDT; daily top-10 gainers long / bottom-10 losers short; 1.5x gross exposure (0.75x long + 0.75x short); hourly mark-price stop/target triggers and hourly trade-kline approximate fills.
+- Costs: 5 bp commission + 2 bp slippage per side; same funding treatment, accounting reconciliation and hourly adverse/favorable mark equity bound implementation as audited EXP-067-AUDIT-V2.
+- Grid: SL ROE = 5%, 10%, 15%, 30%; TP ROE = 10%, 20%, 30%, 40%, 50%; 20 combinations. Each matrix job runs the same simulator with only SL/TP parameters changed; max parallel jobs = 4.
+- Workflow: [46311136826](https://github.com/MeaAi/mea/actions/runs/46311136826), code/workflow head SHA `c41b09bd8a7de5b242361c75be006348fb54aeeb`. At registration, 4 jobs were running and all five PnL/accounting unit tests passed in each started job; remaining jobs queued.
+- Results: PENDING. Do not report or rank parameter combinations until each artifact is downloaded and checked for accounting reconciliation <= 0.02 USDT and successful complete 90-day replay.
+- Model limitations inherited from EXP-067-AUDIT-V2: hourly OHLC cannot resolve intrahour ordering or exact fills; SL prioritized if SL and TP both touched in one hourly candle; funding event skipped and counted as ambiguous if same-hour exit; 0.5% maintenance margin and 1% liquidation fee are portfolio-level proxies; historical contract eligibility is archive-presence proxy rather than timestamped exchangeInfo.
+- No promotion before OOS validation. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-068 — 90-day Gainer/Loser SL-TP grid (COMPLETED; ALL 20 ARTIFACTS AUDITED; REJECTED)
+- Isolated branch: `research/exp068-sl-tp-grid-90d`; workflow run [46311136826](https://github.com/MeaAi/mea/actions/runs/46311136826), conclusion **success**; tested head SHA `c41b09bd8a7de5b242361c75be006348fb54aeeb`.
+- All 20 matrix jobs completed successfully and uploaded 20 artifacts. Each artifact JSON was inspected. All 20 report the full period 2026-08-03 through 2026-10-31 UTC, 100 USDT initial equity, 1.5x gross exposure, 90 daily ranking/rebalance sessions, and the requested SL/TP ROE pair.
+- Fixed conditions: daily top-10 trailing-24h gainers long / bottom-10 losers short; 0.75x gross long + 0.75x gross short; 5 bp commission + 2 bp slippage per side; hourly mark-price adverse/favorable extremes for SL/TP triggers; hourly trade-kline approximate fills; same funding timestamp handling and hourly adverse-mark DD calculation as audited EXP-067-AUDIT-V2.
+- Accounting check: all 20 artifacts satisfy equity reconciliation (initial + price PnL + funding - commission - slippage - liquidation fee); largest absolute reconciliation residual across the grid is approximately `3.49e-13 USDT`, well below the 0.02 USDT tolerance. No proxy liquidation flag was raised in any combination.
+- Results table (final equity USDT / net return / hourly adverse-mark maximum DD):
+
+| SL ROE | TP ROE | Final USDT | Net return | Max DD |
+|---:|---:|---:|---:|---:|
+| 5% | 10% | 47.155761 | -52.8442% | -57.1429% |
+| 5% | 20% | 37.085596 | -62.9144% | -67.1758% |
+| 5% | 30% | 33.206649 | -66.7934% | -70.9203% |
+| 5% | 40% | 36.688442 | -63.3116% | -68.5387% |
+| 5% | 50% | 34.556547 | -65.4435% | -70.7748% |
+| 10% | 10% | 43.917099 | -56.0829% | -60.0923% |
+| 10% | 20% | 35.909362 | -64.0906% | -68.5530% |
+| 10% | 30% | 34.069760 | -65.9302% | -70.9497% |
+| 10% | 40% | 35.688557 | -64.3114% | -70.2806% |
+| 10% | 50% | 33.405447 | -66.5946% | -72.5297% |
+| 15% | 10% | 55.761983 | -44.2380% | -54.0601% |
+| 15% | 20% | 37.571656 | -62.4283% | -68.2083% |
+| 15% | 30% | 35.218049 | -64.7820% | -71.1157% |
+| 15% | 40% | 38.434233 | -61.5658% | -69.9442% |
+| 15% | 50% | 37.257534 | -62.7425% | -71.8597% |
+| 30% | 10% | 57.782032 | -42.2180% | -58.7838% |
+| 30% | 20% | 43.762167 | -56.2378% | -70.6790% |
+| 30% | 30% | 42.182575 | -57.8174% | -72.9729% |
+| 30% | 40% | 46.107715 | -53.8923% | -70.2227% |
+| 30% | 50% | 44.219641 | -55.7804% | -73.5282% |
+
+### EXP-068 interpretation and disposition
+- Best final equity in this grid: SL30% / TP10% ROE = 57.782032 USDT, net -42.2180%, max DD -58.7838%.
+- Least severe maximum drawdown: SL15% / TP10% ROE = -54.0601%, but final equity is only 55.761983 USDT (net -44.2380%).
+- Worst final equity: SL5% / TP30% ROE = 33.206649 USDT, net -66.7934%.
+- All 20 configurations lost money; all ended below the 100 USDT starting capital. No combination is a viable candidate and none is promoted.
+- The best-performing parameter pair is still deeply negative and has severe drawdown. Do not select it merely because it ranks first within a uniformly losing grid.
+- This is an in-sample 90-day window. The result does not establish a robust SL/TP optimum. Any further parameter research should first address the underlying Gainer/Loser signal's adverse performance and then use a frozen chronological OOS window.
+- Model limitations: hourly OHLC cannot resolve intrahour event order or exact fills; SL is prioritized when SL and TP are both touched in one hourly candle; same-hour funding/exit ambiguity is skipped and counted; 0.5% maintenance margin and 1% liquidation fee are portfolio-level proxies, not Binance's symbol-specific liquidation engine; historical contract eligibility is an archive-presence proxy rather than timestamped historical exchangeInfo.
+- Protected MEAFLOW72 main and archived MEAFLOW-52 were not modified. EXP-068 remains research-only / rejected.
+
+
+## EXP-069 — single-extreme reversal, 1.5x, TP30, no SL (REGISTERED; RUNNING)
+- Isolated branch: `research/exp069-extreme-reversal-1p5x-tp30-no-sl`; based on audited hourly simulator SHA `712f6f018fd35abee310295ab96d569fdc104d95`. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Signal: each UTC day, rank the full eligible USDT perpetual universe by the previous completed daily candle return (prior close / preceding close - 1). SHORT only the single #1 gainer; LONG only the single #1 loser. Deterministic alphabetical tie-break.
+- Position sizing: exactly one long and one short, each 0.75x current equity notional (1.5x combined gross exposure); initial equity 100 USDT. Daily rebalance at 00:00 UTC.
+- Risk exits: **no stop-loss**. Take-profit is 30% position-margin ROE; at 1.5x this corresponds to approximately 20% favorable underlying price movement. TP triggers use hourly mark-price extremes; approximate fills use hourly trade-kline OHLC.
+- Period/costs: 2026-08-03 through 2026-10-31 UTC; 5 bp commission + 2 bp slippage per side; funding-rate cash flows; same audited hourly replay and adverse-mark drawdown accounting inherited from EXP-067-AUDIT-V2.
+- Workflow: [46314660454](https://github.com/MeaAi/mea/actions/runs/46314660454), latest tested code SHA `fd8fcd367a6ad481602e047425ec424821eceb86`; unit tests passed and 90-day replay is running at this ledger update. A second duplicate workflow [46314660456](https://github.com/MeaAi/mea/actions/runs/46314660456) was also triggered by the same code push; use the first completed audited artifact as authoritative.
+- Initial two attempts failed before simulation: first due a missing quote in result metadata; second exposed an incorrect tie-break expectation in the unit test. Both defects were corrected. The current run passed all four signal/parameter tests before starting the replay. No performance result is available from the failed attempts.
+- Result fields required: final equity, net return, hourly adverse-mark max drawdown, TP exits, stop exits (expected zero), liquidation proxy, funding/cost breakdown, and accounting reconciliation <= 0.02 USDT.
+- Acceptance: compare only after artifact inspection. This is a single in-sample 90-day experiment, not proof of robust edge; do not promote from this result alone. Intrahour ordering/fills, simplified maintenance-margin proxy, and archive-presence listing history limitations remain.
+
+
+### EXP-069 run audit and correction (2026-11-30)
+- First full replay run [46314660454](https://github.com/MeaAi/mea/actions/runs/46314660454) completed the data loop but failed the workflow gate. The provisional output showed final equity 0, reported DD -131.1148%, liquidation proxy on 2026-08-08 after 6 complete rebalances, 5 TP exits, 0 stop exits, and reconciliation delta +16.76495 USDT. **This result is invalid and must not be treated as a valid performance result.**
+- Root cause in the simulator: liquidation was checked only against end-of-hour equity, not adverse hourly mark extremes; the wallet could be driven below zero and then clamped without a collateral-loss reconciliation term. Consequently DD could print below -100%.
+- Corrected code commit: `a696447a105ed1fa88f3353aa9d55bce528cf771`. New logic triggers the conservative liquidation proxy on adverse mark equity vs maintenance margin, caps wallet equity at zero, records loss beyond collateral separately, and includes that term in reconciliation. Adverse-mark drawdown is floored at -100%.
+- Corrected replay is running under code SHA `a696447a105ed1fa88f3353aa9d55bce528cf771`; three equivalent workflow executions were triggered by the branch's overlapping workflow files: [46315556269](https://github.com/MeaAi/mea/actions/runs/46315556269), [46315556268](https://github.com/MeaAi/mea/actions/runs/46315556268), and [46315556235](https://github.com/MeaAi/mea/actions/runs/46315556235). Use one completed artifact only; duplicates are redundant.
+- The corrected workflow's four unit tests passed before the replay started. Final performance remains pending until the corrected artifact is inspected and reconciliation is <= 0.02 USDT.
+
+
+### EXP-069 corrected replay result — REJECTED (2026-11-30)
+- Authoritative corrected-code run: [46315556269](https://github.com/MeaAi/mea/actions/runs/46315556269), code SHA `a696447a105ed1fa88f3353aa9d55bce528cf771`. Four unit tests passed; replay completed but workflow gate failed because it achieved only 6 complete daily rebalances (<80 required). The two overlapping runs [46315556268](https://github.com/MeaAi/mea/actions/runs/46315556268) and [46315556235](https://github.com/MeaAi/mea/actions/runs/46315556235) are duplicate executions, not independent samples.
+- Corrected output: initial 100.00 USDT; final equity **0.00 USDT**; net return **-100.00%**; hourly adverse-mark max DD **-100.00%**; liquidation proxy **2026-08-08**; 6 rebalances; 5 TP exits; 0 SL exits (SL disabled); 1.5x gross (0.75x long + 0.75x short).
+- Costs/accounting: turnover 1,300.588681 USDT; commission 0.838624 USDT; slippage 0.335449 USDT; funding PnL +0.086563 USDT; price PnL -139.563712 USDT; loss beyond collateral 40.651221 USDT; accounting reconciliation delta 7.82e-14 USDT (passes <=0.02 tolerance).
+- BTC buy-and-hold comparator for same period: 121.986782 USDT. This is context only; strategy and benchmark have different risk profiles.
+- Interpretation: this reversal hypothesis is decisively rejected under the tested settings. It liquidated within five days despite no stop-loss and a 30% ROE TP. Do not retest the same setup or promote it. The result is an adverse-mark hourly OHLC approximation, not exact Binance liquidation execution; 0.5% maintenance-margin proxy and hourly event-order limitations remain.
+- The corrected replay's result is valid for the simulator's stated model even though the workflow exits nonzero: the nonzero exit is the intentional 80-rebalance completeness gate, not an accounting failure. The earlier -131.1% DD run remains invalid and superseded.
+- Protected MEAFLOW72 main and archived MEAFLOW-52 were not modified. EXP-069 remains isolated and rejected.
+
+
+## EXP-070 — liquid-winner continuation confirmation (REGISTERED; IMPLEMENTATION PENDING)
+- Isolated branch: `research/exp070-liquid-winner-confirmation`; created from the rejected EXP-069 research branch. Protected MEAFLOW72 main SHA `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1` and archived MEAFLOW-52 remain untouched.
+- Research rationale: academic evidence finds short-horizon momentum is more evident in large/liquid cryptoassets, while daily reversal is concentrated among illiquid assets; more recent work finds momentum is regime-dependent and strongest in persistent up markets. Sources: Zaremba et al. (2021), DOI `10.1016/j.irfa.2021.101908`; Dobrynskaya (2023), DOI `10.3905/jai.2023.1.189`; Hsieh et al. (2025), DOI `10.1016/j.frl.2025.108356`; Mercik et al. (2025), DOI `10.1016/j.irfa.2024.103809`.
+- Hypothesis: among liquid USDT perpetuals, a top-10 prior-24h winner is a better long candidate when its prior-7d return is also positive. This deliberately tests continuation, not contrarian reversal. No loser shorts in this experiment.
+- Universe/causality: use Binance Vision USD-M daily klines; eligible symbols require prior completed daily observations. Liquidity score = trailing 30-calendar-day median quote-asset volume, calculated only through the previous completed UTC day. Keep the top quartile of eligible symbols by this score. Signal at UTC day t uses the previous completed daily candle only: 24h return = close[t-1]/close[t-2]-1; 7d confirmation = close[t-1]/close[t-8]-1. Deterministic alphabetical tie-break.
+- Candidate: from the liquid top-quartile universe, select up to 10 highest 24h-return symbols with positive 7d confirmation; long-only, equal-weighted, 1.0x gross exposure. If fewer than 10 qualify, distribute exposure equally across those that qualify; if none qualify, stay flat. Daily rebalance at 00:00 UTC.
+- Matched control: same liquid top-quartile universe, same dates, 1.0x gross long-only, same costs/funding/execution, but select the top 10 by 24h return without the positive-7d confirmation. This isolates the incremental value of the 7d confirmation filter. Also report BTC buy-and-hold as context, not as the matched control.
+- Window: 2026-08-03 through 2026-10-31 UTC, initial equity 100 USDT. Costs: 5 bp commission + 2 bp slippage per side; include funding cash flows. Use hourly markPriceKlines adverse extremes for DD and conservative stop-free liquidation stress; hourly trade-klines for approximate fills. Do not add SL/TP tuning in this experiment.
+- Required outputs separately for candidate and control: final equity, net return, hourly adverse-mark max DD, rebalances, selected-symbol counts, turnover, commission, slippage, funding PnL, price PnL, liquidation proxy, accounting reconciliation (absolute residual <=0.02 USDT), and regime attribution (BTC trailing 30d return >+5% bull, <-5% bear, otherwise sideways). Record candidate-minus-control deltas.
+- Acceptance: candidate must have both higher net return and less-negative hourly adverse-mark max DD than matched control; absolute DD must also be reviewed. No promotion from one in-sample window; a pass requires a frozen chronological OOS replay before any integration consideration.
+- Critical limitations: Binance archive presence is only a proxy for historical contract eligibility; hourly OHLC cannot resolve intrahour ordering/exact fills; maintenance margin/liquidation fee are simplified portfolio-level proxies; same-hour funding/exit ambiguity must be skipped and counted; avoid look-ahead in liquidity and return features. Abort on insufficient daily coverage or fewer than 80 complete daily rebalances for either candidate/control.
+- Implementation: `research/exp070_liquid_winner_confirmation.py`; unit tests: `research/test_exp070_liquid_winner_confirmation.py`; single-path workflow: `.github/workflows/exp070-liquid-winner-confirmation.yml`. Implementation committed on the isolated branch (workflow commit `9c1301ea9f1351a64d777d1b81ffc04aa80d96a9`; prior implementation commits `5fc7bb89c0061b72ba2cbc970ddf767393dbce62` and `6d5cb36a2f4723861ed8b2f60dba7e117f8a79d2`). The push should trigger one EXP-070 workflow; inspect its unit-test result, replay, artifact and accounting before accepting any figures. **First replay audit (2026-11-30):** two runs completed but failed the 80-day completeness gate; the earlier code run `46319604722` is superseded by corrected matched-ranking run `46319687413` (code SHA `7f4a2d1f13f8a285a5345952623d612a5ff18bae`). Four unit tests passed. The corrected run loaded daily data for 885 symbols and intraday data for 185 symbols, but only 62 complete daily rebalance sessions were available for both portfolios; no result artifact was uploaded because the gate failed. Provisional 62-session figures from the run log: candidate final **53.9143 USDT**, return **-46.0857%**, adverse-mark DD **-57.4526%**; matched control final **53.6053 USDT**, return **-46.3947%**, DD **-52.7713%**. Candidate-control: final equity +0.3089 USDT / return +0.3089 percentage points, but drawdown is **4.6814 percentage points worse**. Candidate turnover 8,629.55 USDT; fees 4.3417; slippage 1.7367; funding +2.1198; price PnL -42.1272; no liquidation proxy; reconciliation residual 1.35e-13 USDT. Control turnover 7,908.61; fees 3.9811; slippage 1.5924; funding +2.1408; price PnL -42.9619; no liquidation; residual -1.85e-13. These are **partial-window diagnostic figures only**, not an accepted 90-day result: 28 of 90 calendar sessions did not meet complete hourly coverage. Candidate fails the two-part acceptance criterion because DD is worse, even before the completeness failure. Do not promote. Regime attribution is not validated/published in this partial run. Need fix completeness/data coverage handling and audit simulator accounting/execution assumptions before rerunning. Protected MEAFLOW72 and MEAFLOW-52 remain untouched. Important implementation note: candidate/control are long-only 1.0x daily portfolios, rebalanced at 00:00 UTC; the simulator uses hourly trade closes for PnL and hourly mark adverse extremes for DD/liquidation proxy. Same-day hourly ambiguity and simplified liquidation assumptions remain.
+
+
+### EXP-070 audit correction and coverage-diagnostic follow-up (2026-11-30)
+- **Correction:** An earlier assistant summary transcribed incorrect provisional figures (53.9143 / 53.6053 USDT). Those values are superseded by the actual corrected workflow log for run [46319687413](https://github.com/MeaAi/mea/actions/runs/46319687413), code SHA `7f4a2d1f13f8a285a5345952623d612a5ff18bae`.
+- Authoritative 62-session log figures: candidate final equity **47.579507 USDT**, net return **-52.420493%**, hourly adverse-mark max DD **-62.451806%**; matched control final equity **50.037187 USDT**, net return **-49.962813%**, DD **-55.684765%**. Candidate-control: **-2.457680 USDT**, **-2.457680 percentage points** net return, and **-6.767041 percentage points** DD (worse). Both portfolios had 62 rebalances; 4 unit tests passed; accounting residuals were below 1e-12 USDT. Workflow failed the required 80-session completeness gate; no artifact was uploaded. These figures are partial diagnostics, not an accepted 90-day result.
+- The prior incorrect provisional figures in the EXP-070 entry above must not be used; this correction is authoritative.
+- Follow-up code commit `35ce33c10a896de3242511a1934c3a6d9268977e` adds per-day, per-symbol missing hourly trade-kline and mark-price-hour counts to skipped-day diagnostics. It deliberately retains the conservative all-or-nothing day-skip behavior; no new performance result is implied. Inspect the diagnostic workflow log before changing missing-data execution semantics.
+- Still unresolved: whether missing bars arise from incomplete archives, contract listing/delisting dates, or timestamp gaps; cross-day position carry; inconsistent funding event handling; and adverse/favorable intrabar ordering in DD. Do not infer that a position can be safely liquidated at a stale price. Protected MEAFLOW72 and MEAFLOW-52 remain untouched.
+
+
+- Diagnostic implementation check: the first coverage-diagnostic push (`35ce33c10a896de3242511a1934c3a6d9268977e`) failed at import due to an escaped-newline syntax error before unit tests; no replay occurred. The syntax was corrected in `af30bc2337522c56ad47282d32c13dac49b9b703`. The corrected commit has not yet produced a GitHub Actions run, so the diagnostic code is **not yet runtime-verified**. Do not treat the coverage diagnostics as completed or use them to alter execution semantics until a successful test run is available.
+
+
+### EXP-070 rank-eligibility diagnosis (2026-11-30)
+- Audit of completed run [46321056754](https://github.com/MeaAi/mea/actions/runs/46321056754), job log, shows **4/4 unit tests passed**, but the replay failed its 80-rebalance gate with 62 rebalances. Crucially, both candidate and control returned `skipped_day_diagnostics: []`. Therefore the prior working hypothesis that 28 days were skipped due to missing hourly trade/mark bars is **not supported by this run**; do not repeat it as the cause.
+- Code inspection shows `rebalances` increments only when the daily target list is non-empty. A day with no qualifying rank selection is not counted as a rebalance. This points to daily rank eligibility/selection, not proven hourly coverage failure, as the immediate cause of the 62 count.
+- Added daily diagnostics to `make_ranks`: universe count, return-history coverage, full 30-day positive quote-volume coverage, eligible count, top-quartile count, positive 7-day confirmation count, and selected candidate/control counts, by date. Code commit `b071c39b89b5a141778199adb83740d269c5303a`.
+- Updated unit tests for the diagnostic return contract in commit `55646d89252a6bace9db9ad07e5a5d216412acfd`. The corresponding Actions run [46321737322](https://github.com/MeaAi/mea/actions/runs/46321737322) has passed unit tests and is currently running the full replay; no new rank-eligibility result is yet confirmed.
+- No performance or 90-day acceptance conclusion changes. Protected MEAFLOW72 and MEAFLOW-52 remain untouched.
+
+
+### EXP-070 root-cause fix — prior-month liquidity history omitted (2026-11-30)
+- Root cause identified by inspecting the actual loader: `load_daily()` filters for `START - 35 days`, but `months()` downloaded only months from August 2026 onward. The required July 2026 daily archive was therefore never loaded. The first 28 signal dates (2026-08-03 through 2026-08-30) lacked the full trailing 30 completed daily quote-volume history, so both candidate and control had empty rankings. This explains the 62/90 count; it was not an hourly-bar gap.
+- Fix committed on the isolated EXP-070 branch: `months()` now begins with the month containing `START - 35 days` (July 2026). No signal, portfolio sizing, execution, or risk rule was changed.
+- Added a unit test asserting the loader includes July 2026 and runs through October 2026. Existing rank/pnl tests remain.
+- Source fix commit: `08d34e3efd4440aa162c0fc3273d76b71108c74a`; test commit: `77e13ef50630807e10f35afe65d4a25c4b68f9e4`.
+- New replay status: pending GitHub Actions after the test commit. Do not treat the 90-day result as verified until the workflow completes, artifacts are inspected, daily rebalances meet the 80-day gate, and accounting reconciles.
+- This supersedes the earlier unresolved rank-eligibility explanation: missing prior-month daily history is the identified cause. It does not retroactively validate the earlier 62-day performance as a complete 90-day result.
+- Protected MEAFLOW72 and archived MEAFLOW-52 were not modified.
+
+- Test correction: the earliest archive month is June 2026 (because the loader's conservative data filter begins at `START - 35 days`, i.e. 2026-06-29), not July. The first assertion expected July and failed before replay in run [46423064918](https://github.com/MeaAi/mea/actions/runs/46423064918); this was a test expectation error, not a source/runtime failure. Corrected to June in commit `2663e6c51e20da562ca39eb56730401f513ca845`. The source-fix replay [46423041787](https://github.com/MeaAi/mea/actions/runs/46423041787) passed the four tests that existed at its commit and is running the full replay; await artifact audit.
+
+
+## EXP-071 — spot/perpetual basis cross-section (REGISTERED; DATA COVERAGE DIAGNOSTIC PENDING)
+- Isolated branch: `research/exp071-spot-perp-basis`; derived from the EXP-070 research branch. Protected MEAFLOW72 main SHA `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1` and archived MEAFLOW-52 are untouched.
+- Research basis: Chi et al. (2023), *Journal of Futures Markets*, DOI `10.1002/fut.22425`, report that high-basis futures outperform low-basis futures in a daily long-short cross-section; basis is stronger than momentum and the premium weakens at longer holding periods. Cao, Zhai & Luo (2024), *Journal of Futures Markets*, identify basis and price-volume factors as key explanatory factors for perpetual futures returns.
+- Signal: prior completed UTC daily basis = spot close / USD-M perpetual close - 1. Long top 3 basis symbols; short bottom 3. Daily rebalance at UTC 00:00. 1.0x gross exposure (0.5x long + 0.5x short), equal weight within each leg.
+- Universe: fixed 13 major USDT pairs (BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LTC, BCH, LINK, AVAX, DOT, TRX). Matched control: deterministic date-specific pseudo-random 3-long/3-short selection from the same aligned universe, same gross exposure, execution and costs.
+- Window: 2026-08-03 through 2026-10-31 (90 calendar days); initial 100 USDT; 5 bp commission + 2 bp slippage per side; funding cash flows; hourly trade-kline PnL and hourly mark-price adverse-DD/liquidation proxy. Acceptance requires higher final equity AND less-negative hourly adverse-mark max DD than the matched control; at least 80 complete daily rebalances; accounting residual <=0.02 USDT.
+- Implementation: `research/exp071_spot_perp_basis.py`; tests `research/test_exp071_spot_perp_basis.py`; workflow `.github/workflows/exp071-spot-perp-basis.yml`.
+- Unit tests: 5/5 passed in run [46426432874](https://github.com/MeaAi/mea/actions/runs/46426432874) after correcting the expected UTC date in the microsecond timestamp test.
+- Data-loader discovery: official Binance Spot archives use microsecond open-time timestamps from 2025-01-01 onward, unlike USD-M futures kline archives which use milliseconds. Spot parser was updated to branch by timestamp magnitude and unit-tested. Source: Binance's official public-data README (https://github.com/binance/binance-public-data).
+- Initial diagnostic runs that produced zero or incomplete spot/perpetual pairs are invalid no-trade diagnostics and are superseded. The Spot timestamp parser was corrected for microseconds; the final verified monthly-archive replay and an independent REST-klines replay both loaded 92 spot daily rows per symbol (2026-08-01 through 2026-10-31), completed 90/90 candidate and control rebalances, and produced identical metrics.
+- Authoritative monthly-archive workflow: [run 46426695578](https://github.com/MeaAi/mea/actions/runs/46426695578), code SHA `7f58c5b52661ec9da4e7346551684beda4168b24`, artifact `15380458715`. Independent REST-source replay: [run 46426876829](https://github.com/MeaAi/mea/actions/runs/46426876829), code SHA `9d5a5c16741bd796103eeb8a5137daacf7431b16`, artifact `15381771807`. Both completed successfully; all 5 unit tests passed; results match to floating-point precision.
+- Final result: candidate 108.238404 USDT (+8.2384%, hourly adverse-mark DD -11.0036%); matched deterministic random control 92.197606 USDT (-7.8024%, DD -15.9967%). Candidate-minus-control: +16.040798 USDT / +16.0408 percentage points return; DD 4.9931 percentage points less negative. Dual numerical gate passed. Each portfolio had 90 rebalances and 540 symbol-days; no liquidation proxy; accounting residuals <4e-13 USDT. Regime attribution, detailed cost breakdown and caveats are in the completed result section below. This is an in-sample research candidate only, not promoted; chronological OOS validation is mandatory.
+- Known model limitations: fixed 13-coin universe rather than a point-in-time historical universe; daily-close signal and hourly OHLC execution approximations; intrahour order/fill uncertainty; 0.5% maintenance margin and 1% liquidation fee are portfolio-level proxies. No promotion or integration without chronological OOS validation.
+
+
+### EXP-071 — final audited 90-day result (2026-11-30; RESEARCH CANDIDATE, NOT PROMOTED)
+- Authoritative archive-based run: [46426695578](https://github.com/MeaAi/mea/actions/runs/46426695578), artifact ID `15380458715`, tested source SHA `7f58c5b52661ec9da4e7346551684beda4168b24`. Independent replay using Binance public Spot REST klines: [46426876829](https://github.com/MeaAi/mea/actions/runs/46426876829), artifact ID `15381771807`, tested source SHA `9d5a5c16741bd796103eeb8a5137daacf7431b16`. Both workflows succeeded and all 5 unit tests passed; both artifacts match to floating-point precision.
+- Data coverage: all 13 fixed symbols had 92 Spot daily rows each (2026-08-01 through 2026-10-31); all 90 signal days had 13 aligned spot/perpetual pairs; 90 candidate and 90 control rebalances; zero skipped days. Signal uses the prior completed UTC daily close; execution uses hourly futures trade/mark klines.
+- Candidate (high spot/perpetual basis long, low basis short): final equity **108.2384038621 USDT**; net return **+8.2384038621%**; hourly adverse-mark max DD **-11.0035887382%**; turnover 10,566.399343 USDT; commission 5.337357; slippage 2.134943; funding PnL +0.480051; price PnL +15.230652; 1,620 funding events; no liquidation proxy; accounting residual `-1.56e-13 USDT`.
+- Matched deterministic random control (same 13-symbol universe, 3 long + 3 short, 1x gross): final equity **92.1976058482 USDT**; net return **-7.8023941518%**; hourly adverse-mark max DD **-15.9966693838%**; turnover 13,440.372023 USDT; commission 6.766317; slippage 2.706527; funding PnL -0.025691; price PnL +1.696141; 1,620 funding events; no liquidation proxy; accounting residual `-3.41e-13 USDT`.
+- Matched deltas: final equity **+16.0407980139 USDT**; net return **+16.0407980139 percentage points**; max DD **4.9930806456 percentage points less negative**. The experiment passes the registered two-part numerical gate versus this control.
+- Regime attribution (portfolio PnL contribution, USDT): candidate bull (56 days) **+11.554811**, bear (4 days) **+3.679795**, sideways (30 days) **-6.920382**. Control bull **-4.833004**, bear **-0.398004**, sideways **-2.506802**. The 4-day bear sample is too small for a robust bear-regime inference; sideways remains negative.
+- Disposition: **PROMISING RESEARCH CANDIDATE ONLY; NOT PROMOTED**. This is a single 90-day in-sample window and the control is deterministic pseudo-random, not a market benchmark. Before any integration consideration, freeze the signal and run chronological out-of-sample periods with the same costs and accounting audit; also test sensitivity to the fixed 13-symbol universe and basis definition.
+- Limitations: fixed major-coin universe (not point-in-time historical exchangeInfo membership); daily basis signal and hourly OHLC execution/marking; intrahour event ordering and exact fills cannot be reconstructed; 0.5% maintenance margin and 1% liquidation fee are portfolio-level proxies, not Binance's exact liquidation engine. No liquidation proxy does not establish live liquidation safety. Protected MEAFLOW72 and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-072 — EXP-071 basis vs frozen MEAFLOW72 (COMPLETED; REJECTED)
+- Isolated branch: `research/exp072-basis-vs-meaflow72`; derived from EXP-071 research branch. Protected MEAFLOW72 snapshot `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1` was not modified.
+- Final tested commit: `c7f5946f7e16b2d8278ba6b34fc5d4d2bfe2e059`. Report: [EXP072_FINAL_RESULT_2026-11-30.md](EXP072_FINAL_RESULT_2026-11-30.md).
+- GitHub Actions run [46428339097](https://github.com/MeaAi/mea/actions/runs/46428339097) succeeded; 4/4 unit tests passed; full replay and artifact upload succeeded. Artifact ID `15382836940`; SHA256 `8b511796991bc7a9105ae02f15a57902bfb5a89d5c65a09d09c41789927b2f43`.
+- First run [46428195369] had correct simulation metrics but failed the post-run completeness check because the gate incorrectly required at least 70 rebalances from MEAFLOW72, which is a weekly/regime-triggered strategy. Corrected the gate only (basis >=80 daily rebalances; MEAFLOW72 >=10 weekly/regime rebalances); no strategy logic changed. Corrected run completed successfully.
+- Period: scored 2026-08-03 through 2026-10-31 UTC (90 days); MEAFLOW72 flat warm-up 2026-07-27 through 2026-08-02 to satisfy its 7-day lookback and begin scoring on Aug 3. Initial capital 100 USDT; same fixed 13 USDT pairs; 1x gross; 5 bp commission + 2 bp slippage per side. Both use hourly USD-M markPriceKlines for PnL and adverse-mark DD.
+- MEAFLOW72 frozen settings: 7-day funding-score lookback; 7-day and regime-change rebalance; bottom 20% funding-score longs / top 20% shorts; bull both legs, bear short-only, sideways hold-existing, unknown flat.
+- Basis settings: prior completed daily spot/perpetual basis; long top 3 / short bottom 3; 0.5x per leg; daily rebalance.
+- MEAFLOW72: final equity **119.845984 USDT**, net return **+19.8460%**, max DD **-8.8677%**, 22 rebalances, no liquidation proxy. Price PnL +20.529026; funding +0.605685; fees 0.920520; slippage 0.368208 USDT.
+- Basis: final equity **108.006328 USDT**, net return **+8.0063%**, max DD **-11.0411%**, 90 rebalances, no liquidation proxy. Price PnL +14.990262; funding +0.479600; fees 5.331096; slippage 2.132438 USDT. Basis accounting residual approximately 1.14e-13 USDT; MEAFLOW72 accounting reconciliation difference <0.02 USDT.
+- Basis minus MEAFLOW72: final equity **-11.839656 USDT**; net return **-11.8397 percentage points**; DD **2.1734 percentage points worse**. Strict dual gate **FAIL**.
+- Regime net contribution (USDT): MEAFLOW72 bull +14.460290, bear -5.339527, sideways +10.725221; basis bull +11.478787, bear +3.631678, sideways -7.028479. Basis' major weakness in this window is sideways performance; daily turnover/costs were materially higher.
+- Interpretation: EXP-071's earlier pass versus deterministic random control did **not** translate into superiority over MEAFLOW72. Do not integrate basis into MEAFLOW72. Main strategy and archived MEAFLOW-52 remain unchanged.
+- Limitations: hourly OHLC cannot resolve intrahour fills/event ordering; liquidation assumptions are simplified proxies; basis funding event accounting is interval-based while MEAFLOW72 applies funding at settlement before same-timestamp rebalance; daily vs weekly/regime cadence differs by design; one 90-day window is not pristine forward OOS.
+- Next research lead: unsigned price-volume characteristics (including nonlinear/U-shaped relation) from Luo (University of Edinburgh thesis, 2024) and Cao, Zhai & Luo (Journal of Futures Markets, 2024). Do not retest signed price-volume imbalance as a new idea because it overlaps with already-tested OBI/OFI/order-flow. First verify precise unsigned PV formula, then test a standalone diagnostic and incremental value over frozen MEAFLOW72; no promotion without chronological OOS and the dual gate.
+
+
+## EXP-073 — unsigned price-volume factor (LITERATURE REVIEW / PRE-REGISTERED; NOT YET TESTED)
+- Research note: [EXP073_RESEARCH_NOTE_unsigned_price_volume.md](EXP073_RESEARCH_NOTE_unsigned_price_volume.md). No strategy code or MEAFLOW72 settings changed.
+- Primary literature: Pengfei Luo, University of Edinburgh PhD thesis (2024), Chapter 3; related peer-reviewed article Yi Cao, Jia Zhai & Pengfei Luo, *Journal of Futures Markets* (2024).
+- Exact paper variable from Table 23: `Mean(Price-Volume) (L*3,0)` = log mean of 8-hour price multiplied by volume over the previous L days; 3 eight-hour contracts per day; portfolios rebalanced every 8 hours. Formation horizons in the paper include 1, 7, 14, 21, 28, 56, 112, 350, 700 days.
+- The paper reports nonlinear/U-shaped cross-sectional effects for unsigned price-volume; low-PV vs high-PV and low-PV vs second-highest-PV spreads are significant for multiple horizons. Raw volume and scaled volume are weaker. Signed price-volume imbalance is a separate taker-flow-like measure.
+- Project exclusion: do not repeat signed price-volume imbalance / taker imbalance / OBI / OFI because these overlap with prior order-flow experiments. EXP-073 is limited to unsigned PV.
+- Pre-registered operational feature: `log(mean(close_8h * base_volume_8h))` from completed Binance USD-M 8h candles strictly before each signal time; lookbacks 1, 7 and 28 days. Initial candidate portfolios: low PV quintile long / high PV quintile short (1-5) and low PV quintile long / second-highest PV quintile short (1-4). Same 13 major pairs, 1.0x gross, 100 USDT, 5 bp fee + 2 bp slippage per side, funding included.
+- Required direct comparator: frozen MEAFLOW72, plus matched random control; same 90-day window, costs, mark-price PnL and hourly adverse DD. Strict dual gate remains net return higher AND DD less negative than MEAFLOW72. This remains only a research hypothesis until actually tested.
+- Limitations to resolve before running: 13 symbols create thin quintile portfolios; point-in-time listing eligibility and survivorship bias; exact 8h price-volume proxy; no-lookahead rolling windows; event-ordering at 8h funding/rebalance boundaries. No promotion from one in-sample period.
+
+
+## EXP-073 — unsigned price-volume cross-sectional test (COMPLETED; REJECTED)
+- Branch: `research/exp073-unsigned-price-volume`; isolated research branch only. Protected MEAFLOW72 main snapshot `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1` unchanged.
+- Literature verification: Luo, *Three Essays on Futures Expected Returns: From Dated Futures to Perpetual Futures*, University of Edinburgh PhD thesis (2024), Chapter 3, Table 23 / Table 28; related peer-reviewed Cao, Zhai & Luo, *Journal of Futures Markets* (2024). Table 23 defines Mean(Price-Volume) as log mean eight-hour price times volume over previous L days; three rolling 8h contracts/day; rebalance every 8h. Table 28 reports non-monotonic negatively U-shaped cross-sectional relation: Q1 low PV earns strong returns and Q4 (second-highest PV) is often weakest. Signed PV imbalance has a separate monotonic relation and was excluded as overlapping prior OBI/OFI/order-flow work.
+- Final GitHub Actions run [46432746758](https://github.com/MeaAi/mea/actions/runs/46432746758) succeeded; unit tests 4/4 passed; full replay and artifact upload succeeded. Tested source SHA `b2130497b5b2fe422c6195d9eff2f8e81499d3fe`; artifact ID `15385985636`; SHA256 `abb4f191856b01c368e32bc207819e629e36d4bcf83238f163dde561739d8308`. Report: [EXP073_FINAL_RESULT_2026-11-30.md](EXP073_FINAL_RESULT_2026-11-30.md).
+- Period: 2026-08-03 00:00 UTC to 2026-11-01 00:00 UTC (90 days); 100 USDT start. Feature warm-up 28 days; frozen MEAFLOW72 comparator had its separate 7-day flat warm-up and first scoring/rebalance on Aug 3. Same fixed 13 USDT perpetuals; 1.0x gross; 5 bp commission + 2 bp slippage per side; funding included.
+- Operational feature proxy: aggregate eight complete Binance USD-M hourly klines into an 8h bar; compute `log(mean(close_8h * summed_base_volume_8h))` over prior L completed days. Signals use bars ending <= rebalance timestamp. This is a close-times-volume proxy, not an exact replication of authors' price construction.
+- Portfolios: low-PV Q1 long 0.5x gross; either highest-PV Q5 short or second-highest-PV Q4 short; equal weight within legs; rebalance every 8h. Lookbacks 1, 7, 28 days. All six variants had 270/270 valid signal intervals and 13/13 eligible symbols per interval. Quintile sizes only 2-3 coins, a significant limitation.
+- Frozen MEAFLOW72: final **119.845984 USDT**, net **+19.8460%**, max DD **-8.8677%**, 22 rebalances, no liquidation proxy.
+- Results table (final equity / net return / hourly adverse-mark DD):
+  * 1d Q1-Q5: **96.997411 / -3.0026% / -13.8906%**.
+  * 1d Q1-Q4: **98.743584 / -1.2564% / -15.2370%**.
+  * 7d Q1-Q5: **98.031705 / -1.9683% / -13.2789%**.
+  * 7d Q1-Q4: **102.824822 / +2.8248% / -13.4181%**.
+  * 28d Q1-Q5: **92.979570 / -7.0204% / -14.4229%**.
+  * 28d Q1-Q4: **96.251221 / -3.7488% / -14.6128%**.
+- Best PV candidate was 7d Q1-Q4: final 102.824822, +2.8248%, DD -13.4181%. Versus MEAFLOW72 it was 17.021162 USDT lower, +17.0212 percentage points lower net return, and DD 4.5504 pp worse. **All six fail the strict dual gate.**
+- Best candidate accounting: price PnL +3.062680, funding +0.591771, fees 0.592592, slippage 0.237037 USDT; residual 5.68e-14 USDT. Candidate turnover ranged 403.92–4,153.24 USDT. No candidate liquidation proxy; this does not prove live safety.
+- Caveats: only 13 symbols means 2-3 symbols per quintile; one 90-day in-sample window; operational close*base-volume proxy not exact author variable; hourly mark OHLC execution/adverse-DD approximation; static 0.5% MMR / 1% liquidation fee proxy.
+- Disposition: REJECT all six variants; do not add unsigned PV to MEAFLOW72. Do not retest signed PV imbalance / taker-flow / OBI / OFI. Main MEAFLOW72 and archived MEAFLOW-52 untouched.
+- Next research step: only revisit unsigned PV after building point-in-time eligible wider universe and continuous data coverage. EXP-065's 923-symbol archive-presence audit is not enough to establish historical listing eligibility or complete bar history; build and validate timestamped listing/contract eligibility and data coverage before a wider-universe replay. No promotion without chronological OOS and the strict dual gate.
+
+
+## EXP-074 — point-in-time USD-M universe and monthly archive continuity (REGISTERED; AUDIT RUN PENDING)
+- Isolated branch: `research/exp074-point-in-time-universe-audit`; based on completed EXP-073 research lineage. Protected MEAFLOW72 SHA `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; MEAFLOW72 and archived MEAFLOW-52 remain untouched.
+- Preregistration: `research/EXP074_point_in_time_universe_audit_preregistration.md`.
+- Implementation: `research/exp074_point_in_time_universe_audit.py`; workflow: `.github/workflows/exp074-point-in-time-universe-audit.yml`.
+- Motivation: EXP-065 enumerated 923 USDT-suffixed archive directories and confirmed at least one daily, hourly, and funding archive per inspected symbol, but it did not verify month-by-month archive continuity or exact historical listing/delisting status.
+- EXP-074 records all observed YYYY-MM archive keys separately for daily klines, hourly klines, and fundingRate; reports missing months between each dataset's first and last archive; computes a conservative archive-first-observed month proxy; and emits deterministic sorted symbol/month coverage.
+- Important terminology: archive-first-observed month is NOT an official Binance listing timestamp or exchangeInfo status history. Monthly archive continuity does NOT prove intramonth candle continuity or valid OHLCV. The audit alone cannot authorize a strategy backtest.
+- Acceptance: inspect at least 95% of enumerated prefixes; report all errors and missing months; no duplicate symbols/months; no silent dropping of partial symbols. Performance simulation is explicitly disabled.
+- Status at registration: source and workflow committed; GitHub Actions result/artifact not yet verified. No performance figures exist. No candidate is promoted.
+
+- Initial GitHub Actions execution: [run 46433893888](https://github.com/MeaAi/mea/actions/runs/46433893888), tested workflow/source commit `90f714f74b31fc974d8b4f4723552092d6b3e34b`; observed status: in progress. Artifact and counts are not yet available; do not infer results from a running job.
+
+- Final verified result: workflow succeeded, 918/918 symbol prefixes inspected (100%), 0 errors. All 918 had at least one monthly archive in each dataset; 914/918 had no internal missing month in any dataset. All 918 had at least one common daily/hourly/funding month, but overlap ranged from 1 to 82 months.
+- Archive totals: daily 23,108; hourly 23,108; fundingRate 21,818. October 2026 coverage: daily/hourly 887 symbols each; funding 761.
+- Funding gaps: BNTUSDT (2021-05 to 2023-07), BTCSTUSDT (2022-01), LITUSDT (2025-07 to 2025-11), MDTUSDT (2025-07 to 2026-09).
+- Interpretation: inventory scan only; monthly archive presence is not proof of historical listing status, intramonth candle continuity, or valid funding/candle rows. USDT-suffix filter can include non-crypto/tokenized-equity instruments. Some symbols have only one month of three-way overlap; not enough for multi-year testing.
+- Decision: technical scan threshold passed, but no performance simulation and no promotion. Next: crypto/non-crypto classification, historical contract-status metadata, and exact hourly candle/funding timestamp validation before any wider-universe backtest.
+- Final report: `research/EXP074_FINAL_RESULT_2026-11-30.md`; workflow `46433893888`; artifact `15386117255` SHA256 `7ce403174e12c09aa7ffd4ca1aa1ccfc525a768090735f40ec4fc2155033f01b`.
+
+## EXP-075 — historical contract classification and hourly archive validation (IN PROGRESS; DATA AUDIT ONLY)
+- Isolated branch: `research/exp075-contract-classification-hourly-validation`, based on EXP-074 final ledger commit `d1282b690a9d445fb3038aa74ecdd859a9047ee3`.
+- Protected MEAFLOW72 SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; MEAFLOW72 and archived MEAFLOW-52 are not modified.
+- Question: can the 918-symbol USDT-suffixed Binance USD-M archive inventory be classified as crypto/non-crypto and validated against actual hourly rows without claiming survivorship-free historical membership?
+- Preregistration: `research/exp075_contract_classification_hourly_validation_preregistration.md`.
+- Implementation: `research/exp075_contract_classification_hourly_validation.py`; workflow: `.github/workflows/exp075-contract-classification-hourly-validation.yml`.
+- Official Binance USD-M `/fapi/v1/exchangeInfo` is documented to expose current `contractType`, `status`, `onboardDate`, `underlyingType`, and `underlyingSubType`; see Binance developer docs. However, the first GitHub Actions attempt was blocked with HTTP 451 from the runner. No official current symbol metadata or onboardDate values were inferred from that failed request.
+- The script was revised to preserve this access failure explicitly and independently inspect actual 1h kline ZIP/CSV rows for Aug, Sep, and Oct 2026 across the EXP-074 archive symbol inventory. This is recent data-quality validation only, not proof of 2023–2026 completeness.
+- Initial run `46441613330` failed at exchangeInfo access (HTTP 451) before any artifact. Corrected fallback runs: `46441803950` and `46441858889`; status pending at ledger update time. These duplicate runs were triggered by sequential commits; do not treat them as independent experiments.
+- Performance simulation: NOT RUN. No final equity, net return, or drawdown exists for EXP-075.
+- Historical-universe acceptance remains blocked until official contract metadata / historical delisting timelines are available. Archive presence and recent hourly candle integrity alone do not establish a point-in-time complete universe.
+- No candidate promoted. MEAFLOW72 and MEAFLOW-52 remain unchanged.
+
+
+### EXP-075 first completed audit and correction (2026-11-30)
+- Corrected fallback workflow run [46441858889](https://github.com/MeaAi/mea/actions/runs/46441858889) succeeded; artifact `15391075241` (SHA256 `6ded21aaabf466c416dd443b058224b9e05bc9cb0743db192f02873302b2e89d`). Duplicate run `46441803950` / artifact `15389986489` is redundant, not an independent sample.
+- Actual archive inventory in this run: 923 symbols; 2,769 requested monthly checks (Aug–Oct 2026); 2,594 archives present and 175 missing. Binance official `/fapi/v1/exchangeInfo` remained inaccessible from the runner (HTTP 451), so all 923 classifications are unresolved; current contract type/status/onboardDate and historical listing status must not be inferred.
+- Initial parser defect: every present monthly CSV's header row was counted as one bad-numeric row (2,594 total). The 36,930 "missing expected hours" also cannot be interpreted as genuine gaps because `onboardDate` was unavailable and the validator incorrectly expected data from the first day of each month for contracts that may have launched later. The 175 missing archives were also included in the parse-error counter. Thus the initial `all_present_hourly_archives_clean=false` is not a valid clean/unclean verdict for actual candle rows.
+- Code correction committed to this isolated branch: `7605d5314810370094152fe217e4f1fa05bf8be7`. It explicitly skips the documented `open_time` CSV header, counts missing archives separately from parse errors, and prevents invalid numeric rows from entering timestamp coverage. **The corrected run is not yet verified**; await the resulting Actions artifact before making a candle-integrity claim.
+- Even after parser correction, the historical-universe gate remains FAIL until authoritative contract classification and historical eligibility/delisting timelines are available. EXP-075 is a data audit only; no strategy simulation, final equity, return or drawdown exists.
+- Next: inspect the corrected rerun; separately source authoritative contract metadata/history or retain a conservative crypto-only point-in-time universe. Do not launch a wider-universe performance backtest from archive presence alone. Protected MEAFLOW72 and archived MEAFLOW-52 remain unchanged.
+
+- Follow-up correction commit: `8acf21941f6bba2f520ea8349e5eff70c0987c58`. When official `onboardDate` is unavailable, expected-hour checks now begin at the first observed archive row and explicitly mark leading-month coverage as unverifiable; this avoids treating pre-listing hours as missing. This is intentionally conservative and does not establish complete month coverage. The corrected Actions run/artifact still needs inspection.
+
+- Corrected validator retrigger commit: `81d8d8576a9bf90cdad780983fb47360541b1c5c` (workflow-file comment-only change; push trigger path matched). The GitHub integration available during this review did not expose this push-triggered run through its commit-run listing (wrapper returns PR-triggered runs only), and commit combined status returned no status entries. Therefore corrected execution is **not yet verified**; do not infer it ran or passed. No performance backtest was launched.
+
+
+## EXP-076 — liquidation / volatility cross-sectional proxy (REGISTERED; REPLAY RUNNING)
+- Isolated branch: research/exp076-liquidation-volatility-crosssection; parent research/exp075-contract-classification-hourly-validation.
+- Protected MEAFLOW72 main SHA remains a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1; archived MEAFLOW-52 unchanged.
+- Preregistration: research/EXP076_PREREGISTRATION.md; implementation research/exp076_liquidation_volatility_crosssection.py; unit tests research/test_exp076_liquidation_volatility_crosssection.py; workflow .github/workflows/exp076-liquidation-volatility-crosssection.yml.
+- Research distinction from EXP-070: EXP-070 tested daily liquid-winner continuation from 1d/1h price returns; EXP-076 tests 5m OI contraction concurrent with 15m price shock, abnormal 5m quote volume, realized-volatility expansion and mark/index basis dislocation. Signal direction follows price during OI contraction and enters next 5m open.
+- Universe: each UTC day, top 15 symbols by median quote volume over the prior 30 completed daily bars; union of daily selections used for 5m data. 90-day scoring window 2026-08-03 through 2026-10-31; 100 USDT initial equity.
+- Grid: three signal thresholds (loose/medium/strict) × 1x/3x/5x gross leverage; max three concurrent slots; 1% underlying stop, 2% take-profit, 60m max hold, UTC day-end flat; 5 bp commission and 2 bp slippage per side; funding included.
+- Binance USD-M historical liquidationSnapshot is retired/unavailable; OI contraction is explicitly a liquidation-like deleveraging proxy, not observed liquidation prints.
+- Metrics timestamp caveat: for the scored period, implementation uses create_time T as OI observation at T+5m based on public archive issue #491. Signals are delayed to that availability time. This is community-observed archive behavior, not an official Binance guarantee; raw timestamp convention requires audit.
+- Frozen MEAFLOW72 comparator from EXP-073 same period: final 119.845984 USDT, +19.845984%, hourly adverse-mark DD -8.8677%. Candidate must improve both return and max DD; no main-branch change.
+- Initial GitHub Actions run 46450520467 failed because the unit-test import path was not configured; corrected workflow run 46450578093 passed unit tests but used pre-audit entry-bar handling and must not be used for final PnL.
+- Corrected run 46450738757 includes same-bar entry stop/target checks, entry+exit slippage accounting, and adverse-mark DD measured before exits. Unit tests passed; full 90-day replay was still running at this ledger update.
+- Status at ledger update: no final equity, return, DD, or daily +10% hit-rate result may be claimed yet.
+- No candidate promoted; no MEAFLOW72 or MEAFLOW-52 files changed.
+
+
+## EXP-076 — liquidation / volatility cross-sectional proxy (COMPLETED; REJECTED; DATA-UNIVERSE CAVEAT)
+- Final GitHub Actions run [46452833512](https://github.com/MeaAi/mea/actions/runs/46452833512), conclusion success; unit tests passed and full 90-day replay plus artifact upload completed. Tested source commit `ca188681c17104ab6504ba2f16f875253df5b775`; artifact ID `15395311306`; artifact SHA256 `72d4072ba379d81ec3c6f72e6194d0c9f463239a15940e63fda46f3de79dbb31`.
+- Period: 2026-08-03 through 2026-10-31 UTC (90 days); initial equity 100 USDT; 5 bp commission + 2 bp slippage per side; 5m adverse-mark DD; SL 1% underlying, TP 2%, 60m max hold, max 3 simultaneous positions, force-flat UTC day-end.
+- Frozen MEAFLOW72 comparator: final 119.845984 USDT; net +19.845984%; adverse-mark max DD -8.8677%.
+- Results (final USDT / net return / max DD / entries / days reaching +10%):
+  * Loose 1x: 29.08 / -70.92% / -72.56% / 2,589 / 0 of 90.
+  * Loose 3x: 2.23 / -97.77% / -98.12% / 2,589 / 0 of 90.
+  * Loose 5x: 0.15 / -99.85% / -99.89% / 2,589 / 3 of 90.
+  * Medium 1x: 70.32 / -29.68% / -31.62% / 732 / 0 of 90.
+  * Medium 3x: 33.56 / -66.44% / -69.10% / 732 / 1 of 90.
+  * Medium 5x: 15.28 / -84.72% / -86.65% / 732 / 3 of 90.
+  * Strict 1x: 93.04 / -6.96% / -7.54% / 107 / 0 of 90.
+  * Strict 3x: 80.05 / -19.95% / -21.45% / 107 / 0 of 90.
+  * Strict 5x: 68.31 / -31.69% / -33.83% / 107 / 1 of 90.
+- Strict 1x had the least-negative candidate DD (-7.54%), but this is a 5-minute adverse-mark DD while the frozen MEAFLOW72 comparator's -8.8677% is hourly adverse-mark DD. These DD figures are not directly comparable; the apparently smaller candidate DD must not be described as a verified risk improvement. Its final equity is 26.805984 USDT lower and return is 26.805984 percentage points lower in any case, so it fails the required return gate. No variant qualifies for promotion; `strict_dual_gate_passes=[]`. A fair DD comparison requires recomputing MEAFLOW72 on the same 5-minute adverse-mark methodology.
+- Daily stats: strict 1x had 14 positive days, average daily return -0.08%, best +1.96%, worst -1.51%; no +10% day. Strict 3x: 14 positive days, average -0.24%, best +5.95%, worst -4.49%; no +10% day. Strict 5x: 14 positive days, average -0.40%, best +10.01%, worst -7.39%; one +10% day. Loose/medium variants had 17–19 positive days depending on variant but substantially negative compound return. The best single day does not offset persistent losses.
+- Costs for strict 1x: commission 3.43 USDT, slippage 1.37 USDT, funding approximately 0.00 USDT; 54 stop exits, 18 take exits, 32 time exits, 3 day-end exits. For loose 1x: commission 47.87 USDT and slippage 19.15 USDT, showing very high turnover/cost drag.
+- Data coverage: 90/90 daily universes ranked; 15 selected symbol-days/day, union of 21 symbols. Trade, mark and index data each had 25,920 5m bars for every selected symbol; metrics had approximately 25,877–25,907 rows/symbol. Eight requested June 2026 monthly archives returned HTTP 404 and were explicitly recorded/skipped.
+- Critical universe caveat: the top-volume USDT-suffixed archive universe included symbols such as SKHYNIXUSDT, SOXLUSDT, XAUUSDT, XAGUSDT and other nonstandard/tokenized equity or commodity exposures. EXP-074/075 had already shown that a USDT suffix and archive presence do not establish a crypto-only, point-in-time eligible universe. Therefore this run is not a clean crypto-only strategy verdict; universe classification must be corrected before any follow-up performance claim.
+- Signal caveat: Binance historical liquidationSnapshot is retired; OI contraction is only a proxy, not actual liquidation prints. Metrics timestamp alignment uses a community-observed convention, not an official Binance guarantee. 5m OHLC cannot resolve intrabar stop/target ordering (stop prioritized); margin/liquidation model is simplified. One 90-day in-sample window only.
+- Disposition: REJECT all nine current variants; do not integrate or promote. Strict 1x only improved DD while losing capital; every other configuration failed both metrics or had much worse DD. Do not interpret +10% hit count as evidence of a profitable daily-return strategy. Next valid step, if revisited, is a separately preregistered point-in-time crypto-only universe audit and verified liquidation/metrics timestamps, not parameter tuning on this contaminated universe.
+- Protected branch check after the run: `MEAFLOW-72` still points to `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; main strategy and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-077 — frozen MEAFLOW72 matched 5m drawdown remeasurement (IN PROGRESS; INTERMEDIATE RUNS INVALID)
+- Isolated branch: `research/exp077-meaflow72-5m-drawdown`, created directly from protected MEAFLOW-72 SHA `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`. Protected branch was rechecked and remains at that SHA.
+- Purpose: recompute the frozen MEAFLOW72 portfolio's adverse-mark maximum DD on the same 5m mark sampling interval used by EXP-076, so candidate DDs are compared at equal sampling frequency.
+- Frozen strategy rules copied from EXP-073 comparator: 7d funding lookback, 7d rebalance or regime-change rebalance, bottom 20% funding-score long / top 20% short, 1x, BTC trailing 30d completed-hour mark regime; bull both, bear short-only, sideways HOLD existing positions, unknown flat; 5bp fee + 2bp slippage per side; 100 USDT. Scoring 2026-08-03 through 2026-10-31 UTC; 7d flat warm-up before scoring.
+- Data gate: 13-symbol MEAFLOW72 universe; 25,920/25,920 5m bars and 2,160/2,160 hourly bars per symbol in the scoring window. No missing 5m bars were found.
+- Run [46467042573](https://github.com/MeaAi/mea/actions/runs/46467042573): INVALID; initial implementation duplicated each funding timestamp once per symbol (used a list rather than a set), inflating event count to 3,510. Discard all PnL.
+- Run [46467299117](https://github.com/MeaAi/mea/actions/runs/46467299117): INVALID; funding timestamps were deduplicated, but the copy incorrectly used sideways-flat rather than frozen sideways-hold and started the 7d warm-up at the scoring start. Discard all PnL.
+- Run [46467556574](https://github.com/MeaAi/mea/actions/runs/46467556574): INVALID as a comparator; strategy policy and warm-up were corrected, but the custom hourly control still failed to reproduce the established comparator (110.660288 USDT, +10.6603%, DD -6.1130% versus frozen 119.845984 USDT, +19.845984%, DD -8.8677%). It used hourly bars aggregated from 5m data and custom hourly accounting; do not use these numbers.
+- Current corrected run [46467804157](https://github.com/MeaAi/mea/actions/runs/46467804157): uses the exact frozen `funding_carry_liquidation_causal.run` implementation with original Binance 1h mark archives for the hourly control; the 5m measurement uses 5m mark bars while retaining the original hourly regime data. At time of this ledger update the full replay is still running and no valid 5m result is available.
+- Required validation: exact hourly control should reproduce EXP-073's frozen MEAFLOW72 comparator (119.845984 USDT, +19.845984%, hourly adverse DD -8.8677%, 22 rebalances). If not, stop and diagnose; do not compare 5m DD to EXP-076. If reproduced, compare EXP-076 candidates only against the resulting MEAFLOW72 5m DD.
+- No parameters or main strategy files changed. MEAFLOW-72 remains protected and archived MEAFLOW-52 unchanged. No candidate promotion.
