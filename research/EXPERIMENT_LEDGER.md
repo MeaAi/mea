@@ -1067,7 +1067,7 @@
 - Disposition: retain sideways hold for this tested configuration; neither flattening method offers a meaningful drawdown improvement. Diagnostic only; no promotion. Severe absolute DD (-68.98% even for hold) remains unacceptable. Hourly OHLC, approximate cross-margin, static MMR/liquidation-fee proxy, fixed-universe bias and in-sample period limitations remain. No simulated liquidation is not proof of live safety. MEAFLOW72 main and archived MEAFLOW-52 were not modified.
 
 
-## EXP-090 — 3x SL60 + TP10 five-coin universe comparison (RUNNING)
+## EXP-090 — 3x SL60 + TP10 five-coin universe comparison (COMPLETED)
 - Isolated branch: `research/exp090-3x-sl60-tp10-5coin-universe`, based on the completed EXP-089 research copy. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
 - Question: does restricting the trade universe to BTC, ETH, LTC, BCH and TRX improve the existing 13-symbol 3x SL60+TP10 configuration?
 - Control: BTC, ETH, BNB, XRP, ADA, DOGE, SOL, LINK, LTC, BCH, DOT, TRX, AVAX. Candidate: BTC, ETH, LTC, BCH, TRX.
@@ -1077,3 +1077,15 @@
 - Driver: `research/exp090_3x_sl60_tp10_5coin_universe.py`; workflow: `.github/workflows/exp090-3x-sl60-tp10-5coin-universe.yml`.
 - Workflow run [46519247947](https://github.com/MeaAi/mea/actions/runs/46519247947) started by branch push on 2026-11-30; job `142203201395`; currently running at ledger registration.
 - Result artifact: `research-results/exp090_3x_sl60_tp10_5coin_universe.json` (to be uploaded on success).
+
+
+### EXP-090 results — completed successfully (2026-11-30)
+- Workflow run [46519247947](https://github.com/MeaAi/mea/actions/runs/46519247947), successful; artifact ID `15425499907`; SHA256 `f594dcc5e90aa011ca0d83c6ccf119e6b8650ed2c6217cab0997233909d598d2`.
+- Branch: `research/exp090-3x-sl60-tp10-5coin-universe`; artifact: `research-results/exp090_3x_sl60_tp10_5coin_universe.json`.
+- Matched control 13 symbols: final equity 2249.651595 USDT; +2149.6516%; max DD -68.9805%; 17 SL / 399 TP; no liquidation.
+- Candidate 5 symbols (BTC, ETH, LTC, BCH, TRX): final equity 759.384050 USDT; +659.3840%; max DD -60.8447%; 6 SL / 180 TP; no liquidation.
+- Candidate minus control: final equity -1490.267545 USDT; net return -1490.2676 percentage points; max DD improvement +8.1358 percentage points. Candidate fails the dual gate because return falls substantially, despite lower drawdown.
+- Candidate regime attribution: bull -424.817454; bear +1461.591099; sideways -377.389596; unknown 0 USDT. Control attribution: bull +393.181449; bear +3491.931262; sideways -1735.461115; unknown 0 USDT.
+- Candidate symbol net contribution: BTC -425.018079; ETH -88.735937; LTC +238.503382; BCH +806.876439; TRX +127.758244 USDT. Note the candidate selection results differ from the earlier full-universe symbol attribution; coin contribution is path-dependent because the cross-sectional ranking and capital allocation change when the eligible universe changes.
+- Disposition: reject five-coin universe as a replacement. Lower drawdown alone is insufficient; net return must also improve. No promotion. Main MEAFLOW72 and archived MEAFLOW-52 remain unchanged.
+- Caveats: hourly OHLC intrabar ambiguity; static MMR and liquidation-fee proxy; approximate cross-margin; fixed universe survivorship/listing-history bias; full-period in-sample results. Requires chronological out-of-sample validation and independent accounting audit.
