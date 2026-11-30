@@ -52,7 +52,7 @@ def main():
         "code_base":"Copied from EXP-081 full-history driver and same frozen simulator; only SL grid and report/cache labels changed.",
         "period_utc":{"start":"2023-01-01T00:00:00+00:00","end_exclusive":"2026-11-01T00:00:00+00:00","scoring_days":1400},
         "warmup":"December 2022 archives supply trailing 30-day BTC regime history and 7-day funding lookback.",
-        "symbols":SYMBOLS,"initial_equity_usdt":100.0,"leverage":LEVERAGE,
+        "symbols":SYMBOLS,"initial_equity_usdt":100.0,"leverages":LEVERAGES,
         "costs":{"commission_bp_one_way":5,"slippage_bp_one_way":2},
         "regime_policy":POLICY,"sideways_action":"hold",
         "regime_definition":"Trailing 30-day BTC mark-price return > +5% bull, < -5% bear, otherwise sideways; insufficient history unknown.",
