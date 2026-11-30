@@ -843,3 +843,25 @@
 - Kabul kapısı: her SL/TP adayı aynı anında-flat kontrolüne göre hem net getiriyi artırmalı hem saatlik adverse-mark maksimum düşüşü azaltmalı.
 - Workflow: `.github/workflows/exp084-1p5x-sl-grid-tp10-sideways-flat-full-history.yml`; driver: `research/exp084_1p5x_sl_grid_tp10_sideways_flat_full_history.py`.
 - Sonuçlar bekleniyor. Araştırma amaçlı; sonuçlar ana sürüme aktarılmayacak.
+
+
+### EXP-084 results — simulator completed; artifact-path repair triggered (2026-11-30)
+- Initial workflow run [46487199351](https://github.com/MeaAi/mea/actions/runs/46487199351): simulator step completed successfully across all 13 symbols and all six configurations. Artifact upload failed solely because workflow expected `exp084_1.5x_sl_grid_tp10_sideways_flat_full_history.json`, while the driver wrote `exp084_1.5x_sl_grid_tp10_full_history.json`. Simulator stdout contains the complete compact metrics; no values below are estimates.
+- Workflow path corrected in commit `ddd1d956291822b2125212b1677bee5be201b3b3`; push triggers a second run to publish the JSON artifact. Artifact publication/checksum still pending.
+- Period: 2023-01-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (1,400 days); December 2022 warmup. 100 USDT start; 1.5x; fixed 13-symbol universe; 5 bp one-way commission + 2 bp one-way slippage.
+- All variants use the identical immediate-flat sideways rule: when trailing 30-day BTC regime enters +/-5% sideways band, close all open positions on the first hourly observation and open no new positions while sideways. Bull/bear rules unchanged; unknown flat. SL/TP thresholds are ROE % of initial position margin.
+
+| 1.5x variant | Final USDT | Net return | Hourly adverse-mark max DD | SL exits | TP exits | Liquidated |
+|---|---:|---:|---:|---:|---:|---|
+| Immediate-flat baseline, no SL/TP | 157.668082 | +57.6681% | -46.8749% | 0 | 0 | No |
+| SL5 + TP10 | 97.854789 | -2.1452% | -36.9912% | 244 | 116 | No |
+| SL40 + TP10 | 238.400796 | +138.4008% | -38.9354% | 8 | 160 | No |
+| SL50 + TP10 | 203.993401 | +103.9934% | -46.8080% | 6 | 160 | No |
+| SL60 + TP10 | 206.906480 | +106.9065% | -46.0485% | 4 | 157 | No |
+| SL70 + TP10 | 188.311181 | +88.3112% | -50.8972% | 3 | 157 | No |
+
+- Dual-gate comparison is against the matched immediate-flat baseline, not the EXP-083 non-flat baseline. SL40 passes with +80.7327 return pp and 7.9395 pp less-negative DD; SL50 passes narrowly (+46.3253 return pp; 0.0669 pp DD improvement); SL60 passes (+49.2384 return pp; 0.8264 pp DD improvement). SL5 fails return; SL70 fails DD.
+- SL40+TP10 is the strongest candidate in this matrix: highest final equity (238.400796 USDT) and least-negative DD (-38.9354%). No simulated liquidation under the same approximate model.
+- Regime net contributions for SL40+TP10: bull +48.285494 USDT; bear +163.787467 USDT; sideways -73.672165 USDT; unknown 0. Sideways remains a material loss contributor despite flattening immediately at regime entry (the positions held during sideways regime observations and costs/close-out effects remain adverse).
+- All candidates incur 366 rebalances and 33,592 hourly adverse checks. The run does not report a separate count for sideways-triggered forced exits in the compact stdout; do not infer it.
+- Interpretation: numeric dual-gate pass is a research candidate, not promotion. Full-window in-sample result; still severe DD (-38.94% even for SL40). Must validate on chronological holdout / rolling windows, audit trade/accounting details and exchange margin rules. Hourly OHLC and static margin/liquidation proxy remain limitations. Main MEAFLOW72 and MEAFLOW-52 remain untouched.
