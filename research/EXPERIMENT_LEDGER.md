@@ -819,3 +819,15 @@
 - Acceptance: each SLx+TP10 candidate must beat the same-1.5x no-SL/no-TP baseline on BOTH net return and less-negative hourly adverse-mark maximum drawdown.
 - Workflow run: [46485188076](https://github.com/MeaAi/mea/actions/runs/46485188076); execution currently in progress at registration update.
 - Research only; no promotion. Results pending.
+
+### EXP-083 results (verified from successful simulator output; artifact-path retry pending)
+- 1.5x baseline no SL/TP: final 213.434174 USDT; net +113.4342%; hourly adverse-mark max DD -71.2732%; SL 0; TP 0; no simulated liquidation.
+- SL5+TP10: final 94.850534; net -5.1495%; DD -47.9155%; SL 360; TP 173; no simulated liquidation. DD improves but return fails.
+- SL40+TP10: final 444.452911; net +344.4529%; DD -59.9859%; SL 15; TP 237; no simulated liquidation. Passes both numeric gates.
+- SL50+TP10: final 325.110730; net +225.1107%; DD -62.3421%; SL 11; TP 237; no simulated liquidation. Passes both numeric gates.
+- SL60+TP10: final 442.520996; net +342.5210%; DD -56.0485%; SL 4; TP 234; no simulated liquidation. Passes both numeric gates; best drawdown among the candidates.
+- SL70+TP10: final 391.632902; net +291.6329%; DD -56.0485%; SL 4; TP 234; no simulated liquidation.
+- Numeric dual-gate candidates: SL40, SL50, SL60, SL70. SL60 has the strongest final equity after SL40 (442.52 vs 444.45) and the least-negative DD (-56.05%). SL5 fails the return gate.
+- Regime attribution remains concerning: SL60+TP10 sideways contribution -272.670747 USDT; SL40+TP10 sideways -327.562060 USDT. Bear regime contributed +613.741041 and +638.425339 USDT respectively.
+- Caveat: the first workflow simulator step succeeded, but artifact upload failed because workflow expected the wrong filename. The output file path was corrected and workflow run #2 (46485636232) was started to verify artifact publication. Values above are read directly from the first run's completed simulator stdout, not inferred.
+- No promotion. Full-period results remain in-sample and drawdown is still severe (-56% to -62% for the dual-gate candidates); sideways regime losses and liquidation proxy limitations require independent out-of-sample validation and margin audit.
