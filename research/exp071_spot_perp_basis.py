@@ -216,6 +216,9 @@ def main():
             s=fs[f]
             try: spot[s]=f.result()
             except Exception as e: errors.append({"spot_symbol":s,"error":repr(e)})
+    print("spot symbols with rows", {s:len(v) for s,v in spot.items()}, flush=True)
+    aligned=sorted(s for s in daily if daily[s] and spot.get(s))
+    print("spot/futures aligned symbols",aligned,flush=True)
     cand={}; ctrl={}; used=set(syms); rank_diagnostics=[]
     for day in days:
         a,b,diag=make_ranks(daily,spot,day); cand[day]=a; ctrl[day]=b
