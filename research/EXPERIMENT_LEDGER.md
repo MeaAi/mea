@@ -1065,3 +1065,15 @@
 - Scheduled flattening reduced final equity by 1193.967050 USDT versus hold and worsened max DD by 1.6497 percentage points. Immediate flattening reduced final equity by 1991.666600 USDT; max DD improved only 0.3291 percentage points.
 - Regime buckets are attribution by the regime during which PnL/execution was recorded, not a causal counterfactual. The results indicate flattening reduces losses recorded during sideways hours but sacrifices later bull/bear exposure and funding capture.
 - Disposition: retain sideways hold for this tested configuration; neither flattening method offers a meaningful drawdown improvement. Diagnostic only; no promotion. Severe absolute DD (-68.98% even for hold) remains unacceptable. Hourly OHLC, approximate cross-margin, static MMR/liquidation-fee proxy, fixed-universe bias and in-sample period limitations remain. No simulated liquidation is not proof of live safety. MEAFLOW72 main and archived MEAFLOW-52 were not modified.
+
+
+## EXP-090 — 3x SL60 + TP10 five-coin universe comparison (RUNNING)
+- Isolated branch: `research/exp090-3x-sl60-tp10-5coin-universe`, based on the completed EXP-089 research copy. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Question: does restricting the trade universe to BTC, ETH, LTC, BCH and TRX improve the existing 13-symbol 3x SL60+TP10 configuration?
+- Control: BTC, ETH, BNB, XRP, ADA, DOGE, SOL, LINK, LTC, BCH, DOT, TRX, AVAX. Candidate: BTC, ETH, LTC, BCH, TRX.
+- Both runs use the same common 13-symbol Binance Vision data, 100 USDT starting equity, 3x leverage, SL60+TP10 (ROE of initial position margin), Jan 1 2023 to Nov 1 2026 exclusive, Dec 2022 warmup, 5bp one-way commission + 2bp one-way slippage, bull-both / bear-short-only / sideways-hold / unknown-flat policy, BTC trailing 30-day +/-5% regime threshold, hourly mark-price OHLC, liquidation-first and SL-before-TP ordering.
+- Only the eligible cross-sectional trade universe differs; BTC remains the regime benchmark in both.
+- Acceptance: candidate must improve BOTH net return and hourly adverse-mark max drawdown versus the 13-symbol control. No promotion without chronological out-of-sample validation and accounting audit.
+- Driver: `research/exp090_3x_sl60_tp10_5coin_universe.py`; workflow: `.github/workflows/exp090-3x-sl60-tp10-5coin-universe.yml`.
+- Workflow run [46519247947](https://github.com/MeaAi/mea/actions/runs/46519247947) started by branch push on 2026-11-30; job `142203201395`; currently running at ledger registration.
+- Result artifact: `research-results/exp090_3x_sl60_tp10_5coin_universe.json` (to be uploaded on success).
