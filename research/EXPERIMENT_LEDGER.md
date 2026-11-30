@@ -1013,3 +1013,12 @@
 - Conditions retained from EXP-085: 100 USDT; 2023-01-01 through 2026-11-01 exclusive (1,400 days); December 2022 warmup; fixed 13-symbol universe; 5bp commission + 2bp slippage one-way; bull both directions, bear short-only, sideways hold, unknown flat; BTC trailing 30-day +/-5% regime threshold; hourly mark-price OHLC; liquidation stress first; SL adverse extreme, TP favorable extreme, SL wins same-candle conflict; SL/TP thresholds are ROE % of initial position margin; static 0.5% MMR and 1% liquidation-fee proxy; approximate cross-portfolio margin.
 - Acceptance: candidate must improve both net return and hourly adverse-mark maximum drawdown versus the matched 3x no-SL/no-TP control. No promotion without independent chronological out-of-sample validation.
 - Status: pending workflow execution; results and disposition to be appended after successful run.
+
+
+## EXP-089 — 3x SL60 + TP10 sideways-policy diagnostic (REGISTERED)
+- Isolated branch: `research/exp089-3x-sl60-tp10-sideways-policy-diagnostic`, created from the completed EXP-088 research branch. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Question: why does removing/flattening the sideways regime degrade results versus holding existing positions? Test the same 3x SL60+TP10 strategy under three sideways policies to isolate the effect.
+- Matrix: (1) hold existing positions in sideways, no additions; (2) close at the next regime-triggered/7-day rebalance and remain flat while sideways; (3) close on the first hourly sideways observation and remain flat while sideways.
+- Fixed parameters: 3x; SL60 and TP10 ROE of initial position margin; 100 USDT; Jan 1 2023 through Nov 1 2026 exclusive; 13-symbol fixed universe; 5bp commission + 2bp slippage one-way; 7-day funding lookback and rebalance; 20% cross-sectional tails; bull both directions, bear short-only, unknown flat; BTC trailing 30-day +/-5% regime thresholds.
+- All three variants use identical Binance Vision fundingRate + hourly markPriceKlines, simulator, costs, execution ordering and data period. Compare final equity, net return, adverse-mark max DD, SL/TP counts, hourly forced exits, funding/price PnL, execution costs, and market-regime + entry-regime attribution.
+- Status at registration: workflow result pending. No strategy promotion planned; diagnostic only.
