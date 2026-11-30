@@ -1,0 +1,28 @@
+name: EXP-083 MEAFLOW72 1.5x SL grid with TP10 full history
+on:
+  push:
+    branches:
+      - research/exp083-1p5x-sl5-40-50-60-70-tp10-full-history
+    paths:
+      - "research/exp083_1p5x_sl_grid_tp10_full_history.py"
+      - "research/funding_carry_liquidation.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  full-history-1p5x-sl-grid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run full-history matched 1.5x SL grid with TP10
+        run: python research/exp083_1p5x_sl_grid_tp10_full_history.py
+      - name: Upload result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp083-1p5x-sl-grid-tp10-full-history
+          path: research-results/exp083_1p5x_sl_grid_tp10_full_history.json
+          if-no-files-found: error
