@@ -132,8 +132,9 @@ def main():
     Path("research-results").mkdir(exist_ok=True)
     Path("research-results/exp072_basis_vs_meaflow72.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
     print(json.dumps(result,indent=2),flush=True)
-    if min(basis_result["rebalances"],meaflow_result["rebalance_count"])<70:
-        raise SystemExit("insufficient completed rebalances")
+    # EXP-071 rebalances daily; frozen MEAFLOW72 rebalances weekly and/or on regime transitions.
+    if basis_result["rebalances"]<80 or meaflow_result["rebalance_count"]<10:
+        raise SystemExit("insufficient completed rebalances for the strategy-specific cadence")
     if abs(basis_result["accounting_residual_usdt"])>.02:
         raise SystemExit("basis accounting reconciliation failed")
     if abs(meaflow_result["end_equity_usdt"]-(100+meaflow_result["price_pnl_usdt"]+meaflow_result["funding_pnl_usdt"]-meaflow_result["trading_fees_usdt"]-meaflow_result["slippage_usdt"]))>.02:
