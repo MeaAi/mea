@@ -1,0 +1,29 @@
+name: EXP-088 MEAFLOW72 3x SL60 TP10 vs TP15
+on:
+  push:
+    branches:
+      - research/exp088-3x-sl60-tp10-tp15-full-history
+    paths:
+      - "research/exp088_3x_sl60_tp10_tp15_full_history.py"
+      - "research/funding_carry_liquidation.py"
+      - ".github/workflows/exp088-3x-sl60-tp10-tp15-full-history.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  full-history-sl60-tp-grid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run matched 3x SL60 TP10 TP15 replay
+        run: python research/exp088_3x_sl60_tp10_tp15_full_history.py
+      - name: Upload result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp088-3x-sl60-tp10-tp15-full-history
+          path: research-results/exp088_3x_sl60_tp10_tp15_full_history.json
+          if-no-files-found: error
