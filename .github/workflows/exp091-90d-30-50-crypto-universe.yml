@@ -1,0 +1,29 @@
+name: EXP-091 90-day crypto-only 13-30-50 universe replay
+on:
+  push:
+    branches:
+      - research/exp091-90d-30-50-crypto-universe
+    paths:
+      - "research/exp091_90d_30_50_crypto_universe.py"
+      - "research/funding_carry_liquidation_exp091.py"
+      - ".github/workflows/exp091-90d-30-50-crypto-universe.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run crypto-only universe validation and matched 90-day replay
+        run: python research/exp091_90d_30_50_crypto_universe.py
+      - name: Upload EXP-091 result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp091-90d-30-50-crypto-universe
+          path: research-results/exp091_90d_30_50_crypto_universe.json
+          if-no-files-found: error
