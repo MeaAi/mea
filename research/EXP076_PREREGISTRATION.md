@@ -1,0 +1,24 @@
+# EXP-076 preregistration — liquidation/volatility cross-sectional event proxy
+
+- Isolated branch: research/exp076-liquidation-volatility-crosssection.
+- Protected MEAFLOW72 main SHA: a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1; archived MEAFLOW-52 is also immutable.
+- Parent: research/exp075-contract-classification-hourly-validation.
+- Research question: can a cross-sectional scanner combining volatility expansion, abnormal volume, open-interest contraction, and mark/index dislocation identify short-lived forced-unwind-like moves with positive net returns and controlled adverse-mark drawdown?
+- Important data limitation: Binance USD-M historical liquidationSnapshot feed is retired; this experiment does not claim actual liquidation events. OI contraction is only a proxy for deleveraging / forced unwind.
+- Literature motivation:
+  - Boon Chuan Lim (2026), “Anatomy of a crypto cascade: minute-level evidence from the October 2025 crash,” uses minute-level Binance/Bybit spot, perpetual and mark prices for BTC/ETH/SOL; identifies futures/spot basis swing, mark-price undershoot, volume surge and cross-venue divergence as cascade diagnostics.
+  - Garcia Seuma (2026), “Where does the criticality live? Early-warning signals are event-heterogeneous across seven crypto-perpetual liquidation cascades,” finds no single invariant early-warning signal across all events; abrupt exogenous shocks are particularly difficult to predict.
+  - Binance Vision publishes daily 5m USD-M metrics archives with OI/positioning fields and monthly 5m trade/mark/index klines. Historical liquidationSnapshot archives are no longer published.
+- Scoring period: 2026-08-03 through 2026-10-31 UTC inclusive; 100 USDT start.
+- Universe: each UTC day, top 15 symbols by median quote volume over the prior 30 completed daily candles; no same-day/future volume used. Intraday data is downloaded for the union of selected symbols.
+- Features at each completed 5m bar: OI USD-notional change over 15m; current 5m quote volume / median of prior 72 completed 5m bars; absolute 15m return / median prior 15m absolute returns; absolute mark/index basis or its 15m change.
+- Direction: follow the price move while OI contracts (falling price => long-liquidation proxy => short; rising price => short-liquidation proxy => long). Signal is formed after a completed 5m bar and entered at the next 5m open.
+- Metrics timestamp caveat: public archive issue #491 reports for 2026-06-25 to 2026-11-15 that create_time T maps to OI at T+5m and taker flow over [T,T+5m). The implementation delays signal availability by 5m. This is an external observation, not an official Binance guarantee.
+- Entry/exit: maximum 3 concurrent positions; equal notional slots; 1x/3x/5x gross leverage; 1% underlying stop; 2% take profit; 60m max hold; force-flat at UTC day end. If stop and take are both touched in one 5m candle, stop wins. Funding is included if a settlement falls inside a holding interval. Commission 5bp + slippage 2bp per side.
+- Threshold matrix:
+  - Loose: OI drop >=0.25%, volume >=1.5x, abs 15m return >=0.30%, vol expansion >=1.5x, basis dislocation >=5bp.
+  - Medium: OI drop >=0.50%, volume >=2x, abs 15m return >=0.50%, vol expansion >=2x, basis dislocation >=10bp.
+  - Strict: OI drop >=1.00%, volume >=3x, abs 15m return >=1.00%, vol expansion >=3x, basis dislocation >=20bp.
+- Report daily +10% hit count/rate, positive-day rate, best/worst/average daily return, final equity, net return, 5m adverse-mark max DD, turnover, fees, slippage, funding, trades and liquidation proxy.
+- Frozen MEAFLOW72 comparator from EXP-073 same 90-day period: final 119.845984 USDT, +19.845984%, hourly adverse-mark DD -8.8677%. Candidate must improve both net return and drawdown; no main changes.
+- No promotion without strict dual gate and chronological OOS. Known limitations: 90-day single sample; archive universe is not authoritative historical listing metadata; possible tokenized/non-crypto USD-M listings; OI contraction is not direct liquidation; mark/index basis is not spot/perp cross-venue basis; simplified margin proxy; 5m OHLC cannot resolve intrabar order.
