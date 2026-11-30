@@ -808,3 +808,14 @@
 - All five candidate configurations had improved DD relative to baseline; SL5 failed because net return was lower. SL40+TP10 led both final equity and return among tested candidates; SL5+TP10 had least-negative DD.
 - Regime attribution remains highly adverse in sideways: net contribution SL40+TP10 -434.451424 USDT; SL50 -354.698891; SL60 -349.939341; SL70 -357.662769. Bear regime contributes most of profits. 
 - Important qualification: DD remains severe (-55.7% to -64.6%); results are full-window in-sample aggregate, and EXP-081 recent 90-day results showed this parameter family was not robust across windows. Hourly OHLC and static margin/liquidation proxy limitations remain. No promotion; require chronological OOS/rolling validation and margin/accounting audit.
+
+
+## EXP-083 — 1.5x SL5/40/50/60/70 + TP10, full-history replay (REGISTERED)
+- Isolated branch: `research/exp083-1p5x-sl5-40-50-60-70-tp10-full-history`, copied from the completed EXP-082 research copy; protected MEAFLOW-72 main SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; archived MEAFLOW-52 untouched.
+- Matrix: same-1.5x no-SL/no-TP baseline plus SL5+TP10, SL40+TP10, SL50+TP10, SL60+TP10, SL70+TP10.
+- Period: 2023-01-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (1,400 days); December 2022 warmup.
+- Initial capital 100 USDT; fixed 13-symbol MEAFLOW72 universe; 1.5x leverage; 5 bp one-way commission + 2 bp one-way slippage.
+- Strategy, regime policy, simulator, hourly mark OHLC execution ordering, ROE threshold semantics and liquidation/margin approximation copied unchanged from EXP-082; only leverage and experiment/cache/output identity changed.
+- Acceptance: each SLx+TP10 candidate must beat the same-1.5x no-SL/no-TP baseline on BOTH net return and less-negative hourly adverse-mark maximum drawdown.
+- Workflow run: [46485188076](https://github.com/MeaAi/mea/actions/runs/46485188076); execution currently in progress at registration update.
+- Research only; no promotion. Results pending.
