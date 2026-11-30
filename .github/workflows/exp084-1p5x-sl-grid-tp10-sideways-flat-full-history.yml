@@ -25,5 +25,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: exp084-1p5x-sl-grid-tp10-sideways-flat-full-history
-          path: research-results/exp084_1.5x_sl_grid_tp10_sideways_flat_full_history.json
+          path: research-results/exp084_1.5x_sl_grid_tp10_full_history.json
           if-no-files-found: error
