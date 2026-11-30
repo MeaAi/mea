@@ -1,0 +1,32 @@
+name: EXP-076 liquidation-volatility cross-sectional proxy
+on:
+  push:
+    branches:
+      - research/exp076-liquidation-volatility-crosssection
+    paths:
+      - "research/exp076_liquidation_volatility_crosssection.py"
+      - "research/test_exp076_liquidation_volatility_crosssection.py"
+      - ".github/workflows/exp076-liquidation-volatility-crosssection.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Unit tests
+        run: python -m unittest research/test_exp076_liquidation_volatility_crosssection.py -v
+      - name: Full 90-day replay
+        run: python research/exp076_liquidation_volatility_crosssection.py
+      - name: Upload replay artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp076-liquidation-volatility-crosssection
+          path: research-results/exp076_liquidation_volatility_crosssection.json
+          if-no-files-found: error
+          retention-days: 30
