@@ -1,0 +1,34 @@
+name: EXP-077 MEAFLOW72 5m adverse-mark DD remeasurement
+on:
+  push:
+    branches:
+      - research/exp077-meaflow72-5m-drawdown
+    paths:
+      - ".github/workflows/exp077-meaflow72-5m-drawdown.yml"
+      - "research/exp077_meaflow72_5m_drawdown.py"
+      - "research/EXP077_PREREGISTRATION.md"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/exp077-meaflow72-5m-drawdown
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Syntax check
+        run: python -m py_compile research/exp077_meaflow72_5m_drawdown.py
+      - name: Full 90-day copied replay
+        run: python research/exp077_meaflow72_5m_drawdown.py
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp077-meaflow72-5m-drawdown
+          path: research-results/exp077_meaflow72_5m_drawdown.json
+          if-no-files-found: error
+          retention-days: 30
