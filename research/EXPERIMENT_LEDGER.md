@@ -1162,3 +1162,25 @@
 - Implementation: isolated simulator copy `research/funding_carry_liquidation_exp092.py`; driver `research/exp092_dynamic_top13_turnover.py`; workflow `.github/workflows/exp092-dynamic-top13-turnover.yml`.
 - Status at registration: workflow run pending; no EXP-092 performance result is available yet. Syntax-check passed in GitHub Actions before the replay began.
 - Limitations: daily quote volume is from Binance Vision daily klines; the same current CoinGecko/NasdaqTrader classification caveats from EXP-091 apply. Daily equity points are end-of-day funding-event marks (not tick-level closes); maximum DD remains the conservative hourly adverse-mark calculation. Hourly OHLC and static margin/liquidation assumptions remain approximations, not Binance's exact cross-margin engine.
+
+
+### EXP-092 — completed result (2026-12-01)
+- GitHub Actions run [46528445052](https://github.com/MeaAi/mea/actions/runs/46528445052) completed successfully; job `142235670141`; artifact `15430368587`; artifact SHA256 `793840c02bce64ef9f46d6333f0505fc3fcfa1631758666ba5b8e7016c18116d`. Tested workflow commit: `d7757487975d00d60c5d30913e87cdc856a8437c`. Result artifact: `exp092_dynamic_top13_turnover.json`.
+- All variants: 2026-08-03 through 2026-10-31 (90 calendar days; end-exclusive 2026-11-01); initial equity 100 USDT; 3x; SL60 + TP10; 5bp one-way commission + 2bp one-way slippage; 25 rebalances; 2,152 hourly adverse checks; no liquidation.
+- Main result table (final equity / net return / hourly adverse-mark max DD / SL exits / TP exits):
+  
+| Variant | Final USDT | Net return | Max DD | SL | TP |
+|---|---:|---:|---:|---:|---:|
+| Fixed MEAFLOW72 13 control | 134.413841 | +34.4138% | -20.1694% | 0 | 28 |
+| EXP-091 static liquidity top-13 | 298.211054 | +198.2111% | -35.8643% | 2 | 29 |
+| Static liquidity top-30 | 175.554174 | +75.5542% | -43.3806% | 2 | 42 |
+| Static liquidity top-50 | 123.976583 | +23.9766% | -43.3161% | 4 | 40 |
+| EXP-092 dynamic liquidity top-13 | 122.802304 | +22.8023% | -31.2110% | 3 | 35 |
+
+- EXP-092 dynamic top-13 vs fixed MEAFLOW72 control: final equity -11.611537 USDT; net return -11.6115 percentage points; max-DD improvement -11.0416 pp (drawdown worsened from -20.1694% to -31.2110%). Strict dual gate FAIL. Dynamic top-13 also ends 175.408750 USDT below EXP-091 static top-13, with 11.4088 pp lower return and 4.6533 pp better max DD; still fails vs fixed control.
+- Dynamic top-13 regime net contribution: bull -2.915613 USDT; bear +49.097213; sideways -23.379295; unknown 0. Sideways and bull together erase a large part of bear-market gains.
+- Dynamic universe turnover: 25 rebalance snapshots, 24 transitions; 9 transitions changed membership, 15 had no membership change; 10 contracts added and 10 removed in total. Average Jaccard changed fraction across transitions: 0.05873 (5.873%). One transition swapped two symbols (BTWUSDT, UNIUSDT entered; DEXEUSDT, ONDOUSDT exited); remaining changes were single-symbol swaps. The universe was not changing every rebalance; most rebalance events kept the same 13.
+- Daily event-marked equity curve was saved for all variants (75 daily points per curve). Dynamic top-13 daily equity ranged from 78.591640 USDT on 2026-09-23 to 122.802304 USDT at period end. This daily minimum is not the hourly adverse-mark max-DD statistic; use -31.2110% for the official max DD.
+- Data/runtime validation: 56 common symbols loaded; all variants share the same 2,152 hourly adverse checks. The result JSON contains the daily curves, selected-symbol history and each membership transition.
+- Decision: reject dynamic top-13; do not change MEAFLOW72. It underperformed fixed control on both final equity and drawdown. The static top-13's higher return is also rejected due its materially worse drawdown.
+- Limitations remain: in-sample 90-day window; CoinGecko and NasdaqTrader are current snapshots rather than historical point-in-time classifications; daily equity is marked at the final funding event each UTC day; hourly OHLC and simplified maintenance/liquidation assumptions are not Binance's exact cross-margin engine. No live orders were placed.
