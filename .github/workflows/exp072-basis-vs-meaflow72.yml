@@ -1,0 +1,32 @@
+name: EXP-072 basis vs MEAFLOW72
+on:
+  push:
+    branches:
+      - research/exp072-basis-vs-meaflow72
+    paths:
+      - 'research/exp072_basis_vs_meaflow72.py'
+      - 'research/test_exp072_basis_vs_meaflow72.py'
+      - '.github/workflows/exp072-basis-vs-meaflow72.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  matched-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Unit tests
+        working-directory: research
+        run: python -m unittest -v test_exp072_basis_vs_meaflow72.py
+      - name: Run 90-day comparison
+        run: python research/exp072_basis_vs_meaflow72.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exp072-basis-vs-meaflow72
+          path: research-results/exp072_basis_vs_meaflow72.json
+          if-no-files-found: error
+          retention-days: 30
