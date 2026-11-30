@@ -129,3 +129,14 @@
 - The artifact's metadata `branch` field incorrectly says `research/exp062-stop-takeprofit-leverage-grid`, while GitHub Actions run metadata confirms the actual branch was `research/exp062-1p5x-sl-tp-grid`. Record this as a metadata-label defect; do not confuse the experiment branch with the artifact's internal label.
 - This result is an in-sample historical simulation, not an exchange-verified live result. Simulator uses hourly OHLC stress approximation and static 0.5% maintenance-margin / 1% liquidation-fee assumptions, not Binance's exact liquidation engine. No liquidation flags do not prove real-world liquidation safety.
 - Main MEAFLOW-72 and archived MEAFLOW-52 remain untouched.
+
+
+## EXP-078 — 2x SL30 TP10 vs TP15 (registered; result pending)
+- Isolated branch: `research/exp078-2x-sl30-tp10-tp15`; based on the isolated SL/TP-capable EXP-062 research copy.
+- Protected MEAFLOW-72 SHA: `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; main strategy and archived MEAFLOW-52 remain untouched.
+- Configurations: 2x baseline, 2x SL30-only, 2x SL30+TP10, 2x SL30+TP15.
+- SL/TP are ROE percentages of position initial margin. Universe: frozen 13 MEAFLOW72 symbols. Data: Binance Vision monthly fundingRate + 1h markPriceKlines, Jan 2023–Oct 2026. Costs: 5 bp commission + 2 bp slippage per side.
+- Regime policy: bull both sides, bear short-only, sideways hold, unknown flat; trailing 30d BTC mark-price return ±5%.
+- Execution: liquidation stress first; adverse hourly mark for SL, favorable hourly mark for TP; SL takes precedence if both touched in one hourly candle.
+- Acceptance: each combined candidate must improve both net return and max adverse-mark DD against the same 2x no-SL/no-TP control. No promotion without accounting audit and chronological OOS validation.
+- GitHub Actions run: [46470178988](https://github.com/MeaAi/mea/actions/runs/46470178988); pending at ledger registration.
