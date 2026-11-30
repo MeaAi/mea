@@ -21,7 +21,10 @@ def http(url):
     raise err
 
 def months():
-    d=START.replace(day=1)
+    # Include the month containing the earliest required lookback day.
+    # START-35 is used by load_daily; omitting this month silently removes
+    # the 30 completed daily bars needed for early-period liquidity ranks.
+    d=(START-dt.timedelta(days=35)).replace(day=1)
     while d<=END.replace(day=1):
         yield d.strftime("%Y-%m")
         d=d.replace(year=d.year+1,month=1) if d.month==12 else d.replace(month=d.month+1)
