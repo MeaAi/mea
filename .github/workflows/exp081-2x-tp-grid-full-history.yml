@@ -1,0 +1,29 @@
+name: EXP-081 MEAFLOW72 2x TP grid full history
+on:
+  push:
+    branches:
+      - research/exp081-2x-tp-grid-full-history
+    paths:
+      - "research/exp081_2x_tp_grid_full_history.py"
+      - "research/funding_carry_liquidation.py"
+      - ".github/workflows/exp081-2x-tp-grid-full-history.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  full-history-2x-tp-grid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run full-history matched 2x TP grid
+        run: python research/exp081_2x_tp_grid_full_history.py
+      - name: Upload result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp081-2x-tp-grid-full-history
+          path: research-results/exp081_2x_tp_grid_full_history.json
+          if-no-files-found: error
