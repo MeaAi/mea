@@ -795,3 +795,16 @@
 - Acceptance: each SLx+TP10 candidate must beat the same-2x no-SL/no-TP baseline on BOTH net return and less-negative hourly adverse-mark maximum drawdown.
 - Workflow: `.github/workflows/exp082-2x-sl-grid-tp10-full-history.yml`; driver: `research/exp082_2x_sl_grid_tp10_full_history.py`.
 - Status: registered; workflow execution/result pending. Research only; no promotion.
+
+
+### EXP-082 results — completed (2026-11-30)
+- Workflow run `46483486826` succeeded; artifact `15409406149`; ZIP SHA256 `b45b3e13176787331de7655d6402e1ddfa696c914b1fd39e5600f6783cf5df07`.
+- Matched baseline (2x, no SL/TP): final 184.723483 USDT; net +84.7235%; hourly adverse-mark max DD -85.0873%.
+- SL5+TP10: final 127.846178; +27.8462%; DD -55.7084%; 387 SL exits, 205 TP exits; no simulated liquidation. Fails return gate.
+- SL40+TP10: final 937.418119; +837.4181%; DD -56.5217%; 24 SL exits, 310 TP exits; no simulated liquidation. Numerically passes dual gate.
+- SL50+TP10: final 697.331211; +597.3312%; DD -62.0941%; 16 SL exits, 310 TP exits; no simulated liquidation. Numerically passes dual gate.
+- SL60+TP10: final 564.104813; +464.1048%; DD -64.5676%; 12 SL exits, 309 TP exits; no simulated liquidation. Numerically passes dual gate.
+- SL70+TP10: final 581.320629; +481.3206%; DD -63.6198%; 7 SL exits, 306 TP exits; no simulated liquidation. Numerically passes dual gate.
+- All five candidate configurations had improved DD relative to baseline; SL5 failed because net return was lower. SL40+TP10 led both final equity and return among tested candidates; SL5+TP10 had least-negative DD.
+- Regime attribution remains highly adverse in sideways: net contribution SL40+TP10 -434.451424 USDT; SL50 -354.698891; SL60 -349.939341; SL70 -357.662769. Bear regime contributes most of profits. 
+- Important qualification: DD remains severe (-55.7% to -64.6%); results are full-window in-sample aggregate, and EXP-081 recent 90-day results showed this parameter family was not robust across windows. Hourly OHLC and static margin/liquidation proxy limitations remain. No promotion; require chronological OOS/rolling validation and margin/accounting audit.
