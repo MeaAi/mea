@@ -1,0 +1,29 @@
+name: EXP-090 MEAFLOW72 3x SL60 TP10 five-coin universe comparison
+on:
+  push:
+    branches:
+      - research/exp090-3x-sl60-tp10-5coin-universe
+    paths:
+      - "research/exp090_3x_sl60_tp10_5coin_universe.py"
+      - "research/funding_carry_liquidation.py"
+      - ".github/workflows/exp090-3x-sl60-tp10-5coin-universe.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  matched-full-history-universe-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run matched 13-symbol versus 5-symbol replay
+        run: python research/exp090_3x_sl60_tp10_5coin_universe.py
+      - name: Upload result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp090-3x-sl60-tp10-5coin-universe
+          path: research-results/exp090_3x_sl60_tp10_5coin_universe.json
+          if-no-files-found: error
