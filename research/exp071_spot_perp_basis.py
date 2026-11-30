@@ -46,11 +46,16 @@ def load_daily(s):
         except Exception: continue
         for r in rows:
             try:
-                day=dt.datetime.fromtimestamp(int(r[0])/1000,dt.timezone.utc).date()
+                day=spot_day_from_timestamp(r[0])
                 if START-dt.timedelta(days=35)<=day<=END+dt.timedelta(days=1):
                     out[day]=(float(r[1]),float(r[2]),float(r[3]),float(r[4]),float(r[7]))
             except Exception: pass
     return out
+def spot_day_from_timestamp(value):
+    ts=int(value)
+    # Binance Spot archive timestamps changed from milliseconds to microseconds on 2025-01-01.
+    scale=1_000_000 if ts>=100_000_000_000_000 else 1_000
+    return dt.datetime.fromtimestamp(ts/scale,dt.timezone.utc).date()
 def load_spot_daily(s):
     out={}
     for ym in months():
