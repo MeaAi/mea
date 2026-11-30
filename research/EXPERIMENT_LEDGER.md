@@ -902,3 +902,16 @@
 - Regime net contributions for SL50+TP10: bull +547.554925 USDT; bear +3260.421768 USDT; sideways -2029.406180 USDT; unknown 0. For SL60+TP10: bull +393.181449; bear +3491.931262; sideways -1735.461115; unknown 0. Sideways losses remain very large even though positions are held rather than forcibly closed.
 - No simulated liquidation flags for any variant. This uses static 0.5% MMR and 1% liquidation-fee proxy and approximate cross-portfolio margin, not Binance's exact liquidation engine. Hourly OHLC cannot resolve intrabar ordering/gaps; fixed universe can create survivorship/listing-history bias.
 - Disposition: RESEARCH ONLY; do not promote to MEAFLOW72. Absolute DD of -52.68% to -75.69% among candidates remains severe, and the 3x hold baseline itself loses 39.91%. The spectacular aggregate returns at SL40–70 are highly regime-dependent; bear profits are partly offset by substantial sideways losses. Require independent accounting/margin audit and chronological out-of-sample/rolling validation before considering any further step. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-086 — 4x SL5/40/50/60/70 + TP10, sideways hold, full-history replay (REGISTERED)
+- Isolated branch: `research/exp086-4x-sl-grid-tp10-sideways-hold-full-history`, created from completed EXP-085 research branch commit `3639d5492ed76aa8088675960354536ed8afb849`. Protected MEAFLOW72 main and archived MEAFLOW-52 are unchanged.
+- Purpose: exact leverage-only follow-up to EXP-085. Reuse same simulator, fixed 13-symbol universe, period, regime handling, costs and SL/TP matrix; change leverage from 3x to 4x only.
+- Matrix: 4x no-SL/no-TP matched control; SL5+TP10, SL40+TP10, SL50+TP10, SL60+TP10, SL70+TP10.
+- Period: 2023-01-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (1,400 scoring days); December 2022 warmup. Initial capital 100 USDT.
+- Costs: 5 bp one-way commission + 2 bp one-way slippage. Fixed 13-symbol universe: BTC, ETH, BNB, XRP, ADA, DOGE, SOL, LINK, LTC, BCH, DOT, TRX, AVAX USDT perpetuals.
+- Regime policy: bull both directions; bear short-only; sideways hold (freeze existing positions, no forced close and no new entries/additions); unknown flat. Trailing 30-day BTC return thresholds ±5%.
+- Execution: same EXP-085 simulator; hourly mark-price OHLC; liquidation stress check first; SL adverse extreme; TP favorable extreme; SL takes precedence if both touched in one candle. SL/TP are ROE percentages of initial position margin.
+- Acceptance: compare each SL/TP candidate to the same 4x hold-sideways baseline; both net return and hourly adverse-mark maximum drawdown must improve. Report final equity, net return, max DD, SL/TP exits, liquidation and regime attribution.
+- Workflow: `.github/workflows/exp086-4x-sl-grid-tp10-sideways-hold-full-history.yml`; driver: `research/exp086_4x_sl_grid_tp10_sideways_hold_full_history.py`.
+- Status: registered; workflow result pending. Research-only; no promotion to main. Require accounting/margin audit and chronological OOS validation regardless of in-sample dual-gate result.
