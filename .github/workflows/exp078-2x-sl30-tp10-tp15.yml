@@ -1,0 +1,29 @@
+name: EXP-078 MEAFLOW72 2x SL30 TP10 TP15
+on:
+  push:
+    branches:
+      - research/exp078-2x-sl30-tp10-tp15
+    paths:
+      - "research/exp078_2x_sl30_tp10_tp15.py"
+      - "research/funding_carry_liquidation.py"
+      - ".github/workflows/exp078-2x-sl30-tp10-tp15.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  matched-2x-sl-tp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run 2x SL30 TP10 TP15 matched test
+        run: python research/exp078_2x_sl30_tp10_tp15.py
+      - name: Upload result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp078-2x-sl30-tp10-tp15
+          path: research-results/exp078_2x_sl30_tp10_tp15.json
+          if-no-files-found: error
