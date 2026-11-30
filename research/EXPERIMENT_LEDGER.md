@@ -1099,3 +1099,15 @@
 - The five-coin set was chosen after observing full-period EXP-088/EXP-089 symbol attribution, then evaluated over the same historical period. This is retrospective selection/data snooping, not a valid out-of-sample coin selection procedure.
 - Next diagnostic should hold k fixed at 2 for the five-symbol universe (40% tail) and separately test k=1 on the 13-symbol universe, keeping all else fixed. These controls separate universe composition from number of selected positions/concentration. Any further coin selection must be frozen using training data only and validated on later unseen dates.
 - Disposition unchanged: five-coin candidate rejected; no promotion. Protected MEAFLOW72 main and MEAFLOW-52 archive untouched.
+
+
+## EXP-091 — 90-day crypto-only 13/30/50 liquidity universe replay (PREREGISTERED; RUN PENDING)
+- Isolated branch: `research/exp091-90d-30-50-crypto-universe`, branched from the EXP-090 research lineage. MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+- Research question: does widening the fixed 13-symbol universe to top 13, 30 or 50 crypto USD-M symbols by pre-period median quote volume improve BOTH net return and hourly adverse-mark max drawdown?
+- Period: 2026-08-03 00:00 UTC through 2026-11-01 00:00 UTC exclusive (90 days); liquidity lookback 2026-07-04 through 2026-08-03 exclusive (30 complete days).
+- Frozen configuration: 100 USDT; 3x; SL60 + TP10 as ROE percentages of initial position margin; 5bp one-way commission + 2bp one-way slippage; bull-both / bear-short-only / sideways-hold / unknown-flat policy; exactly 2 positions per active side across every universe; same common downloaded data and event timeline.
+- Universe construction: Binance USD-M monthly archive symbols cross-checked against CoinGecko's active crypto symbol list; exclude stablecoins and explicit tokenized equity/commodity tickers/names; rank by 30-day pre-period median daily quote-asset volume. Top-N sets are nested. Require 30/30 daily lookback bars, >=99% hourly mark-price coverage and >=99% inferred funding-event coverage; abort rather than relax if fewer than 50 pass. CoinGecko is a current crypto classification reference, not historical Binance contract-status metadata.
+- Driver: `research/exp091_90d_30_50_crypto_universe.py`; isolated simulator copy: `research/funding_carry_liquidation_exp091.py`; preregistration: `research/exp091_90d_30_50_crypto_universe_preregistration.md`.
+- Acceptance: top13/top30/top50 must each beat the fixed MEAFLOW72 13-symbol control on net return AND improve (less negative) hourly adverse-mark max drawdown. No promotion on this in-sample 90-day period; later chronological OOS and accounting audit required.
+- Status at ledger update: code committed; workflow not yet executed/verified; no performance results exist.
+- Limitations: CoinGecko active list is a current snapshot and may omit assets delisted after the test; archive presence does not reconstruct official historical listing/delisting history; hourly OHLC and static margin/liquidation assumptions remain approximations.
