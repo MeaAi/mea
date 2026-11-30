@@ -11,7 +11,7 @@ represents OI at T+5m and taker flow over [T,T+5m). Signals are delayed until T+
 """
 from __future__ import annotations
 import concurrent.futures as cf
-import csv, datetime as dt, io, json, math, statistics, time, urllib.parse, urllib.request, zipfile
+import csv, datetime as dt, io, json, math, statistics, time, urllib.parse, urllib.request, urllib.error, zipfile
 from collections import defaultdict
 from pathlib import Path
 import exp070_liquid_winner_confirmation as universe
@@ -23,6 +23,7 @@ FIVE=300_000; INITIAL=100.0; FEE=.0005; SLIP=.0002; MMR=.005; LIQ_FEE=.01
 MAX_POS=3; TOP_N=15; HOLD_BARS=12; STOP=.01; TAKE=.02
 BASE="https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
 CACHE=Path("/tmp/exp076-cache"); OUT=Path("research-results/exp076_liquidation_volatility_crosssection.json")
+MISSING_ARCHIVES=[]
 BASELINE={"final_equity_usdt":119.845984,"net_return_pct":19.845984,"max_drawdown_pct":-8.8677,
           "source":"frozen MEAFLOW72 comparator from EXP-073, same 90-day window"}
 VARIANTS={
@@ -63,8 +64,10 @@ def load_intraday(s,kind):
     for ym in months():
         key=f"data/futures/um/monthly/{kind}/{s}/5m/{s}-5m-{ym}.zip"
         try:rows=archive(key)
-        except Exception as e:
-            if "HTTP Error 404" in repr(e):continue
+        except urllib.error.HTTPError as e:
+            if e.code==404:
+                MISSING_ARCHIVES.append({"key":key,"reason":"HTTP 404"})
+                continue
             raise
         for r in rows:
             try:
@@ -81,8 +84,11 @@ def load_metrics(s):
     while d<=END:
         ds=d.isoformat();key=f"data/futures/um/daily/metrics/{s}/{s}-metrics-{ds}.zip"
         try:rows=archive(key)
-        except Exception as e:
-            if "HTTP Error 404" in repr(e):d+=dt.timedelta(days=1);continue
+        except urllib.error.HTTPError as e:
+            if e.code==404:
+                MISSING_ARCHIVES.append({"key":key,"reason":"HTTP 404"})
+                d+=dt.timedelta(days=1)
+                continue
             raise
         for r in rows:
             if not r or r[0].strip().lower() in {"create_time","create time"}:continue
@@ -101,8 +107,10 @@ def load_funding(s):
     for ym in months():
         key=f"data/futures/um/monthly/fundingRate/{s}/{s}-fundingRate-{ym}.zip"
         try:rows=archive(key)
-        except Exception as e:
-            if "HTTP Error 404" in repr(e):continue
+        except urllib.error.HTTPError as e:
+            if e.code==404:
+                MISSING_ARCHIVES.append({"key":key,"reason":"HTTP 404"})
+                continue
             raise
         for r in rows:
             try:
@@ -314,7 +322,7 @@ def main():
          "liquidation_data_limitation":"Historical Binance USD-M liquidationSnapshot archive is retired. OI contraction is a proxy, not actual forced-liquidation prints.",
          "metrics_alignment":"For 2026-08..2026-10, metrics create_time T treated as OI snapshot T+5m; signals delayed to T+5m. Based on public archive issue #491; not an official Binance guarantee.",
          "universe":{"archive_symbols":len(symbols),"daily_symbols_loaded":len(daily),"selected_union_count":len(selected),"selected_union_symbols":selected,"top_n_per_day":TOP_N,"days_with_full_rank":sum(bool(x) for x in per_day.values())},
-         "coverage":coverage,"daily_universe_errors":errors,"signal_diagnostics":diagnostics,"thresholds":VARIANTS,
+         "coverage":coverage,"missing_archives_count":len(MISSING_ARCHIVES),"missing_archives_sample":MISSING_ARCHIVES[:200],"daily_universe_errors":errors,"signal_diagnostics":diagnostics,"thresholds":VARIANTS,
          "leverage_grid":LEVERAGES,"stop_pct":STOP,"take_pct":TAKE,"max_hold_minutes":HOLD_BARS*5,
          "costs":{"commission_per_side_bps":5,"slippage_per_side_bps":2},"meaflow72_frozen_comparator":BASELINE,
          "results":results,"strict_dual_gate_passes":passes,
