@@ -197,7 +197,7 @@ def main():
             results[str(L)][q]=replay_variant(label,targets,marks,funding)
     # Frozen MEAFLOW72 comparator, scored from the same 90-day window after a flat warm-up.
     start_ms=int(START.timestamp()*1000); end_ms=int(END.timestamp()*1000)
-    meaflow_result=meaflow.run(loaded,(int(WARM.timestamp()*1000),end_ms),
+    meaflow_result=meaflow.run(loaded,(int((START-dt.timedelta(days=7)).timestamp()*1000),end_ms),
         lev=1.,fee_bp=5,slip_bp=2,lookback_days=7,rebalance_days=7,tail_fraction=.20,
         regime_threshold_pct=5.,regime_policy={"bull":"both","bear":"short_only","sideways":"hold","unknown":"flat"},
         sideways_action="hold")
