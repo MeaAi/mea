@@ -1,0 +1,29 @@
+name: EXP-080 MEAFLOW72 2x TP grid
+on:
+  push:
+    branches:
+      - research/exp080-2x-tp5-tp10-tp15-tp30-sl30
+    paths:
+      - "research/exp080_2x_tp_grid.py"
+      - "research/funding_carry_liquidation.py"
+      - ".github/workflows/exp080-2x-tp-grid.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  matched-2x-tp-grid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run matched 2x TP grid
+        run: python research/exp080_2x_tp_grid.py
+      - name: Upload result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp080-2x-tp-grid
+          path: research-results/exp080_2x_tp_grid.json
+          if-no-files-found: error
