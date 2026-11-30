@@ -79,7 +79,11 @@ def validate_month(symbol, month, onboard_ms):
         rows = list(csv.reader(io.StringIO(raw)))
         start, end = month_start_end(month)
         times, bad_numeric, bad_shape = [], 0, 0
+        header_rows = 0
         for row in rows:
+            if row and row[0].strip().lower() in {"open_time", "open time"}:
+                header_rows += 1
+                continue
             if len(row) < 12:
                 bad_shape += 1
                 continue
@@ -88,6 +92,7 @@ def validate_month(symbol, month, onboard_ms):
                 nums = [float(row[i]) for i in (1, 2, 3, 4, 5, 7)]
                 if any(v <= 0 for v in nums[:4]) or nums[4] < 0 or nums[5] < 0:
                     bad_numeric += 1
+                    continue
             except Exception:
                 bad_numeric += 1
                 continue
@@ -104,7 +109,7 @@ def validate_month(symbol, month, onboard_ms):
         return {
             "month": month, "archive_found": True, "rows": len(rows),
             "valid_timestamp_rows": len(times), "in_month_rows": len(in_month),
-            "bad_numeric_rows": bad_numeric, "bad_shape_rows": bad_shape,
+            "header_rows": header_rows, "bad_numeric_rows": bad_numeric, "bad_shape_rows": bad_shape,
             "duplicate_timestamps": duplicates, "off_hour_timestamps": off_hour,
             "missing_expected_hours": missing, "unexpected_hours": extra,
             "first_open_time_ms": min(in_month) if in_month else None,
@@ -184,7 +189,7 @@ def main():
     checks = [m for r in rows for m in r["archive_month_validation"]]
     present = [m for m in checks if m.get("archive_found") and not m.get("error")]
     missing_archives = [m for m in checks if not m.get("archive_found")]
-    parse_errors = [m for m in checks if m.get("error")]
+    parse_errors = [m for m in checks if m.get("archive_found") and m.get("error")]
     gaps = sum(int(m.get("missing_expected_hours", 0)) for m in present)
     duplicates = sum(int(m.get("duplicate_timestamps", 0)) for m in present)
     bad_numeric = sum(int(m.get("bad_numeric_rows", 0)) for m in present)
@@ -207,6 +212,7 @@ def main():
         "missing_expected_hourly_candles_total": gaps,
         "duplicate_hourly_timestamps_total": duplicates,
         "off_hour_timestamps_total": off_hour,
+        "header_rows_total": sum(int(m.get("header_rows", 0)) for m in present),
         "bad_numeric_rows_total": bad_numeric,
         "bad_shape_rows_total": bad_shape,
         "all_present_hourly_archives_clean": bool(present) and not parse_errors and gaps == 0 and duplicates == 0 and off_hour == 0 and bad_numeric == 0 and bad_shape == 0,
@@ -231,7 +237,7 @@ def main():
         "hourly_month_archives_validated", "hourly_month_archives_missing",
         "hourly_month_parse_errors", "missing_expected_hourly_candles_total",
         "duplicate_hourly_timestamps_total", "off_hour_timestamps_total",
-        "bad_numeric_rows_total", "bad_shape_rows_total", "historical_universe_gate"
+        "header_rows_total", "bad_numeric_rows_total", "bad_shape_rows_total", "historical_universe_gate"
     )}, indent=2))
     if len(archive_symbols) < 0.95 * 900:
         raise SystemExit("Archive inventory unexpectedly incomplete")
