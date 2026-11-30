@@ -167,7 +167,7 @@ def make_signals(trade,mark,index,metrics,daily,threshold):
     return signals,diag
 
 def replay(label,lev,signals,trade,mark,funding):
-    eq=INITIAL;peak=INITIAL;maxdd=0.;positions={};fees=slip_cost=price_pnl=funding_pnl=turnover=0.
+    eq=INITIAL;peak=INITIAL;maxdd=0.;positions={};fees=slip_cost=price_pnl=funding_pnl=turnover=liquidation_fee=0.
     fund={s:dict(a) for s,a in funding.items()};daily_start={};daily_end={};daily_peak={};daily_trough={}
     fills=[];liquidated=False;liq_ts=None;fund_count=0
     times=sorted({t for s in trade for t in trade[s] if START_TS<=t<END_TS})
@@ -204,10 +204,25 @@ def replay(label,lev,signals,trade,mark,funding):
             s,side=sig["symbol"],sig["side"];entry_mark=mark[s][ts][0]
             if eq<=0 or entry_mark<=0:continue
             notional=eq*lev/MAX_POS;entry_fill=entry_mark*(1+SLIP if side>0 else 1-SLIP)
-            qty=notional/entry_fill;fee=notional*FEE;eq-=fee;fees+=fee;turnover+=notional
+            qty=notional/entry_fill;fee=notional*FEE;eq-=fee;fees+=fee;slip_cost+=notional*SLIP;turnover+=notional
             positions[s]={"side":side,"qty":qty,"entry_mark":entry_mark,"entry_fill":entry_fill,"held":0}
             fills.append({"symbol":s,"side":side,"entry_ms":ts,"score":sig["score"],"oi_change":sig["oi_change"],
                           "volume_ratio":sig["volume_ratio"],"volatility_ratio":sig["volatility_ratio"],"basis":sig["basis"]})
+            # The entry bar's high/low occurs AFTER its open and must be checked too.
+            _,eh,el,ec,_=mark[s][ts];immediate_px=immediate_reason=None
+            if side>0:
+                if el<=entry_mark*(1-STOP):immediate_px,immediate_reason=entry_mark*(1-STOP),"stop"
+                elif eh>=entry_mark*(1+TAKE):immediate_px,immediate_reason=entry_mark*(1+TAKE),"take"
+            else:
+                if eh>=entry_mark*(1+STOP):immediate_px,immediate_reason=entry_mark*(1+STOP),"stop"
+                elif el<=entry_mark*(1-TAKE):immediate_px,immediate_reason=entry_mark*(1-TAKE),"take"
+            if immediate_px is not None:
+                exit_fill=immediate_px*(1-SLIP if side>0 else 1+SLIP)
+                pnl=side*qty*(exit_fill-entry_fill);exit_fee=abs(qty*exit_fill)*FEE
+                eq+=pnl-exit_fee;price_pnl+=pnl;fees+=exit_fee;slip_cost+=abs(qty*immediate_px)*SLIP
+                turnover+=abs(qty*exit_fill)
+                fills.append({"symbol":s,"side":side,"exit_ms":ts,"reason":immediate_reason,"net_pnl":pnl-exit_fee})
+                del positions[s]
         # Aggregate adverse/favorable open-position marks.
         adverse_eq=favorable_eq=eq
         for s,p in positions.items():
@@ -219,7 +234,7 @@ def replay(label,lev,signals,trade,mark,funding):
         maxdd=min(maxdd,(adverse_eq/peak-1)*100 if peak else -100)
         gross=sum(abs(p["qty"]*mark[s][ts][0]) for s,p in positions.items() if ts in mark.get(s,{}))
         if gross and adverse_eq<=gross*(MMR+LIQ_FEE):
-            liqfee=min(max(eq,0),gross*LIQ_FEE);eq=max(0,eq-liqfee);liquidated=True;liq_ts=ts;positions.clear();break
+            liqfee=min(max(eq,0),gross*LIQ_FEE);eq=max(0,eq-liqfee);liquidation_fee+=liqfee;liquidated=True;liq_ts=ts;positions.clear();break
         # Force-flat at UTC day close: daily returns are realized, not marked-to-market estimates.
         if (ts+FIVE)%86_400_000==0:
             for s,p in list(positions.items()):
@@ -254,7 +269,7 @@ def replay(label,lev,signals,trade,mark,funding):
             "worst_daily_return_pct":min(x["net_return_pct"] for x in days),
             "average_daily_return_pct":statistics.mean(x["net_return_pct"] for x in days),
             "turnover_usdt":turnover,"commission_usdt":fees,"slippage_usdt":slip_cost,
-            "price_pnl_usdt":price_pnl,"funding_pnl_usdt":funding_pnl,"funding_events":fund_count,
+            "price_pnl_usdt":price_pnl,"funding_pnl_usdt":funding_pnl,"funding_events":fund_count,"liquidation_fee_proxy_usdt":liquidation_fee,
             "entries":sum("entry_ms" in x for x in fills),
             "stop_exits":sum(x.get("reason")=="stop" for x in fills),
             "take_exits":sum(x.get("reason")=="take" for x in fills),
