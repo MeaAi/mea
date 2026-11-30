@@ -946,3 +946,14 @@
 - Highest 4x final equity is SL70+TP10 (655.584638 USDT), but DD is -89.9426%. SL5+TP10 has the least-negative DD (-62.1786%) but loses 31.1961% net.
 - Sideways regime remains the dominant loss source for the higher-return candidates; bear and bull contributions do not offset the extreme adverse drawdowns robustly.
 - Disposition: REJECT 4x as a leverage setting; do not promote any variant to MEAFLOW72. The 4x matched baseline liquidates and the candidates have extreme DD, while all are materially worse than their 3x counterparts. Hourly OHLC, static 0.5% MMR + 1% liquidation-fee proxy, approximate cross-portfolio margin, and fixed-universe survivorship/listing-history bias remain limitations. Require independent accounting/margin audit and chronological out-of-sample/rolling validation. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-087 — 4x / 5x / 10x SL5/40/50/60/70/80/90 + TP10, sideways hold, full-history replay (REGISTERED)
+- Isolated branch: `research/exp087-4x-5x-10x-sl-grid-tp10-full-history`, created from completed EXP-086 research ledger commit `54f123508bdd130770fee930e7ad6c6c83531b94`. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Purpose: compare 4x, 5x and 10x leverage under identical conditions, testing seven stop-loss thresholds with fixed TP10.
+- Matrix: for each leverage (4x, 5x, 10x), one matched no-SL/no-TP baseline plus SL5+TP10, SL40+TP10, SL50+TP10, SL60+TP10, SL70+TP10, SL80+TP10 and SL90+TP10. Total 24 simulator runs.
+- Period: 2023-01-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (1,400 scoring days); December 2022 warmup. Initial equity 100 USDT; fixed 13-symbol universe; 5 bp one-way commission + 2 bp one-way slippage.
+- Regime policy: bull both directions; bear short-only; sideways hold (freeze existing holdings; no forced close and no new entries/additions); unknown flat. Trailing 30-day BTC return thresholds ±5%.
+- Execution: same frozen simulator as EXP-085/086; hourly mark-price OHLC; liquidation stress check first; SL adverse extreme; TP favorable extreme; SL takes precedence if both thresholds touched in one hourly candle. SL/TP are ROE percentages of initial position margin.
+- Acceptance: each SL/TP candidate must improve both net return and hourly adverse-mark maximum drawdown versus the no-SL/no-TP baseline at its own leverage. Results pending; no promotion to main.
+- Driver: `research/exp087_4x_5x_10x_sl_grid_tp10_full_history.py`; workflow: `.github/workflows/exp087-4x-5x-10x-sl-grid-tp10-full-history.yml`.
