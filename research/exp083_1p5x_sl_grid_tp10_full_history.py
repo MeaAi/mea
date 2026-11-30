@@ -71,7 +71,7 @@ def main():
         report["results"][name] = result
         if sl is None and tp is None:
             baseline = result
-        print("EXP082_RESULT",name,json.dumps(compact(result),separators=(",",":")),flush=True)
+        print("EXP083_RESULT",name,json.dumps(compact(result),separators=(",",":")),flush=True)
     for name, _, _ in configs[1:]:
         result = report["results"][name]
         report["comparisons"][name] = {
