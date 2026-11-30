@@ -1184,3 +1184,12 @@
 - Data/runtime validation: 56 common symbols loaded; all variants share the same 2,152 hourly adverse checks. The result JSON contains the daily curves, selected-symbol history and each membership transition.
 - Decision: reject dynamic top-13; do not change MEAFLOW72. It underperformed fixed control on both final equity and drawdown. The static top-13's higher return is also rejected due its materially worse drawdown.
 - Limitations remain: in-sample 90-day window; CoinGecko and NasdaqTrader are current snapshots rather than historical point-in-time classifications; daily equity is marked at the final funding event each UTC day; hourly OHLC and simplified maintenance/liquidation assumptions are not Binance's exact cross-margin engine. No live orders were placed.
+
+
+### EXP-091 / EXP-092 terminology clarification — liquidity universe (2026-12-01)
+To prevent confusion between the three distinct configurations, use these exact labels in all future reports:
+1. **MEAFLOW72 fixed-13 control**: the original, pre-existing 13-symbol MEAFLOW72 universe. It is NOT liquidity-ranked. EXP-091/092 control result: final 134.413841 USDT; +34.4138%; hourly adverse-mark max DD -20.1694%.
+2. **EXP-091 static liquidity top-13**: choose the 13 highest-liquidity eligible crypto contracts using the 30-day pre-period median quote-volume ranking, then freeze that 13-symbol list for the full 90-day test. It is liquidity-ranked but NOT dynamically refreshed during the test. Result: final 298.211054 USDT; +198.2111%; max DD -35.8643%.
+3. **EXP-092 dynamic liquidity top-13**: re-rank using the prior 30 completed daily bars and refresh the eligible top-13 list as the test progresses (causally, with changes taking effect at rebalance). Result: final 122.802304 USDT; +22.8023%; max DD -31.2110%.
+**Critical distinction:** the 298.211054 USDT result belongs to EXP-091 static liquidity top-13, not to the original fixed MEAFLOW72 control and not to EXP-092 dynamic top-13. The original fixed control ended at 134.413841 USDT. EXP-092 dynamic ended at 122.802304 USDT.
+**Decision unchanged:** both liquidity-ranked alternatives fail the required dual gate versus the original fixed-13 control because each has a more severe max drawdown; EXP-092 also has lower net return. Neither is promoted. MEAFLOW72 main and archived MEAFLOW-52 remain untouched. Future tables must use the exact labels above and must not shorten both EXP-091 and EXP-092 to "first 13" or "fixed 13".
