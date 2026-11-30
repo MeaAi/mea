@@ -542,3 +542,10 @@
 - Status at registration: source and workflow committed; GitHub Actions result/artifact not yet verified. No performance figures exist. No candidate is promoted.
 
 - Initial GitHub Actions execution: [run 46433893888](https://github.com/MeaAi/mea/actions/runs/46433893888), tested workflow/source commit `90f714f74b31fc974d8b4f4723552092d6b3e34b`; observed status: in progress. Artifact and counts are not yet available; do not infer results from a running job.
+
+- Final verified result: workflow succeeded, 918/918 symbol prefixes inspected (100%), 0 errors. All 918 had at least one monthly archive in each dataset; 914/918 had no internal missing month in any dataset. All 918 had at least one common daily/hourly/funding month, but overlap ranged from 1 to 82 months.
+- Archive totals: daily 23,108; hourly 23,108; fundingRate 21,818. October 2026 coverage: daily/hourly 887 symbols each; funding 761.
+- Funding gaps: BNTUSDT (2021-05 to 2023-07), BTCSTUSDT (2022-01), LITUSDT (2025-07 to 2025-11), MDTUSDT (2025-07 to 2026-09).
+- Interpretation: inventory scan only; monthly archive presence is not proof of historical listing status, intramonth candle continuity, or valid funding/candle rows. USDT-suffix filter can include non-crypto/tokenized-equity instruments. Some symbols have only one month of three-way overlap; not enough for multi-year testing.
+- Decision: technical scan threshold passed, but no performance simulation and no promotion. Next: crypto/non-crypto classification, historical contract-status metadata, and exact hourly candle/funding timestamp validation before any wider-universe backtest.
+- Final report: `research/EXP074_FINAL_RESULT_2026-11-30.md`; workflow `46433893888`; artifact `15386117255` SHA256 `7ce403174e12c09aa7ffd4ca1aa1ccfc525a768090735f40ec4fc2155033f01b`.
