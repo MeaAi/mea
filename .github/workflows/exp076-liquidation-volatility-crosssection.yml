@@ -20,7 +20,8 @@ jobs:
         with:
           python-version: "3.11"
       - name: Unit tests
-        run: python -m unittest research/test_exp076_liquidation_volatility_crosssection.py -v
+        working-directory: research
+        run: python -m unittest -v test_exp076_liquidation_volatility_crosssection.py
       - name: Full 90-day replay
         run: python research/exp076_liquidation_volatility_crosssection.py
       - name: Upload replay artifact
