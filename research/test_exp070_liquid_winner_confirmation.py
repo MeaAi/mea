@@ -26,7 +26,7 @@ class Exp070Tests(unittest.TestCase):
         self.assertTrue(set(a).issubset(set(b)))
     def test_months_include_liquidity_lookback_month(self):
         loaded = list(months())
-        self.assertEqual(loaded[0], "2026-07")
+        self.assertEqual(loaded[0], "2026-06")
         self.assertEqual(loaded[-1], "2026-10")
 
     def test_deterministic_empty(self):
