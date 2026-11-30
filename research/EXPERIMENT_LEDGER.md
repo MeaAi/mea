@@ -591,3 +591,27 @@
 - Corrected run 46450738757 includes same-bar entry stop/target checks, entry+exit slippage accounting, and adverse-mark DD measured before exits. Unit tests passed; full 90-day replay was still running at this ledger update.
 - Status at ledger update: no final equity, return, DD, or daily +10% hit-rate result may be claimed yet.
 - No candidate promoted; no MEAFLOW72 or MEAFLOW-52 files changed.
+
+
+## EXP-076 — liquidation / volatility cross-sectional proxy (COMPLETED; REJECTED; DATA-UNIVERSE CAVEAT)
+- Final GitHub Actions run [46452833512](https://github.com/MeaAi/mea/actions/runs/46452833512), conclusion success; unit tests passed and full 90-day replay plus artifact upload completed. Tested source commit `ca188681c17104ab6504ba2f16f875253df5b775`; artifact ID `15395311306`; artifact SHA256 `72d4072ba379d81ec3c6f72e6194d0c9f463239a15940e63fda46f3de79dbb31`.
+- Period: 2026-08-03 through 2026-10-31 UTC (90 days); initial equity 100 USDT; 5 bp commission + 2 bp slippage per side; 5m adverse-mark DD; SL 1% underlying, TP 2%, 60m max hold, max 3 simultaneous positions, force-flat UTC day-end.
+- Frozen MEAFLOW72 comparator: final 119.845984 USDT; net +19.845984%; adverse-mark max DD -8.8677%.
+- Results (final USDT / net return / max DD / entries / days reaching +10%):
+  * Loose 1x: 29.08 / -70.92% / -72.56% / 2,589 / 0 of 90.
+  * Loose 3x: 2.23 / -97.77% / -98.12% / 2,589 / 0 of 90.
+  * Loose 5x: 0.15 / -99.85% / -99.89% / 2,589 / 3 of 90.
+  * Medium 1x: 70.32 / -29.68% / -31.62% / 732 / 0 of 90.
+  * Medium 3x: 33.56 / -66.44% / -69.10% / 732 / 1 of 90.
+  * Medium 5x: 15.28 / -84.72% / -86.65% / 732 / 3 of 90.
+  * Strict 1x: 93.04 / -6.96% / -7.54% / 107 / 0 of 90.
+  * Strict 3x: 80.05 / -19.95% / -21.45% / 107 / 0 of 90.
+  * Strict 5x: 68.31 / -31.69% / -33.83% / 107 / 1 of 90.
+- Best relative risk result: strict 1x DD -7.54%, which is 1.3277 percentage points less negative than MEAFLOW72, but final equity is 26.805984 USDT lower and return is 26.805984 percentage points lower. It fails the required return gate. No variant improves both return and DD; `strict_dual_gate_passes=[]`.
+- Daily stats: strict 1x had 14 positive days, average daily return -0.08%, best +1.96%, worst -1.51%; no +10% day. Strict 3x: 14 positive days, average -0.24%, best +5.95%, worst -4.49%; no +10% day. Strict 5x: 14 positive days, average -0.40%, best +10.01%, worst -7.39%; one +10% day. Loose/medium variants had 17–19 positive days depending on variant but substantially negative compound return. The best single day does not offset persistent losses.
+- Costs for strict 1x: commission 3.43 USDT, slippage 1.37 USDT, funding approximately 0.00 USDT; 54 stop exits, 18 take exits, 32 time exits, 3 day-end exits. For loose 1x: commission 47.87 USDT and slippage 19.15 USDT, showing very high turnover/cost drag.
+- Data coverage: 90/90 daily universes ranked; 15 selected symbol-days/day, union of 21 symbols. Trade, mark and index data each had 25,920 5m bars for every selected symbol; metrics had approximately 25,877–25,907 rows/symbol. Eight requested June 2026 monthly archives returned HTTP 404 and were explicitly recorded/skipped.
+- Critical universe caveat: the top-volume USDT-suffixed archive universe included symbols such as SKHYNIXUSDT, SOXLUSDT, XAUUSDT, XAGUSDT and other nonstandard/tokenized equity or commodity exposures. EXP-074/075 had already shown that a USDT suffix and archive presence do not establish a crypto-only, point-in-time eligible universe. Therefore this run is not a clean crypto-only strategy verdict; universe classification must be corrected before any follow-up performance claim.
+- Signal caveat: Binance historical liquidationSnapshot is retired; OI contraction is only a proxy, not actual liquidation prints. Metrics timestamp alignment uses a community-observed convention, not an official Binance guarantee. 5m OHLC cannot resolve intrabar stop/target ordering (stop prioritized); margin/liquidation model is simplified. One 90-day in-sample window only.
+- Disposition: REJECT all nine current variants; do not integrate or promote. Strict 1x only improved DD while losing capital; every other configuration failed both metrics or had much worse DD. Do not interpret +10% hit count as evidence of a profitable daily-return strategy. Next valid step, if revisited, is a separately preregistered point-in-time crypto-only universe audit and verified liquidation/metrics timestamps, not parameter tuning on this contaminated universe.
+- Protected branch check after the run: `MEAFLOW-72` still points to `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; main strategy and archived MEAFLOW-52 remain unchanged.
