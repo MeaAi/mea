@@ -1,0 +1,31 @@
+name: EXP-092 dynamic liquidity top-13 turnover and daily equity
+on:
+  push:
+    branches:
+      - research/exp092-dynamic-top13-turnover
+    paths:
+      - "research/exp092_dynamic_top13_turnover.py"
+      - "research/funding_carry_liquidation_exp092.py"
+      - ".github/workflows/exp092-dynamic-top13-turnover.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check isolated simulator and driver
+        run: python -m py_compile research/funding_carry_liquidation_exp092.py research/exp092_dynamic_top13_turnover.py
+      - name: Run dynamic liquidity top-13 matched replay
+        run: python research/exp092_dynamic_top13_turnover.py
+      - name: Upload EXP-092 result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp092-dynamic-top13-turnover
+          path: research-results/exp092_dynamic_top13_turnover.json
+          if-no-files-found: error
