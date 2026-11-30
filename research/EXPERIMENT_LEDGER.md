@@ -1111,3 +1111,6 @@
 - Acceptance: top13/top30/top50 must each beat the fixed MEAFLOW72 13-symbol control on net return AND improve (less negative) hourly adverse-mark max drawdown. No promotion on this in-sample 90-day period; later chronological OOS and accounting audit required.
 - Status at ledger update: code committed; workflow not yet executed/verified; no performance results exist.
 - Limitations: CoinGecko active list is a current snapshot and may omit assets delisted after the test; archive presence does not reconstruct official historical listing/delisting history; hourly OHLC and static margin/liquidation assumptions remain approximations.
+
+- First workflow run [46523243690](https://github.com/MeaAi/mea/actions/runs/46523243690) failed before downloading data because the progress logger incorrectly passed `flush=True` to `json.dumps`; no simulation or result artifact was produced. Corrected in commit `4e6c57a28a89281f46b33b24b106e8406ec45fc0`.
+- Corrected workflow run [46523321417](https://github.com/MeaAi/mea/actions/runs/46523321417) was observed as in progress at last status check; its execution/result artifact has not yet been verified. No PnL figures may be reported until the run completes and artifact is inspected.
