@@ -1,0 +1,28 @@
+name: EXP-075 contract classification and hourly data validation
+on:
+  push:
+    branches:
+      - research/exp075-contract-classification-hourly-validation
+    paths:
+      - "research/exp075_contract_classification_hourly_validation.py"
+      - ".github/workflows/exp075-contract-classification-hourly-validation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  data-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Classify contracts and validate hourly archives
+        run: python research/exp075_contract_classification_hourly_validation.py
+      - name: Upload validation artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp075-contract-classification-hourly-validation
+          path: research-results/exp075_contract_classification_hourly_validation.json
+          if-no-files-found: error
