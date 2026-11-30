@@ -100,7 +100,6 @@ def replay_variant(label,targets,marks,funding):
     fidx={s:sorted(funding[s]) for s in SYMBOLS}
     fpos={s:0 for s in SYMBOLS}
     for t in times:
-        # All instruments must have aligned hourly mark OHLC for this comparison.
         px={}
         for s in SYMBOLS:
             bar=marks[s].get(t)
@@ -111,26 +110,35 @@ def replay_variant(label,targets,marks,funding):
         if len(px)!=len(SYMBOLS):
             if any(qty.values()): raise RuntimeError("missing mark data while portfolio is open: "+str(missing[-3:]))
             continue
-        # Open-to-open gap from previous hour close for existing positions.
+        # Existing positions earn the previous-close to current-open gap.
         if t>first:
-            prev_t=t-HOUR
-            gap=0.
-            for s,q in qty.items():
-                if q:
-                    prev=marks[s][prev_t][3]
-                    gap+=q*(px[s][0]-prev)
+            gap=sum(q*(px[s][0]-marks[s][t-HOUR][3]) for s,q in qty.items() if q)
             equity+=gap; pricep+=gap
-        # Funding at settlement timestamps is charged before a same-time rebalance.
+        # Funding is applied to the book held into the settlement, before a same-time rebalance.
         for s in SYMBOLS:
             arr=fidx[s]; j=fpos[s]
             while j<len(arr) and arr[j]<t: j+=1
             while j<len(arr) and arr[j]==t:
-                rate=funding[s][arr[j]]
-                cash=-qty[s]*px[s][0]*rate
-                equity+=cash; fundingp+=cash
-                j+=1
+                cash=-qty[s]*px[s][0]*funding[s][arr[j]]
+                equity+=cash; fundingp+=cash; j+=1
             fpos[s]=j
-        # Adverse mark DD from current open over the current hourly candle.
+        # Rebalance exactly at 8h boundaries, after funding settlement, using completed 8h bars.
+        if t%EIGHT==0:
+            target_info=targets.get(t)
+            if target_info is not None:
+                longs=target_info.get("q1",[])
+                shorts=target_info.get("q5" if label.endswith("q5") else "q4",[])
+                new={s:0. for s in SYMBOLS}
+                if longs and shorts:
+                    long_leg=max(0.,equity)*.5/len(longs)
+                    short_leg=max(0.,equity)*.5/len(shorts)
+                    for s in longs:new[s]=long_leg/px[s][0]
+                    for s in shorts:new[s]=-short_leg/px[s][0]
+                tr=sum(abs((new[s]-qty[s])*px[s][0]) for s in SYMBOLS)
+                fee=tr*FEE; slip=tr*SLIP
+                equity-=fee+slip; fees+=fee; slippage+=slip; turnover+=tr
+                qty=new; rebalances+=1
+        # Hourly adverse mark stress and liquidation proxy.
         adverse_eq=equity; gross_adverse=0.
         for s,q in qty.items():
             if q:
@@ -142,33 +150,12 @@ def replay_variant(label,targets,marks,funding):
         if gross_adverse and adverse_eq<=gross_adverse*(MMR+LIQ_FEE):
             liqfee=min(max(0.,adverse_eq),gross_adverse*LIQ_FEE)
             equity=max(0.,adverse_eq-liqfee); liquidated=True; liqtime=t; break
-        # Hour close-to-close PnL.
         step=sum(q*(px[s][3]-px[s][0]) for s,q in qty.items() if q)
         equity+=step; pricep+=step
-        # Rebalance every 8 hours using the just-completed bars and enter at next boundary open.
-        if (t+HOUR)%EIGHT==0:
-            boundary=t+HOUR
-            target_info=targets.get(boundary)
-            if target_info is not None:
-                if label.endswith("q5"):
-                    longs=target_info.get("q1",[]); shorts=target_info.get("q5",[])
-                else:
-                    longs=target_info.get("q1",[]); shorts=target_info.get("q4",[])
-                new={s:0. for s in SYMBOLS}
-                if longs and shorts:
-                    long_leg=max(0.,equity)*.5/len(longs)
-                    short_leg=max(0.,equity)*.5/len(shorts)
-                    for s in longs:new[s]=long_leg/px[s][3]
-                    for s in shorts:new[s]=-short_leg/px[s][3]
-                tr=sum(abs((new[s]-qty[s])*px[s][3]) for s in SYMBOLS)
-                fee=tr*FEE; slip=tr*SLIP
-                equity-=fee+slip; fees+=fee; slippage+=slip; turnover+=tr
-                qty=new; rebalances+=1
         peak=max(peak,equity)
         maxdd=min(maxdd,(equity/peak-1)*100 if peak else -100.)
         if equity<=0:
             equity=0.; liquidated=True; liqtime=t; break
-    # Close all open positions at final mark close and charge exit cost.
     if not liquidated:
         last_t=times[-1]
         gross=sum(abs(q*marks[s][last_t][3]) for s,q in qty.items())
@@ -230,7 +217,7 @@ def main():
             "Price PnL uses hourly mark-price open/close for both candidate and MEAFLOW72 comparator; hourly adverse mark extremes for candidate DD. The frozen MEAFLOW72 engine's own mark-price accounting is used for its DD.",
             "Funding is applied at exact settlement timestamps before same-time 8h rebalance.",
             "Static maintenance-margin and liquidation-fee assumptions are proxies, not Binance's exact cross-margin engine.",
-            "Single historical 90-day window is in-sample, not pristine forward OOS. No promotion is permitted."])
+            "Single historical 90-day window is in-sample, not pristine forward OOS. No promotion is permitted."]}
     Path("research-results").mkdir(exist_ok=True)
     Path("research-results/exp073_unsigned_price_volume.json").write_text(json.dumps(out,indent=2),encoding="utf-8")
     print(json.dumps(out,indent=2),flush=True)
