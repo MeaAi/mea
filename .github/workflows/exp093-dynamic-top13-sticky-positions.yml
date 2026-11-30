@@ -1,0 +1,31 @@
+name: EXP-093 dynamic liquidity top-13 sticky positions
+on:
+  push:
+    branches:
+      - research/exp093-dynamic-top13-sticky-positions
+    paths:
+      - "research/exp093_dynamic_top13_sticky_positions.py"
+      - "research/funding_carry_liquidation_exp093.py"
+      - ".github/workflows/exp093-dynamic-top13-sticky-positions.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check isolated simulator and driver
+        run: python -m py_compile research/funding_carry_liquidation_exp093.py research/exp093_dynamic_top13_sticky_positions.py
+      - name: Run matched dynamic liquidity replay
+        run: python research/exp093_dynamic_top13_sticky_positions.py
+      - name: Upload EXP-093 result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp093-dynamic-top13-sticky-positions
+          path: research-results/exp093_dynamic_top13_sticky_positions.json
+          if-no-files-found: error
