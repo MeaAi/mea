@@ -232,7 +232,8 @@ def main():
     b=replay("deterministic_random_long_short",ctrl,daily,hourly,marks,funding)
     result={"experiment":"EXP-071","period_start":START.isoformat(),"period_end":END.isoformat(),
       "initial_equity_usdt":INITIAL,"costs":{"commission_per_side_bps":5,"slippage_per_side_bps":2},
-      "signal":"prior completed daily spot/perpetual basis = spot close / perpetual close - 1; long top 3, short bottom 3",\n      "matched_control":"deterministic date-specific pseudo-random 3 long + 3 short from same 13-symbol universe",
+      "signal":"prior completed daily spot/perpetual basis = spot close / perpetual close - 1; long top 3, short bottom 3",
+      "matched_control":"deterministic date-specific pseudo-random 3 long + 3 short from same 13-symbol universe",
       "candidate":a,"matched_control":b,
       "candidate_minus_control":{"final_equity_usdt":a["final_equity_usdt"]-b["final_equity_usdt"],
         "net_return_pp":a["net_return_pct"]-b["net_return_pct"],
@@ -241,10 +242,10 @@ def main():
       "data_symbols":len(daily),"intraday_symbols":len(used),"data_errors":errors[:100],
       "rank_diagnostics":rank_diagnostics,
       "rank_diagnostic_summary":{"days":len(rank_diagnostics),
-        "candidate_days":sum(bool(x.get("candidate_selected",0)) for x in rank_diagnostics),
-        "control_days":sum(bool(x.get("control_selected",0)) for x in rank_diagnostics),
-        "zero_candidate_days":[x["date"] for x in rank_diagnostics if not x.get("candidate_selected",0)],
-        "zero_control_days":[x["date"] for x in rank_diagnostics if not x.get("control_selected",0)]},
+        "candidate_days":sum(x.get("reason")=="ok" for x in rank_diagnostics),
+        "control_days":sum(x.get("reason")=="ok" for x in rank_diagnostics),
+        "zero_candidate_days":[x["date"] for x in rank_diagnostics if x.get("reason")!="ok"],
+        "zero_control_days":[x["date"] for x in rank_diagnostics if x.get("reason")!="ok"]},
       "runtime_seconds":round(time.time()-t0,2),
       "limitations":["Archive presence is only a proxy for historical contract eligibility.","Hourly mark OHLC cannot resolve intrahour event order or exact liquidation fills.","Portfolio maintenance margin 0.5% and liquidation fee 1% are simplified proxies.","Hourly close PnL and adverse mark extremes are approximations; funding cash flows use event timestamps.","No position stop/target is used; gross exposure is 1.0x (0.5x long and 0.5x short). Daily signal uses prior completed spot and perpetual closes."]}
     OUT.parent.mkdir(parents=True,exist_ok=True); OUT.write_text(json.dumps(result,indent=2),encoding="utf-8")
