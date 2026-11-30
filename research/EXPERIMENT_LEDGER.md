@@ -451,3 +451,5 @@
 - New replay status: pending GitHub Actions after the test commit. Do not treat the 90-day result as verified until the workflow completes, artifacts are inspected, daily rebalances meet the 80-day gate, and accounting reconciles.
 - This supersedes the earlier unresolved rank-eligibility explanation: missing prior-month daily history is the identified cause. It does not retroactively validate the earlier 62-day performance as a complete 90-day result.
 - Protected MEAFLOW72 and archived MEAFLOW-52 were not modified.
+
+- Test correction: the earliest archive month is June 2026 (because the loader's conservative data filter begins at `START - 35 days`, i.e. 2026-06-29), not July. The first assertion expected July and failed before replay in run [46423064918](https://github.com/MeaAi/mea/actions/runs/46423064918); this was a test expectation error, not a source/runtime failure. Corrected to June in commit `2663e6c51e20da562ca39eb56730401f513ca845`. The source-fix replay [46423041787](https://github.com/MeaAi/mea/actions/runs/46423041787) passed the four tests that existed at its commit and is running the full replay; await artifact audit.
