@@ -1114,3 +1114,10 @@
 
 - First workflow run [46523243690](https://github.com/MeaAi/mea/actions/runs/46523243690) failed before downloading data because the progress logger incorrectly passed `flush=True` to `json.dumps`; no simulation or result artifact was produced. Corrected in commit `4e6c57a28a89281f46b33b24b106e8406ec45fc0`.
 - Corrected workflow run [46523321417](https://github.com/MeaAi/mea/actions/runs/46523321417) was observed as in progress at last status check; its execution/result artifact has not yet been verified. No PnL figures may be reported until the run completes and artifact is inspected.
+
+### EXP-091 classification correction — rerun required (2026-12-01)
+- The first successful workflow run [46523321417](https://github.com/MeaAi/mea/actions/runs/46523321417) completed and produced artifact `15427669082`, but its CoinGecko symbol-only classification admitted obvious US equities/ETFs (including SNDK, MU, KORU, SPCX, EWY and MRVL). Its PnL is invalid for the preregistered crypto-only question and must not be used for strategy decisions.
+- Corrected driver commit: `5de67853513db2bea359160d80ad8b4c0493062c`. It now loads both NasdaqTrader `nasdaqlisted.txt` and `otherlisted.txt`; any symbol colliding with a current listed US equity/ETF is conservatively excluded. If either directory cannot be fetched or parsed, the run aborts rather than silently weakening classification.
+- This is a conservative current-ticker collision screen, not historical point-in-time classification. It can exclude a legitimate crypto asset if it shares a ticker with a listed equity and cannot reconstruct all non-US/global listed securities. Binance USD-M archive/funding/mark history remains the futures-data eligibility evidence.
+- The same frozen 90-day period, 30-day pre-period liquidity ranking, 13/30/50 universes, fixed two positions per active side, 3x, SL60/TP10, 100 USDT and cost assumptions are retained. Re-run results supersede the invalid first run only if all equity-directory checks pass.
+- Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
