@@ -35,6 +35,10 @@ EXCLUDED_BASES = {
     "XAU","XAG","GOLD","SILVER","OIL","WTI","BRENT","COPPER","PAXG","XAUT","USO","UNG","GLD","SLV"
 }
 BAD_NAME_TERMS = ("tokenized stock","tokenized equity","xstock","stock token","equity token","etf token","commodity token","gold token","silver token","oil token")
+EQUITY_DIRECTORY_URLS = (
+    "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt",
+    "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt",
+)
 CACHE = Path("research-output/exp091-cache")
 OUT = Path("research-results/exp091_90d_30_50_crypto_universe.json")
 
@@ -73,6 +77,33 @@ def coingecko_crypto_symbols():
             by_symbol.setdefault(sym, []).append(name)
     return by_symbol, len(rows)
 
+def listed_equity_tickers():
+    """Load Nasdaq + other US-exchange symbol directories; fail closed if unavailable."""
+    tickers = set()
+    source_counts = {}
+    for url in EQUITY_DIRECTORY_URLS:
+        raw = http(url).decode("utf-8-sig", errors="replace")
+        lines = [line for line in raw.splitlines() if line and not line.startswith("File Creation Time")]
+        if len(lines) < 2 or "|" not in lines[0]:
+            raise RuntimeError(f"Unexpected equity directory format: {url}")
+        count = 0
+        for line in lines[1:]:
+            fields = line.split("|")
+            if not fields:
+                continue
+            symbol = fields[0].strip().upper()
+            if not symbol or symbol in {"SYMBOL", "ACT SYMBOL"} or symbol.startswith("FILE CREATION"):
+                continue
+            normalized = symbol.replace(".", "").replace("-", "")
+            if normalized.isalnum():
+                tickers.add(normalized)
+                count += 1
+        source_counts[url.rsplit("/",1)[-1]] = count
+    if not tickers:
+        raise RuntimeError("US equity symbol directories returned no usable tickers; fail closed.")
+    return tickers, source_counts
+
+
 def normalized_base(symbol):
     base = symbol[:-4]
     # Binance multiplier contracts (e.g. 1000PEPE) represent the underlying crypto.
@@ -81,10 +112,12 @@ def normalized_base(symbol):
             return base[len(prefix):]
     return base
 
-def is_crypto_candidate(symbol, cg):
+def is_crypto_candidate(symbol, cg, equity_tickers):
     base = normalized_base(symbol)
     if not base or base in STABLES or base in EXCLUDED_BASES:
         return False, "stable_or_explicit_noncrypto_exclusion"
+    if base in equity_tickers:
+        return False, "ticker_collides_with_listed_us_equity_or_etf"
     names = cg.get(base)
     if not names:
         return False, "not_in_current_coingecko_active_list"
@@ -160,13 +193,14 @@ def main():
     t0 = time.time()
     print("FETCH CoinGecko active coin list", flush=True)
     cg, cg_count = coingecko_crypto_symbols()
+    equity_tickers, equity_source_counts = listed_equity_tickers()
     symbols = archive_symbols()
     eligible, exclusions = [], {}
     for s in symbols:
-        ok, reason = is_crypto_candidate(s, cg)
+        ok, reason = is_crypto_candidate(s, cg, equity_tickers)
         if ok: eligible.append(s)
         else: exclusions[s] = reason
-    print(json.dumps({"archive_symbols":len(symbols),"coingecko_list_rows":cg_count,"crypto_candidates":len(eligible)}), flush=True)
+    print(json.dumps({"archive_symbols":len(symbols),"coingecko_list_rows":cg_count,"us_equity_tickers":len(equity_tickers),"equity_directory_counts":equity_source_counts,"crypto_candidates":len(eligible)}), flush=True)
 
     daily_rank = []
     daily_errors = {}
@@ -261,7 +295,7 @@ def main():
         "regime_definition":"Trailing 30-day BTC mark-price return > +5% bull, < -5% bear, otherwise sideways; insufficient history unknown.",
         "sideways_policy":"Hold existing positions; do not add new positions while sideways.",
         "universe_method":"Top N by median daily quote-asset volume over the 30 complete days before the test. Binance USD-M archive prefix plus CoinGecko active-coin symbol match; require 30/30 daily lookback bars and >=99% hourly mark-price plus inferred funding-event coverage in the test period.",
-        "classification_source":{"provider":"CoinGecko public /coins/list","active_coin_rows":cg_count,"use":"crypto classification cross-check only; not an exchange contract-status history","attribution":"Crypto asset classification cross-check obtained from CoinGecko."},
+        "classification_source":{"provider":"CoinGecko public /coins/list plus NasdaqTrader nasdaqlisted.txt and otherlisted.txt","active_coin_rows":cg_count,"us_equity_ticker_count":len(equity_tickers),"equity_directory_counts":equity_source_counts,"use":"CoinGecko crypto cross-check; any symbol colliding with a currently listed US equity/ETF is conservatively excluded","attribution":"CoinGecko public coin list and NasdaqTrader public symbol directories."},
         "archive_inventory_symbols":len(symbols),"coingecko_matched_symbols":len(eligible),
         "symbols_with_complete_30d_volume":len(daily_rank),"daily_archive_errors":len(daily_errors),
         "validated_top_pool_size":len(pool_symbols),"common_loaded_symbols":len(common_symbols),
@@ -271,7 +305,7 @@ def main():
         "full_results":results,"comparisons_vs_fixed_13":comparisons,
         "acceptance_rule":"Candidate passes only if net return is higher AND hourly adverse-mark max drawdown is less negative than fixed 13-symbol MEAFLOW72 control.",
         "limitations":[
-            "CoinGecko active-coin list is a current classification reference, not a historical Binance contract-status time series; assets delisted from CoinGecko since the test period may be omitted.",
+            "CoinGecko active-coin list and NasdaqTrader US equity directories are current snapshots, not historical point-in-time metadata; a crypto asset sharing a ticker with a listed US equity/ETF is conservatively excluded, and delisted assets may be omitted.",
             "Binance Vision archive presence plus funding/mark data is evidence of historical USD-M futures data, but does not prove exact historical contract status or eligibility at every instant.",
             "The top-100 liquidity pool is validated for >=99% mark/funding coverage; if fewer than 50 pass, the run aborts instead of lowering the quality threshold.",
             "Hourly OHLC cannot resolve intrahour ordering or exact liquidation fills; 0.5% maintenance margin and 1% liquidation-fee assumptions are simplified proxies, not Binance's exact cross-margin engine.",
