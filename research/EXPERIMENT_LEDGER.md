@@ -575,3 +575,19 @@
 - Follow-up correction commit: `8acf21941f6bba2f520ea8349e5eff70c0987c58`. When official `onboardDate` is unavailable, expected-hour checks now begin at the first observed archive row and explicitly mark leading-month coverage as unverifiable; this avoids treating pre-listing hours as missing. This is intentionally conservative and does not establish complete month coverage. The corrected Actions run/artifact still needs inspection.
 
 - Corrected validator retrigger commit: `81d8d8576a9bf90cdad780983fb47360541b1c5c` (workflow-file comment-only change; push trigger path matched). The GitHub integration available during this review did not expose this push-triggered run through its commit-run listing (wrapper returns PR-triggered runs only), and commit combined status returned no status entries. Therefore corrected execution is **not yet verified**; do not infer it ran or passed. No performance backtest was launched.
+
+
+## EXP-076 — liquidation / volatility cross-sectional proxy (REGISTERED; REPLAY RUNNING)
+- Isolated branch: research/exp076-liquidation-volatility-crosssection; parent research/exp075-contract-classification-hourly-validation.
+- Protected MEAFLOW72 main SHA remains a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1; archived MEAFLOW-52 unchanged.
+- Preregistration: research/EXP076_PREREGISTRATION.md; implementation research/exp076_liquidation_volatility_crosssection.py; unit tests research/test_exp076_liquidation_volatility_crosssection.py; workflow .github/workflows/exp076-liquidation-volatility-crosssection.yml.
+- Research distinction from EXP-070: EXP-070 tested daily liquid-winner continuation from 1d/1h price returns; EXP-076 tests 5m OI contraction concurrent with 15m price shock, abnormal 5m quote volume, realized-volatility expansion and mark/index basis dislocation. Signal direction follows price during OI contraction and enters next 5m open.
+- Universe: each UTC day, top 15 symbols by median quote volume over the prior 30 completed daily bars; union of daily selections used for 5m data. 90-day scoring window 2026-08-03 through 2026-10-31; 100 USDT initial equity.
+- Grid: three signal thresholds (loose/medium/strict) × 1x/3x/5x gross leverage; max three concurrent slots; 1% underlying stop, 2% take-profit, 60m max hold, UTC day-end flat; 5 bp commission and 2 bp slippage per side; funding included.
+- Binance USD-M historical liquidationSnapshot is retired/unavailable; OI contraction is explicitly a liquidation-like deleveraging proxy, not observed liquidation prints.
+- Metrics timestamp caveat: for the scored period, implementation uses create_time T as OI observation at T+5m based on public archive issue #491. Signals are delayed to that availability time. This is community-observed archive behavior, not an official Binance guarantee; raw timestamp convention requires audit.
+- Frozen MEAFLOW72 comparator from EXP-073 same period: final 119.845984 USDT, +19.845984%, hourly adverse-mark DD -8.8677%. Candidate must improve both return and max DD; no main-branch change.
+- Initial GitHub Actions run 46450520467 failed because the unit-test import path was not configured; corrected workflow run 46450578093 passed unit tests but used pre-audit entry-bar handling and must not be used for final PnL.
+- Corrected run 46450738757 includes same-bar entry stop/target checks, entry+exit slippage accounting, and adverse-mark DD measured before exits. Unit tests passed; full 90-day replay was still running at this ledger update.
+- Status at ledger update: no final equity, return, DD, or daily +10% hit-rate result may be claimed yet.
+- No candidate promoted; no MEAFLOW72 or MEAFLOW-52 files changed.
