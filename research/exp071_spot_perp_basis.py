@@ -252,6 +252,7 @@ def main():
     print(json.dumps({k:v for k,v in result.items() if k not in ("candidate","matched_control","data_errors","rank_diagnostics")},indent=2),flush=True)
     print("CANDIDATE",json.dumps({k:v for k,v in a.items() if k not in ("hourly_curve","symbol_days","regime_attribution")},indent=2),flush=True)
     print("CONTROL",json.dumps({k:v for k,v in b.items() if k not in ("hourly_curve","symbol_days","regime_attribution")},indent=2),flush=True)
-    if min(a["rebalances"],b["rebalances"])<80:raise SystemExit("fewer than 80 complete daily rebalances")\n    if any(x.get("eligible",0)<6 for x in rank_diagnostics): raise SystemExit("insufficient aligned spot/perpetual universe on one or more days")
+    if min(a["rebalances"],b["rebalances"])<80:raise SystemExit("fewer than 80 complete daily rebalances")
+    if any(x.get("eligible",0)<6 for x in rank_diagnostics): raise SystemExit("insufficient aligned spot/perpetual universe on one or more days")
     if abs(a["accounting_residual_usdt"])>.02 or abs(b["accounting_residual_usdt"])>.02:raise SystemExit("accounting reconciliation failed")
 if __name__=="__main__":main()
