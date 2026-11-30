@@ -220,7 +220,9 @@ def main():
         fs={ex.submit(load_spot_daily,s):s for s in syms}
         for f in cf.as_completed(fs):
             s=fs[f]
-            try: spot[s]=f.result()
+            try:
+                spot[s],failed=f.result()
+                if failed: errors.append({"spot_symbol":s,"archive_failures":failed[:5]})
             except Exception as e: errors.append({"spot_symbol":s,"error":repr(e)})
     print("spot symbols with rows", {s:len(v) for s,v in spot.items()}, flush=True)
     aligned=sorted(s for s in daily if daily[s] and spot.get(s))
