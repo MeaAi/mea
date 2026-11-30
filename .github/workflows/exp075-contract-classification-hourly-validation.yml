@@ -5,6 +5,7 @@ on:
       - research/exp075-contract-classification-hourly-validation
     paths:
       - "research/exp075_contract_classification_hourly_validation.py"
+      - "research/exp075_contract_classification_hourly_validation_preregistration.md"
       - ".github/workflows/exp075-contract-classification-hourly-validation.yml"
   workflow_dispatch:
 permissions:
