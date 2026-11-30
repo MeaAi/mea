@@ -209,9 +209,16 @@ def main():
             if i%100==0:print("daily",i,flush=True)
     days=[]; d=START
     while d<=END:days.append(d);d+=dt.timedelta(days=1)
-    cand={}; ctrl={}; used=set(); rank_diagnostics=[]
+    spot={}
+    with cf.ThreadPoolExecutor(max_workers=16) as ex:
+        fs={ex.submit(load_spot_daily,s):s for s in syms}
+        for f in cf.as_completed(fs):
+            s=fs[f]
+            try: spot[s]=f.result()
+            except Exception as e: errors.append({"spot_symbol":s,"error":repr(e)})
+    cand={}; ctrl={}; used=set(syms); rank_diagnostics=[]
     for day in days:
-        a,b,diag=make_ranks(daily,day); cand[day]=a; ctrl[day]=b; used.update(a);used.update(b)
+        a,b,diag=make_ranks(daily,spot,day); cand[day]=a; ctrl[day]=b
         rank_diagnostics.append({"date":day.isoformat(),**diag})
     used.add("BTCUSDT"); print("daily symbols",len(daily),"intraday union",len(used),flush=True)
     hourly={}; marks={}; funding={}
