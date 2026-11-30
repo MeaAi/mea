@@ -914,4 +914,35 @@
 - Execution: same EXP-085 simulator; hourly mark-price OHLC; liquidation stress check first; SL adverse extreme; TP favorable extreme; SL takes precedence if both touched in one candle. SL/TP are ROE percentages of initial position margin.
 - Acceptance: compare each SL/TP candidate to the same 4x hold-sideways baseline; both net return and hourly adverse-mark maximum drawdown must improve. Report final equity, net return, max DD, SL/TP exits, liquidation and regime attribution.
 - Workflow: `.github/workflows/exp086-4x-sl-grid-tp10-sideways-hold-full-history.yml`; driver: `research/exp086_4x_sl_grid_tp10_sideways_hold_full_history.py`.
-- Status: registered; workflow result pending. Research-only; no promotion to main. Require accounting/margin audit and chronological OOS validation regardless of in-sample dual-gate result.
+- Status: completed successfully; actual simulator outputs and disposition recorded below. Research-only; no promotion to main.
+
+
+### EXP-086 results — completed successfully (2026-11-30)
+- Workflow run [46492257200](https://github.com/MeaAi/mea/actions/runs/46492257200), successful; job `142107663306`; artifact ID `15411139636`; artifact ZIP SHA256 `a8a9e55792af5f2a6cef7232d35017e30a41678762f3fbe7581830475fd57835`.
+- Tested branch commit: `3a8b57e2eb95a34aed9a29bd6e2df013ff27ed26`.
+- Period: 2023-01-01 through 2026-11-01 exclusive (1,400 days); December 2022 warmup. Initial capital 100 USDT; fixed 13-symbol universe; 4x leverage; 5 bp one-way commission + 2 bp one-way slippage.
+- Same EXP-085 hold-sideways semantics and hourly mark-price OHLC execution. Each candidate had 366 rebalances and 33,592 hourly adverse checks; baseline had 105 rebalances and 10,571 checks before liquidation.
+- Results: final equity / net return / hourly adverse-mark max DD / SL exits / TP exits / liquidation.
+  
+| 4x variant | Final USDT | Net return | Max DD | SL exits | TP exits | Liquidated |
+|---|---:|---:|---:|---:|---:|---|
+| Baseline (no SL/TP) | 6.447385 | -93.5526% | -94.8404% | 0 | 0 | Yes |
+| SL5 + TP10 | 68.803937 | -31.1961% | -62.1786% | 423 | 235 | No |
+| SL40 + TP10 | 181.171529 | +81.1715% | -89.9843% | 72 | 449 | No |
+| SL50 + TP10 | 333.743338 | +233.7433% | -89.9355% | 47 | 446 | No |
+| SL60 + TP10 | 392.224438 | +292.2244% | -92.8510% | 32 | 449 | No |
+| SL70 + TP10 | 655.584638 | +555.5846% | -89.9426% | 20 | 448 | No |
+
+#### EXP-086 regime attribution (net contribution, USDT)
+- SL40+TP10: bull +211.529309; bear +321.172734; sideways -451.530513; unknown 0.
+- SL50+TP10: bull +461.379530; bear +660.351204; sideways -887.987396; unknown 0.
+- SL60+TP10: bull +831.244187; bear +1030.008574; sideways -1569.028323; unknown 0.
+- SL70+TP10: bull +751.641692; bear +1839.966280; sideways -2036.023334; unknown 0.
+- Baseline liquidated on 2024-03-16 10:00 UTC. No candidate variant flagged liquidation.
+
+#### EXP-086 matched comparison and 3x comparison
+- Matched 4x control is severely impaired: final 6.447385 USDT, -93.5526%, max DD -94.8404%, with simulated liquidation. All five SL/TP variants improve both metrics relative to this weak control, but this is only a relative dual-gate pass and does not imply acceptable risk.
+- 4x is inferior to the matched 3x EXP-085 result for every corresponding SL/TP combination: 4x final equity is lower and drawdown is more severe. For example SL50+TP10: 4x final 333.743338 / DD -89.9355% versus 3x final 1878.570514 / DD -66.7422%; SL60+TP10: 4x 392.224438 / -92.8510% versus 3x 2249.651595 / -68.9805%.
+- Highest 4x final equity is SL70+TP10 (655.584638 USDT), but DD is -89.9426%. SL5+TP10 has the least-negative DD (-62.1786%) but loses 31.1961% net.
+- Sideways regime remains the dominant loss source for the higher-return candidates; bear and bull contributions do not offset the extreme adverse drawdowns robustly.
+- Disposition: REJECT 4x as a leverage setting; do not promote any variant to MEAFLOW72. The 4x matched baseline liquidates and the candidates have extreme DD, while all are materially worse than their 3x counterparts. Hourly OHLC, static 0.5% MMR + 1% liquidation-fee proxy, approximate cross-portfolio margin, and fixed-universe survivorship/listing-history bias remain limitations. Require independent accounting/margin audit and chronological out-of-sample/rolling validation. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
