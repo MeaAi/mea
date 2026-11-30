@@ -35,6 +35,7 @@ EXCLUDED_BASES = {
     "XAU","XAG","GOLD","SILVER","OIL","WTI","BRENT","COPPER","PAXG","XAUT","USO","UNG","GLD","SLV"
 }
 BAD_NAME_TERMS = ("tokenized stock","tokenized equity","xstock","stock token","equity token","etf token","commodity token","gold token","silver token","oil token")
+BENCHMARK_CRYPTO_BASES = {"BTC"}  # canonical benchmark assets override ticker-collision exclusion
 EQUITY_DIRECTORY_URLS = (
     "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt",
     "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt",
@@ -116,7 +117,7 @@ def is_crypto_candidate(symbol, cg, equity_tickers):
     base = normalized_base(symbol)
     if not base or base in STABLES or base in EXCLUDED_BASES:
         return False, "stable_or_explicit_noncrypto_exclusion"
-    if base in equity_tickers:
+    if base in equity_tickers and base not in BENCHMARK_CRYPTO_BASES:
         return False, "ticker_collides_with_listed_us_equity_or_etf"
     names = cg.get(base)
     if not names:
