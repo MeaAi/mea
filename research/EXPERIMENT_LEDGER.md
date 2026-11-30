@@ -749,3 +749,38 @@
 - Same EXP-080 simulator, regime thresholds, ROE-based SL/TP semantics, hourly mark OHLC execution ordering, margin/liquidation approximation, and strict dual gate. Only the date range is extended.
 - Acceptance: candidate must beat full-history 2x no-SL/no-TP baseline on BOTH net return and less-negative hourly adverse-mark maximum drawdown. No promotion without accounting audit and chronological OOS review.
 - Status at registration: workflow execution pending.
+
+
+## EXP-081 — EXP-080 exact 2x TP grid, full-history results
+- Workflow: [run 46481188380](https://github.com/MeaAi/mea/actions/runs/46481188380), conclusion: success; artifact ID `15407960638`; artifact SHA-256 `e2b35ef18d803b61285a0233809ccde5b4adde658fc74168434d1cb5e814c139`.
+- Branch: `research/exp081-2x-tp-grid-full-history`; full run completed for all 13 fixed symbols; workflow aborted on any symbol archive failure, so the full 13-symbol matrix ran. Protected MEAFLOW-72 main SHA rechecked separately and remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Period: 2023-01-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (1,400 calendar days); December 2022 loaded for warmup. 100 USDT start, 2x, 5 bp one-way commission + 2 bp one-way slippage, same 13 symbols and exact EXP-080 simulator/execution/regime rules.
+- Results below: final equity / net return / hourly adverse-mark max DD / SL exits / TP exits / liquidation.
+  
+| 2x variant | Final USDT | Net return | Max DD | SL exits | TP exits | Liquidated |
+|---|---:|---:|---:|---:|---:|---|
+| Baseline (no SL/TP) | 184.723483 | +84.7235% | -85.0873% | 0 | 0 | No |
+| SL30 only (diagnostic) | 326.983480 | +226.9835% | -80.8126% | 57 | 0 | No |
+| TP5 only | 301.994386 | +201.9944% | -68.8172% | 0 | 445 | No |
+| TP10 only | 539.771640 | +439.7716% | -77.4333% | 0 | 304 | No |
+| TP15 only | 452.065806 | +352.0658% | -71.3486% | 0 | 206 | No |
+| TP30 only | 486.306070 | +386.3061% | -80.5203% | 0 | 82 | No |
+| SL30 + TP5 | 366.966978 | +266.9670% | -61.1882% | 32 | 449 | No |
+| SL30 + TP10 | 848.524764 | +748.5248% | -61.3399% | 46 | 314 | No |
+
+### EXP-081 full-history matched comparison
+- Full-history 2x control: 184.723483 USDT, +84.7235%, max DD -85.0873%.
+- All six user-requested TP candidates numerically pass the strict dual gate against this full-history control:
+  - TP5: +117.270903 USDT final equity delta; +117.2709 return pp; DD improves 16.2701 pp.
+  - TP10: +355.048157 USDT; +355.0481 return pp; DD improves 7.6540 pp.
+  - TP15: +267.342323 USDT; +267.3423 return pp; DD improves 13.7387 pp.
+  - TP30: +301.582587 USDT; +301.5826 return pp; DD improves 4.5670 pp.
+  - SL30+TP5: +182.243495 USDT; +182.2435 return pp; DD improves 23.8991 pp.
+  - SL30+TP10: +663.801281 USDT; +663.8013 return pp; DD improves 23.7474 pp.
+- SL30-only diagnostic also numerically passes (+142.2600 return pp; DD improves 4.2747 pp), but is not a requested promotion candidate.
+- Best final equity: SL30+TP10 = 848.524764 USDT (+748.5248%), DD -61.3399%.
+- Best drawdown: SL30+TP5 = -61.1882%, final equity 366.966978 USDT (+266.9670%).
+- Important interpretation: all candidates have very severe absolute drawdowns (-61.19% to -80.52%); the control itself reaches -85.09%. These are relative improvements over a very high-risk 2x baseline, not acceptable risk levels for live deployment. No liquidation flags under the static proxy do not prove real Binance liquidation safety.
+- Regime attribution shows sideways regime was materially negative for every configuration (e.g. SL30+TP10: -494.296379 USDT; SL30+TP5: -287.601765 USDT). Most positive contribution came from bear regime. Full-period aggregate performance therefore depends strongly on market-regime mix.
+- Window sensitivity: the same six candidate configurations failed the return gate in EXP-080's recent 90-day replay, but pass both metrics in this 1,400-day aggregate. Treat this as a significant sample-period dependence warning, not robust confirmation.
+- Disposition: research-only; no promotion. Next validation required: chronological train/validation/OOS or rolling-window testing, and independent accounting/margin audit. Hourly OHLC, static 0.5% MMR and 1% liquidation-fee proxy, and cross-portfolio margin approximation remain non-exchange-exact.
