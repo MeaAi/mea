@@ -697,3 +697,13 @@
 - Decision: none of the requested SL30+TP10/TP15 variants at 1.5x or 1x passed the dual gate. Do not promote any. Best risk-adjusted DD in this set was 1x SL30+TP15 (-7.9046%), but it ended at 114.821716 USDT, below the 1x baseline's 116.742784 USDT.
 - Caveats: hourly OHLC cannot reconstruct intrabar ordering/gaps; static maintenance/liquidation proxy and cross-portfolio margin approximation are not Binance's exact liquidation engine; fixed universe has survivorship/listing-history risk; 90-day in-sample result only.
 - Protected main branch remains at SHA `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; archived MEAFLOW-52 untouched.
+
+
+## EXP-080 — 2x take-profit grid (pre-registered)
+- Branch: `research/exp080-2x-tp5-tp10-tp15-tp30-sl30`; isolated from EXP-079 research copy. Protected MEAFLOW-72 parent SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; archived MEAFLOW-52 is untouched.
+- Matrix: 2x no-SL TP-only at 5%, 10%, 15%, 30%; plus 2x SL30+TP5 and SL30+TP10. Includes same-leverage no-SL/no-TP baseline and SL30-only diagnostic.
+- Period: 2026-08-03 00:00 UTC through 2026-11-01 00:00 UTC exclusive (90 days); initial equity 100 USDT; fixed 13-symbol MEAFLOW72 universe; July warmup.
+- Costs: 5 bp commission + 2 bp slippage per side. Regime policy: bull both sides, bear short-only, sideways hold, unknown flat.
+- SL/TP thresholds are ROE percentages of position initial margin, not underlying-price percentages. Hourly mark OHLC; liquidation stress first; SL adverse extreme, TP favorable extreme; SL wins if both touched in one hourly candle.
+- Acceptance: each candidate must improve both net return and adverse-mark max drawdown against the same 2x no-SL/no-TP control. No promotion without accounting audit and chronological OOS validation.
+- Status at preregistration: implementation committed; workflow execution pending.
