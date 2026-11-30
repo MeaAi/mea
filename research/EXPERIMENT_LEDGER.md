@@ -1121,3 +1121,4 @@
 - This is a conservative current-ticker collision screen, not historical point-in-time classification. It can exclude a legitimate crypto asset if it shares a ticker with a listed equity and cannot reconstruct all non-US/global listed securities. Binance USD-M archive/funding/mark history remains the futures-data eligibility evidence.
 - The same frozen 90-day period, 30-day pre-period liquidity ranking, 13/30/50 universes, fixed two positions per active side, 3x, SL60/TP10, 100 USDT and cost assumptions are retained. Re-run results supersede the invalid first run only if all equity-directory checks pass.
 - Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Corrected classification rerun: workflow [46524728077](https://github.com/MeaAi/mea/actions/runs/46524728077), commit `5de67853513db2bea359160d80ad8b4c0493062c`; observed in progress on 2026-12-01. No corrected PnL is available until the run completes and its artifact is inspected.
