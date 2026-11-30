@@ -1193,3 +1193,29 @@ To prevent confusion between the three distinct configurations, use these exact 
 3. **EXP-092 dynamic liquidity top-13**: re-rank using the prior 30 completed daily bars and refresh the eligible top-13 list as the test progresses (causally, with changes taking effect at rebalance). Result: final 122.802304 USDT; +22.8023%; max DD -31.2110%.
 **Critical distinction:** the 298.211054 USDT result belongs to EXP-091 static liquidity top-13, not to the original fixed MEAFLOW72 control and not to EXP-092 dynamic top-13. The original fixed control ended at 134.413841 USDT. EXP-092 dynamic ended at 122.802304 USDT.
 **Decision unchanged:** both liquidity-ranked alternatives fail the required dual gate versus the original fixed-13 control because each has a more severe max drawdown; EXP-092 also has lower net return. Neither is promoted. MEAFLOW72 main and archived MEAFLOW-52 remain untouched. Future tables must use the exact labels above and must not shorten both EXP-091 and EXP-092 to "first 13" or "fixed 13".
+
+
+## EXP-093 — dynamic liquidity top-13 with sticky open positions (COMPLETED; REJECTED)
+
+- Isolated branch: `research/exp093-dynamic-top13-sticky-positions`, based on EXP-092; MEAFLOW72 main and archived MEAFLOW-52 were not modified.
+- Preregistration: `research/exp093_dynamic_top13_sticky_positions_preregistration.md`.
+- Simulator: `research/funding_carry_liquidation_exp093.py`; driver: `research/exp093_dynamic_top13_sticky_positions.py`; workflow: `.github/workflows/exp093-dynamic-top13-sticky-positions.yml`.
+- Successful GitHub Actions run: [46532464915](https://github.com/MeaAi/mea/actions/runs/46532464915); job `142249710084`; artifact ID `15431659041`; artifact ZIP SHA256 `2715e447d58d18b11bde19cc9deec4e75dffcca39f0ab407701a2eaa48aea085`. Tested commit `beeeb1f55a47243a5c2bfc2b61e3c0298f7f44f8`. A second run on the report-only follow-up commit `45ca215430af73b9a1e47d683d03643c65b26e12` was started separately; run 1 already completed successfully and produced the result artifact.
+- Period: 2026-08-03 00:00 UTC through 2026-11-01 00:00 UTC exclusive; 90 calendar days. Start 100 USDT; 3x; SL60 + TP10 as ROE% of initial position margin; 5 bp commission + 2 bp slippage one-way; 2 positions per permitted direction; same 30-day causal liquidity ranking and same regime rules as EXP-092.
+- Corrected behavior: if an open position's contract leaves the current liquidity top-13, retain its existing quantity while the active regime still permits that direction. It occupies a directional slot; only vacant slots are filled from current top-13 candidates at the next scheduled or regime-change rebalance. No resizing merely due to universe turnover. SL/TP and regime-policy exits remain active. Sideways hold still freezes existing positions. Same-hour re-entry is not allowed; a vacancy is refilled at the next normal rebalance.
+- Matched results (final equity / net return / hourly adverse-mark max DD / SL / TP / liquidation):
+
+| Variant | Final USDT | Net return | Max DD | SL | TP | Liquidated |
+|---|---:|---:|---:|---:|---:|---|
+| MEAFLOW72 fixed 13 control | 134.413841 | +34.4138% | -20.1694% | 0 | 28 | No |
+| Dynamic top-13, close on removal (EXP-092 behavior) | 122.802304 | +22.8023% | -31.2110% | 3 | 35 | No |
+| Dynamic top-13, sticky until exit (EXP-093) | 129.233596 | +29.2336% | -31.2110% | 3 | 35 | No |
+
+### EXP-093 interpretation and disposition
+- Sticky behavior improved final equity versus the previous dynamic close-on-removal method by +6.431292 USDT (+6.4313 percentage points of net return); max DD did not change (0.0000 pp improvement).
+- Versus the required fixed MEAFLOW72 control, sticky dynamic top-13 ended 5.180245 USDT lower, net return was 5.1802 percentage points lower, and max DD was 11.0416 percentage points worse (-31.2110% vs -20.1694%). It fails both required gates.
+- No liquidation; 25 rebalances and 2,152 hourly adverse checks. SL/TP counts were unchanged versus the prior dynamic method (3 SL / 35 TP).
+- The retained-position diagnostic recorded AKEUSDT retained at the 2026-09-30 00:00 UTC rebalance after leaving the selected top-13. This confirms the new retention path was exercised in the run; it did not produce a sufficient portfolio-level improvement.
+- Regime contribution for sticky dynamic top-13: bull +2.455708 USDT; bear +51.668487 USDT; sideways -24.890600 USDT; unknown 0. Sideways losses remain material.
+- Decision: REJECT dynamic liquidity top-13, including the sticky-until-exit correction. Do not promote or continue optimizing this variant unless a genuinely new, preregistered hypothesis appears. Keep MEAFLOW72 unchanged; preserve EXP-092/093 as research records.
+- Limitations unchanged: CoinGecko/NasdaqTrader classification lists are current snapshots rather than historical point-in-time records; Binance archive presence and coverage do not prove exact historical contract eligibility; hourly OHLC and static 0.5% maintenance-margin / 1% liquidation-fee proxy are not Binance's exact cross-margin liquidation engine; this is in-sample screening, not live trading.
