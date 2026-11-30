@@ -529,3 +529,14 @@
 - Caveats: only 13 symbols means 2-3 symbols per quintile; one 90-day in-sample window; operational close*base-volume proxy not exact author variable; hourly mark OHLC execution/adverse-DD approximation; static 0.5% MMR / 1% liquidation fee proxy.
 - Disposition: REJECT all six variants; do not add unsigned PV to MEAFLOW72. Do not retest signed PV imbalance / taker-flow / OBI / OFI. Main MEAFLOW72 and archived MEAFLOW-52 untouched.
 - Next research step: only revisit unsigned PV after building point-in-time eligible wider universe and continuous data coverage. EXP-065's 923-symbol archive-presence audit is not enough to establish historical listing eligibility or complete bar history; build and validate timestamped listing/contract eligibility and data coverage before a wider-universe replay. No promotion without chronological OOS and the strict dual gate.
+
+
+## EXP-074 — point-in-time USD-M universe and monthly archive continuity (REGISTERED; AUDIT RUN PENDING)
+- Isolated branch: `research/exp074-point-in-time-universe-audit`; based on completed EXP-073 research lineage. Protected MEAFLOW72 SHA `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`; MEAFLOW72 and archived MEAFLOW-52 remain untouched.
+- Preregistration: `research/EXP074_point_in_time_universe_audit_preregistration.md`.
+- Implementation: `research/exp074_point_in_time_universe_audit.py`; workflow: `.github/workflows/exp074-point-in-time-universe-audit.yml`.
+- Motivation: EXP-065 enumerated 923 USDT-suffixed archive directories and confirmed at least one daily, hourly, and funding archive per inspected symbol, but it did not verify month-by-month archive continuity or exact historical listing/delisting status.
+- EXP-074 records all observed YYYY-MM archive keys separately for daily klines, hourly klines, and fundingRate; reports missing months between each dataset's first and last archive; computes a conservative archive-first-observed month proxy; and emits deterministic sorted symbol/month coverage.
+- Important terminology: archive-first-observed month is NOT an official Binance listing timestamp or exchangeInfo status history. Monthly archive continuity does NOT prove intramonth candle continuity or valid OHLCV. The audit alone cannot authorize a strategy backtest.
+- Acceptance: inspect at least 95% of enumerated prefixes; report all errors and missing months; no duplicate symbols/months; no silent dropping of partial symbols. Performance simulation is explicitly disabled.
+- Status at registration: source and workflow committed; GitHub Actions result/artifact not yet verified. No performance figures exist. No candidate is promoted.
