@@ -361,6 +361,7 @@ def main():
         "regime_policy":POLICY,
         "regime_definition":"Trailing 30-day BTC mark-price return > +5% bull, < -5% bear, otherwise sideways; insufficient history unknown.",
         "sideways_policy":"Hold existing positions; do not add new positions while sideways.",
+        "removed_contract_policy":"Retain open positions in contracts removed from the current top-13 at their existing quantity while the active regime still permits that direction. Retained positions occupy a directional slot; vacant slots are filled from current top-13 candidates at the next rebalance. SL/TP and regime-policy exits remain active.",
         "universe_method":"Static EXP-091 candidates use the 30 complete days before the test. Dynamic top-13 is re-ranked on each UTC day using median quote-asset volume over the trailing 30 completed days, with the selection frozen until the next rebalance event. Binance USD-M archive prefix plus CoinGecko active-coin symbol match; require 30/30 daily lookback bars and >=99% hourly mark-price plus inferred funding-event coverage in the test period.",
         "classification_source":{"provider":"CoinGecko public /coins/list plus NasdaqTrader nasdaqlisted.txt and otherlisted.txt","active_coin_rows":cg_count,"us_equity_ticker_count":len(equity_tickers),"equity_directory_counts":equity_source_counts,"use":"CoinGecko crypto cross-check; any symbol colliding with a currently listed US equity/ETF is conservatively excluded","attribution":"CoinGecko public coin list and NasdaqTrader public symbol directories."},
         "archive_inventory_symbols":len(symbols),"coingecko_matched_symbols":len(eligible),
@@ -375,13 +376,18 @@ def main():
         "excluded_archive_symbols_count":len(exclusions),
         "results":{k:compact(v) for k,v in results.items()},
         "full_results":results,"comparisons_vs_fixed_13":comparisons,
+        "dynamic_sticky_top13_vs_previous_close_on_removal":{
+          "delta_final_equity_usdt":round(dynamic_result["end_equity_usdt"]-results["dynamic_liquidity_top_13_close_on_removal"]["end_equity_usdt"],6),
+          "delta_net_return_pp":round(dynamic_result["net_return_pct"]-results["dynamic_liquidity_top_13_close_on_removal"]["net_return_pct"],4),
+          "max_drawdown_improvement_pp":round(dynamic_result["max_drawdown_pct"]-results["dynamic_liquidity_top_13_close_on_removal"]["max_drawdown_pct"],4)},
+        "retained_removed_positions_at_rebalances":[{"time_utc":x["time_utc"],"symbols":x.get("retained_removed_positions",[])} for x in dynamic_result.get("universe_history",[]) if x.get("retained_removed_positions")],
         "dynamic_sticky_top13_vs_fixed_13":{
           "delta_final_equity_usdt":round(dynamic_result["end_equity_usdt"]-baseline["end_equity_usdt"],6),
           "delta_net_return_pp":round(dynamic_result["net_return_pct"]-baseline["net_return_pct"],4),
           "max_drawdown_improvement_pp":round(dynamic_result["max_drawdown_pct"]-baseline["max_drawdown_pct"],4),
           "passes_dual_gate":dynamic_result["net_return_pct"]>baseline["net_return_pct"] and dynamic_result["max_drawdown_pct"]>baseline["max_drawdown_pct"]},
         "daily_equity_curves":{k:v.get("daily_equity_curve",[]) for k,v in results.items()},
-        "acceptance_rule":"Candidate passes only if net return is higher AND hourly adverse-mark max drawdown is less negative than fixed 13-symbol MEAFLOW72 control.",
+        "acceptance_rule":"Sticky candidate passes only if net return is higher AND hourly adverse-mark max drawdown is less negative than fixed 13-symbol MEAFLOW72 control.",
         "limitations":[
             "CoinGecko active-coin list and NasdaqTrader US equity directories are current snapshots, not historical point-in-time metadata; a crypto asset sharing a ticker with a listed US equity/ETF is conservatively excluded, and delisted assets may be omitted.",
             "Binance Vision archive presence plus funding/mark data is evidence of historical USD-M futures data, but does not prove exact historical contract status or eligibility at every instant.",
