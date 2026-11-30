@@ -225,6 +225,8 @@ def main():
                 if failed: errors.append({"spot_symbol":s,"archive_failures":failed[:5]})
             except Exception as e: errors.append({"spot_symbol":s,"error":repr(e)})
     print("spot symbols with rows", {s:len(v) for s,v in spot.items()}, flush=True)
+    print("spot date ranges", {s:(min(v).isoformat(),max(v).isoformat()) for s,v in spot.items() if v}, flush=True)
+    print("spot archive errors", [x for x in errors if "spot_symbol" in x], flush=True)
     aligned=sorted(s for s in daily if daily[s] and spot.get(s))
     print("spot/futures aligned symbols",aligned,flush=True)
     cand={}; ctrl={}; used=set(syms); rank_diagnostics=[]
