@@ -1,0 +1,29 @@
+name: EXP-085 MEAFLOW72 3x SL grid with sideways regime included (hold)
+on:
+  push:
+    branches:
+      - research/exp085-3x-sl-grid-tp10-sideways-hold-full-history
+    paths:
+      - "research/exp085_3x_sl_grid_tp10_sideways_hold_full_history.py"
+      - "research/funding_carry_liquidation.py"
+      - ".github/workflows/exp085-3x-sl-grid-tp10-sideways-hold-full-history.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  full-history-3x-sideways-hold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run full-history matched 3x SL grid with sideways hold
+        run: python research/exp085_3x_sl_grid_tp10_sideways_hold_full_history.py
+      - name: Upload result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp085-3x-sl-grid-tp10-sideways-hold-full-history
+          path: research-results/exp085_3x_sl_grid_tp10_full_history.json
+          if-no-files-found: error
