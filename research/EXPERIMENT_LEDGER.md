@@ -865,3 +865,14 @@
 - Regime net contributions for SL40+TP10: bull +48.285494 USDT; bear +163.787467 USDT; sideways -73.672165 USDT; unknown 0. Sideways remains a material loss contributor despite flattening immediately at regime entry (the positions held during sideways regime observations and costs/close-out effects remain adverse).
 - All candidates incur 366 rebalances and 33,592 hourly adverse checks. The run does not report a separate count for sideways-triggered forced exits in the compact stdout; do not infer it.
 - Interpretation: numeric dual-gate pass is a research candidate, not promotion. Full-window in-sample result; still severe DD (-38.94% even for SL40). Must validate on chronological holdout / rolling windows, audit trade/accounting details and exchange margin rules. Hourly OHLC and static margin/liquidation proxy remain limitations. Main MEAFLOW72 and MEAFLOW-52 remain untouched.
+
+
+## EXP-085 — 3x SL/TP grid with sideways regime included (hold)
+- Branch: `research/exp085-3x-sl-grid-tp10-sideways-hold-full-history`; isolated from the EXP-084 research branch. Protected MEAFLOW72 and MEAFLOW-52 remain unchanged.
+- Status: workflow queued/running; results pending. Do not infer results before simulator output and artifact are checked.
+- Purpose: matched 3x comparison using the original regime handling, with sideways market included rather than immediate flattening or disabling entries.
+- Regime policy: bull = both directions; bear = short-only; sideways = hold (no forced close; preserve the original EXP-083 simulator policy); unknown = flat.
+- Matrix: same as EXP-084: matched 3x no-SL/no-TP baseline plus SL5+TP10, SL40+TP10, SL50+TP10, SL60+TP10, SL70+TP10. SL/TP are ROE % of initial position margin.
+- Period: 2023-01-01 through 2026-11-01 exclusive; 1,400 scoring days; December 2022 warmup; same fixed 13-symbol universe; 100 USDT initial equity; 5 bp one-way commission + 2 bp one-way slippage.
+- Execution: same frozen simulator and hourly mark-price OHLC ordering as EXP-083/084; liquidation stress check first; SL adverse extreme; TP favorable extreme; SL wins if both touched in one hourly candle.
+- Acceptance: each SL/TP candidate must beat the same 3x hold-sideways baseline in both net return and hourly adverse-mark max drawdown. No promotion without chronological OOS validation and accounting audit.
