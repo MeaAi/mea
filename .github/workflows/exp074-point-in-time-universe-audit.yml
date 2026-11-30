@@ -1,0 +1,28 @@
+name: EXP-074 point-in-time universe audit
+on:
+  push:
+    branches:
+      - research/exp074-point-in-time-universe-audit
+    paths:
+      - "research/exp074_point_in_time_universe_audit.py"
+      - ".github/workflows/exp074-point-in-time-universe-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  universe-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Audit symbol archive timelines and monthly continuity
+        run: python research/exp074_point_in_time_universe_audit.py
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp074-point-in-time-universe-audit
+          path: research-results/exp074_point_in_time_universe_audit.json
+          if-no-files-found: error
