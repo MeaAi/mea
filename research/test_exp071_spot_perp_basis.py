@@ -1,6 +1,12 @@
 import datetime as dt, unittest
-from research.exp071_spot_perp_basis import make_ranks
+from research.exp071_spot_perp_basis import make_ranks, spot_day_from_timestamp
 class BasisRankTests(unittest.TestCase):
+    def test_spot_microsecond_timestamp(self):
+        ts=1790899200000000
+        self.assertEqual(spot_day_from_timestamp(ts),dt.date(2026,10,1))
+    def test_spot_millisecond_timestamp_compatibility(self):
+        ts=1601510400000
+        self.assertEqual(spot_day_from_timestamp(ts),dt.date(2020,10,1))
     def test_high_basis_long_low_basis_short(self):
         day=dt.date(2026,8,3); prev=day-dt.timedelta(days=1)
         daily={}; spot={}
