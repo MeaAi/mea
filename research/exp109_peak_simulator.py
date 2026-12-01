@@ -308,7 +308,8 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
  gross=sum(abs(qty[s]*prev.get(s,0)) for s in symbols)
  return {"leverage":lev,"fee_bp_one_way":fee_bp,"slippage_bp_one_way":slip_bp,
   "maintenance_margin_rate_assumption":mmr,"liquidation_fee_assumption":liq_fee,
-  "start_equity_usdt":100.,"end_equity_usdt":round(equity,6),\n  "peak_equity_usdt":round(peak,6),"peak_timestamp_utc":datetime.fromtimestamp(peak_ts/1000,timezone.utc).isoformat(),"peak_day_from_start":round((peak_ts-first)/DAY,6),
+  "start_equity_usdt":100.,"end_equity_usdt":round(equity,6),
+  "peak_equity_usdt":round(peak,6),"peak_timestamp_utc":datetime.fromtimestamp(peak_ts/1000,timezone.utc).isoformat(),"peak_day_from_start":round((peak_ts-first)/DAY,6),
   "net_return_pct":round((equity/100-1)*100,4),"max_drawdown_pct":round(maxdd,4),
   "liquidated":liquidated,"liquidation_time_utc":liq_time,"equity_at_liquidation_usdt":liq_equity,
   "price_pnl_usdt":round(price_pnl,6),"funding_pnl_usdt":round(funding_pnl,6),
