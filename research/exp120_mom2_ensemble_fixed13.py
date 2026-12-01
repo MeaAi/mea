@@ -13,9 +13,9 @@ SYMBOLS=["BTCUSDT","ETHUSDT","BNBUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","SOLUSDT",
 HOUR=3_600_000; FOUR_H=4*HOUR; DAY=24*HOUR
 DATA_START=dt.datetime(2024,11,1,tzinfo=dt.timezone.utc)
 IS_START=dt.datetime(2024,12,1,tzinfo=dt.timezone.utc)
-IS_END=dt.datetime(2025,12,31,23,59,tzinfo=dt.timezone.utc)
+IS_END=dt.datetime(2025,12,30,0,0,tzinfo=dt.timezone.utc)
 OOS_START=dt.datetime(2026,1,1,tzinfo=dt.timezone.utc)
-OOS_END=dt.datetime(2026,6,12,23,59,tzinfo=dt.timezone.utc)
+OOS_END=dt.datetime(2026,6,12,23,0,tzinfo=dt.timezone.utc)
 OUT=Path("research-results/exp120_mom2_ensemble_fixed13.json")
 ROOT=Path("research-output/exp120-cache")
 MARGIN_PER_TRADE=5.0
@@ -75,7 +75,7 @@ def signals(bars,i):
             if bars[i]["c"]>bars[i]["o"]:out.append(("long","vol"))
     return out
 
-def outcome_trade(symbol,bars,i,side,atr,lev,funds,marks):
+def outcome_trade(symbol,bars,i,side,atr,lev,funds,marks,end_t):
     if i+1>=len(bars) or atr<=0:return None
     entry_raw=bars[i+1]["o"]
     entry_actual=entry_raw*(1+SLIP if side=="long" else 1-SLIP)
@@ -84,13 +84,15 @@ def outcome_trade(symbol,bars,i,side,atr,lev,funds,marks):
     target=entry_actual+atr*2 if side=="long" else entry_actual-atr*2
     exit_raw=None; exit_t=None; reason=None
     for j in range(i+1,min(i+1+12,len(bars))):
+        if bars[j]["t"]>=end_t:break
         b=bars[j]
         sh=(b["l"]<=stop) if side=="long" else (b["h"]>=stop)
         th=(b["h"]>=target) if side=="long" else (b["l"]<=target)
         if sh:exit_raw=stop;exit_t=b["t"];reason="stop";break
         if th:exit_raw=target;exit_t=b["t"];reason="target";break
     if exit_raw is None:
-        j=min(i+12,len(bars)-1)
+        j=i+12
+        if j>=len(bars) or bars[j]["t"]>=end_t:return None
         exit_raw=bars[j]["c"];exit_t=bars[j]["t"];reason="time"
     exit_actual=exit_raw*(1-SLIP if side=="long" else 1+SLIP)
     entry_fee=abs(qty*entry_actual)*FEE;exit_fee=abs(qty*exit_actual)*FEE
@@ -121,13 +123,11 @@ def learn_filter(data,funds,marks,lev):
                 r=regime(allbars,i); atr=tr_atr(allbars,i)
                 if atr>0:
                     side,kind=sigs[0]
-                    result=outcome_trade(s,allbars,i,side,atr,lev,funds[s],marks[s])
+                    result=outcome_trade(s,allbars,i,side,atr,lev,funds[s],marks[s],ms(OOS_START))
                     if result:
                         k=side+"_"+kind
                         z=stats.setdefault((r,k),{"pnl":0.0,"count":0})
                         z["pnl"]+=result["net"];z["count"]+=1
-                        # One position per pair: skip bars until the training trade exits.
-                        while i+1<len(allbars) and allbars[i+1]["t"]<result["exit_t"]+FOUR_H:i+=1
             i+=1
         allow[s]=stats
     return allow
@@ -195,7 +195,7 @@ def candidate_run(data,funds,marks,lev,allow=None):
             p=positions.pop(s);q=p["qty"];fill=raw*(1-SLIP if q>0 else 1+SLIP)
             pnl=q*(fill-p["entry_actual"]);liqfee=abs(q*fill)*LIQ_FEE
             fee=abs(q*fill)*FEE;slip=abs(q*(fill-raw))
-            cash+=pnl-fee-liqfee;price_pnl+=q*(raw-p["entry_raw"]);fees+=fee+liqfee;slippage+=p["entry_slip"]+slip
+            cash+=pnl-fee-liqfee;price_pnl+=q*(raw-p["entry_raw"]);fees+=fee+liqfee;slippage+=slip
             liquidations+=1;trades.append({"symbol":s,"side":p["side"],"signal":p["kind"],"exit":"liquidation","pnl":pnl-fee-liqfee-p["entry_fee"]-p["entry_slip"]+p["funding"]})
         # Stops/targets/time exits use hourly mark OHLC; stop wins ambiguous bars.
         for s,p in list(positions.items()):
