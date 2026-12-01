@@ -1208,3 +1208,25 @@
   - 2026-10-02 UTC: AVAXUSDT→AKEUSDT swapped immediately; TAOUSDT→FILUSDT was rejected because TAO was more liquid.
   - Total: 5 completed swaps; 0 pending at test end; 0 scans skipped due to pending swaps. The second scan reversed the prior AKE→AVAX change (AVAX→AKE) because the measured 30-day liquidity ranking changed.
 - Disposition: REJECTED. It failed both parts of the MEAFLOW72 dual gate: return was lower and drawdown materially worse. Do not promote; do not change MEAFLOW72 main or archived MEAFLOW-52. In-sample 90-day screening only; hourly OHLC and simplified liquidation assumptions remain limitations; no live orders.
+
+
+## EXP-097 — weekly five-candidate liquidity refresh with exit-wait (REGISTERED; RUN PENDING)
+- Isolated branch: `research/exp097-weekly-five-candidate-liquidity`, forked from the completed EXP-096 research branch. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Change from EXP-096: scan every 7 calendar days instead of every 30 days. At each scan, rank the same validated EXP-091 top-50 candidate pool by median quote volume over the previous 30 completed UTC daily candles.
+- Candidate replacement is otherwise unchanged: compare up to five highest-ranked outsiders against up to five weakest current members; pair best outsider with weakest incumbent; replace only if incoming liquidity is strictly greater; stop at the first failed comparison. Up to five replacements per weekly scan.
+- Exit-wait is unchanged: preserve open outgoing position quantity, prohibit new entries/add-ons, and activate incoming coin only after natural exit. Multiple pending swaps may coexist; later weekly scans continue while excluding reserved outgoing/incoming symbols.
+- Matched replay: same 90-day period (2026-08-03 to 2026-11-01 exclusive), initial 100 USDT, 3x, SL60/TP10 ROE, 5 bp one-way commission, 2 bp one-way slippage, two positions per permitted side, same regime policy, candidate pool and data coverage rules.
+- Weekly scan dates: 2026-08-10 through 2026-10-26 UTC (12 scans). Each scan uses only the prior 30 completed UTC daily candles.
+- Acceptance gate unchanged: net return must exceed MEAFLOW72 fixed-13 AND hourly adverse-mark max DD must be less negative. EXP-091 static top-13 is also reported as a secondary comparison. No promotion before accounting audit and chronological OOS validation.
+- Drivers: `research/exp097_weekly_five_candidate_liquidity.py`, `research/funding_carry_liquidation_exp097.py`; workflow `.github/workflows/exp097-weekly-five-candidate-liquidity.yml`.
+- Status: preregistered; results pending GitHub Actions replay and artifact inspection. In-sample screening only; no live orders.
+
+
+## EXP-098 — weekly single-best-coin liquidity refresh with exit-wait (REGISTERED; RUN PENDING)
+- Isolated branch: `research/exp098-weekly-single-best-liquidity`, created from completed EXP-097 research branch. EXP-097 remains unchanged; MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- User-requested change: keep the portfolio at 13 coins and scan weekly, but evaluate only ONE incoming coin per scan: the highest-liquidity outsider in the validated EXP-091 top-50 pool. Compare it only with the weakest non-pending current portfolio coin. Replace only if the single best outsider has strictly higher 30-day median quote volume. If it fails, do not test the second-best outsider. Maximum one swap or pending swap request per weekly scan.
+- Exit-wait unchanged: if outgoing coin has an open position, freeze its existing quantity, prohibit new entries/add-ons, and activate incoming coin only after natural exit. Already reserved outgoing/incoming symbols are excluded from later weekly candidate comparisons.
+- Weekly scan dates: 2026-08-10 through 2026-10-26 UTC (12 scans); same 90-day period 2026-08-03 to 2026-11-01 exclusive; initial 100 USDT; 3x; SL60/TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; two positions per permitted side; same BTC regime policy and validated top-50 pool.
+- Acceptance remains strict: candidate net return must exceed MEAFLOW72 fixed-13 AND hourly adverse-mark maximum DD must be less negative. EXP-091 static top-13 and EXP-097 weekly five-candidate are secondary controls. No promotion before accounting audit and chronological OOS validation.
+- Drivers: `research/exp098_weekly_single_candidate_liquidity.py`, `research/funding_carry_liquidation_exp098.py`; workflow: `.github/workflows/exp098-weekly-single-best-liquidity.yml`.
+- Status at registration: implementation and replay pending. No EXP-098 result exists until GitHub Actions completes and its JSON artifact is inspected. In-sample screening only; no live orders.
