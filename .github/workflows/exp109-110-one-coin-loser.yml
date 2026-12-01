@@ -1,0 +1,31 @@
+name: EXP-109 60-day and EXP-110 90-day single-coin loser rotation
+on:
+  push:
+    branches:
+      - research/exp109-110-one-coin-loser
+    paths:
+      - "research/exp109_110_24m_one_coin_loser.py"
+      - "research/funding_carry_liquidation_exp103_104.py"
+      - ".github/workflows/exp109-110-one-coin-loser.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check isolated driver and simulator
+        run: python -m py_compile research/funding_carry_liquidation_exp103_104.py research/exp109_110_24m_one_coin_loser.py
+      - name: Run 24-month matched 60-day and 90-day single-candidate replays
+        run: python research/exp109_110_24m_one_coin_loser.py
+      - name: Upload EXP-109/110 result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp109-110-one-coin-loser
+          path: research-results/exp109_110_24m_one_coin_loser.json
+          if-no-files-found: error
