@@ -195,7 +195,7 @@ def main():
             }
 
     report = {
-      "experiment":"EXP-103/104 — 24-month every-60-day losers-only rotation with close-then-activate exit-wait",
+      "experiment":"EXP-103 monthly and EXP-104 bimonthly 24-month top-five liquidity rotation with close-then-activate exit-wait",
       "branch":"research/exp103-104-five-coin-liquidity",
       "period_utc":{"start":START.isoformat(),"end_exclusive":END.isoformat(),"calendar_days":(END-START).days},
       "initial_equity_usdt":INITIAL,"leverage":LEVERAGE,
@@ -204,7 +204,7 @@ def main():
       "positions_per_side":POSITIONS_PER_SIDE,"regime_policy":POLICY,
       "regime_definition":"Trailing 30-day BTC mark-price return > +5% bull, < -5% bear, otherwise sideways; insufficient history unknown.",
       "sideways_policy":"Hold existing positions; do not add new positions while sideways.",
-      "selection_method":"Initial 13 remain the EXP-100 30-day median quote-volume top-13. Every 60 days, rank validated candidate coins by trailing 30-calendar-day close-to-close return from completed UTC daily candles. Select only the single worst-return outsider (loser) and compare it with the highest-return current incumbent. Request one swap only if the outsider has a strictly lower return. If the outgoing coin has an open position, freeze its existing quantity, block new entries/add-ons, and keep the incoming coin outside the active trading universe. When the outgoing position naturally closes, remove the outgoing coin and add the exact scanned incoming coin to the active 13-coin trading universe; it becomes eligible at the next portfolio rebalance. No future candle data is used.",
+      "selection_method":"Initial active universe is the 30-day median quote-volume top-13. At each scan, rank the validated candidate pool by median quote volume over the prior 30 completed UTC daily candles. Pair up to five highest-ranked outsiders with up to five weakest active incumbents; replace only when each incoming coin has strictly higher median quote volume. The active trading universe always remains exactly 13. If an outgoing coin has an open position, freeze its existing quantity, block new entries/add-ons, and keep its paired incoming coin outside the active universe until natural TP/SL closure; then remove outgoing and activate incoming, eligible at the next rebalance. Scoring is causal; no future daily candle is used.",
       "candidate_screen":CANDIDATE_SCREEN,
       "validated_candidate_pool":candidate_pool,
       "initial_universe":top13,
@@ -234,3 +234,18 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+## EXP-103 — monthly top-five liquidity rotation with close-then-activate (REGISTERED; RESULT PENDING)
+- Isolated branch: `research/exp103-104-five-coin-liquidity`, created from verified EXP-102 research lineage; EXP-102 and earlier branches remain unchanged. MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+- Initial active universe: 13 coins selected by 30-day median quote volume ending 2024-10-31. The active universe must remain exactly 13; this is replacement, not expansion to 18.
+- Every 30 calendar days, rank the validated candidate pool using median quote volume over the prior 30 completed UTC daily candles. Pair up to five highest-liquidity outsiders with up to five weakest-liquidity active incumbents. A replacement is requested only when the incoming coin's score is strictly higher.
+- If an outgoing coin has an open position, freeze its existing quantity, block new entries/add-ons, and keep the incoming coin outside the active 13 until the outgoing position naturally closes by TP/SL. Then remove outgoing and activate its paired incoming coin; it becomes eligible at the next portfolio rebalance. At most five requests per scan; pending outgoing/incoming symbols are reserved from later scans.
+- Matched 24-month replay: 2024-11-01 to 2026-11-01 UTC; initial 100 USDT; 3x; SL60/TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; two positions per permitted side; same BTC regime policy and validated candidate/data screen as EXP-102.
+- Driver: `research/exp103_104_24m_five_coin_liquidity.py`; isolated simulator: `research/funding_carry_liquidation_exp103_104.py`; workflow: `.github/workflows/exp103-104-five-coin-liquidity.yml`; artifact: `research-results/exp103_104_24m_five_coin_liquidity.json`.
+- Status: implementation committed; workflow result pending. No performance values may be reported until Actions succeeds and the JSON artifact is downloaded and inspected.
+
+## EXP-104 — every-two-months top-five liquidity rotation with close-then-activate (REGISTERED; RESULT PENDING)
+- Same branch, simulator, candidate universe, 13-coin cap, replacement rule, exit-wait state machine, controls and 24-month test conditions as EXP-103. The only changed variable is scan cadence: every 60 calendar days instead of every 30.
+- The two variants run side-by-side in one matched workflow so their results are directly comparable; both are compared against the same MEAFLOW72 fixed-13 control and static initial-liquidity top-13 control.
+- Acceptance remains strict: net return must increase AND hourly adverse-mark maximum drawdown must become less negative than matched MEAFLOW72. If either condition fails, reject; no promotion. No live orders.
