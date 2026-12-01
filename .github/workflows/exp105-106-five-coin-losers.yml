@@ -29,3 +29,4 @@ jobs:
           name: exp105-106-five-coin-losers
           path: research-results/exp105_106_24m_five_coin_losers.json
           if-no-files-found: error
+
