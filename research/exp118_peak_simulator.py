@@ -254,7 +254,8 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
    pending_outgoing={p['outgoing'] for p in pending_swaps}
    eligible_trade_symbols=[s for s in trade_symbols if s not in pending_outgoing]
    for s in eligible_trade_symbols:
-    if active_factor_scores is not None and s in active_factor_scores and s in px:scores[s]=active_factor_scores[s]
+    if active_factor_scores is not None:
+     if s in active_factor_scores and s in px:scores[s]=active_factor_scores[s]
     else:
      vals=[r for et,r in data[s]["fund"].items() if t-lookback<et<=t]
      if len(vals)>=12 and s in px:scores[s]=sum(vals)
