@@ -1,0 +1,31 @@
+name: EXP-099 every-two-months single-best-coin liquidity refresh with exit-wait
+on:
+  push:
+    branches:
+      - research/exp099-bi-monthly-single-best-liquidity
+    paths:
+      - "research/exp099_bimonthly_single_candidate_liquidity.py"
+      - "research/funding_carry_liquidation_exp099.py"
+      - ".github/workflows/exp099-bi-monthly-single-best-liquidity.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check isolated simulator and driver
+        run: python -m py_compile research/funding_carry_liquidation_exp099.py research/exp099_bimonthly_single_candidate_liquidity.py
+      - name: Run 90-day matched replay
+        run: python research/exp099_bimonthly_single_candidate_liquidity.py
+      - name: Upload EXP-099 result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp099-bi-monthly-single-best-liquidity
+          path: research-results/exp099_bimonthly_single_candidate_liquidity.json
+          if-no-files-found: error
