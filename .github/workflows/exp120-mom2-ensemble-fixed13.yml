@@ -1,0 +1,27 @@
+name: EXP-120 mom2 ensemble fixed-13 OOS replay
+on:
+  push:
+    branches:
+      - research/exp120-mom2-ensemble-fixed13
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax check
+        run: python -m py_compile research/exp118_peak_simulator.py research/exp120_mom2_ensemble_fixed13.py
+      - name: Run fixed-13 chronological OOS replay
+        run: python research/exp120_mom2_ensemble_fixed13.py
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp120-mom2-ensemble-fixed13
+          path: research-results/exp120_mom2_ensemble_fixed13.json
+          if-no-files-found: error
