@@ -3,10 +3,6 @@ on:
   push:
     branches:
       - research/exp119-lsob-fixed13
-    paths:
-      - "research/exp119_lsob_fixed13.py"
-      - ".github/workflows/exp119-lsob-fixed13.yml"
-      - "research/exp118_peak_simulator.py"
   workflow_dispatch:
 permissions:
   contents: read
