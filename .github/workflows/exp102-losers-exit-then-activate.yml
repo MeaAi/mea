@@ -1,12 +1,12 @@
-name: EXP-102 24-month bi-monthly gainers and losers replay
+name: EXP-102 24-month losers-only close-then-activate replay
 on:
   push:
     branches:
-      - research/exp102-60d-gainers-losers
+      - research/exp102-losers-exit-then-activate
     paths:
-      - "research/exp102_24m_bimonthly_gainers_losers.py"
+      - "research/exp102_24m_losers_exit_then_activate.py"
       - "research/funding_carry_liquidation_exp102.py"
-      - ".github/workflows/exp102-24m-bimonthly-gainers-losers.yml"
+      - ".github/workflows/exp102-losers-exit-then-activate.yml"
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,16 +20,12 @@ jobs:
         with:
           python-version: "3.11"
       - name: Syntax-check isolated simulator and driver
-        run: python -m py_compile research/funding_carry_liquidation_exp102.py research/exp102_24m_bimonthly_gainers_losers.py
-      - name: Run 24-month matched replay
-        run: python research/exp102_24m_bimonthly_gainers_losers.py
+        run: python -m py_compile research/funding_carry_liquidation_exp102.py research/exp102_24m_losers_exit_then_activate.py
+      - name: Run 24-month matched losers-only replay
+        run: python research/exp102_24m_losers_exit_then_activate.py
       - name: Upload EXP-102 result JSON
         uses: actions/upload-artifact@v4
         with:
-          name: exp102-24m-bimonthly-gainers-losers
-          path: research-results/exp102_24m_bimonthly_gainers_losers.json
+          name: exp102-losers-exit-then-activate
+          path: research-results/exp102_24m_losers_exit_then_activate.json
           if-no-files-found: error
-
-# Re-trigger after correcting the EXP-102 report metadata syntax.
-
-# Deterministic symbol ordering is frozen before replay.
