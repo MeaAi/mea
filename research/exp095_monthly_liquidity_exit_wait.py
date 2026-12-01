@@ -41,7 +41,7 @@ EQUITY_DIRECTORY_URLS = (
     "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt",
 )
 CACHE = Path("research-output/exp091-cache")
-OUT = Path("research-results/exp091_90d_30_50_crypto_universe.json")
+OUT = Path("research-results/exp095_monthly_liquidity_exit_wait.json")
 
 def http(url, attempts=4):
     err = None
@@ -260,7 +260,7 @@ def main():
     common = dict(lev=LEVERAGE,fee_bp=FEE_BP,slip_bp=SLIP_BP,
                   regime_policy=POLICY,sideways_action="hold",
                   stop_loss_roe=SL,take_profit_roe=TP,positions_per_side=POSITIONS_PER_SIDE)
-    # Two monthly refresh decisions fall inside the 90-day replay: 2026-09-02 and 2026-10-02 UTC.
+    # Monthly scans use the EXP-091 validated top-50 candidate pool, not an unverified wider universe.
     daily_map = {sym: info["daily_quote_volumes"] for sym,info in valid_rank[:50]}
     liquidity_schedule = []
     for scan_day in (dt.date(2026,9,2), dt.date(2026,10,2)):
@@ -293,6 +293,7 @@ def main():
             "max_drawdown_improvement_pp":round(candidate["max_drawdown_pct"]-base["max_drawdown_pct"],4),
             "passes_dual_gate":candidate["net_return_pct"]>base["net_return_pct"] and candidate["max_drawdown_pct"]>base["max_drawdown_pct"]
         }
+
     report = {
         "experiment":"EXP-095 — monthly liquidity refresh with exit-wait replacement",
         "branch":"research/exp095-monthly-liquidity-exit-wait",
@@ -328,8 +329,8 @@ def main():
     }
     OUT.parent.mkdir(parents=True,exist_ok=True)
     OUT.write_text(json.dumps(report,indent=2),encoding="utf-8")
-    print("EXP091_COMPARISONS",json.dumps(comparisons,separators=(",",":")),flush=True)
-    print("EXP091_REPORT",str(OUT),flush=True)
+    print("EXP095_COMPARISONS",json.dumps(comparisons,separators=(",",":")),flush=True)
+    print("EXP095_REPORT",str(OUT),flush=True)
 
 if __name__ == "__main__":
     main()
