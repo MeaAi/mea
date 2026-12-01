@@ -17,7 +17,7 @@ POLICY={"bull":"both","bear":"short_only","sideways":"hold","unknown":"flat"}
 
 def coverage(funding, marks):
  first,last=int(START.timestamp()*1000),int(END.timestamp()*1000)
- expected=(last-first)//sim.DAY
+ expected=(last-first)//3_600_000
  mark_count=sum(first<=t<last for t in marks)
  mark_ratio=mark_count/expected
  ft=sorted(t for t in funding if first<=t<last)
