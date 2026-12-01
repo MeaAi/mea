@@ -1275,3 +1275,14 @@
 - Compared with EXP-091 static top-13: final equity -71.046973 USDT; net-return change -71.0470 percentage points; max-DD improvement -17.9814 percentage points (drawdown worsened).
 - Accounting: price PnL +131.137587 USDT; funding PnL +0.630369; trading fees 3.288486; slippage 1.315389. Reconciliation: 100 + 131.137587 + 0.630369 - 3.288486 - 1.315389 = 227.164081 USDT. 3 stop-loss exits; 28 take-profit exits; 25 portfolio rebalances; no liquidation.
 - Disposition: REJECTED. It increased net return but substantially worsened hourly adverse-mark maximum drawdown versus MEAFLOW72; do not promote. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged. The 90-day window contains only one bi-monthly scan, so this is a single-scan in-sample screen, not evidence of stable repeated two-month performance. Hourly OHLC and simplified liquidation assumptions remain limitations; no live orders.
+
+
+## EXP-100 — 24-month every-60-day single-best liquidity refresh (REGISTERED; RESULT PENDING)
+- Isolated branch: `research/exp100-24m-bimonthly-liquidity`, forked from completed EXP-099 research lineage. MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+- User request: rerun the last two-monthly single-best-liquidity test over 24 months.
+- Period: 2024-11-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive; initial equity 100 USDT; 3x; SL60/TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; two positions per permitted side; same BTC regime policy.
+- Portfolio remains 13 coins. Initial 13 selected by trailing 30 completed UTC daily candles ending 2024-10-31. Every 60 calendar days, evaluate only the single highest-ranked outsider against the weakest non-pending incumbent using median quote volume over the preceding 30 completed UTC daily candles. Swap only if strictly more liquid; if outgoing position is open, freeze existing quantity and wait for natural exit, blocking new entries/add-ons.
+- Candidate screen is the subset of the EXP-099 validated top-50 list plausibly available before the test window; all symbols must pass >=99% mark-price and funding coverage over the full 24 months. This avoids admitting late-listed contracts but retains hindsight/survivorship bias because the candidate screen originates from a 2026 list.
+- Controls: MEAFLOW72 fixed-13 and static initial liquidity top-13, both run over identical 24-month data and costs. Primary acceptance requires EXP-100 to beat MEAFLOW72 on BOTH net return and less-negative hourly adverse-mark max DD.
+- Driver: `research/exp100_24m_bimonthly_single_candidate.py`; simulator: `research/funding_carry_liquidation_exp100.py`; workflow: `.github/workflows/exp100-24m-bimonthly-liquidity.yml`.
+- Workflow run [46635875508](https://github.com/MeaAi/mea/actions/runs/46635875508); syntax check passed; replay pending at registration. No metrics may be reported until the workflow succeeds and its JSON artifact is inspected. No live orders.
