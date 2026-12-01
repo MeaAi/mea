@@ -1390,3 +1390,51 @@
 - Limitations: candidate screen inherited from EXP-099's 2026 validated list, causing survivorship/hindsight-universe bias; historical Binance contract eligibility is not proven by archive availability; hourly OHLC and simplified margin/liquidation assumptions approximate the exchange engine. No live orders.
 - Final disposition: EXP-103 REJECTED; EXP-104 REJECTED. Preserve MEAFLOW72 main and MEAFLOW-52 archive unchanged. Do not repeat this same monthly/60-day top-five liquidity rotation test unless the experiment design materially changes.
 
+
+
+## EXP-105 / EXP-106 — 5 coin loser rotation, 30-day vs 60-day scan (COMPLETED; BOTH REJECTED)
+- Isolated branch: `research/exp105-106-five-coin-losers`. MEAFLOW72 main and archived MEAFLOW-52 were not modified.
+- User-requested correction: select the five weakest recent performers (losers), NOT the five most liquid outsiders. At each scan, calculate trailing 30-calendar-day close-to-close return from completed UTC daily candles across the validated candidate pool. Select up to five lowest-return outsiders and pair them with up to five highest-return active incumbents; replace only when the incoming coin's return is strictly lower. Scores are negated internally to preserve the simulator's higher-score-first convention.
+- Active universe cap remains exactly 13. Initial 13 are still selected using the same 30-day median quote-volume ranking as the matched EXP-103/104 setup; only subsequent replacement selection is loser-based. When outgoing coin has an open position, its quantity is frozen, new entries/add-ons are blocked, and incoming remains outside the active universe until natural TP/SL closure. Then outgoing is removed and incoming activated. No expansion to 18.
+- EXP-105 scans every 30 calendar days (24 scans); EXP-106 every 60 calendar days (12 scans). The lookback is 30 completed UTC daily candles. These are fixed 30/60-day cadences, not calendar-month boundary schedules.
+- Matched conditions: 2024-11-01 00:00 UTC to 2026-11-01 00:00 UTC exclusive (730 days); initial 100 USDT; 3x; SL60 / TP10 ROE (percent of initial position margin); 5 bp one-way commission; 2 bp one-way slippage; two positions per permitted side; bull=both, bear=short_only, sideways=hold, unknown=flat. Same simulator/data/candidate screen and matched MEAFLOW72 fixed-13 control.
+- Driver: `research/exp105_106_24m_five_coin_losers.py`; workflow: `.github/workflows/exp105-106-five-coin-losers.yml`; artifact JSON: `research-results/exp105_106_24m_five_coin_losers.json`.
+- Verified GitHub Actions run [46697662169](https://github.com/MeaAi/mea/actions/runs/46697662169) completed successfully; artifact ID `15513368999`, ZIP `exp105-106-five-coin-losers.zip`; artifact SHA-256 `606b409927fa694f8c20267475d9fec517996807136aa5e1d2577c6d0b80a406`. Downloaded and inspected JSON. Successful run head SHA: `58d05d922bb7b515a6b45628b5b5fa0e8c87d981`.
+- Coverage: 31 validated symbols; TLMUSDT excluded by full-window coverage validation. 24 monthly and 12 60-day scans, respectively. At each scan the candidate pool contained 31 scored symbols. The JSON scan-status string still says `evaluated_top_liquidity_candidates` from the inherited simulator naming; the actual score and replacement logic uses negated trailing 30-day returns as specified. Treat this as stale telemetry wording, not a liquidity ranking result.
+- Verified results:
+  | Strategy | Final equity (USDT) | Net return | Hourly adverse-mark max DD |
+  |---|---:|---:|---:|
+  | MEAFLOW72 fixed-13 matched control | 192.180178 | +92.1802% | -68.9805% |
+  | Static initial liquidity top-13 control | 139.377859 | +39.3779% | -83.6204% |
+  | EXP-105 monthly bottom-five losers | 30.190937 | -69.8091% | -95.4623% |
+  | EXP-106 every-60-day bottom-five losers | 135.787773 | +35.7878% | -86.8228% |
+- Primary comparison vs MEAFLOW72 fixed-13:
+  | Variant | Final equity delta (USDT) | Return delta (pp) | DD improvement delta (pp; negative=worse) | Dual gate |
+  |---|---:|---:|---:|---|
+  | EXP-105 | -161.989241 | -161.9893 | -26.4818 | FAIL |
+  | EXP-106 | -56.392405 | -56.3924 | -17.8423 | FAIL |
+  Both variants failed both required metrics: lower net return and more-negative hourly adverse-mark max DD. Both REJECTED; do not promote.
+- Secondary comparison vs static initial liquidity top-13 also fails for both: EXP-105 final equity -109.186922 USDT / return -109.1870 pp / DD worsened 11.8419 pp; EXP-106 final equity -3.590086 USDT / return -3.5901 pp / DD worsened 3.2024 pp.
+- PnL/cost accounting:
+  | Metric (USDT unless count) | EXP-105 monthly | EXP-106 60-day |
+  |---|---:|---:|
+  | Price PnL | -29.328990 | +94.472040 |
+  | Funding PnL | +14.645326 | +19.382857 |
+  | Trading fees | -39.375722 | -55.762855 |
+  | Slippage | -15.749677 | -22.304269 |
+  | Stop-loss exits | 24 | 23 |
+  | Take-profit exits | 214 | 215 |
+  | Portfolio rebalances | 172 | 172 |
+  | Hourly adverse checks | 17,512 | 17,512 |
+  | Scans | 24 | 12 |
+  | Completed swaps | 118 | 58 |
+  | Pending swaps at end | 1 | 0 |
+  | Final active universe size | 13 | 13 |
+  Neither variant had a simulated liquidation.
+- Exit-wait audit:
+  - EXP-105: 118 completed swaps; 14 activated after outgoing-position closure, 10 with nonzero wait (maximum 663 hours); 104 immediate because outgoing position was already flat. One pending replacement remained at end: LDOUSDT -> WLDUSDT.
+  - EXP-106: 58 completed swaps; 3 activated after outgoing-position closure, one with nonzero wait (239 hours); 55 immediate; zero pending at end.
+  - Close-then-activate logic was therefore exercised. Pending monthly swap means the incoming coin was not activated by the end of the replay; active universe remained 13.
+- Regime attribution is present in the inspected JSON. No live orders.
+- Limitations: candidate screen is inherited from the EXP-099 2026 validated list, creating survivorship/hindsight-universe bias even though all trailing return scores are timestamp-causal; full-window mark/funding coverage filter; public archives do not prove historical contract eligibility; hourly OHLC and static maintenance-margin/liquidation assumptions approximate rather than reproduce Binance's liquidation engine. A no-liquidation simulation does not establish live safety.
+- Disposition: EXP-105 REJECTED; EXP-106 REJECTED. Do not promote either. Preserve MEAFLOW72 main and archived MEAFLOW-52 unchanged. Do not repeat this same five-loser/30-or-60-day rotation without a materially different hypothesis.
