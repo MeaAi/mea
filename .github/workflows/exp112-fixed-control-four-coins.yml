@@ -1,0 +1,30 @@
+name: EXP-112 fixed-control four-coin replay
+on:
+  push:
+    branches:
+      - research/exp112-fixed-control-four-coins
+    paths:
+      - "research/exp112_fixed_control_four_coins.py"
+      - ".github/workflows/exp112-fixed-control-four-coins.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check
+        run: python -m py_compile research/exp109_peak_simulator.py research/exp112_fixed_control_four_coins.py
+      - name: Run fixed-control four-coin replay
+        run: python research/exp112_fixed_control_four_coins.py
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp112-fixed-control-four-coins
+          path: research-results/exp112_fixed_control_four_coins.json
+          if-no-files-found: error
