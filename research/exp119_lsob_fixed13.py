@@ -35,8 +35,8 @@ def pivots(data,left=3,right=3):
  for p in range(left,n-right):
   hh=[data[j][2] for j in range(p-left,p+right+1)]
   ll=[data[j][3] for j in range(p-left,p+right+1)]
-  if data[p][1]==max(hh) and hh.count(data[p][1])==1: sh[p]=True
-  if data[p][2]==min(ll) and ll.count(data[p][2])==1: sl[p]=True
+  if data[p][2]==max(hh) and hh.count(data[p][2])==1: sh[p]=True
+  if data[p][3]==min(ll) and ll.count(data[p][3])==1: sl[p]=True
  return sh,sl
 
 def make_setup(rows,sh,sl,sweep,known_at):
