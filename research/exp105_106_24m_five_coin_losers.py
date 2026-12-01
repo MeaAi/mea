@@ -179,9 +179,9 @@ def main():
     fixed_control = sim.run(data,period,trade_universe=FIXED_13,**common)
     print("RUN static initial liquidity top-13 control",flush=True)
     static_control = sim.run(data,period,trade_universe=top13,**common)
-    print("RUN EXP-105 monthly top-five loser rotation",flush=True)
+    print("RUN EXP-105 monthly bottom-five loser rotation",flush=True)
     monthly = sim.run(data,period,trade_universe=top13,liquidity_schedule=schedules["monthly"],liquidity_candidates_per_scan=5,**common)
-    print("RUN EXP-106 bimonthly top-five loser rotation",flush=True)
+    print("RUN EXP-106 bimonthly bottom-five loser rotation",flush=True)
     bimonthly = sim.run(data,period,trade_universe=top13,liquidity_schedule=schedules["bimonthly"],liquidity_candidates_per_scan=5,**common)
     results = {"MEAFLOW72_fixed_13_control":fixed_control,
                "static_initial_liquidity_top13_control":static_control,
@@ -198,8 +198,8 @@ def main():
             }
 
     report = {
-      "experiment":"EXP-105 monthly and EXP-106 bimonthly 24-month top-five loser rotation with close-then-activate exit-wait",
-      "branch":"research/exp105-106-five-coin-liquidity",
+      "experiment":"EXP-105 monthly and EXP-106 bimonthly 24-month bottom-five trailing-return loser rotation with close-then-activate exit-wait",
+      "branch":"research/exp105-106-five-coin-losers",
       "period_utc":{"start":START.isoformat(),"end_exclusive":END.isoformat(),"calendar_days":(END-START).days},
       "initial_equity_usdt":INITIAL,"leverage":LEVERAGE,
       "costs":{"commission_bp_one_way":FEE_BP,"slippage_bp_one_way":SLIP_BP},
@@ -207,7 +207,7 @@ def main():
       "positions_per_side":POSITIONS_PER_SIDE,"regime_policy":POLICY,
       "regime_definition":"Trailing 30-day BTC mark-price return > +5% bull, < -5% bear, otherwise sideways; insufficient history unknown.",
       "sideways_policy":"Hold existing positions; do not add new positions while sideways.",
-      "selection_method":"Initial active universe is the 30-day median quote-volume top-13. At each scan, rank the validated candidate pool by close-to-close return over the prior 30 completed UTC daily candles. Pair up to five highest-ranked outsiders with up to five weakest active incumbents; replace only when each incoming coin has strictly lower trailing return. The active trading universe always remains exactly 13. If an outgoing coin has an open position, freeze its existing quantity, block new entries/add-ons, and keep its paired incoming coin outside the active universe until natural TP/SL closure; then remove outgoing and activate incoming, eligible at the next rebalance. Scoring is causal; no future daily candle is used.",
+      "selection_method":"Initial active universe is the 30-day median quote-volume top-13. At each scan, rank the validated candidate pool by close-to-close return over the prior 30 completed UTC daily candles. Pair up to five lowest-return outsiders with up to five highest-return active incumbents; replace only when each incoming coin has strictly lower trailing return. The active trading universe always remains exactly 13. If an outgoing coin has an open position, freeze its existing quantity, block new entries/add-ons, and keep its paired incoming coin outside the active universe until natural TP/SL closure; then remove outgoing and activate incoming, eligible at the next rebalance. Scoring is causal; no future daily candle is used.",
       "candidate_screen":CANDIDATE_SCREEN,
       "validated_candidate_pool":candidate_pool,
       "initial_universe":top13,
