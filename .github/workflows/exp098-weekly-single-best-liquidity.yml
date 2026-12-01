@@ -1,0 +1,31 @@
+name: EXP-098 weekly single-best-coin liquidity refresh with exit-wait replacement
+on:
+  push:
+    branches:
+      - research/exp098-weekly-single-best-liquidity
+    paths:
+      - "research/exp098_weekly_single_candidate_liquidity.py"
+      - "research/funding_carry_liquidation_exp098.py"
+      - ".github/workflows/exp098-weekly-single-best-liquidity.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check isolated simulator and driver
+        run: python -m py_compile research/funding_carry_liquidation_exp098.py research/exp098_weekly_single_candidate_liquidity.py
+      - name: Run 90-day matched replay
+        run: python research/exp098_weekly_single_candidate_liquidity.py
+      - name: Upload EXP-098 result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp098-weekly-single-best-liquidity
+          path: research-results/exp098_weekly_single_candidate_liquidity.json
+          if-no-files-found: error
