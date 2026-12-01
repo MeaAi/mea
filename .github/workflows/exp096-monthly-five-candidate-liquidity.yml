@@ -1,0 +1,31 @@
+name: EXP-096 monthly liquidity refresh with exit-wait replacement
+on:
+  push:
+    branches:
+      - research/exp096-monthly-five-candidate-liquidity
+    paths:
+      - "research/exp096_monthly_five_candidate_liquidity.py"
+      - "research/funding_carry_liquidation_exp096.py"
+      - ".github/workflows/exp096-monthly-five-candidate-liquidity.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check isolated simulator and driver
+        run: python -m py_compile research/funding_carry_liquidation_exp096.py research/exp096_monthly_five_candidate_liquidity.py
+      - name: Run 90-day matched replay
+        run: python research/exp096_monthly_five_candidate_liquidity.py
+      - name: Upload EXP-096 result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp096-monthly-five-candidate-liquidity
+          path: research-results/exp096_monthly_five_candidate_liquidity.json
+          if-no-files-found: error
