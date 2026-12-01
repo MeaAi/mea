@@ -267,8 +267,10 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
     elif regime_filter is not None and rg!=regime_filter:
      active_mode='flat'
     if rg=='sideways' and sideways_action=='hold':
-     # Freeze the existing portfolio: no new entries or additions while sideways.
+     # Freeze ordinary signals while sideways, but the independent portfolio risk overlay may still scale existing exposure.
      target=qty.copy()
+     if scale_changed and last_exposure_scale>0:
+      target={z:q*active_exposure_scale/last_exposure_scale for z,q in qty.items()}
     if active_mode!='flat' and not (rg=='sideways' and sideways_action=='hold'):
      leg=max(0.,equity)*lev*active_exposure_scale*(.5 if active_mode=='both' else 1.0)
      if active_mode in ('both','long_only'):
@@ -292,6 +294,7 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
       same_direction=(new_q!=0 and old_q*new_q>0)
       close_amt=(abs(old_q)-abs(new_q)) if same_direction and abs(new_q)<abs(old_q) else (abs(old_q) if not same_direction else 0.)
       if close_amt>0:
+       episode_initial_margin[z]*=max(0.0,abs(old_q)-close_amt)/abs(old_q)
        for cohort in cohort_qty[z]:
         cohort_qty[z][cohort]-=math.copysign(close_amt,old_q)*(abs(cohort_qty[z][cohort])/abs(old_q))
       remaining=old_q-math.copysign(close_amt,old_q)
@@ -307,7 +310,7 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
      elif new_q and old_q*new_q>0 and abs(new_q)>abs(old_q) and entry_px[z] is not None:
       added=abs(new_q)-abs(old_q)
       entry_px[z]=(abs(old_q)*entry_px[z]+added*px[z])/abs(new_q)
-      episode_initial_margin[z]=abs(new_q*px[z])/lev
+      episode_initial_margin[z]=abs(new_q*px[z])/(lev*active_exposure_scale)
      elif not new_q:
       entry_px[z]=None;episode_initial_margin[z]=0.
     qty=target;last_rebal=t;last_regime=rg;last_exposure_scale=active_exposure_scale;rebalances+=1
