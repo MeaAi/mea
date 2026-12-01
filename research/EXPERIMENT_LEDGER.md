@@ -1593,3 +1593,15 @@
 - The diagnostic reproduces the previously reported end equity, return and max-DD values for all four portfolios; it adds peak magnitude/date only. It does not change EXP-109/110's rejected disposition: both rotation variants remain materially worse than the matched legacy fixed-13 control on return and drawdown.
 - Limitations remain: candidate pool has survivorship/hindsight-universe bias; >=99% full-window mark/funding coverage screen; public archives do not prove historical contract eligibility; hourly OHLC and static maintenance-margin/liquidation assumptions approximate rather than reproduce Binance's liquidation engine. No live orders; no simulated liquidation does not establish live safety.
 - Disposition: diagnostic only; no strategy promotion and no change to protected main/archive. Keep the original EXP-109/110 rotation approach rejected.
+
+
+## EXP-111 — fixed four-coin universe replay (REGISTERED; PENDING)
+- Isolated branch: `research/exp111-four-coin-fixed-universe`, forked from the completed research diagnostic branch. Protected `MEAFLOW-72` and archived `MEAFLOW-52` are unchanged.
+- Purpose: rerun the four-year portfolio simulation with the tradable universe restricted strictly to BTCUSDT, ETHUSDT, BNBUSDT and DOGEUSDT. No other symbol is loaded or traded.
+- Period: 2022-11-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (1,461 days); initial equity 100 USDT.
+- Unchanged rules: 3x leverage; SL60 / TP10 position-margin ROE; 5 bp one-way commission; 2 bp one-way slippage; 2 positions per permitted side; bull both sides, bear short-only, sideways hold, unknown flat; regime from trailing 30-day BTC mark-price return (>+5% bull, <-5% bear, otherwise sideways).
+- Data: official Binance Vision monthly funding-rate and hourly mark-price archives; each of the four symbols must pass >=99% mark and funding coverage and max funding gap <=2.01 inferred funding intervals. Partial-universe results are rejected as invalid.
+- Simulator: inherited `research/exp109_peak_simulator.py`; peak equity timestamp and hourly adverse-mark drawdown measurements retained. No strategy parameters are changed.
+- This is a fixed four-symbol universe replay, not an outsider rotation or dynamic-liquidity selection test. Result will be reported with final equity, net return, peak equity/time, hourly adverse-mark max DD, exits, costs and liquidation flag.
+- Acceptance: no promotion unless a valid matched comparison demonstrates BOTH higher net return and less-negative hourly adverse-mark maximum drawdown. A four-symbol result alone is diagnostic and does not establish that gate.
+- Status: pending GitHub Actions execution and artifact inspection.
