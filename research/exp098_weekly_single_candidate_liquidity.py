@@ -298,7 +298,7 @@ def main():
 
     report = {
         "experiment":"EXP-098 — weekly single-best-candidate liquidity refresh with exit-wait replacement",
-        "branch":"research/exp097-monthly-single-candidate-liquidity",
+        "branch":"research/exp098-weekly-single-best-liquidity",
         "period_utc":{"start":START.isoformat(),"end_exclusive":END.isoformat(),"calendar_days":90},
         "initial_pre_period_liquidity_window":{"start":LOOKBACK_START.isoformat(),"end_exclusive":LOOKBACK_END.isoformat(),"days":30},
         "weekly_refresh_schedule":liquidity_schedule,
@@ -309,7 +309,7 @@ def main():
         "regime_policy":POLICY,
         "regime_definition":"Trailing 30-day BTC mark-price return > +5% bull, < -5% bear, otherwise sideways; insufficient history unknown.",
         "sideways_policy":"Hold existing positions; do not add new positions while sideways.",
-        "universe_method":"Initial universe is EXP-091 top13. Every 7 days, rank the EXP-091 validated top50 candidate pool by median quote volume over the prior 30 completed UTC daily candles. Evaluate only the single highest-ranked outside candidate against the single weakest non-pending current member. Swap only when the best outsider's median quote volume is strictly higher than the weakest incumbent. At most one swap may be initiated per weekly scan; if the best outsider fails this comparison, do not test the second-best outsider. If an outgoing coin has an open position, freeze its existing quantity, prohibit new entries/add-ons, and activate its incoming replacement only after natural exit. Multiple pending replacements may coexist; later monthly scans still execute and exclude reserved outgoing/incoming symbols.",
+        "universe_method":"Initial universe is EXP-091 top13. Every 7 days, rank the EXP-091 validated top50 candidate pool by median quote volume over the prior 30 completed UTC daily candles. Evaluate only the single highest-ranked outside candidate against the single weakest non-pending current member. Swap only when the best outsider's median quote volume is strictly higher than the weakest incumbent. At most one swap may be initiated per weekly scan; if the best outsider fails this comparison, do not test the second-best outsider. If an outgoing coin has an open position, freeze its existing quantity, prohibit new entries/add-ons, and activate its incoming replacement only after natural exit. Multiple pending replacements may coexist; later weekly scans still execute and exclude reserved outgoing/incoming symbols.",
         "classification_source":{"provider":"CoinGecko public /coins/list plus NasdaqTrader nasdaqlisted.txt and otherlisted.txt","active_coin_rows":cg_count,"us_equity_ticker_count":len(equity_tickers),"equity_directory_counts":equity_source_counts,"use":"CoinGecko crypto cross-check; any symbol colliding with a currently listed US equity/ETF is conservatively excluded","attribution":"CoinGecko public coin list and NasdaqTrader public symbol directories."},
         "archive_inventory_symbols":len(symbols),"coingecko_matched_symbols":len(eligible),
         "symbols_with_complete_30d_volume":len(daily_rank),"daily_archive_errors":len(daily_errors),
