@@ -1675,3 +1675,9 @@
 - Acceptance: candidate must produce both higher final equity/net return and a less-negative hourly adverse-mark max drawdown than the matched control. If either gate fails, reject. Even a dual-gate pass remains research-only pending accounting review and chronological OOS validation.
 - Limitations: hourly OHLC and static 0.5% maintenance-margin / 1% liquidation-fee proxy are not Binance's exact liquidation engine; the equal-weighted index is a fixed-universe research proxy; fixed-universe survivorship/contract-eligibility bias remains.
 - Status at registration: implementation committed; workflow result pending. Do not promote or modify MEAFLOW72 main, archived MEAFLOW-52, or fixed-13 reference branch.
+
+
+### EXP-116 implementation correction — mark coverage denominator
+- A first workflow was triggered on commit `7cd2b4712397fcb121d194d28c3063b7b19040f6` (run [46748904158](https://github.com/MeaAi/mea/actions/runs/46748904158)). Its syntax check passed, but the driver initially divided hourly mark-candle count by the number of days rather than expected hourly candles in the coverage gate. Any artifact from that run is invalid for acceptance and must be discarded.
+- Corrected the denominator to `(end_ms - start_ms) / 3,600,000` in `research/exp116_fixed13_drawdown_overlay.py` (commit `1cca807c737601ad72b366666a3a5e6726fb4c26`). The corrected run must complete and its 13-symbol coverage ratios must be inspected before interpreting performance.
+- This correction changes only the data-validation denominator; strategy rules, SL60 / TP10, overlay thresholds, capital, costs and simulation period are unchanged.
