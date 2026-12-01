@@ -20,12 +20,12 @@ jobs:
         with:
           python-version: "3.11"
       - name: Syntax-check isolated simulator and driver
-        run: python -m py_compile research/funding_carry_liquidation_exp100.py research/exp100_24m_bimonthly_single_candidate.py
+        run: python -m py_compile research/funding_carry_liquidation_exp101.py research/exp101_24m_bimonthly_gainers_losers.py
       - name: Run 24-month matched replay
-        run: python research/exp100_24m_bimonthly_single_candidate.py
+        run: python research/exp101_24m_bimonthly_gainers_losers.py
       - name: Upload EXP-101 result JSON
         uses: actions/upload-artifact@v4
         with:
-          name: exp100-24m-bimonthly-liquidity
+          name: exp101-24m-bimonthly-gainers-losers
           path: research-results/exp101_24m_bimonthly_gainers_losers.json
           if-no-files-found: error
