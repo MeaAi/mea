@@ -1,0 +1,31 @@
+name: EXP-109 peak equity timestamp diagnostic replay
+on:
+  push:
+    branches:
+      - research/exp109-4y-peak-date
+    paths:
+      - "research/exp109_4y_peak_date.py"
+      - "research/exp109_peak_simulator.py"
+      - ".github/workflows/exp109-4y-peak-date.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check isolated driver and simulator
+        run: python -m py_compile research/exp109_peak_simulator.py research/exp109_4y_peak_date.py
+      - name: Run unchanged four-year replay with peak-equity timestamp instrumentation
+        run: python research/exp109_4y_peak_date.py
+      - name: Upload peak-equity diagnostic JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp109-4y-peak-date
+          path: research-results/exp109_4y_peak_date.json
+          if-no-files-found: error
