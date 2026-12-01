@@ -104,9 +104,9 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
    scan=liquidity_schedule[liquidity_scan_index];liquidity_scan_index+=1
    if pending_swap is not None:
     skipped_scans+=1;liquidity_scans.append({'timestamp':t,'status':'skipped_pending_replacement','pending':dict(pending_swap)});continue
-   rank=scan['scores'];outsiders=[z for z in rank if z not in current_universe]
+   rank=scan['scores'];ranked=scan.get('ranked',sorted(rank,key=lambda z:(-rank[z],z)));outsiders=[z for z in ranked if z not in current_universe]
    outgoing=min(current_universe,key=lambda z:(rank.get(z,float('-inf')),z))
-   incoming=next((z for z in rank if z in outsiders),None)
+   incoming=outsiders[0] if outsiders else None
    if incoming is None or rank.get(incoming,float('-inf'))<=rank.get(outgoing,float('-inf')):
     liquidity_scans.append({'timestamp':t,'status':'no_more_liquid_outsider','outgoing':outgoing,'incoming':incoming})
    elif qty[outgoing]!=0:
