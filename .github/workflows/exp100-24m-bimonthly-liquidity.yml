@@ -1,0 +1,31 @@
+name: EXP-100 24-month bi-monthly single-best liquidity replay
+on:
+  push:
+    branches:
+      - research/exp100-24m-bimonthly-liquidity
+    paths:
+      - "research/exp100_24m_bimonthly_single_candidate.py"
+      - "research/funding_carry_liquidation_exp100.py"
+      - ".github/workflows/exp100-24m-bimonthly-liquidity.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check isolated simulator and driver
+        run: python -m py_compile research/funding_carry_liquidation_exp100.py research/exp100_24m_bimonthly_single_candidate.py
+      - name: Run 24-month matched replay
+        run: python research/exp100_24m_bimonthly_single_candidate.py
+      - name: Upload EXP-100 result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp100-24m-bimonthly-liquidity
+          path: research-results/exp100_24m_bimonthly_single_candidate.json
+          if-no-files-found: error
