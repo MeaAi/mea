@@ -1724,3 +1724,16 @@
 - Interpretation: this exact daily -5% / 4-of-13 breadth signal, one-day long-entry block and preserve-existing-longs rule is rejected. Do not promote or repeat unchanged. It reduced upside and worsened adverse-mark drawdown.
 - Limitations: daily <= -5% coin-return breadth is a simple proxy for common downside jumps; it is not a fully estimated jump process. Hourly OHLC and static maintenance-margin/liquidation assumptions do not reproduce Binance's exact liquidation engine. The fixed-13 universe may contain survivorship and historical contract-eligibility bias. No live orders.
 - Disposition: EXP-117 COMPLETED / REJECTED under the mandatory dual gate. MEAFLOW72 main, archived MEAFLOW-52 and fixed-13 reference remain unchanged.
+
+
+## EXP-118 — multi-factor relative-strength ranking (REGISTERED; RESULT PENDING)
+- Isolated branch: \`research/exp118-multifactor-relative-strength\`, forked from the completed EXP-117 research branch. Protected MEAFLOW72 main, archived MEAFLOW-52 and fixed-13 reference are not modified.
+- Objective: test whether a cross-sectional composite of market-residual return quality and downside sensitivity can improve both net return and hourly adverse-mark maximum drawdown versus the matched fixed-13 control.
+- Frozen factors: (1) 7-day log return residualized by trailing 30-day OLS BTC beta; (2) 14-day fraction of positive daily residual returns using the same beta; (3) 30-day downside beta estimated only on hourly observations where BTC hourly return is negative.
+- Composite: cross-sectional z(residual momentum) + 0.5*z(residual trend consistency) - 0.5*z(downside beta). Highest two symbols long and lowest two short. No funding, volume/liquidity, raw-volatility or standalone momentum score is used.
+- Signal timing: refresh once per UTC day at 00:00 using only the completed 23:00 UTC mark close and earlier bars; scores become eligible at the next funding/rebalance event. No same-day look-ahead.
+- Matched replay: 2024-12-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive; initial 100 USDT; fixed 13 symbols; 3x; SL60/TP10 ROE; 5 bp one-way commission + 2 bp one-way slippage; two positions per permitted side; 7-day funding lookback and weekly rebalance; bull=both, bear=short-only, sideways=hold, unknown=flat.
+- Control uses the original 7-day funding-rate cross-sectional ranking; candidate changes only the ranking score. All other simulator mechanics and parameters are shared. Data validation requires >=99% hourly mark coverage, >=99% funding coverage and max funding gap <=2.01x median interval for every symbol.
+- Acceptance: candidate must beat matched control on both final equity/net return and less-negative hourly adverse-mark maximum drawdown. A numerical dual-gate pass remains research-only pending accounting audit and chronological OOS validation. Do not promote an in-sample-only result.
+- Workflow: \`.github/workflows/exp118-multifactor-relative-strength.yml\`; driver: \`research/exp118_multifactor_relative_strength.py\`; simulator: \`research/exp118_peak_simulator.py\`; artifact: \`research-results/exp118_multifactor_relative_strength.json\`.
+- Status at registration: implementation and workflow created; run pending. Any failed or incomplete run is invalid and must not be interpreted as strategy performance.
