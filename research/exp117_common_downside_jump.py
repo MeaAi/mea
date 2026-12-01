@@ -83,7 +83,7 @@ def main():
  period=(int(START.timestamp()*1000),int(END.timestamp()*1000)-1)
  common=dict(lev=3.0,fee_bp=5,slip_bp=2,regime_policy=POLICY,
   sideways_action="hold",stop_loss_roe=60.0,take_profit_roe=10.0,
-  positions_per_side=2,trade_universe=SYMBOLS,initial_equity=INITIAL)
+  positions_per_side=2,trade_universe=SYMBOLS)
  control=sim.run(data,period,**common)
  candidate=sim.run(data,period,long_entry_block_schedule=schedule,**common)
  c=control["end_equity_usdt"];e=candidate["end_equity_usdt"]
