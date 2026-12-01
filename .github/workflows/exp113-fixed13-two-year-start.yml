@@ -1,0 +1,30 @@
+name: EXP-113 fixed 13-coin two-year-start replay
+on:
+  push:
+    branches:
+      - research/exp113-fixed13-two-year-start
+    paths:
+      - "research/exp113_fixed13_two_year_start.py"
+      - ".github/workflows/exp113-fixed13-two-year-start.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check
+        run: python -m py_compile research/exp109_peak_simulator.py research/exp113_fixed13_two_year_start.py
+      - name: Run fixed 13-coin two-year-start replay
+        run: python research/exp113_fixed13_two_year_start.py
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp113-fixed13-two-year-start
+          path: research-results/exp113_fixed13_two_year_start.json
+          if-no-files-found: error
