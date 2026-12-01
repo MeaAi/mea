@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""EXP-111: fixed four-coin portfolio replay under the unchanged EXP-109 risk rules."""
+import concurrent.futures as cf
+import datetime as dt
+import json, math, statistics, time
+from pathlib import Path
+import exp109_peak_simulator as sim
+
+START = dt.datetime(2022, 11, 1, tzinfo=dt.timezone.utc)
+END = dt.datetime(2026, 11, 1, tzinfo=dt.timezone.utc)
+SYMBOLS = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "DOGEUSDT"]
+INITIAL = 100.0
+LEVERAGE = 3.0
+SL = 60.0
+TP = 10.0
+FEE_BP = 5
+SLIP_BP = 2
+POSITIONS_PER_SIDE = 2
+POLICY = {"bull": "both", "bear": "short_only", "sideways": "hold", "unknown": "flat"}
+ROOT = Path("research-output/exp111-four-coin-cache")
+OUT = Path("research-results/exp111_four_coin_fixed.json")
+
+def coverage(symbol, funding, marks):
+    first, last = int(START.timestamp()*1000), int(END.timestamp()*1000)
+    expected = (last-first)//3_600_000
+    mark_count = sum(first <= t < last for t in marks)
+    mark_ratio = mark_count / expected
+    ft = sorted(t for t in funding if first <= t < last)
+    diffs = [b-a for a,b in zip(ft,ft[1:]) if b>a]
+    if not diffs:
+        return {"passed":False,"mark_coverage_pct":round(mark_ratio*100,4),"funding_count":len(ft),"reason":"no_funding_events"}
+    interval = statistics.median(diffs)
+    expected_funding = round((last-first)/interval)
+    funding_ratio = len(ft)/expected_funding if expected_funding else 0
+    max_gap = max(diffs)/interval if interval else math.inf
+    passed = mark_ratio >= .99 and funding_ratio >= .99 and max_gap <= 2.01
+    return {"passed":passed,"mark_coverage_pct":round(mark_ratio*100,4),
+            "funding_count":len(ft),"funding_coverage_pct":round(funding_ratio*100,4),
+            "inferred_funding_interval_hours":round(interval/3_600_000,4),
+            "max_funding_gap_multiple":round(max_gap,4),
+            "reason":"ok" if passed else "coverage_below_99pct_or_gap"}
+
+def main():
+    started=time.time()
+    months=list(sim.months_between("2022-10","2026-10"))
+    data, errors, cov_report = {}, {}, {}
+    print("EXP-111 loading only BTC, ETH, BNB, DOGE Binance Vision funding + hourly mark data",flush=True)
+    with cf.ThreadPoolExecutor(max_workers=4) as pool:
+        futures={pool.submit(sim.load_symbol,s,months,ROOT):s for s in SYMBOLS}
+        for future in cf.as_completed(futures):
+            symbol=futures[future]
+            try:
+                _,fund,marks=future.result()
+                cov=coverage(symbol,fund,marks);cov_report[symbol]=cov
+                if not cov["passed"]:
+                    raise RuntimeError("coverage gate failed: "+json.dumps(cov))
+                data[symbol]={"fund":fund,"marks":marks}
+                print("LOADED",symbol,"funding",len(fund),"hourly_marks",len(marks),flush=True)
+            except Exception as exc:
+                errors[symbol]=repr(exc)
+    if errors or set(data)!=set(SYMBOLS):
+        raise RuntimeError("Four-symbol dataset incomplete; refusing partial-universe test: "+json.dumps(errors))
+    data={s:data[s] for s in SYMBOLS}
+    period=(int(START.timestamp()*1000),int(END.timestamp()*1000)-1)
+    result=sim.run(data,period,lev=LEVERAGE,fee_bp=FEE_BP,slip_bp=SLIP_BP,
+        regime_policy=POLICY,sideways_action="hold",stop_loss_roe=SL,
+        take_profit_roe=TP,positions_per_side=POSITIONS_PER_SIDE,
+        trade_universe=SYMBOLS)
+    report={
+      "experiment":"EXP-111 fixed four-coin portfolio replay",
+      "branch":"research/exp111-four-coin-fixed-universe",
+      "universe":SYMBOLS,
+      "period_utc":{"start":START.isoformat(),"end_exclusive":END.isoformat(),"calendar_days":(END-START).days},
+      "initial_equity_usdt":INITIAL,"leverage":LEVERAGE,
+      "costs":{"commission_bp_one_way":FEE_BP,"slippage_bp_one_way":SLIP_BP},
+      "stop_take_profit":{"stop_loss_roe_pct":SL,"take_profit_roe_pct":TP,"basis":"ROE percent of initial position margin"},
+      "positions_per_side":POSITIONS_PER_SIDE,"regime_policy":POLICY,
+      "regime_definition":"Trailing 30-day BTC mark-price return > +5% bull, < -5% bear, otherwise sideways; insufficient history unknown.",
+      "sideways_policy":"Hold existing positions; do not add new positions while sideways.",
+      "coverage_validation":cov_report,
+      "result":result,
+      "acceptance_rule":"Report the four-coin result; do not promote unless a comparable matched baseline shows both higher net return and less-negative hourly adverse-mark max drawdown.",
+      "limitations":["Hourly OHLC and static maintenance-margin/liquidation assumptions approximate rather than reproduce Binance liquidation engine.","This is a fixed four-symbol universe test, not a dynamic liquidity rotation test.","No live orders are placed; no simulated liquidation does not establish live safety."],
+      "runtime_seconds":round(time.time()-started,2)
+    }
+    OUT.parent.mkdir(parents=True,exist_ok=True)
+    OUT.write_text(json.dumps(report,indent=2),encoding="utf-8")
+    print("REPORT",OUT,flush=True)
+    print("SUMMARY",json.dumps({"end_equity_usdt":result["end_equity_usdt"],"net_return_pct":result["net_return_pct"],"max_drawdown_pct":result["max_drawdown_pct"],"peak_equity_usdt":result["peak_equity_usdt"],"peak_timestamp_utc":result["peak_timestamp_utc"],"liquidated":result["liquidated"]}),flush=True)
+
+if __name__=="__main__":
+    main()
