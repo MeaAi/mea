@@ -1595,7 +1595,8 @@
 - Disposition: diagnostic only; no strategy promotion and no change to protected main/archive. Keep the original EXP-109/110 rotation approach rejected.
 
 
-## EXP-111 — fixed four-coin universe replay (REGISTERED; PENDING)
+## EXP-111 — fixed four-coin universe replay (VOIDED; NOT RUN — superseded by EXP-112)
+- This entry was created from a mistaken interpretation of the requested fixed-13 control test. It is not the intended experiment and no backtest result was produced. Do not count it as a completed test or use its branch/results. The correctly scoped experiment is EXP-112 on `research/exp112-fixed-control-four-coins`.
 - Isolated branch: `research/exp111-four-coin-fixed-universe`, forked from the completed research diagnostic branch. Protected `MEAFLOW-72` and archived `MEAFLOW-52` are unchanged.
 - Purpose: rerun the four-year portfolio simulation with the tradable universe restricted strictly to BTCUSDT, ETHUSDT, BNBUSDT and DOGEUSDT. No other symbol is loaded or traded.
 - Period: 2022-11-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (1,461 days); initial equity 100 USDT.
