@@ -1162,3 +1162,21 @@
 - Workflow run [46619786222](https://github.com/MeaAi/mea/actions/runs/46619786222), branch `research/exp095-monthly-liquidity-exit-wait`; syntax-check passed; 90-day replay in progress at ledger update. No EXP-095 performance result is available yet.
 - Acceptance: net return must exceed MEAFLOW72 fixed-13 AND hourly adverse-mark maximum DD must be less negative; also report matched deltas versus EXP-091 static top-13. No promotion before accounting audit and chronological OOS validation.
 - Caveats: candidate pool is restricted to EXP-091 validated top-50 rather than all Binance contracts; hourly OHLC and static liquidation assumptions remain approximations; no live orders.
+
+
+## EXP-095 — 30-day liquidity refresh with exit-wait replacement (COMPLETED; REJECTED)
+- Workflow: [run 46619786222](https://github.com/MeaAi/mea/actions/runs/46619786222), completed successfully. Artifact id: 15470934293; SHA-256 `43f46714af4a5b4e3c7d3603d11e1c933f13095b7f2d783af2038afae7c352a2`.
+- Test period: 2026-08-03 00:00 UTC to 2026-11-01 00:00 UTC exclusive; initial equity 100 USDT; 3x; SL60 + TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; 2 positions per permitted side; 2,152 hourly adverse checks. No simulated liquidation.
+- Results:
+  | Strategy | Final equity | Net return | Hourly adverse-mark max DD |
+  |---|---:|---:|---:|
+  | MEAFLOW72 fixed-13 | 134.413841 USDT | +34.4138% | -20.1694% |
+  | EXP-091 static liquidity top-13 | 298.211054 USDT | +198.2111% | -35.8643% |
+  | EXP-095 monthly refresh + exit wait | 318.519491 USDT | +218.5195% | -38.4166% |
+- EXP-095 accounting: price PnL +222.616158 USDT; funding PnL +0.738013; trading fees 3.453345; slippage 1.381335. 2 SL exits, 29 TP exits, 25 portfolio rebalances.
+- Compared with MEAFLOW72: final equity +184.105650 USDT and return +184.1057 percentage points, but DD worsened by 18.2472 percentage points. Dual gate FAIL.
+- Compared with EXP-091 static top-13: final equity +20.308437 USDT / return +20.3084 pp, but DD worsened by 2.5523 pp. Dual gate FAIL.
+- Scan 2026-09-02 UTC: DEXEUSDT (30d median quote volume 15,602,868.71) replaced immediately by ENAUSDT (114,116,718.96); no open outgoing position at scan time.
+- Scan 2026-10-02 UTC: BANKUSDT (7,691,598.47) selected for removal and UNIUSDT (383,116,432.99) selected as incoming. BANKUSDT had an open position; new entries/add-ons were prohibited and the existing quantity was held. The ordinary exit did not occur before the test ended, so this replacement remained pending and UNIUSDT was not activated. Pending age at test end: approximately 30 days. No forced close.
+- End universe therefore retained BANKUSDT and ENAUSDT; UNIUSDT was not yet active. One immediate swap completed; one pending swap unresolved; no scans skipped due to an existing pending replacement.
+- Disposition: REJECTED. Higher return did not come with lower drawdown; do not promote. MEAFLOW72 main remains unchanged. This in-sample screen does not justify live use; simulator remains an hourly OHLC / approximate liquidation model and candidate pool is EXP-091 validated top-50 only.
