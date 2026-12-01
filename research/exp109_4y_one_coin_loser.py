@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EXP-109 4-year replay: 60-day single-loser rotation at 60-day and 90-day scan intervals."""
+"""EXP-109 four-year replay; 60-day cadence is primary, 90-day is diagnostic."""
 from __future__ import annotations
 import concurrent.futures as cf
 import csv, datetime as dt, io, json, math, statistics, time, zipfile
