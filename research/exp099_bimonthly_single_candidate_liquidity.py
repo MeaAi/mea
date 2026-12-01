@@ -271,7 +271,7 @@ def main():
             if all(day in daily for day in days):
                 scores[sym] = statistics.median(daily[day] for day in days)
         if len(scores) < 50:
-            raise RuntimeError(f"Weekly liquidity scan {scan_day} has only {len(scores)} complete 30-day symbol scores; expected 50.")
+            raise RuntimeError(f"60-day liquidity scan {scan_day} has only {len(scores)} complete 30-day symbol scores; expected 50.")
         ranked = sorted(scores, key=lambda z:(-scores[z],z))
         liquidity_schedule.append({"timestamp":int(dt.datetime.combine(scan_day,dt.time(),tzinfo=dt.timezone.utc).timestamp()*1000),"scores":scores,"ranked":ranked})
         scan_day += dt.timedelta(days=60)
@@ -286,7 +286,7 @@ def main():
     candidate = sim.run(data,period,trade_universe=top13,liquidity_schedule=liquidity_schedule,**common)
     results = {"MEAFLOW72_fixed_13_control":fixed_control,
                "EXP091_static_liquidity_top13":static_control,
-               "EXP097_60-day_five_candidate_refresh_exit_wait":candidate}
+               "EXP099_bimonthly_single_best_candidate_refresh_exit_wait":candidate}
     comparisons = {}
     for label,base in (("vs_MEAFLOW72_fixed13",fixed_control),("vs_EXP091_static_top13",static_control)):
         comparisons[label] = {
@@ -297,11 +297,11 @@ def main():
         }
 
     report = {
-        "experiment":"EXP-098 — weekly single-best-candidate liquidity refresh with exit-wait replacement",
+        "experiment":"EXP-099 — every-two-months single-best-candidate liquidity refresh with exit-wait replacement",
         "branch":"research/exp099-bi-monthly-single-best-liquidity",
         "period_utc":{"start":START.isoformat(),"end_exclusive":END.isoformat(),"calendar_days":90},
         "initial_pre_period_liquidity_window":{"start":LOOKBACK_START.isoformat(),"end_exclusive":LOOKBACK_END.isoformat(),"days":30},
-        "weekly_refresh_schedule":liquidity_schedule,
+        "bi_monthly_refresh_schedule":liquidity_schedule,
         "initial_equity_usdt":INITIAL,"leverage":LEVERAGE,
         "costs":{"commission_bp_one_way":FEE_BP,"slippage_bp_one_way":SLIP_BP},
         "stop_take_profit":{"stop_loss_roe_pct":SL,"take_profit_roe_pct":TP,"basis":"ROE percent of initial position margin"},
