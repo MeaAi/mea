@@ -1,0 +1,31 @@
+name: EXP-118 multi-factor relative-strength ranking
+on:
+  push:
+    branches:
+      - research/exp118-multifactor-relative-strength
+    paths:
+      - "research/exp118_peak_simulator.py"
+      - "research/exp118_multifactor_relative_strength.py"
+      - ".github/workflows/exp118-multifactor-relative-strength.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check
+        run: python -m py_compile research/exp118_peak_simulator.py research/exp118_multifactor_relative_strength.py
+      - name: Run matched fixed-13 replay
+        run: python research/exp118_multifactor_relative_strength.py
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp118-multifactor-relative-strength
+          path: research-results/exp118_multifactor_relative_strength.json
+          if-no-files-found: error
