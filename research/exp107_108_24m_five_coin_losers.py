@@ -186,9 +186,9 @@ def main():
     results = {"MEAFLOW72_fixed_13_control":fixed_control,
                "static_initial_liquidity_top13_control":static_control,
                "EXP107_quarterly_top5_losers":quarterly,
-               "EXP108_semiannual_top5_losers":biquarterly}
+               "EXP108_semiannual_top5_losers":semiannual}
     comparisons = {}
-    for candidate_name,candidate in (("EXP107_quarterly_top5",quarterly),("EXP108_semiannual_top5",biquarterly)):
+    for candidate_name,candidate in (("EXP107_quarterly_top5",quarterly),("EXP108_semiannual_top5",semiannual)):
         for label,base in (("vs_MEAFLOW72_fixed13",fixed_control),("vs_static_initial_top13",static_control)):
             comparisons[candidate_name+"_"+label] = {
                 "delta_final_equity_usdt":round(candidate["end_equity_usdt"]-base["end_equity_usdt"],6),
@@ -219,7 +219,7 @@ def main():
       "daily_archive_errors":daily_errors,
       "results":{k:{q:v.get(q) for q in ("end_equity_usdt","net_return_pct","max_drawdown_pct","stop_loss_exits","take_profit_exits","liquidated","price_pnl_usdt","funding_pnl_usdt","trading_fees_usdt","slippage_usdt","rebalance_count","hourly_adverse_checks","market_regime_attribution","liquidity_scans","completed_liquidity_swaps","pending_liquidity_swaps_at_end","final_trade_universe")} for k,v in results.items()},
       "comparisons":comparisons,
-      "exit_wait_audit":{"EXP107_quarterly":{"completed_swap_count":len(quarterly["completed_liquidity_swaps"]),"pending_swap_count_at_end":len(quarterly["pending_liquidity_swaps_at_end"]),"completed_swaps":quarterly["completed_liquidity_swaps"],"pending_swaps":quarterly["pending_liquidity_swaps_at_end"]},"EXP108_semiannual":{"completed_swap_count":len(biquarterly["completed_liquidity_swaps"]),"pending_swap_count_at_end":len(biquarterly["pending_liquidity_swaps_at_end"]),"completed_swaps":biquarterly["completed_liquidity_swaps"],"pending_swaps":biquarterly["pending_liquidity_swaps_at_end"]}},
+      "exit_wait_audit":{"EXP107_quarterly":{"completed_swap_count":len(quarterly["completed_liquidity_swaps"]),"pending_swap_count_at_end":len(quarterly["pending_liquidity_swaps_at_end"]),"completed_swaps":quarterly["completed_liquidity_swaps"],"pending_swaps":quarterly["pending_liquidity_swaps_at_end"]},"EXP108_semiannual":{"completed_swap_count":len(semiannual["completed_liquidity_swaps"]),"pending_swap_count_at_end":len(semiannual["pending_liquidity_swaps_at_end"]),"completed_swaps":semiannual["completed_liquidity_swaps"],"pending_swaps":semiannual["pending_liquidity_swaps_at_end"]}},
       "full_results":results,
       "acceptance_rule":"Each cadence must exceed matched MEAFLOW72 net return AND have less-negative hourly adverse-mark max drawdown. Both conditions are mandatory.",
       "limitations":[
