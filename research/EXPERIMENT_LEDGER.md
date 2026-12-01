@@ -1344,4 +1344,22 @@
 - Matched replay: 2024-11-01 through 2026-11-01 UTC (730 days), initial 100 USDT, 3x, SL60/TP10 ROE, one-way fee 5 bp, one-way slippage 2 bp, two positions per permitted side, same BTC regime policy, same validated candidate screen and data loader as EXP-101. Controls: matched MEAFLOW72 fixed-13 and static initial liquidity top-13.
 - Only the losers variant is executed; no gainers run is included. Primary acceptance remains higher net return AND less-negative hourly adverse-mark maximum drawdown than matched MEAFLOW72. No live orders.
 - Driver: `research/exp102_24m_losers_exit_then_activate.py`; simulator: `research/funding_carry_liquidation_exp102.py`; workflow: `.github/workflows/exp102-losers-exit-then-activate.yml`; expected artifact: `exp102_24m_losers_exit_then_activate.json`.
-- Status: registered; GitHub Actions replay and artifact inspection pending. Do not report results or completion until the workflow succeeds and the JSON artifact is downloaded and inspected.
+- Status: completed and artifact inspected.
+
+- **Verified result (GitHub Actions run 46686018204, success; artifact 15509855372; head SHA `2dc4f15263f7e4d73de43dbcf8a479fbe4d38262`):**
+
+| Strategy | Final equity | Net return | Hourly adverse-mark max DD |
+|---|---:|---:|---:|
+| MEAFLOW72 fixed-13 matched control | 192.180178 USDT | +92.1802% | -68.9805% |
+| Static initial liquidity top-13 | 139.377859 USDT | +39.3779% | -83.6204% |
+| EXP-102 losers-only close-then-activate | 633.986588 USDT | +533.9866% | -73.1542% |
+
+- Versus required MEAFLOW72 matched control: final equity +441.806410 USDT; return +441.8064 percentage points; max drawdown worsened by 4.1737 percentage points. Mandatory dual gate FAIL; reject and do not promote.
+- Versus static initial liquidity top-13 only (secondary comparator): final equity +494.608729 USDT; return +494.6087 pp; DD improved by 10.4662 pp. This is not the primary acceptance comparator.
+- Exit-wait audit: 12 scans, 12 completed swaps, zero pending at end, and every incoming coin was added to the active universe after the outgoing coin was removed. Critically, **all 12 outgoing coins were already flat at scan time (wait_hours=0)**. Therefore the open-position wait branch was not exercised by this historical sample; this run verifies immediate replacement while flat, but does not empirically demonstrate a nonzero-duration wait through TP/SL.
+- Trading metrics: 21 stop-loss exits, 235 take-profit exits, 172 portfolio rebalances, 17,512 hourly adverse checks, no simulated liquidation.
+- Accounting (USDT): price PnL +656.741542; funding +19.023174; fees -101.271031; slippage -40.507098. Reconciliation: 100 + 656.741542 + 19.023174 - 101.271031 - 40.507098 = 633.986587; reported final 633.986588 (0.000001 rounding difference).
+- Regime net contribution (USDT): bull -342.947796; bear +609.089479; sideways +267.844905; unknown 0. The large positive result is highly regime-dependent and does not remove the DD failure.
+- No chronological OOS validation because the primary dual gate failed. No promotion. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Artifact: `exp102_24m_losers_exit_then_activate.json` from artifact `15509855372`; workflow: https://github.com/MeaAi/mea/actions/runs/46686018204.
+- Caveats remain: candidate screen inherits survivorship/hindsight bias from the 2026 validated list; full-window coverage filter; historical contract eligibility not proven; hourly OHLC and simplified liquidation assumptions approximate the Binance liquidation engine; no live orders.
