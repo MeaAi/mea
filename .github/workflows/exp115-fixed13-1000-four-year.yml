@@ -1,0 +1,31 @@
+name: EXP-115 fixed-13 four-year 1000 USDT replay
+on:
+  push:
+    branches:
+      - research/exp115-fixed13-1000-four-year
+    paths:
+      - "research/exp109_peak_simulator.py"
+      - "research/exp115_fixed13_1000_four_year.py"
+      - ".github/workflows/exp115-fixed13-1000-four-year.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check
+        run: python -m py_compile research/exp109_peak_simulator.py research/exp115_fixed13_1000_four_year.py
+      - name: Run four-year fixed-13 replay
+        run: python research/exp115_fixed13_1000_four_year.py
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp115-fixed13-1000-four-year
+          path: research-results/exp115_fixed13_1000_four_year.json
+          if-no-files-found: error
