@@ -91,7 +91,9 @@ def factor_schedule(data):
    if len(common)>=10:
     r={s:raw_resid[s] for s in common}; c={s:consistency[s] for s in common}; d={s:downside_beta[s] for s in common}
     zr,zc,zd=zscores(r),zscores(c),zscores(d)
-    scores={s:zr[s]+0.5*zc[s]-0.5*zd[s] for s in sorted(common)}
+    # The simulator maps low scores to long and high scores to short; negate
+    # the composite so high-quality factor ranks become the long leg.
+    scores={s:-(zr[s]+0.5*zc[s]-0.5*zd[s]) for s in sorted(common)}
     schedules.append({"timestamp":available,"scores":scores})
     diagnostics.append({"available_from_utc":dt.datetime.fromtimestamp(available/1000,dt.timezone.utc).isoformat(),
      "eligible_symbols":len(common),"factor_means":{"residual_momentum_7d":statistics.mean(r.values()),
