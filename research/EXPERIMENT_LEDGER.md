@@ -1639,3 +1639,13 @@
 - Interpretation: positive total return but unacceptable -68.98% adverse-mark drawdown relative to the project's prior ~-15% target region. Does not meet the dual acceptance criterion; do not promote.
 - Limitations: legacy fixed-13 set, not necessarily the current MEAFLOW72 main universe; historical contract eligibility/delisting not fully modeled; hourly OHLC + static 0.5% MMR approximation is not Binance's exact liquidation engine; no live orders; no simulated liquidation is not live safety proof.
 - Disposition: COMPLETED / DIAGNOSTIC / NOT PROMOTED. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-114 — maximum adverse drawdown timestamp/path audit (REGISTERED; RESULT PENDING)
+- Isolated branch: `research/exp114-drawdown-path-audit`, forked from completed EXP-113 research branch. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Purpose: measurement-only instrumentation; no strategy rules or parameters changed. Record exact UTC timestamp, equity at worst adverse mark, reference peak equity, gross notional and per-symbol simultaneous adverse-price contributions at the maximum hourly adverse-mark drawdown.
+- Matched replays: legacy fixed-13 universe over 2022-11-01 to 2026-11-01 (four years) and 2024-12-01 to 2026-11-01 (two-year start-date replay); 100 USDT initial equity, 3x, SL60/TP10 ROE, 5 bp one-way commission, 2 bp one-way slippage, two positions per side, bull both / bear short-only / sideways hold / unknown flat, 7-day lookback and weekly rebalance.
+- Driver: `research/exp114_drawdown_path_audit.py`; instrumented simulator: `research/exp109_peak_simulator.py`; workflow: `.github/workflows/exp114-drawdown-path-audit.yml`; expected artifact: `research-results/exp114_drawdown_path_audit.json`.
+- Data window includes 2022-10 as regime warm-up; each symbol must pass >=99% hourly mark coverage, >=99% funding coverage and <=2.01x maximum funding interval gap for both replay windows.
+- Trigger commits: simulator instrumentation `9506ab869c69fb9519bd690a05e2784fa8dc5ad5`; driver `27114de6757cb9ce7628e059d96a2db86d99c9f2`; workflow `ac9dba9366b6b5e09b6bde7c251609acfe02b5f2`.
+- Acceptance: measurement audit only; no promotion. Verify that the instrumented results reproduce EXP-113's two-year return, max DD, peak/final equity and the four-year legacy reference before trusting the newly added DD timestamps.
