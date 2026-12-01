@@ -1304,3 +1304,19 @@
 - The 24-month matched fixed-13 control result (+92.1802%, DD -68.9805%) is specific to this 730-day replay and must not be confused with the earlier 90-day MEAFLOW72 baseline (+34.4138%, DD -20.1694%). The two windows are not directly comparable.
 - Limitations: candidate screen is inherited from the EXP-099 2026 validated list, creating survivorship/hindsight-universe bias despite causal scoring; 31 symbols passed full-window coverage filtering; public archives do not prove historical contract eligibility; hourly OHLC and static margin/liquidation assumptions approximate rather than reproduce Binance liquidation. No live orders.
 - Disposition: REJECTED; EXP-100 underperformed the matched MEAFLOW72 control on both return and max drawdown. Do not promote. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged. Chronological OOS validation was not pursued because the candidate failed the primary dual gate.
+
+
+## EXP-101 — 24-month every-60-day single-best gainer/loser refresh (REGISTERED; RESULT PENDING)
+- Isolated branch: `research/exp101-60d-gainers-losers`, forked from the completed EXP-100 research branch. EXP-100 remains unchanged; MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+- Question: does momentum-extreme candidate selection (gainers or losers) outperform the EXP-100 liquidity-based selection when all other settings and data are held constant?
+- Period: 2024-11-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (730 days); initial equity 100 USDT; 3x; SL60/TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; two positions per permitted side; same frozen BTC regime policy.
+- Initial universe remains the same 30-day median quote-volume top-13 as EXP-100, isolating only the dynamic replacement ranking method. Every 60 days, calculate trailing 30-calendar-day close-to-close return from completed UTC daily candles for the validated candidate pool.
+- Two separate variants, each evaluating only ONE outsider per scan and allowing at most one swap request per scan:
+  1. GAINERS: highest-return outsider replaces the lowest-return non-pending incumbent only if its trailing return is strictly higher.
+  2. LOSERS: lowest-return outsider replaces the highest-return non-pending incumbent only if its trailing return is strictly lower. Implementation uses negated returns so the simulator's higher-score-is-better ranking remains deterministic.
+- Exit-wait is unchanged: if outgoing coin has an open position, freeze its existing quantity, block new entries/add-ons, and activate incoming coin only after natural exit.
+- Matched controls: MEAFLOW72 fixed-13 and static initial liquidity top-13, same 24-month period, same data, costs, leverage, SL/TP, regime policy and simulator. EXP-100 is also retained as historical context, but not substituted for the matched control.
+- Candidate screen and coverage validation are inherited from EXP-100. Survivorship/hindsight universe bias remains; public archives do not prove historical contract eligibility; hourly OHLC and simplified liquidation assumptions remain limitations.
+- Acceptance: each variant must beat the matched MEAFLOW72 control on BOTH net return and less-negative hourly adverse-mark max drawdown. No promotion from in-sample results; no live orders.
+- Drivers: `research/exp101_24m_bimonthly_gainers_losers.py`, `research/funding_carry_liquidation_exp101.py`; workflow: `.github/workflows/exp101-24m-bimonthly-gainers-losers.yml`; result expected at `research-results/exp101_24m_bimonthly_gainers_losers.json`.
+- Status: preregistered; GitHub Actions replay and artifact inspection pending.
