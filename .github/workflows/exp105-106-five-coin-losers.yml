@@ -1,0 +1,31 @@
+name: EXP-105 monthly and EXP-106 bimonthly five-coin loser rotation
+on:
+  push:
+    branches:
+      - research/exp105-106-five-coin-losers
+    paths:
+      - "research/exp105_106_24m_five_coin_losers.py"
+      - "research/funding_carry_liquidation_exp103_104.py"
+      - ".github/workflows/exp105-106-five-coin-losers.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check isolated driver and simulator
+        run: python -m py_compile research/funding_carry_liquidation_exp103_104.py research/exp105_106_24m_five_coin_losers.py
+      - name: Run 24-month matched monthly and bimonthly loser replays
+        run: python research/exp105_106_24m_five_coin_losers.py
+      - name: Upload EXP-105/106 result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp105-106-five-coin-losers
+          path: research-results/exp105_106_24m_five_coin_losers.json
+          if-no-files-found: error
