@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EXP-105/106: 24-month loser top-five rotation; wait for outgoing position closure, then activate scanned incoming coins."""
+"""EXP-107/108: 24-month five-loser rotation at quarterly and semiannual scan intervals."""
 from __future__ import annotations
 import concurrent.futures as cf
 import csv, datetime as dt, io, json, math, statistics, time, zipfile
@@ -37,7 +37,7 @@ def fetch_daily(symbol):
     rows = {}
     for month in DAILY_MONTHS:
         path = ROOT / "daily" / symbol / f"{month}.zip"
-        url = f"{BASE}/data/futures/um/quarterly/klines/{symbol}/1d/{symbol}-1d-{month}.zip"
+        url = f"{BASE}/data/futures/um/monthly/klines/{symbol}/1d/{symbol}-1d-{month}.zip"
         try:
             if not path.exists():
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -182,7 +182,7 @@ def main():
     print("RUN EXP-107 quarterly bottom-five loser rotation",flush=True)
     quarterly = sim.run(data,period,trade_universe=top13,liquidity_schedule=schedules["quarterly"],liquidity_candidates_per_scan=5,**common)
     print("RUN EXP-108 semiannual bottom-five loser rotation",flush=True)
-    biquarterly = sim.run(data,period,trade_universe=top13,liquidity_schedule=schedules["semiannual"],liquidity_candidates_per_scan=5,**common)
+    semiannual = sim.run(data,period,trade_universe=top13,liquidity_schedule=schedules["semiannual"],liquidity_candidates_per_scan=5,**common)
     results = {"MEAFLOW72_fixed_13_control":fixed_control,
                "static_initial_liquidity_top13_control":static_control,
                "EXP107_quarterly_top5_losers":quarterly,
