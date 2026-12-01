@@ -123,7 +123,7 @@ def main():
  first,last=int(START.timestamp()*1000),int(END.timestamp()*1000)
  period=(first,last)
  common=dict(lev=3.0,fee_bp=5,slip_bp=2,lookback_days=7,rebalance_days=7,
-  regime_policy=POLICY,positions_per_side=2,stop_loss_roe=60,take_profit_roe=10)
+  regime_policy=POLICY,positions_per_side=2,sideways_action="hold",stop_loss_roe=60,take_profit_roe=10)
  control=sim.run(data,period,**common)
  candidate=sim.run(data,period,factor_rank_schedule=scores,**common)
  c=control["end_equity_usdt"];e=candidate["end_equity_usdt"]
