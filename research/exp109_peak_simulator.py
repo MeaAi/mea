@@ -75,7 +75,7 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
  all_events=sorted(set(t for s in symbols for t in data[s]["fund"] if first<=t<=last))
  events=[t for t in all_events if sum(t in data[s]["fund"] and t in data[s]["marks"] for s in symbols)>=math.ceil(.8*len(symbols))]
  if len(events)<100:raise RuntimeError("insufficient aligned funding events")
- equity=1000.; peak=1000.; maxdd=0.; peak_ts=first; maxdd_ts=first; maxdd_equity=100.; maxdd_peak=100.; maxdd_notion=0.; maxdd_adverse_contributions={}; qty={s:0. for s in symbols}; prev={}; last_rebal=None; entry_px={s:None for s in symbols}; episode_initial_margin={s:0. for s in symbols}
+ equity=1000.; peak=1000.; maxdd=0.; peak_ts=first; maxdd_ts=first; maxdd_equity=1000.; maxdd_peak=1000.; maxdd_notion=0.; maxdd_adverse_contributions={}; qty={s:0. for s in symbols}; prev={}; last_rebal=None; entry_px={s:None for s in symbols}; episode_initial_margin={s:0. for s in symbols}
  fee_total=slip_total=price_pnl=funding_pnl=0.; liquidated=False; liq_time=None; liq_equity=None; last_regime=None
  current_universe=list(trade_symbols); initial_universe_size=len(current_universe); pending_swaps=[]; liquidity_scan_index=0; liquidity_scans=[]; completed_swaps=[]; skipped_scans=0
  liquidity_schedule=sorted(liquidity_schedule or [],key=lambda x:x['timestamp'])
