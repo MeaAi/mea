@@ -1590,3 +1590,18 @@
 - Matched rules: 3x; SL60 / TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; two positions per permitted side; bull both / bear short-only / sideways hold / unknown flat regime policy; same 30-day BTC regime threshold (+/-5%).
 - Controls: current MEAFLOW72 fixed-13 portfolio and static initial low-liquidity 13. Primary acceptance gate vs MEAFLOW72 requires both higher net return and less-negative hourly adverse-mark maximum drawdown.
 - Status: implementation and GitHub Actions replay committed; performance results pending workflow completion and JSON artifact inspection. No promotion or live orders.
+
+
+### EXP-112 results — COMPLETED, REJECTED
+- GitHub Actions run: https://github.com/MeaAi/mea/actions/runs/46709958672 (success); artifact ID `15523240635`; JSON inspected.
+- Data: union of EXP-109/110 32-symbol screen and MEAFLOW72 current 13 = 34 symbols loaded; 32 passed >=99% 24-month mark/funding coverage plus complete pre-test 30-day quote-volume window. HYPEUSDT (71.0445% mark / 71.1416% funding) and TLMUSDT (99.863% mark / 67.1689% funding) excluded from ranking.
+- Initial lowest-liquidity 13 on 2024-11-01: XMR, XLM, HBAR, ZEC, LDO, ETC, TRX, DOT, OP, INJ, FIL, LTC, BCH.
+- Three semiannual scans: 2025-05-01 LTC->UNI; 2025-11-01 ZEC->1000SHIB; 2026-05-01 DOT->TIA. All three outgoing coins were already flat at their scan timestamps, so all replacements activated immediately (0h wait). No pending swaps. **Important:** the exit-wait path for an actually open outgoing position was not exercised in this run; the run does not empirically validate delayed activation.
+- Matched 24-month results, 100 USDT initial:
+  - MEAFLOW72 current fixed-13: final 36.883979; net -63.1160%; hourly adverse-mark max DD -92.6021%.
+  - Static initial low-liquidity 13: final 60.664817; net -39.3352%; DD -73.8575%.
+  - EXP-112 semiannual low-liquidity exit-wait: final 19.290121; net -80.7099%; DD -91.1070%.
+- EXP-112 vs current MEAFLOW72: final delta -17.593858 USDT; return delta -17.5939 pp; DD improvement +1.4951 pp. Fails dual gate because net return is lower, despite slightly better DD.
+- EXP-112 vs static initial low-13: final delta -41.374696 USDT; return delta -41.3747 pp; DD worsens by 17.2495 pp. Fails both.
+- No simulated liquidation; 17,512 hourly adverse checks. PnL components for EXP-112: price -70.049594; funding +11.341289; fees -15.715570; slippage -6.286004 USDT.
+- Decision: reject; do not promote to MEAFLOW72. Preserve isolated research branch and artifact. The matched current fixed-13 control is authoritative for this run; do not compare it to EXP-100's historical fixed-13 result because the MEAFLOW72 symbol universe/version differs.
