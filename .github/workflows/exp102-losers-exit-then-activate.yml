@@ -1,0 +1,35 @@
+name: EXP-102 24-month bi-monthly gainers and losers replay
+on:
+  push:
+    branches:
+      - research/exp102-60d-gainers-losers
+    paths:
+      - "research/exp102_24m_bimonthly_gainers_losers.py"
+      - "research/funding_carry_liquidation_exp102.py"
+      - ".github/workflows/exp102-24m-bimonthly-gainers-losers.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check isolated simulator and driver
+        run: python -m py_compile research/funding_carry_liquidation_exp102.py research/exp102_24m_bimonthly_gainers_losers.py
+      - name: Run 24-month matched replay
+        run: python research/exp102_24m_bimonthly_gainers_losers.py
+      - name: Upload EXP-102 result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp102-24m-bimonthly-gainers-losers
+          path: research-results/exp102_24m_bimonthly_gainers_losers.json
+          if-no-files-found: error
+
+# Re-trigger after correcting the EXP-102 report metadata syntax.
+
+# Deterministic symbol ordering is frozen before replay.
