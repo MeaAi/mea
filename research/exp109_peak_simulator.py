@@ -165,6 +165,7 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
        rg_exit=regime_at(ht);regime_pnl[rg_exit]['price_pnl_usdt']+=pnl
        exit_notional=abs(q*fill_px);fee_exit=exit_notional*fee_bp/10000;slip_exit=abs(q*(fill_px-stop_px))
        equity-=fee_exit+slip_exit;fee_total+=fee_exit;slip_total+=slip_exit
+       record_peak(ht)
        fees_by_symbol[z]+=fee_exit;slippage_by_symbol[z]+=slip_exit
        record_peak(ht)
        regime_pnl[rg_exit]['fees_usdt']+=fee_exit;regime_pnl[rg_exit]['slippage_usdt']+=slip_exit
@@ -188,6 +189,7 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
        rg_exit=regime_at(ht);regime_pnl[rg_exit]['price_pnl_usdt']+=pnl
        exit_notional=abs(q*fill_px);fee_exit=exit_notional*fee_bp/10000;slip_exit=abs(q*(fill_px-target_px))
        equity-=fee_exit+slip_exit;fee_total+=fee_exit;slip_total+=slip_exit
+       record_peak(ht)
        fees_by_symbol[z]+=fee_exit;slippage_by_symbol[z]+=slip_exit
        regime_pnl[rg_exit]['fees_usdt']+=fee_exit;regime_pnl[rg_exit]['slippage_usdt']+=slip_exit
        qty[z]=0.;entry_px[z]=None;episode_initial_margin[z]=0.
