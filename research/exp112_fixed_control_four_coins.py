@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """EXP-112: same fixed-control portfolio rules, restricted to BTC/BNB/ETH/DOGE."""
+# Workflow trigger commit: execute the isolated four-symbol fixed-control replay.
 from __future__ import annotations
 import concurrent.futures as cf
 import datetime as dt
