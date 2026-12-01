@@ -1,0 +1,31 @@
+name: EXP-119 causal LSOB fixed-13 test
+on:
+  push:
+    branches:
+      - research/exp119-lsob-fixed13
+    paths:
+      - "research/exp119_lsob_fixed13.py"
+      - ".github/workflows/exp119-lsob-fixed13.yml"
+      - "research/exp118_peak_simulator.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax check
+        run: python -m py_compile research/exp118_peak_simulator.py research/exp119_lsob_fixed13.py
+      - name: Run fixed-13 matched replay
+        run: python research/exp119_lsob_fixed13.py
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp119-lsob-fixed13
+          path: research-results/exp119_lsob_fixed13.json
+          if-no-files-found: error
