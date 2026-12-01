@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EXP-113: legacy fixed-13 control replay over the most recent two years."""
+"""EXP-113: legacy fixed-13 control replay over the two-year historical start, through latest complete monthly archive."""
 from __future__ import annotations
 import concurrent.futures as cf
 import datetime as dt
@@ -8,7 +8,7 @@ from pathlib import Path
 import exp109_peak_simulator as sim
 
 START = dt.datetime(2024, 12, 1, tzinfo=dt.timezone.utc)
-END = dt.datetime(2026, 12, 1, tzinfo=dt.timezone.utc)
+END = dt.datetime(2026, 11, 1, tzinfo=dt.timezone.utc)
 SYMBOLS = [
     "BTCUSDT", "ETHUSDT", "BNBUSDT", "XRPUSDT", "ADAUSDT",
     "DOGEUSDT", "SOLUSDT", "LINKUSDT", "LTCUSDT", "BCHUSDT",
@@ -48,7 +48,7 @@ def coverage(funding, marks):
 
 def main():
     started=time.time()
-    months=list(sim.months_between("2024-12","2026-11"))
+    months=list(sim.months_between("2024-11","2026-10"))
     data, errors, cov_report = {}, {}, {}
     print("EXP-113: loading the complete legacy fixed-13 universe from Binance Vision",flush=True)
     with cf.ThreadPoolExecutor(max_workers=8) as pool:
