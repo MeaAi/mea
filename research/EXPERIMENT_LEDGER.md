@@ -1554,3 +1554,23 @@
 - Daily-volume ranking and 30-day return scores use only completed UTC daily candles available at each decision time. Candidate screen still carries the survivorship/hindsight limitation documented in original EXP-109.
 - Acceptance: candidate must beat the matched fixed-13 control on BOTH net return and less-negative hourly adverse-mark maximum drawdown. No promotion without further validation.
 - Status: no result accepted or rejected yet; wait for successful workflow completion, artifact download and JSON inspection before recording metrics.
+
+
+## EXP-109-4Y — 60-day single-coin loser rotation (COMPLETED; REJECTED)
+- GitHub Actions run [46712263759](https://github.com/MeaAi/mea/actions/runs/46712263759) completed successfully; syntax check, 48-month replay and artifact upload all succeeded.
+- Artifact ID: `15523637218`; ZIP SHA-256: `25ed369b5f2705e936d0e8774ee216f92fd3cb9523bb75dd22e1c382315615b4`; downloaded JSON SHA-256: `ee30c856a0c82931ac4bba5e298749c47005dfff7df3c08aea67f39c0ad745a5`; JSON size 178,736 bytes.
+- Period 2022-11-01 00:00 UTC to 2026-11-01 00:00 UTC exclusive (1,461 days); initial capital 100 USDT; 3x; SL60 / TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; 2 positions per permitted side; original regime policy retained.
+- Four-year coverage screen: 25 candidate symbols passed >=99% mark and funding coverage. Initial top-13 by 30-day median quote volume: BTC, ETH, XRP, SOL, ETC, BNB, ADA, LINK, DOGE, DOT, AVAX, 1000SHIB, LTC. This remains the legacy EXP-109 candidate universe, not the later current-main universe.
+- Results:
+  | Portfolio | Final equity (USDT) | Net return | Hourly adverse-mark max DD |
+  |---|---:|---:|---:|
+  | Legacy fixed-13 matched control | 2,947.632672 | +2,847.6327% | -68.9805% |
+  | Static initial liquidity top-13 | 511.909058 | +411.9091% | -75.2765% |
+  | EXP-109 60-day one-loser rotation | 126.051835 | +26.0518% | -90.8087% |
+  | EXP-110 90-day one-loser diagnostic | 253.166904 | +153.1669% | -89.1991% |
+- Primary EXP-109 vs legacy fixed-13 control: final equity delta -2,821.580837 USDT; net-return delta -2,821.5809 pp; DD improvement -21.8282 pp (worse). Fails both required gates. EXP-110 vs control: final delta -2,694.465768 USDT; return delta -2,694.4658 pp; DD improvement -20.2186 pp (worse). Fails both gates.
+- Rotation audit: EXP-109 24 completed swaps, 0 pending at end; 2 swaps waited for natural close (175h and 580h), remaining 22 activated immediately. EXP-110 16 completed swaps, 0 pending; 1 delayed close (90h), 15 immediate. Thus the close-then-activate mechanism was exercised in this 4-year run.
+- EXP-109 exits: 37 stop-loss, 443 take-profit; EXP-110: 39 stop-loss, 435 take-profit. No simulated liquidation. This is not evidence of live liquidation safety.
+- EXP-109 PnL components: price +156.932783 USDT; funding +71.976299; fees -144.899480; slippage -57.957767. EXP-110: price +378.370996; funding +121.126910; fees -247.382174; slippage -98.948829.
+- Critical comparison caveat: fixed-13 control here is the legacy EXP-109 fixed symbol set (BTC, ETH, BNB, XRP, ADA, DOGE, SOL, LINK, LTC, BCH, DOT, TRX, AVAX), not the updated current MEAFLOW72 13-symbol universe. It is matched within this replay and valid for judging this legacy EXP-109 experiment, but its metrics must not be compared as if it were a current-main matched control. The candidate screen also retains the survivorship/hindsight limitation documented in EXP-109.
+- Disposition: EXP-109 60-day and EXP-110 90-day both REJECTED. Do not promote; do not repeat this loser-rotation approach or treat longer history as rescuing it. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
