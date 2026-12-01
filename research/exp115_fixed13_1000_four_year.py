@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """EXP-115: legacy fixed-13 four-year replay with 1000 USDT initial capital."""
+# Initial capital is 1000 USDT; only this sizing parameter differs from the 100 USDT reference run.
 from __future__ import annotations
 import concurrent.futures as cf
 import datetime as dt
