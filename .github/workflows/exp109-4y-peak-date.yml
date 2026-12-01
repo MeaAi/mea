@@ -27,5 +27,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: exp109-4y-peak-date
-          path: research-results/exp109_4y_peak_date.json
+          path: research-results/exp109_4y_one_coin_loser.json
           if-no-files-found: error
