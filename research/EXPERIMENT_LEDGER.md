@@ -1320,4 +1320,18 @@
 - Acceptance: each variant must beat the matched MEAFLOW72 control on BOTH net return and less-negative hourly adverse-mark max drawdown. No promotion from in-sample results; no live orders.
 - Drivers: `research/exp101_24m_bimonthly_gainers_losers.py`, `research/funding_carry_liquidation_exp101.py`; workflow: `.github/workflows/exp101-24m-bimonthly-gainers-losers.yml`; result expected at `research-results/exp101_24m_bimonthly_gainers_losers.json`.
 - Reproducibility: loaded funding/mark data and daily-candle maps are explicitly reinserted in sorted symbol order after concurrent downloads; equal-score tie-breaks use symbol order.
-- Status: preregistered; deterministic GitHub Actions replay and artifact inspection pending.
+- **Verified result (GitHub Actions run 46678172926, success; artifact 15504386476; head SHA `8233823c445952c066b9ae1485b508712e911c93`):**
+
+| Variant | Final equity | Net return | Hourly adverse-mark max DD | vs MEAFLOW72 final equity | vs MEAFLOW72 return Δ | DD improvement Δ | Dual gate |
+|---|---:|---:|---:|---:|---:|---:|---|
+| MEAFLOW72 fixed-13 control | 192.180178 | +92.1802% | -68.9805% | — | — | — | Baseline |
+| Static initial liquidity top-13 | 139.377859 | +39.3779% | -83.6204% | — | — | — | Control |
+| EXP-101 gainers | 171.006883 | +71.0069% | -74.9429% | -21.173295 | -21.1733 pp | -5.9624 pp | FAIL |
+| EXP-101 losers | 633.986588 | +533.9866% | -73.1542% | +441.806410 | +441.8064 pp | -4.1737 pp | FAIL |
+- Both variants ran 12 scheduled scans and completed 12 swaps; zero pending swaps at period end. Gainers had 14 SL / 196 TP exits; losers had 21 SL / 235 TP exits. Neither simulated liquidation. Each replay evaluated 17,512 hourly adverse checks.
+- Accounting (price PnL / funding PnL / fees / slippage, USDT): gainers +147.454606 / +16.639578 / -66.491712 / -26.595588; losers +656.741542 / +19.023174 / -101.271031 / -40.507098. Reconciliation differs from reported final equity by at most 0.000001 USDT due to rounding.
+- Relative to static initial liquidity top-13, gainers and losers both pass the two-metric comparison (gainers +31.6290 pp return and +8.6775 pp DD improvement; losers +494.6087 pp return and +10.4662 pp DD improvement). This does NOT satisfy the project's primary acceptance gate because the required comparator is matched MEAFLOW72 fixed-13. Both strategies have higher final equity than static liquidity, but both have more-negative DD than MEAFLOW72.
+- Disposition: both variants rejected under the mandatory dual gate; do not promote. MEAFLOW72 main and archived MEAFLOW-52 unchanged. No chronological OOS validation because the in-sample dual gate failed.
+- Result artifact: `exp101_24m_bimonthly_gainers_losers.json` from artifact `15504386476`; workflow run: https://github.com/MeaAi/mea/actions/runs/46678172926.
+- Caveats inherited from EXP-100: candidate screen originates from a 2026 validated list, introducing survivorship/hindsight universe bias; full-window mark/funding coverage filter; historical Binance contract eligibility not proven; hourly OHLC and simplified liquidation assumptions do not reproduce the exchange liquidation engine. This is a historical simulation, not live execution.
+
