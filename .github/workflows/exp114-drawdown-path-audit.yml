@@ -1,0 +1,31 @@
+name: EXP-114 drawdown path audit
+on:
+  push:
+    branches:
+      - research/exp114-drawdown-path-audit
+    paths:
+      - "research/exp109_peak_simulator.py"
+      - "research/exp114_drawdown_path_audit.py"
+      - ".github/workflows/exp114-drawdown-path-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check
+        run: python -m py_compile research/exp109_peak_simulator.py research/exp114_drawdown_path_audit.py
+      - name: Run drawdown path audit
+        run: python research/exp114_drawdown_path_audit.py
+      - name: Upload audit result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp114-drawdown-path-audit
+          path: research-results/exp114_drawdown_path_audit.json
+          if-no-files-found: error
