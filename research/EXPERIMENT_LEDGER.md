@@ -1540,3 +1540,17 @@
 - The inherited simulator's scan telemetry retains stale label `evaluated_top_liquidity_candidates`; the inspected driver explicitly constructs a one-outsider, lowest-trailing-return schedule, and the result's one swap per scan is consistent with the requested single-candidate limit.
 - Limitations: candidate screen inherited from the EXP-099 2026 validated list, creating survivorship/hindsight-universe bias despite timestamp-causal 30-day scoring; symbols require >=99% full-window mark and funding coverage; public archives do not prove historical Binance contract eligibility; hourly OHLC and static maintenance-margin/liquidation assumptions approximate rather than reproduce Binance's liquidation engine. No live orders; no simulated liquidation does not establish live safety.
 - Disposition: EXP-109 and EXP-110 REJECTED under the primary dual gate. The 60-day single-coin variant's high return is not acceptable because drawdown worsened. Do not promote either; do not assume one candidate solves the drawdown problem. Preserve MEAFLOW72 main and archived MEAFLOW-52 unchanged.
+
+
+## EXP-109-4Y — 60-day single-coin loser rotation (REGISTERED; RUNNING)
+- Isolated branch: `research/exp109-4y-one-coin-loser`, forked from the completed EXP-109/110 research branch. Protected MEAFLOW72 main and archived MEAFLOW-52 are unchanged.
+- Driver: `research/exp109_4y_one_coin_loser.py`; workflow: `.github/workflows/exp109-4y-one-coin-loser.yml`; expected artifact: `research-results/exp109_4y_one_coin_loser.json`.
+- GitHub Actions run: [46712263759](https://github.com/MeaAi/mea/actions/runs/46712263759); run currently in progress at registration.
+- Period: 2022-11-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (1,461 calendar days); initial capital 100 USDT.
+- EXP-109 primary: scan every 60 calendar days; one lowest trailing 30-day return outsider can replace one highest trailing 30-day return incumbent, only if strictly worse; if outgoing coin has an open position, wait for natural TP/SL closure before activating incoming.
+- EXP-110 90-day cadence is retained as a secondary diagnostic in the same replay, not a replacement for the EXP-109 primary.
+- Trading settings retained from the original EXP-109/110 test: 3x leverage; SL60 / TP10 position-margin ROE; 5 bp one-way commission; 2 bp one-way slippage; 2 positions per permitted side; bull both, bear short-only, sideways hold, unknown flat.
+- Historical universe and control are inherited from original EXP-109/110: fixed 13-symbol control (BTC, ETH, BNB, XRP, ADA, DOGE, SOL, LINK, LTC, BCH, DOT, TRX, AVAX) plus the original frozen candidate screen, subject to >=99% four-year mark/funding coverage. This is the legacy EXP-109 universe, not the later updated 13-symbol MEAFLOW72 universe; do not label it as a same-version current-main control.
+- Daily-volume ranking and 30-day return scores use only completed UTC daily candles available at each decision time. Candidate screen still carries the survivorship/hindsight limitation documented in original EXP-109.
+- Acceptance: candidate must beat the matched fixed-13 control on BOTH net return and less-negative hourly adverse-mark maximum drawdown. No promotion without further validation.
+- Status: no result accepted or rejected yet; wait for successful workflow completion, artifact download and JSON inspection before recording metrics.
