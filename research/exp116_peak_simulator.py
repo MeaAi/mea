@@ -68,14 +68,14 @@ def load_symbol(sym,months,root):
   verified_download(f"{BASE}/markPriceKlines/{sym}/1h/{mn}",mp);marks.update(readzip(mp,"mark"))
  return sym,fund,marks
 
-def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,rebalance_days=7,tail_fraction=.20,side_mode='both',regime_filter=None,regime_policy=None,regime_threshold_pct=5.0,trade_universe=None,positions_per_side=None,sideways_action='flat',stop_loss_roe=None,take_profit_roe=None,liquidity_schedule=None,liquidity_candidates_per_scan=1,exposure_scale_schedule=None):
+def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,rebalance_days=7,tail_fraction=.20,side_mode='both',regime_filter=None,regime_policy=None,regime_threshold_pct=5.0,trade_universe=None,positions_per_side=None,sideways_action='flat',stop_loss_roe=None,take_profit_roe=None,liquidity_schedule=None,liquidity_candidates_per_scan=1,exposure_scale_schedule=None,initial_equity=1000.0):
  symbols=list(data); trade_symbols=list(trade_universe) if trade_universe is not None else symbols; first,last=period
  if not set(trade_symbols).issubset(set(symbols)) or 'BTCUSDT' not in data: raise ValueError('invalid trade universe or missing BTC regime benchmark')
  mark_times={s:sorted(data[s]["marks"]) for s in symbols}
  all_events=sorted(set(t for s in symbols for t in data[s]["fund"] if first<=t<=last))
  events=[t for t in all_events if sum(t in data[s]["fund"] and t in data[s]["marks"] for s in symbols)>=math.ceil(.8*len(symbols))]
  if len(events)<100:raise RuntimeError("insufficient aligned funding events")
- equity=1000.; peak=1000.; maxdd=0.; peak_ts=first; maxdd_ts=first; maxdd_equity=1000.; maxdd_peak=1000.; maxdd_notion=0.; maxdd_adverse_contributions={}; qty={s:0. for s in symbols}; prev={}; last_rebal=None; entry_px={s:None for s in symbols}; episode_initial_margin={s:0. for s in symbols}
+ equity=float(initial_equity); peak=float(initial_equity); maxdd=0.; peak_ts=first; maxdd_ts=first; maxdd_equity=float(initial_equity); maxdd_peak=float(initial_equity); maxdd_notion=0.; maxdd_adverse_contributions={}; qty={s:0. for s in symbols}; prev={}; last_rebal=None; entry_px={s:None for s in symbols}; episode_initial_margin={s:0. for s in symbols}
  fee_total=slip_total=price_pnl=funding_pnl=0.; liquidated=False; liq_time=None; liq_equity=None; last_regime=None
  exposure_scale_schedule=sorted(exposure_scale_schedule or [],key=lambda x:x['timestamp']); exposure_scale_index=0; active_exposure_scale=1.0; last_exposure_scale=1.0; exposure_scale_transitions=0; de_risk_events=0
  current_universe=list(trade_symbols); initial_universe_size=len(current_universe); pending_swaps=[]; liquidity_scan_index=0; liquidity_scans=[]; completed_swaps=[]; skipped_scans=0
@@ -294,7 +294,6 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
       same_direction=(new_q!=0 and old_q*new_q>0)
       close_amt=(abs(old_q)-abs(new_q)) if same_direction and abs(new_q)<abs(old_q) else (abs(old_q) if not same_direction else 0.)
       if close_amt>0:
-       episode_initial_margin[z]*=max(0.0,abs(old_q)-close_amt)/abs(old_q)
        for cohort in cohort_qty[z]:
         cohort_qty[z][cohort]-=math.copysign(close_amt,old_q)*(abs(cohort_qty[z][cohort])/abs(old_q))
       remaining=old_q-math.copysign(close_amt,old_q)
@@ -307,10 +306,14 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
       entry_px[z]=None;episode_initial_margin[z]=0.
      if new_q and not old_q:
       entry_px[z]=px[z];episode_initial_margin[z]=abs(new_q*px[z])/(lev*active_exposure_scale)
-     elif new_q and old_q*new_q>0 and abs(new_q)>abs(old_q) and entry_px[z] is not None:
-      added=abs(new_q)-abs(old_q)
-      entry_px[z]=(abs(old_q)*entry_px[z]+added*px[z])/abs(new_q)
-      episode_initial_margin[z]=abs(new_q*px[z])/(lev*active_exposure_scale)
+     elif new_q and old_q*new_q>0:
+      if abs(new_q)>abs(old_q) and entry_px[z] is not None:
+       added=abs(new_q)-abs(old_q)
+       entry_px[z]=(abs(old_q)*entry_px[z]+added*px[z])/abs(new_q)
+      if abs(new_q)<abs(old_q):
+       episode_initial_margin[z]=abs(new_q*px[z])/(lev*active_exposure_scale)
+      elif abs(new_q)>abs(old_q):
+       episode_initial_margin[z]=abs(new_q*px[z])/(lev*active_exposure_scale)
      elif not new_q:
       entry_px[z]=None;episode_initial_margin[z]=0.
     qty=target;last_rebal=t;last_regime=rg;last_exposure_scale=active_exposure_scale;rebalances+=1
@@ -324,9 +327,9 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
  gross=sum(abs(qty[s]*prev.get(s,0)) for s in symbols)
  return {"leverage":lev,"fee_bp_one_way":fee_bp,"slippage_bp_one_way":slip_bp,
   "maintenance_margin_rate_assumption":mmr,"liquidation_fee_assumption":liq_fee,
-  "start_equity_usdt":1000.,"end_equity_usdt":round(equity,6),
+  "start_equity_usdt":round(float(initial_equity),6),"end_equity_usdt":round(equity,6),
   "peak_equity_usdt":round(peak,6),"peak_timestamp_utc":datetime.fromtimestamp(peak_ts/1000,timezone.utc).isoformat(),"peak_day_from_start":round((peak_ts-first)/DAY,6),
-  "net_return_pct":round((equity/1000-1)*100,4),"max_drawdown_pct":round(maxdd,4),
+  "net_return_pct":round((equity/float(initial_equity)-1)*100,4),"max_drawdown_pct":round(maxdd,4),
   "max_drawdown_timestamp_utc":datetime.fromtimestamp(maxdd_ts/1000,timezone.utc).isoformat(),
   "max_drawdown_equity_usdt":round(maxdd_equity,6),
   "max_drawdown_reference_peak_usdt":round(maxdd_peak,6),
