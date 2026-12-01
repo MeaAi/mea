@@ -1489,3 +1489,54 @@
 - The inherited simulator's scan telemetry still labels scans as `evaluated_top_liquidity_candidates`; this is stale wording. The inspected driver and JSON selection method confirm the actual replacements are based on negated trailing 30-day returns (losers), not liquidity.
 - Limitations: candidate screen inherited from the EXP-099 2026 validated list, creating survivorship/hindsight-universe bias despite timestamp-causal return scoring; symbols require >=99% full-window mark and funding coverage; public archives do not prove historical Binance contract eligibility; hourly OHLC and static maintenance-margin/liquidation assumptions approximate rather than reproduce Binance's liquidation engine. No live orders; no simulated liquidation does not establish live safety.
 - Disposition: EXP-107 and EXP-108 REJECTED under the primary dual gate. The result suggests quarterly rotation is better than 180-day rotation and the 30/60-day loser variants on final equity, but its drawdown is still worse than MEAFLOW72; this does not establish that fewer swaps always improve results. Preserve MEAFLOW72 main and archived MEAFLOW-52 unchanged. Do not promote either variant.
+
+
+## EXP-109 — 60-day single-coin loser rotation (COMPLETED; REJECTED)
+## EXP-110 — 90-day single-coin loser rotation (COMPLETED; REJECTED)
+- Isolated branch: `research/exp109-110-one-coin-loser`, based on the completed EXP-107/108 research lineage. MEAFLOW72 main and archived MEAFLOW-52 were not modified.
+- Hypothesis: limiting each scan to one replacement candidate (instead of up to five) may reduce turnover and improve the joint net-return / drawdown profile. EXP-109 scans every 60 calendar days; EXP-110 every 90 calendar days.
+- Selection: initial active universe is the 30-day median quote-volume top-13. At each scan, rank the 31 validated candidates by close-to-close return over the prior 30 completed UTC daily candles. Consider one outsider only (the single lowest-return coin) and compare it with the highest-return active incumbent; replace only when the outsider's trailing return is strictly lower. Active universe remains 13.
+- Execution: if the outgoing coin has an open position, freeze its existing quantity, block new entries/add-ons, and defer activation of the incoming coin until natural TP/SL closure; no forced close. In this run all outgoing coins were already flat at scan time, so the exit-wait branch was not exercised.
+- Matched conditions: 2024-11-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (730 days); initial 100 USDT; 3x; SL60 / TP10 ROE (percent of initial position margin); 5 bp one-way commission; 2 bp one-way slippage; two positions per permitted side; bull=both, bear=short_only, sideways=hold, unknown=flat; BTC regime uses trailing 30-day mark return >+5% bull, <-5% bear, otherwise sideways. Same candidate/data screen, simulator and MEAFLOW72 fixed-13 matched control.
+- Driver: `research/exp109_110_24m_one_coin_loser.py`; workflow: `.github/workflows/exp109-110-one-coin-loser.yml`; artifact JSON: `exp109_110_24m_one_coin_loser.json`.
+- Verified GitHub Actions run [46702161994](https://github.com/MeaAi/mea/actions/runs/46702161994) completed successfully; syntax check, 24-month replay and artifact upload succeeded. Successful head SHA: `7a2129abf52fa4fb109a2b9a2a5f7adbf0f5b8d6`. Artifact ID: `15516162543`; artifact ZIP: `exp109-110-one-coin-loser.zip`; ZIP SHA-256: `7c07a04f58047f588054f29a9a12539497c8494abf0458019da4183cbe5f1e39`. Downloaded JSON SHA-256: `79533ffd2534cbbef79c910f9ade37e3503cbde7ecd3857f7c8908fc49847cba`; JSON size 123,649 bytes; runtime 82.14 seconds.
+- Earlier run on intermediate head `d443d8d` failed; it is superseded by the corrected successful run above and produced no valid experiment result.
+- Verified performance (USDT):
+  | Strategy | Final equity | Net return | Hourly adverse-mark max DD |
+  |---|---:|---:|---:|
+  | MEAFLOW72 fixed-13 matched control | 192.180178 | +92.1802% | -68.9805% |
+  | Static initial liquidity top-13 control | 139.377859 | +39.3779% | -83.6204% |
+  | EXP-109 60-day single-coin loser | 633.986588 | +533.9866% | -73.1542% |
+  | EXP-110 90-day single-coin loser | 165.933390 | +65.9334% | -76.2740% |
+- Primary comparison vs MEAFLOW72 fixed-13:
+  | Variant | Final equity delta | Return delta | DD improvement delta (negative = worse) | Dual gate |
+  |---|---:|---:|---:|---|
+  | EXP-109 | +441.806410 USDT | +441.8064 pp | -4.1737 pp | FAIL |
+  | EXP-110 | -26.246788 USDT | -26.2468 pp | -7.2935 pp | FAIL |
+  EXP-109 substantially increased final equity and return but worsened hourly adverse-mark max DD from -68.9805% to -73.1542%. EXP-110 worsened both return and drawdown. Neither satisfies the mandatory requirement (higher net return AND less-negative max DD); both are REJECTED and neither may be promoted.
+- Secondary comparison vs static initial liquidity top-13: EXP-109 was +494.608729 USDT / +494.6087 pp return with 10.4662 pp better DD; EXP-110 was +26.555531 USDT / +26.5555 pp return with 7.3464 pp better DD. These weaker static-control comparisons do not override the primary MEAFLOW72 gate.
+- Turnover and exits:
+  | Metric | EXP-109 60d | EXP-110 90d |
+  |---|---:|---:|
+  | Scheduled scans | 12 | 8 |
+  | Completed coin swaps | 12 | 8 |
+  | Pending swaps at end | 0 | 0 |
+  | Nonzero exit waits | 0 | 0 |
+  | Stop-loss exits | 21 | 21 |
+  | Take-profit exits | 235 | 207 |
+  | Portfolio rebalances | 172 | 172 |
+  | Hourly adverse checks | 17,512 | 17,512 |
+  | Final active universe | 13 | 13 |
+  | Simulated liquidation | No | No |
+- PnL/cost accounting (USDT; fees and slippage are costs deducted from equity):
+  | Component | EXP-109 | EXP-110 |
+  |---|---:|---:|
+  | Price PnL | +656.741542 | +120.250946 |
+  | Funding PnL | +19.023174 | +24.519927 |
+  | Trading fees | -101.271031 | -56.313148 |
+  | Slippage | -40.507098 | -22.524334 |
+  Reconciles to final equity within rounding.
+- Scan schedule: EXP-109 dates 2024-12-31, 2025-03-01, 2025-04-30, 2025-06-29, 2025-08-28, 2025-10-27, 2025-12-26, 2026-02-24, 2026-04-25, 2026-06-24, 2026-08-23, 2026-10-22. EXP-110 dates 2025-01-30, 2025-04-30, 2025-07-29, 2025-10-27, 2026-01-25, 2026-04-25, 2026-07-24, 2026-10-22.
+- The inherited simulator's scan telemetry retains stale label `evaluated_top_liquidity_candidates`; the inspected driver explicitly constructs a one-outsider, lowest-trailing-return schedule, and the result's one swap per scan is consistent with the requested single-candidate limit.
+- Limitations: candidate screen inherited from the EXP-099 2026 validated list, creating survivorship/hindsight-universe bias despite timestamp-causal 30-day scoring; symbols require >=99% full-window mark and funding coverage; public archives do not prove historical Binance contract eligibility; hourly OHLC and static maintenance-margin/liquidation assumptions approximate rather than reproduce Binance's liquidation engine. No live orders; no simulated liquidation does not establish live safety.
+- Disposition: EXP-109 and EXP-110 REJECTED under the primary dual gate. The 60-day single-coin variant's high return is not acceptable because drawdown worsened. Do not promote either; do not assume one candidate solves the drawdown problem. Preserve MEAFLOW72 main and archived MEAFLOW-52 unchanged.
