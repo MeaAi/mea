@@ -1753,3 +1753,14 @@
 - Disposition: EXP-118 COMPLETED / REJECTED. It improved hourly adverse-mark maximum drawdown by just 0.9296 pp but reduced final equity by 76.272827 USDT; therefore it fails the required simultaneous improvement. Do not promote or repeat unchanged. No OOS promotion test is warranted after failing the in-sample gate.
 - Protected refs verified after the experiment: \`MEAFLOW-72\` SHA \`a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1\`; \`archive/fixed13-baseline-2026-12-01\` SHA \`a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1\`. Both remain unchanged.
 - Limitations: this is an in-sample two-year historical replay, not live trading; hourly OHLC and static margin/liquidation assumptions are approximations; fixed-13 survivorship and historical contract-eligibility bias remain.
+
+
+## EXP-119 — LSOB causal fixed-13 replay (RUNNING)
+- Isolated branch: `research/exp119-lsob-fixed13`; parent: EXP-118 branch head `564638b3256c062975863675d97bd2391c001d4e`. Protected MEAFLOW-72 main SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Source: `maxs231/lsob-backtest`, source tree SHA `710eef5926f9f37f43581b8609c56c8e08f49403`.
+- Candidate implementation: causal 1h USD-M mark-price adaptation; pivots require 3 right-hand bars and are only eligible after confirmation before the sweep; sweep rejection followed by exactly 3 completed displacement candles; order-block limit setup becomes active only after the displacement close; earliest fill is the following hour; pending expiry 24h; 2R target; stop wins ambiguous stop/target candles.
+- Portfolio adaptation: fixed 13 symbols; 100 USDT; max 2 concurrent positions; 2% equity risk per trade; aggregate gross-notional cap 3x; 5 bp commission + 2 bp adverse slippage per side; Binance USD-M funding cashflows included.
+- Matched control: EXP-118 simulator, 3x, 2 positions per side, 7-day funding lookback and rebalance, bull=both, bear=short-only, sideways=hold, unknown=flat, SL60/TP10 ROE; same 2024-12-01 through 2026-11-01 period, same 13 symbols, same 100 USDT and 5bp+2bp cost assumptions.
+- Data: Binance Vision USD-M 1h markPriceKlines + fundingRate; coverage gate requires >=99% mark and funding coverage and max funding gap <=2.01 median intervals for every symbol.
+- Workflow: run `46760894293` (current corrected implementation, head `59d37463bacfb82ba94e99eef4c23db133db5b97`); status running at registration. An earlier run `46760798003` used the initial code version and is not the authoritative run.
+- Status: implementation syntax check passed; simulation pending. No result or promotion decision recorded yet. Acceptance requires both higher final equity and less-negative hourly adverse-mark max drawdown than the matched control. Absolute drawdown, liquidation flag, fill-model caveats and accounting must also be reviewed.
