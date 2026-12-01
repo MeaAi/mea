@@ -1605,3 +1605,17 @@
 - This is a fixed four-symbol universe replay, not an outsider rotation or dynamic-liquidity selection test. Result will be reported with final equity, net return, peak equity/time, hourly adverse-mark max DD, exits, costs and liquidation flag.
 - Acceptance: no promotion unless a valid matched comparison demonstrates BOTH higher net return and less-negative hourly adverse-mark maximum drawdown. A four-symbol result alone is diagnostic and does not establish that gate.
 - Status: pending GitHub Actions execution and artifact inspection.
+
+
+## EXP-111 — fixed four-coin universe replay (COMPLETED; REJECTED FOR STRATEGY USE)
+- GitHub Actions run: [46724389526](https://github.com/MeaAi/mea/actions/runs/46724389526), branch `research/exp111-four-coin-fixed-universe`, commit `5025e9bb1a7bb1e52a83bfbaeeb8b11caffe9bfd`. Job, syntax check, 48-month replay and artifact upload all completed successfully.
+- Artifact ID: `15529296097`; ZIP SHA-256: `f28309cde7e7be0b65c0615a8e6859d5ba88c5a0d0927f2c4607176f25dea2f3`. JSON SHA-256: `014e72b0b4e76f7a2b4c1f37157e5297130624db732598f10223e731c2b4fe21` (6,797 bytes).
+- Universe strictly limited to BTCUSDT, ETHUSDT, BNBUSDT and DOGEUSDT. All four passed coverage validation: mark coverage 99.8631%, funding coverage 100.0%, 4,383 funding events each, inferred 8-hour funding interval, maximum gap 1.0 interval.
+- Period: 2022-11-01 00:00 UTC to 2026-11-01 00:00 UTC exclusive (1,461 days); initial equity 100 USDT; 3x; SL60 / TP10 ROE (initial position margin); 5 bp one-way commission; 2 bp one-way slippage; 2 positions per permitted side; bull both, bear short-only, sideways hold, unknown flat; trailing 30-day BTC mark-price return thresholds +5%/-5%.
+- **Result:** final equity `22.348883 USDT`; net return `-77.6511%`; peak equity `196.280884 USDT` at `2024-01-23 19:00 UTC` (day 448.791667); hourly adverse-mark maximum drawdown `-92.3669%`; no simulated liquidation.
+- Activity/costs: 377 rebalances; 35,056 hourly adverse-mark checks; 21 stop-loss exits; 197 take-profit exits; price PnL `-72.931164 USDT`; funding PnL `+24.190468`; fees `-20.650424`; slippage `-8.259998`.
+- Net symbol contribution: BTC `+75.741680 USDT`; ETH `-31.027808`; BNB `+47.215077`; DOGE `-169.580066`. By execution-time regime: bull `-101.826411 USDT`; bear `+219.290519`; sideways `-195.115225`; unknown `0`.
+- Interpretation: severe capital erosion and `-92.3669%` hourly adverse-mark drawdown make this four-coin configuration unsuitable. DOGE is the largest negative contributor (`-169.580066 USDT)); sideways-regime attribution is also strongly negative. A no-liquidation flag in this approximate simulator is not evidence of live safety.
+- Comparison/acceptance: this fixed-four run does not itself prove the required dual improvement versus a correctly matched four-coin baseline. It is **not promoted**; the strict gate remains higher net return AND less-negative maximum drawdown. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Limitations: hourly OHLC plus static 0.5% maintenance-margin and 1% liquidation-fee assumptions approximate, not reproduce, Binance's liquidation engine; no live orders.
+- Disposition: **REJECTED for strategy use**. Do not promote this configuration. Preserve the experiment branch and result for audit.
