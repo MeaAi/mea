@@ -1230,3 +1230,20 @@
 - Acceptance remains strict: candidate net return must exceed MEAFLOW72 fixed-13 AND hourly adverse-mark maximum DD must be less negative. EXP-091 static top-13 and EXP-097 weekly five-candidate are secondary controls. No promotion before accounting audit and chronological OOS validation.
 - Drivers: `research/exp098_weekly_single_candidate_liquidity.py`, `research/funding_carry_liquidation_exp098.py`; workflow: `.github/workflows/exp098-weekly-single-best-liquidity.yml`.
 - Status at registration: implementation and replay pending. No EXP-098 result exists until GitHub Actions completes and its JSON artifact is inspected. In-sample screening only; no live orders.
+
+
+## EXP-098 — weekly single-best-coin liquidity refresh with exit-wait (COMPLETED; REJECTED)
+- Canonical workflow: [run 46631932547](https://github.com/MeaAi/mea/actions/runs/46631932547), conclusion success; job completed and JSON artifact inspected. Artifact ID `15478428357`; branch `research/exp098-weekly-single-best-liquidity`; tested driver commit `2ce32a4470bcd0e340f3e8a6436a37f90870e329`.
+- Period: 2026-08-03 00:00 UTC through 2026-11-01 00:00 UTC exclusive (90 days); initial equity 100 USDT; 3x; SL60/TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; two positions per permitted side; 2,152 hourly adverse checks. No simulated liquidation.
+- Candidate rule: weekly scan; evaluate only the single highest-ranked outside coin against the weakest non-pending current coin; strict higher-liquidity condition; no second-best fallback; at most one replacement request per scan. Exit-wait preserves open outgoing quantity, blocks new entries/add-ons, and activates incoming only after natural exit.
+- Results (final equity / net return / hourly adverse-mark max DD):
+  | Strategy | Final USDT | Net return | Max DD |
+  |---|---:|---:|---:|
+  | MEAFLOW72 fixed-13 control | 134.413841 | +34.4138% | -20.1694% |
+  | EXP-098 weekly single-best refresh | 114.796969 | +14.7970% | -35.8428% |
+- Matched deltas vs MEAFLOW72: final equity -19.616872 USDT; net return -19.6168 percentage points; max-DD improvement -15.6734 pp (drawdown worsened). Strict dual gate FAIL.
+- EXP-098 accounting: price PnL +18.446308 USDT; funding PnL +0.549108; trading fees 2.998907; slippage 1.199540; 3 stop-loss exits; 34 take-profit exits; 25 portfolio rebalances; no liquidation.
+- Twelve weekly scans were evaluated; nine replacements completed, two weekly scans retained the incumbent because it was more liquid, and one replacement remained pending at a scan before naturally activating. Completed swaps: AAVEUSDT→ONDOUSDT (0h); DEXEUSDT→KAITOUSDT (0h); ONDOUSDT→UNIUSDT (0h); BANKUSDT→ENAUSDT (0h); KAITOUSDT→TRUMPUSDT (19h); AKEUSDT→TAOUSDT (0h); TRUMPUSDT→AKEUSDT (74h); AKEUSDT→AVAXUSDT (0h); TAOUSDT→FILUSDT (0h). No pending swaps remained at test end. Final active universe: BTCUSDT, SOLUSDT, ZECUSDT, HYPEUSDT, DOGEUSDT, BNBUSDT, ADAUSDT, 1000PEPEUSDT, WLDUSDT, UNIUSDT, ENAUSDT, AVAXUSDT, FILUSDT.
+- Regime net contribution: bull -7.973453 USDT; bear +45.896624; sideways -23.126202; unknown 0. Sideways and bull attribution buckets are negative; these are accounting attributions, not causal counterfactuals.
+- Artifact metadata defect: although the report's experiment title and branch identify EXP-098 and each weekly scan records `evaluated_single_best_candidate` with `max_candidates: 1`, the driver's results dictionary mistakenly labels the candidate object `EXP097_weekly_five_candidate_refresh_exit_wait`, and the log prefix also says EXP097. The inspected candidate object itself is the EXP-098 single-best run (its scan records confirm max_candidates=1). Do not interpret the stale key as an EXP-097 rerun. Correct this naming in the driver/report and rerun or generate a corrected report artifact before relying on automated comparisons.
+- Disposition: REJECTED; do not promote. MEAFLOW72 main and archived MEAFLOW-52 remain untouched. This is a 90-day in-sample screen, not chronological OOS validation. Hourly OHLC and simplified 0.5% maintenance-margin / 1% liquidation-fee assumptions remain limitations; no live orders were placed.
