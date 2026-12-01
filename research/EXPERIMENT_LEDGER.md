@@ -1595,12 +1595,15 @@
 - Disposition: diagnostic only; no strategy promotion and no change to protected main/archive. Keep the original EXP-109/110 rotation approach rejected.
 
 
-## EXP-112 — fixed-control strategy, four-coin universe (REGISTERED; PENDING)
-- Isolated branch: `research/exp112-fixed-control-four-coins`. This experiment follows the legacy fixed-13 control replay that reached peak equity 4,333.249377 USDT at 2025-07-12 00:00 UTC; it is not the EXP-109/110 loser-rotation strategy.
-- Only change from that fixed-control replay: tradable universe restricted to exactly BTCUSDT, BNBUSDT, ETHUSDT and DOGEUSDT. No other symbol is loaded or traded.
-- All other rules retained: 2022-11-01 00:00 UTC to 2026-11-01 00:00 UTC exclusive (1,461 days); initial 100 USDT; 3x leverage; SL60 / TP10 ROE of initial position margin; 5 bp one-way commission; 2 bp one-way slippage; 2 positions per permitted side; bull both sides, bear short-only, sideways hold, unknown flat; trailing 30-day BTC mark-price return >+5% bull, <-5% bear, otherwise sideways.
-- Uses the same `research/exp109_peak_simulator.py` simulator and same peak-equity / hourly adverse-mark drawdown measurement definition as the fixed-13 control replay.
-- Required output: peak equity amount and UTC timestamp/day-from-start; final equity and test-end timestamp; net return; hourly adverse-mark maximum drawdown; liquidation flag and costs.
-- Historical 13-coin fixed-control reference (not a matched four-coin comparator): peak 4,333.249377 USDT at 2025-07-12 00:00 UTC; final 2,947.632672 USDT at 2026-11-01 00:00 UTC; return +2,847.6327%; hourly adverse-mark max DD -68.9805%.
-- Data gate: all four symbols must each pass >=99% mark and funding coverage and maximum funding gap <=2.01 inferred funding intervals. If any fails, abort rather than silently substitute a coin.
-- Status: pending GitHub Actions replay and artifact verification. No strategy promotion; protected MEAFLOW72 main remains unchanged.
+## EXP-112 — fixed-control strategy, four-coin universe (COMPLETED; DIAGNOSTIC)
+- Isolated branch: `research/exp112-fixed-control-four-coins`. This follows the legacy fixed-13 control replay that reached peak equity 4,333.249377 USDT at 2025-07-12 00:00 UTC; it is not the EXP-109/110 loser-rotation strategy.
+- Only change from that fixed-control replay: tradable universe restricted to exactly BTCUSDT, BNBUSDT, ETHUSDT and DOGEUSDT. No other symbol was loaded or traded.
+- Rules retained: 2022-11-01 00:00 UTC to 2026-11-01 00:00 UTC exclusive (1,461 days); initial 100 USDT; 3x leverage; SL60 / TP10 ROE of initial position margin; 5 bp one-way commission; 2 bp one-way slippage; 2 positions per permitted side; bull both sides, bear short-only, sideways hold, unknown flat; trailing 30-day BTC mark-price return >+5% bull, <-5% bear, otherwise sideways.
+- Same `research/exp109_peak_simulator.py` simulator and peak-equity / hourly adverse-mark drawdown measurement definition as the fixed-13 control replay.
+- Data validation passed for all four symbols: each had 99.8631% hourly mark coverage, 100.0% funding coverage, 4,383 funding events, 8-hour median funding interval and maximum gap 1.0x.
+- Successful GitHub Actions run: [46727019273](https://github.com/MeaAi/mea/actions/runs/46727019273); branch commit `a29c9a5dc40dd72ef4bd8d875e46c18395f03832`; artifact ID `15531710066`; ZIP SHA-256 `56f4e86212220703a0d668603de4bb3b61425b282a1e04fa0821a660b73e6877`; extracted JSON SHA-256 `bc51f3787baf68b826172fb614bd6f254696ee15b72649c822d9e99c54c97cca`.
+- EXP-112 result: peak equity 196.280884 USDT at 2024-01-23 19:00 UTC (day 448.791667 from start); final equity 22.348883 USDT at the 2026-11-01 00:00 UTC exclusive end boundary; net return -77.6511%; hourly adverse-mark maximum drawdown -92.3669%; no simulated liquidation.
+- PnL components: price -72.931164 USDT; funding +24.190468; fees -20.650424; slippage -8.259998. Exit counts: 21 stop-loss and 197 take-profit. Rebalances: 377.
+- Per-symbol net contribution: BTC +75.741680 USDT; BNB +47.215077; ETH -31.027808; DOGE -169.580066. DOGE was the largest negative contributor in this run.
+- Historical 13-coin fixed-control reference (not a matched four-coin comparator): peak 4,333.249377 USDT at 2025-07-12 00:00 UTC; final 2,947.632672 USDT at 2026-11-01 00:00 UTC; return +2,847.6327%; hourly adverse-mark max DD -68.9805%. EXP-112 four-coin result is substantially lower on both ending equity/return and drawdown; this comparison is descriptive because the tradable universe differs.
+- Disposition: diagnostic only; no promotion. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
