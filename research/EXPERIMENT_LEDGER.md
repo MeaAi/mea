@@ -1182,10 +1182,29 @@
 - Disposition: REJECTED. Higher return did not come with lower drawdown; do not promote. MEAFLOW72 main remains unchanged. This in-sample screen does not justify live use; simulator remains an hourly OHLC / approximate liquidation model and candidate pool is EXP-091 validated top-50 only.
 
 
-## EXP-096 — monthly five-candidate liquidity refresh with exit-wait (REGISTERED; RUN PENDING)
+## EXP-096 — monthly five-candidate liquidity refresh with exit-wait (REGISTERED; COMPLETED; REJECTED)
 - Isolated branch: `research/exp096-monthly-five-candidate-liquidity`, created from completed EXP-095 lineage. MEAFLOW72 main and archived MEAFLOW-52 are untouched.
 - Rule: every 30 days, rank the validated EXP-091 top-50 crypto candidate pool by median quote volume over the prior 30 completed UTC daily candles. Compare up to five highest-ranked outside coins with up to five weakest current coins, pairing best outsider with weakest incumbent. Replace only when incoming median quote volume is strictly higher than outgoing; stop at first pair where incumbent is at least as liquid. Up to five replacements may be initiated per monthly scan.
 - Exit wait: if an outgoing coin has an open position, preserve its existing quantity and prohibit new entries/add-ons; activate its incoming replacement only after natural position exit. Multiple pending replacements may coexist. Later monthly scans still execute and exclude already reserved outgoing/incoming symbols.
 - Retains EXP-095's 90-day window (2026-08-03 to 2026-11-01 exclusive), 100 USDT, 3x, SL60/TP10 ROE, 5 bp one-way commission, 2 bp one-way slippage, two positions per permitted side, regime policy and validated data pool. Compare against MEAFLOW72 fixed-13 and EXP-091 static top-13; dual acceptance gate remains higher net return AND less-negative hourly adverse-mark max DD.
 - Driver: `research/exp096_monthly_five_candidate_liquidity.py`; isolated simulator: `research/funding_carry_liquidation_exp096.py`; workflow: `.github/workflows/exp096-monthly-five-candidate-liquidity.yml`.
 - Status: registered only; no performance result exists until GitHub Actions completes and its JSON artifact is inspected. In-sample screening only; not promotion or live-trading approval.
+
+
+## EXP-096 — monthly five-candidate liquidity refresh with exit-wait (COMPLETED; REJECTED)
+- Workflow: [run 46624103575](https://github.com/MeaAi/mea/actions/runs/46624103575), completed successfully. Artifact id: 15473468265; artifact SHA-256: `a9e9ea1bd922ec5821f748c59a808515c46c84c9ffe7800522996959b8972065`.
+- Test period: 2026-08-03 00:00 UTC to 2026-11-01 00:00 UTC exclusive (90 days); starting equity 100 USDT; 3x; SL60 + TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; two positions per permitted side; 2,152 hourly adverse checks. No simulated liquidation.
+- Results:
+  | Strategy | Final equity | Net return | Hourly adverse-mark max DD |
+  |---|---:|---:|---:|
+  | MEAFLOW72 fixed-13 | 134.413841 USDT | +34.4138% | -20.1694% |
+  | EXP-091 static liquidity top-13 | 298.211054 USDT | +198.2111% | -35.8643% |
+  | EXP-096 monthly five-candidate refresh + exit wait | 114.761386 USDT | +14.7614% | -36.0778% |
+- Compared with MEAFLOW72: final equity -19.652455 USDT; net return -19.6524 percentage points; drawdown worsened by 15.9084 percentage points. Dual gate FAIL.
+- Compared with EXP-091 static top-13: final equity -183.449668 USDT; net return -183.4497 pp; drawdown worsened by 0.2135 pp. Dual gate FAIL.
+- Accounting: price PnL +18.609843 USDT; funding PnL +0.531633; trading fees 3.128649; slippage 1.251440; 3 stop-loss exits; 33 take-profit exits; 25 portfolio rebalances; 0 sideways exits.
+- Refresh events:
+  - 2026-09-02 UTC: DEXEUSDT→ENAUSDT, BANKUSDT→UNIUSDT, AKEUSDT→AVAXUSDT, AAVEUSDT→TAOUSDT all swapped immediately. WLDUSDT→ONDOUSDT was rejected because WLD was more liquid.
+  - 2026-10-02 UTC: AVAXUSDT→AKEUSDT swapped immediately; TAOUSDT→FILUSDT was rejected because TAO was more liquid.
+  - Total: 5 completed swaps; 0 pending at test end; 0 scans skipped due to pending swaps. The second scan reversed the prior AKE→AVAX change (AVAX→AKE) because the measured 30-day liquidity ranking changed.
+- Disposition: REJECTED. It failed both parts of the MEAFLOW72 dual gate: return was lower and drawdown materially worse. Do not promote; do not change MEAFLOW72 main or archived MEAFLOW-52. In-sample 90-day screening only; hourly OHLC and simplified liquidation assumptions remain limitations; no live orders.
