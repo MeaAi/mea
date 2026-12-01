@@ -1,0 +1,31 @@
+name: EXP-116 fixed-13 drawdown-state overlay
+on:
+  push:
+    branches:
+      - research/exp116-fixed13-drawdown-overlay
+    paths:
+      - "research/exp116_peak_simulator.py"
+      - "research/exp116_fixed13_drawdown_overlay.py"
+      - ".github/workflows/exp116-fixed13-drawdown-overlay.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check
+        run: python -m py_compile research/exp116_peak_simulator.py research/exp116_fixed13_drawdown_overlay.py
+      - name: Run matched four-year fixed-13 replay
+        run: python research/exp116_fixed13_drawdown_overlay.py
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp116-fixed13-drawdown-overlay
+          path: research-results/exp116_fixed13_drawdown_overlay.json
+          if-no-files-found: error
