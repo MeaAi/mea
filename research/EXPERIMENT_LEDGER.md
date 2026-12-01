@@ -1593,3 +1593,14 @@
 - The diagnostic reproduces the previously reported end equity, return and max-DD values for all four portfolios; it adds peak magnitude/date only. It does not change EXP-109/110's rejected disposition: both rotation variants remain materially worse than the matched legacy fixed-13 control on return and drawdown.
 - Limitations remain: candidate pool has survivorship/hindsight-universe bias; >=99% full-window mark/funding coverage screen; public archives do not prove historical contract eligibility; hourly OHLC and static maintenance-margin/liquidation assumptions approximate rather than reproduce Binance's liquidation engine. No live orders; no simulated liquidation does not establish live safety.
 - Disposition: diagnostic only; no strategy promotion and no change to protected main/archive. Keep the original EXP-109/110 rotation approach rejected.
+
+
+## EXP-112 — fixed-control strategy, four-coin universe (REGISTERED; PENDING)
+- Isolated branch: `research/exp112-fixed-control-four-coins`. This experiment follows the legacy fixed-13 control replay that reached peak equity 4,333.249377 USDT at 2025-07-12 00:00 UTC; it is not the EXP-109/110 loser-rotation strategy.
+- Only change from that fixed-control replay: tradable universe restricted to exactly BTCUSDT, BNBUSDT, ETHUSDT and DOGEUSDT. No other symbol is loaded or traded.
+- All other rules retained: 2022-11-01 00:00 UTC to 2026-11-01 00:00 UTC exclusive (1,461 days); initial 100 USDT; 3x leverage; SL60 / TP10 ROE of initial position margin; 5 bp one-way commission; 2 bp one-way slippage; 2 positions per permitted side; bull both sides, bear short-only, sideways hold, unknown flat; trailing 30-day BTC mark-price return >+5% bull, <-5% bear, otherwise sideways.
+- Uses the same `research/exp109_peak_simulator.py` simulator and same peak-equity / hourly adverse-mark drawdown measurement definition as the fixed-13 control replay.
+- Required output: peak equity amount and UTC timestamp/day-from-start; final equity and test-end timestamp; net return; hourly adverse-mark maximum drawdown; liquidation flag and costs.
+- Historical 13-coin fixed-control reference (not a matched four-coin comparator): peak 4,333.249377 USDT at 2025-07-12 00:00 UTC; final 2,947.632672 USDT at 2026-11-01 00:00 UTC; return +2,847.6327%; hourly adverse-mark max DD -68.9805%.
+- Data gate: all four symbols must each pass >=99% mark and funding coverage and maximum funding gap <=2.01 inferred funding intervals. If any fails, abort rather than silently substitute a coin.
+- Status: pending GitHub Actions replay and artifact verification. No strategy promotion; protected MEAFLOW72 main remains unchanged.
