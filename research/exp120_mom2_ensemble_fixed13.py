@@ -199,7 +199,7 @@ def candidate_run(data,funds,marks,lev,allow=None):
             pnl=q*(fill-p["entry_actual"]);liqfee=abs(q*fill)*LIQ_FEE
             fee=abs(q*fill)*FEE;slip=abs(q*(fill-raw))
             cash+=pnl-fee-liqfee;price_pnl+=q*(raw-p["entry_raw"]);fees+=fee+liqfee;slippage+=slip
-            liquidations+=1;trades.append({"symbol":s,"side":p["side"],"signal":p["kind"],"exit":"liquidation","pnl":pnl-fee-liqfee-p["entry_fee"]-p["entry_slip"]+p["funding"]})
+            liquidations+=1;trades.append({"symbol":s,"side":p["side"],"signal":p["kind"],"exit":"liquidation","pnl":pnl-fee-liqfee-p["entry_fee"]+p["funding"]})
         # Stops/targets/time exits use hourly mark OHLC; stop wins ambiguous bars.
         for s,p in list(positions.items()):
             b=marks[s].get(t)
@@ -214,9 +214,9 @@ def candidate_run(data,funds,marks,lev,allow=None):
             if reason:
                 q=p["qty"];fill=raw*(1-SLIP if q>0 else 1+SLIP)
                 pnl=q*(fill-p["entry_actual"]);fee=abs(q*fill)*FEE;slip=abs(q*(fill-raw))
-                cash+=pnl-fee;price_pnl+=q*(raw-p["entry_raw"]);fees+=fee;slippage+=p["entry_slip"]+slip
+                cash+=pnl-fee;price_pnl+=q*(raw-p["entry_raw"]);fees+=fee;slippage+=slip
                 trades.append({"symbol":s,"side":side,"signal":p["kind"],"exit":reason,
-                  "pnl":pnl-fee-p["entry_fee"]-p["entry_slip"]+p["funding"]})
+                  "pnl":pnl-fee-p["entry_fee"]+p["funding"]})
                 del positions[s]
         # End-of-hour adverse equity already counted; close equity updates peak.
         close_eq=cash+sum(p["qty"]*(marks[s].get(t,(0,0,0,p["entry_actual"]))[3]-p["entry_actual"]) for s,p in positions.items())
@@ -225,13 +225,13 @@ def candidate_run(data,funds,marks,lev,allow=None):
         if close_eq<=0:break
     # Mark open positions to final close; do not pretend they were closed.
     last_time=times[-1] if times else first
-    unrealized=sum(p["qty"]*(marks[s].get(last_time,(0,0,0,p["entry_actual"]))[3]-p["entry_actual"]) for s,p in positions.items())
+    unrealized=sum(p["qty"]*(marks[s].get(last_time,(0,0,0,p["entry_actual"]))[3]-p["entry_actual"]) for s,p in positions.items())\n    unrealized_gross=sum(p["qty"]*(marks[s].get(last_time,(0,0,0,p["entry_raw"]))[3]-p["entry_raw"]) for s,p in positions.items())
     final=cash+unrealized
     return {"final_equity_usdt":round(final,6),"net_return_pct":round((final/100-1)*100,4),
       "max_drawdown_pct":round(maxdd,4),"completed_trades":len(trades),"open_positions_end":len(positions),
       "liquidations":liquidations,"margin_skips":skipped_margin,"fees_usdt":round(fees,6),
       "slippage_usdt":round(slippage,6),"funding_pnl_usdt":round(funding_pnl,6),
-      "price_pnl_usdt":round(price_pnl,6),"unrealized_pnl_usdt":round(unrealized,6),
+      "price_pnl_usdt":round(price_pnl,6),"unrealized_pnl_usdt":round(unrealized,6),"unrealized_gross_price_pnl_usdt":round(unrealized_gross,6),
       "counts_by_exit":{k:sum(x["exit"]==k for x in trades) for k in ("stop","target","time","liquidation")},
       "trade_sample":trades[:30]}
 
