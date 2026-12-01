@@ -1337,16 +1337,56 @@
 
 
 
-## EXP-103 — monthly top-five liquidity rotation with close-then-activate (REGISTERED; RESULT PENDING)
+## EXP-103 — monthly top-five liquidity rotation with close-then-activate (COMPLETED; REJECTED)
 - Isolated branch: `research/exp103-104-five-coin-liquidity`, created from verified EXP-102 research lineage; EXP-102 and earlier branches remain unchanged. MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
 - Initial active universe: 13 coins selected by 30-day median quote volume ending 2024-10-31. The active universe must remain exactly 13; this is replacement, not expansion to 18.
 - Every 30 calendar days, rank the validated candidate pool using median quote volume over the prior 30 completed UTC daily candles. Pair up to five highest-liquidity outsiders with up to five weakest-liquidity active incumbents. A replacement is requested only when the incoming coin's score is strictly higher.
 - If an outgoing coin has an open position, freeze its existing quantity, block new entries/add-ons, and keep the incoming coin outside the active 13 until the outgoing position naturally closes by TP/SL. Then remove outgoing and activate its paired incoming coin; it becomes eligible at the next portfolio rebalance. At most five requests per scan; pending outgoing/incoming symbols are reserved from later scans.
 - Matched 24-month replay: 2024-11-01 to 2026-11-01 UTC; initial 100 USDT; 3x; SL60/TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; two positions per permitted side; same BTC regime policy and validated candidate/data screen as EXP-102.
 - Driver: `research/exp103_104_24m_five_coin_liquidity.py`; isolated simulator: `research/funding_carry_liquidation_exp103_104.py`; workflow: `.github/workflows/exp103-104-five-coin-liquidity.yml`; artifact: `research-results/exp103_104_24m_five_coin_liquidity.json`.
-- Status: implementation committed; workflow result pending. No performance values may be reported until Actions succeeds and the JSON artifact is downloaded and inspected.
+- Verified outcome: see the inspected result addendum below. EXP-103 failed the mandatory dual gate and was rejected.
 
-## EXP-104 — every-two-months top-five liquidity rotation with close-then-activate (REGISTERED; RESULT PENDING)
+## EXP-104 — every-two-months top-five liquidity rotation with close-then-activate (COMPLETED; REJECTED)
 - Same branch, simulator, candidate universe, 13-coin cap, replacement rule, exit-wait state machine, controls and 24-month test conditions as EXP-103. The only changed variable is scan cadence: every 60 calendar days instead of every 30.
 - The two variants run side-by-side in one matched workflow so their results are directly comparable; both are compared against the same MEAFLOW72 fixed-13 control and static initial-liquidity top-13 control.
-- Acceptance remains strict: net return must increase AND hourly adverse-mark maximum drawdown must become less negative than matched MEAFLOW72. If either condition fails, reject; no promotion. No live orders.
+- Acceptance remains strict: net return must increase AND hourly adverse-mark maximum drawdown must become less negative than matched MEAFLOW72. Verified outcome: see the inspected result addendum below. EXP-104 failed the mandatory dual gate and was rejected; no promotion. No live orders.
+
+### EXP-103 / EXP-104 — verified 24-month replay results and disposition
+- GitHub Actions run [46695516256](https://github.com/MeaAi/mea/actions/runs/46695516256) completed successfully on 2026-12-01; syntax check, 24-month replay and artifact upload all succeeded. Branch head: `bc9475732b39e1e081e191a0759286f4e35ce9b2`. Artifact ID: `15514400726`; ZIP: `exp103-104-five-coin-liquidity.zip`; JSON: `exp103_104_24m_five_coin_liquidity.json`. Artifact SHA-256: `eb2049179c2b71160e52936c4172c509d994860af28368b5b877eefa92bea08e`. JSON downloaded and inspected.
+- Matched replay conditions: 2024-11-01 00:00 UTC to 2026-11-01 00:00 UTC exclusive (730 days); initial 100 USDT; 3x; SL60 / TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; two positions per permitted side; bull=both, bear=short_only, sideways=hold, unknown=flat. Same data, simulator and control for both cadence variants.
+- Coverage: 31 of 32 screened symbols passed full-window mark/funding coverage; TLMUSDT failed and was excluded. Initial liquidity top-13 was identical for both variants. Active universe size remained exactly 13 throughout; no expansion to 18.
+- Verified performance:
+  | Strategy | Final equity (USDT) | Net return | Hourly adverse-mark max DD |
+  |---|---:|---:|---:|
+  | MEAFLOW72 fixed-13 matched control | 192.180178 | +92.1802% | -68.9805% |
+  | Static initial liquidity top-13 control | 139.377859 | +39.3779% | -83.6204% |
+  | EXP-103 monthly top-five liquidity | 176.088346 | +76.0883% | -81.3836% |
+  | EXP-104 every-60-day top-five liquidity | 112.887657 | +12.8877% | -87.9042% |
+- Primary comparison vs MEAFLOW72 fixed-13:
+  | Variant | Final equity delta | Return delta | DD improvement delta | Dual gate |
+  |---|---:|---:|---:|---|
+  | EXP-103 | -16.091832 USDT | -16.0919 pp | -12.4031 pp (worse) | FAIL |
+  | EXP-104 | -79.292521 USDT | -79.2925 pp | -18.9237 pp (worse) | FAIL |
+  Both variants underperformed the fixed-13 control on net return and had more-negative drawdown. Both are REJECTED; neither may be promoted.
+- Secondary comparison vs static initial liquidity top-13: EXP-103 improves final equity by 36.710487 USDT (+36.7104 pp return) and DD by 2.2368 pp, but still fails the required MEAFLOW72 fixed-13 comparison. EXP-104 is worse than static control on both return (-26.4902 pp) and DD (-4.2838 pp).
+- Trading and cost accounting:
+  | Metric | EXP-103 monthly | EXP-104 60-day |
+  |---|---:|---:|
+  | Price PnL (USDT) | +203.586309 | +123.783792 |
+  | Funding PnL (USDT) | +25.010273 | +22.194784 |
+  | Trading fees (USDT) | -108.935681 | -95.065995 |
+  | Slippage (USDT) | -43.572555 | -38.024924 |
+  | Stop-loss exits | 16 | 17 |
+  | Take-profit exits | 208 | 205 |
+  | Portfolio rebalances | 172 | 172 |
+  | Hourly adverse checks | 17,512 | 17,512 |
+  | Liquidity scans | 24 | 12 |
+  | Completed swaps | 34 | 23 |
+  | Pending swaps at end | 0 | 0 |
+  | Final active coins | 13 | 13 |
+  Accounting reconciles to final equity within 0.000001 USDT due to rounding. Neither variant had a simulated liquidation.
+- Exit-wait audit: the close-then-activate path was exercised in each variant. EXP-103 had 3 completed swaps with reason `outgoing_position_closed`, including one 98-hour wait (UNIUSDT -> LTCUSDT); 31 swaps were activated immediately because outgoing positions were already flat. EXP-104 had 1 close-wait swap with a 98-hour wait (UNIUSDT -> 1000BONKUSDT); 22 swaps were immediate. Both ended with zero pending swaps. Note: reported 3 and 1 close-reason swaps include the close-then-activate state; only one each had a nonzero wait_hours (98).
+- Regime attribution is recorded in the JSON artifact. The large drawdowns and weak returns are the decisive rejection reason; no attempt was made to promote either result.
+- Limitations: candidate screen inherited from EXP-099's 2026 validated list, causing survivorship/hindsight-universe bias; historical Binance contract eligibility is not proven by archive availability; hourly OHLC and simplified margin/liquidation assumptions approximate the exchange engine. No live orders.
+- Final disposition: EXP-103 REJECTED; EXP-104 REJECTED. Preserve MEAFLOW72 main and MEAFLOW-52 archive unchanged. Do not repeat this same monthly/60-day top-five liquidity rotation test unless the experiment design materially changes.
+
