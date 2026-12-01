@@ -31,7 +31,7 @@ CANDIDATE_SCREEN = [
  "ETHUSDT","XRPUSDT","LINKUSDT","LTCUSDT","BCHUSDT","TRXUSDT"
 ]
 ROOT = Path("research-output/exp100-cache")
-OUT = Path("research-results/exp109_4y_one_coin_loser.json")
+OUT = Path("research-results/exp109_4y_peak_date.json")
 
 def fetch_daily(symbol):
     rows = {}
