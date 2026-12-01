@@ -1607,3 +1607,18 @@
 - Per-symbol net contribution: BTC +75.741680 USDT; BNB +47.215077; ETH -31.027808; DOGE -169.580066. DOGE was the largest negative contributor in this run.
 - Historical 13-coin fixed-control reference (not a matched four-coin comparator): peak 4,333.249377 USDT at 2025-07-12 00:00 UTC; final 2,947.632672 USDT at 2026-11-01 00:00 UTC; return +2,847.6327%; hourly adverse-mark max DD -68.9805%. EXP-112 four-coin result is substantially lower on both ending equity/return and drawdown; this comparison is descriptive because the tradable universe differs.
 - Disposition: diagnostic only; no promotion. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-113 — fixed 13-coin control, exact two-year start-date replay (REGISTERED; RESULT PENDING)
+- Isolated branch: `research/exp113-fixed13-two-year-start`, created from the completed EXP-112 research branch. Protected MEAFLOW72 main and archived MEAFLOW-52 were not modified.
+- Purpose: return to the fixed 13-coin control that produced the historical 4,333.249377 USDT peak in the legacy four-year replay; start trading exactly two years before 2026-12-01.
+- Period: 2024-12-01 00:00 UTC through 2026-12-01 00:00 UTC exclusive (730 calendar days); initial equity 100 USDT.
+- Frozen universe: BTCUSDT, ETHUSDT, BNBUSDT, XRPUSDT, ADAUSDT, DOGEUSDT, SOLUSDT, LINKUSDT, LTCUSDT, BCHUSDT, DOTUSDT, TRXUSDT, AVAXUSDT. Exactly these 13 symbols are loaded and traded.
+- Rules retained from the fixed-control replay: 3x leverage; SL60 / TP10 position-margin ROE; 5 bp one-way commission; 2 bp one-way slippage; 2 positions per permitted side; bull both sides, bear short-only, sideways hold, unknown flat; trailing 30-day BTC mark-price return thresholds ±5%.
+- Simulator: same `research/exp109_peak_simulator.py` used by EXP-112; deterministic symbol insertion order; hourly adverse-mark drawdown measurement and peak-equity definition unchanged.
+- Data: Binance Vision USD-M monthly fundingRate + 1h markPriceKlines, including a 30-day pre-start buffer. Every one of the 13 symbols must pass >=99% mark coverage, >=99% funding coverage and <=2.01x maximum funding interval; otherwise the run aborts without publishing performance metrics.
+- Driver: `research/exp113_fixed13_two_year_start.py`; workflow: `.github/workflows/exp113-fixed13-two-year-start.yml`; expected artifact: `research-results/exp113_fixed13_two_year_start.json`.
+- Workflow trigger commit: `90bee0a5741030b65068509e6914009bc2e8c62e`; driver commit: `6ed339e745bf3ea250ad6d85868fa64a4ea01177`.
+- Status at registration: workflow expected to run on push; result artifact not yet inspected. Do not report metrics until successful completion and JSON inspection.
+- Acceptance: compare only against a matched fixed-13 control on the same exact 730-day period if one is available. Historical four-year 13-coin result and EXP-112 four-coin result are contextual references, not matched controls. No promotion from this in-sample replay.
+- Limitations: hourly OHLC and static maintenance-margin/liquidation assumptions approximate rather than reproduce Binance's liquidation engine; no live orders; no simulated liquidation does not establish live safety.
