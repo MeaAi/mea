@@ -1649,3 +1649,14 @@
 - Data window includes 2022-10 as regime warm-up; each symbol must pass >=99% hourly mark coverage, >=99% funding coverage and <=2.01x maximum funding interval gap for both replay windows.
 - Trigger commits: simulator instrumentation `9506ab869c69fb9519bd690a05e2784fa8dc5ad5`; driver `27114de6757cb9ce7628e059d96a2db86d99c9f2`; workflow `ac9dba9366b6b5e09b6bde7c251609acfe02b5f2`.
 - Acceptance: measurement audit only; no promotion. Verify that the instrumented results reproduce EXP-113's two-year return, max DD, peak/final equity and the four-year legacy reference before trusting the newly added DD timestamps.
+
+
+## EXP-114 — maximum adverse drawdown timestamp/path audit (COMPLETED; MEASUREMENT ONLY)
+- Successful GitHub Actions run: [46731107840](https://github.com/MeaAi/mea/actions/runs/46731107840); artifact ID `15531623506`; artifact SHA-256 `c7768fc85e4b8bc2103fd80f57b218d4ab3b131a60f51fc9c50db22ee8d1ac18`.
+- All 13 symbols passed both-period data gates. Two-year hourly mark coverage 99.8571%, funding coverage 100%; four-year hourly mark coverage 99.8631%, funding coverage 100%.
+- Instrumented replay reproduced EXP-113 two-year metrics exactly: final 332.779336 USDT; peak 489.211517 USDT at 2025-07-12 00:00 UTC; return +232.7793%; max DD -68.9805%.
+- Four-year replay reproduced the legacy reference exactly: final 2,947.632672 USDT; peak 4,333.249377 USDT at 2025-07-12 00:00 UTC; return +2,847.6327%; max DD -68.9805%.
+- Both replay windows' worst hourly adverse-mark drawdown occurred at exactly 2026-01-19 00:00 UTC. Two-year: adverse equity 151.751050 USDT against reference peak 489.211517 (gross notional 348.513913). Four-year: adverse equity 1,344.153032 against peak 4,333.249377 (gross notional 3,087.003564). The equity/peak ratios are identical, explaining the same reported percentage; this is a scale-proportional path after the common 2025-07-12 peak, not a rounding coincidence.
+- At the worst adverse hour, the recorded simultaneous hourly adverse-price contributions were XRPUSDT -8.541587 USDT, BCHUSDT -5.572228 USDT, LINKUSDT +0.009134 USDT in the two-year run; four-year values were proportional: XRP -75.658128, BCH -49.356676, LINK +0.080906 USDT. These are incremental adverse-hour mark contributions, not the entire cumulative drawdown from peak.
+- Interpretation: the drawdown is not a one-hour XRP/BCH shock alone. By 2026-01-19 the portfolio had already lost most of the 2025-07-12 peak; simultaneous adverse marks deepened it. XRP and BCH were the largest negative contributors at the worst hour. The path audit confirms the -68.9805% figure is reproducible under the same approximate simulator.
+- Disposition: measurement only; no strategy change and no promotion. Do not treat this legacy fixed-13 replay as a matched current-MEAFLOW72-main comparator. Preserve protected main and archived MEAFLOW-52.
