@@ -1607,3 +1607,16 @@
 - Per-symbol net contribution: BTC +75.741680 USDT; BNB +47.215077; ETH -31.027808; DOGE -169.580066. DOGE was the largest negative contributor in this run.
 - Historical 13-coin fixed-control reference (not a matched four-coin comparator): peak 4,333.249377 USDT at 2025-07-12 00:00 UTC; final 2,947.632672 USDT at 2026-11-01 00:00 UTC; return +2,847.6327%; hourly adverse-mark max DD -68.9805%. EXP-112 four-coin result is substantially lower on both ending equity/return and drawdown; this comparison is descriptive because the tradable universe differs.
 - Disposition: diagnostic only; no promotion. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-113 — legacy fixed-13 control, most recent two-year replay (REGISTERED; RUNNING)
+- Isolated branch: `research/exp113-fixed13-two-year-replay`; forked from the completed EXP-112 research branch. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Driver: `research/exp113_fixed13_two_year.py`; workflow: `.github/workflows/exp113-fixed13-two-year-replay.yml`; expected artifact: `research-results/exp113_fixed13_two_year.json`.
+- GitHub Actions run: [46728701614](https://github.com/MeaAi/mea/actions/runs/46728701614); status was in progress at registration. Syntax check succeeded; the replay step was still running.
+- Period: 2024-12-01 00:00 UTC through 2026-12-01 00:00 UTC exclusive (730 calendar days); initial equity 100 USDT.
+- Universe: exact legacy fixed-13 control set BTCUSDT, ETHUSDT, BNBUSDT, XRPUSDT, ADAUSDT, DOGEUSDT, SOLUSDT, LINKUSDT, LTCUSDT, BCHUSDT, DOTUSDT, TRXUSDT, AVAXUSDT.
+- All other settings retained from the prior four-year legacy fixed-13 control: 3x leverage; SL60 / TP10 ROE of initial position margin; 5 bp one-way commission; 2 bp one-way slippage; 2 positions per permitted side; bull both sides, bear short-only, sideways hold, unknown flat; trailing 30-day BTC mark-price return >+5% bull, <-5% bear, otherwise sideways.
+- Same `research/exp109_peak_simulator.py` simulator and peak-equity / hourly adverse-mark drawdown measurement definition. Only replay dates change.
+- Data gate: each of the 13 symbols must pass >=99% hourly mark coverage, >=99% inferred funding coverage and <=2.01x maximum funding interval gap; otherwise abort without a strategy result.
+- Required outputs: peak equity and UTC timestamp, final equity and UTC end boundary, net return, hourly adverse-mark max drawdown, liquidation flag, and per-symbol coverage. No result is accepted/rejected until the successful run and artifact are inspected.
+- Disposition: pending; no promotion. Do not modify protected MEAFLOW72 main or archived MEAFLOW-52.
