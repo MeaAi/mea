@@ -199,7 +199,8 @@ def main():
 
     report = {
       "experiment":"EXP-109 four-year peak-equity timestamp diagnostic (measurement-only replay): 60-day single-candidate trailing-return loser rotation; 90-day cadence retained as secondary diagnostic",
-      "branch":"research/exp109-4y-peak-date",\n      "measurement_definition":"Peak equity is the highest portfolio equity recorded at hourly mark-price closes, funding settlements, realized exits and rebalance-cost timestamps. Adverse intrabar OHLC extremes are used for drawdown stress, not treated as realizable peak equity.",
+      "branch":"research/exp109-4y-peak-date",
+      "measurement_definition":"Peak equity is the highest portfolio equity recorded at hourly mark-price closes, funding settlements, realized exits and rebalance-cost timestamps. Adverse intrabar OHLC extremes are used for drawdown stress, not treated as realizable peak equity.",
       "period_utc":{"start":START.isoformat(),"end_exclusive":END.isoformat(),"calendar_days":(END-START).days},
       "initial_equity_usdt":INITIAL,"leverage":LEVERAGE,
       "costs":{"commission_bp_one_way":FEE_BP,"slippage_bp_one_way":SLIP_BP},
