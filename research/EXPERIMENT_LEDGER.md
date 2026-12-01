@@ -1540,3 +1540,40 @@
 - The inherited simulator's scan telemetry retains stale label `evaluated_top_liquidity_candidates`; the inspected driver explicitly constructs a one-outsider, lowest-trailing-return schedule, and the result's one swap per scan is consistent with the requested single-candidate limit.
 - Limitations: candidate screen inherited from the EXP-099 2026 validated list, creating survivorship/hindsight-universe bias despite timestamp-causal 30-day scoring; symbols require >=99% full-window mark and funding coverage; public archives do not prove historical Binance contract eligibility; hourly OHLC and static maintenance-margin/liquidation assumptions approximate rather than reproduce Binance's liquidation engine. No live orders; no simulated liquidation does not establish live safety.
 - Disposition: EXP-109 and EXP-110 REJECTED under the primary dual gate. The 60-day single-coin variant's high return is not acceptable because drawdown worsened. Do not promote either; do not assume one candidate solves the drawdown problem. Preserve MEAFLOW72 main and archived MEAFLOW-52 unchanged.
+
+
+## EXP-111 — MEAFLOW72 fixed-13 high- vs low-liquidity cohorts (COMPLETED; BOTH REJECTED)
+- Isolated branch: `research/exp111-liquidity-high-vs-low`, based on the EXP-109/110 research lineage. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Question: within the exact 13 symbols declared by MEAFLOW72, does the higher-liquidity cohort or lower-liquidity cohort produce better portfolio performance?
+- Liquidity definition: median USDT quote volume across the 30 completed UTC daily candles immediately before 2024-11-01; ranking is frozen for the full test (no use of future test-period liquidity).
+- Descending liquidity rank: BTCUSDT, ETHUSDT, SOLUSDT, DOGEUSDT, BNBUSDT, XRPUSDT, AVAXUSDT, ADAUSDT, LINKUSDT, BCHUSDT, LTCUSDT, DOTUSDT, TRXUSDT.
+- High-liquidity cohort (top 7): BTC, ETH, SOL, DOGE, BNB, XRP, AVAX. Low-liquidity cohort (bottom 6): ADA, LINK, BCH, LTC, DOT, TRX. All 13 fixed symbols are assigned exactly once. Since there are 13 symbols, cohort sizes are 7 and 6; the size difference is a limitation.
+- Matched conditions: 2024-11-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (730 days); initial 100 USDT; 3x leverage; SL60 / TP10 ROE (percent of initial position margin); 5 bp one-way commission; 2 bp one-way slippage; two positions per permitted side; bull=both, bear=short_only, sideways=hold, unknown=flat. Same simulator and fixed-13 MEAFLOW72 control as EXP-100 onward.
+- Driver: `research/exp111_liquidity_high_vs_low.py`; workflow: `.github/workflows/exp111-liquidity-high-vs-low.yml`; artifact JSON: `research-results/exp111_liquidity_high_vs_low.json`.
+- GitHub Actions run [46704640685](https://github.com/MeaAi/mea/actions/runs/46704640685) completed successfully; syntax check, 24-month replay and artifact upload all succeeded. Successful head SHA: `1c2497a2c9efe181816b7922588ac8aadac17b43`. Artifact ID: `15515829540`; artifact ZIP SHA-256: `f588716b399e9a62a93816c0c8a0439ef1149193fe97c293bd787317768e2be5`. Downloaded and inspected JSON; runtime 31.23 seconds.
+- Mark-price coverage: all 13 symbols 99.863%; no funding/mark data errors and no daily archive errors. Each scenario includes 17,512 hourly adverse checks and 172 portfolio rebalances. No simulated liquidation in any scenario.
+- Verified results:
+  | Portfolio | Initial USDT | Final USDT | Net return | Hourly adverse-mark max DD |
+  |---|---:|---:|---:|---:|
+  | MEAFLOW72 fixed-13 control | 100.00 | 192.180178 | +92.1802% | -68.9805% |
+  | High-liquidity top-7 | 100.00 | 66.401071 | -33.5989% | -78.7696% |
+  | Low-liquidity bottom-6 | 100.00 | 156.208622 | +56.2086% | -60.9761% |
+- Primary comparison vs MEAFLOW72:
+  | Variant | Final equity delta | Return delta | DD improvement delta (positive=better) | Dual gate |
+  |---|---:|---:|---:|---|
+  | High-liquidity top-7 | -125.779107 USDT | -125.7791 pp | -9.7891 pp | FAIL |
+  | Low-liquidity bottom-6 | -35.971556 USDT | -35.9716 pp | +8.0044 pp | FAIL |
+  Low-liquidity cohort reduced max DD by 8.0044 pp but gave up 35.971556 USDT of final equity, so it fails the mandatory return condition. High-liquidity cohort failed both conditions.
+- Direct high-vs-low comparison: low-liquidity cohort finished 89.807551 USDT higher, returned 89.8075 percentage points more, and had 17.7935 pp less-negative max DD than high-liquidity cohort. Thus, in this in-sample fixed-13 split, lower-liquidity symbols outperformed higher-liquidity symbols on both measured portfolio metrics; this does NOT mean the low-liquidity basket beats MEAFLOW72.
+- PnL/cost accounting (USDT):
+  | Component | MEAFLOW72 control | High-liquidity top-7 | Low-liquidity bottom-6 |
+  |---|---:|---:|---:|
+  | Price PnL | +128.189720 | -11.552072 | +91.329933 |
+  | Funding PnL | +12.879525 | +6.040181 | +13.946211 |
+  | Trading fees | -34.921073 | -20.062361 | -35.048564 |
+  | Slippage | -13.967995 | -8.024677 | -14.018958 |
+  | Stop-loss exits | 10 | 15 | 15 |
+  | Take-profit exits | 186 | 176 | 182 |
+- Regime attribution: high-liquidity net contributions bull -45.644635 USDT, bear +86.965850, sideways -74.920144; low-liquidity bull -83.327210, bear +328.479017, sideways -188.943185. Both cohorts were hurt by sideways periods; the low-liquidity basket's stronger bear contribution explains much of its relative outperformance.
+- Limitations: cohort sizes differ (7 vs 6); this isolates initial liquidity rank but does not equalize volatility, beta, market cap, or diversification; liquidity rank is frozen from a single pre-test 30-day window and does not represent dynamic liquidity; fixed 13 universe has survivorship/listing-history limitations; hourly OHLC and static maintenance-margin/liquidation assumptions approximate rather than reproduce Binance's liquidation engine. No live orders; no simulated liquidation does not establish live safety.
+- Disposition: EXP-111 high-liquidity and low-liquidity cohorts are BOTH REJECTED under the primary dual gate. Low-liquidity symbols beat high-liquidity symbols within the split, but neither cohort simultaneously beats MEAFLOW72 on net return and drawdown. Do not promote either. Keep MEAFLOW72 main and archived MEAFLOW-52 unchanged.
