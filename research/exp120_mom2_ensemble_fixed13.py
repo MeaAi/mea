@@ -228,11 +228,12 @@ def candidate_run(data,funds,marks,lev,allow=None):
     unrealized=sum(p["qty"]*(marks[s].get(last_time,(0,0,0,p["entry_actual"]))[3]-p["entry_actual"]) for s,p in positions.items())
     unrealized_gross=sum(p["qty"]*(marks[s].get(last_time,(0,0,0,p["entry_raw"]))[3]-p["entry_raw"]) for s,p in positions.items())
     final=cash+unrealized
+    reconciled=100.0+price_pnl+unrealized_gross+funding_pnl-fees-slippage
     return {"final_equity_usdt":round(final,6),"net_return_pct":round((final/100-1)*100,4),
       "max_drawdown_pct":round(maxdd,4),"completed_trades":len(trades),"open_positions_end":len(positions),
       "liquidations":liquidations,"margin_skips":skipped_margin,"fees_usdt":round(fees,6),
       "slippage_usdt":round(slippage,6),"funding_pnl_usdt":round(funding_pnl,6),
-      "price_pnl_usdt":round(price_pnl,6),"unrealized_pnl_usdt":round(unrealized,6),"unrealized_gross_price_pnl_usdt":round(unrealized_gross,6),
+      "price_pnl_usdt":round(price_pnl,6),"unrealized_pnl_usdt":round(unrealized,6),"unrealized_gross_price_pnl_usdt":round(unrealized_gross,6),"accounting_reconciliation_delta_usdt":round(final-reconciled,8),
       "counts_by_exit":{k:sum(x["exit"]==k for x in trades) for k in ("stop","target","time","liquidation")},
       "trade_sample":trades[:30]}
 
