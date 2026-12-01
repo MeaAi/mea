@@ -1,0 +1,31 @@
+name: EXP-094 dynamic liquidity top-13 immediate refill
+on:
+  push:
+    branches:
+      - research/exp094-dynamic-top13-immediate-refill
+    paths:
+      - "research/exp094_dynamic_top13_immediate_refill.py"
+      - "research/funding_carry_liquidation_exp094.py"
+      - ".github/workflows/exp094-dynamic-top13-immediate-refill.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check isolated simulator and driver
+        run: python -m py_compile research/funding_carry_liquidation_exp094.py research/exp094_dynamic_top13_immediate_refill.py
+      - name: Run matched dynamic liquidity replay
+        run: python research/exp094_dynamic_top13_immediate_refill.py
+      - name: Upload EXP-094 result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp094-dynamic-top13-immediate-refill
+          path: research-results/exp094_dynamic_top13_immediate_refill.json
+          if-no-files-found: error
