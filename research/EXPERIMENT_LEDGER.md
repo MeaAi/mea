@@ -1335,3 +1335,13 @@
 - Result artifact: `exp101_24m_bimonthly_gainers_losers.json` from artifact `15504386476`; workflow run: https://github.com/MeaAi/mea/actions/runs/46678172926.
 - Caveats inherited from EXP-100: candidate screen originates from a 2026 validated list, introducing survivorship/hindsight universe bias; full-window mark/funding coverage filter; historical Binance contract eligibility not proven; hourly OHLC and simplified liquidation assumptions do not reproduce the exchange liquidation engine. This is a historical simulation, not live execution.
 
+
+
+## EXP-102 — losers-only rotation with explicit close-then-activate membership (REGISTERED; RESULT PENDING)
+- Isolated branch: `research/exp102-losers-exit-then-activate`, created from the verified EXP-101 research branch. EXP-101 and EXP-100 remain unchanged; MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+- User-requested behavior: use only the LOSERS selection rule; every 60 days, select the single worst trailing-30-day-return outsider and compare it with the highest-return incumbent. If a swap is justified, do not add the incoming coin to the tradable universe while the outgoing coin has an open position.
+- Exit-wait state machine: preserve the outgoing position quantity and block new entries/add-ons while pending. On natural TP/SL closure, remove the outgoing coin and add the exact incoming coin selected by that scan to the active 13-coin universe. Record activation timestamp, wait hours, whether incoming was added/outgoing removed, and eligibility for the next rebalance. If outgoing is already flat at scan time, replace immediately.
+- Matched replay: 2024-11-01 through 2026-11-01 UTC (730 days), initial 100 USDT, 3x, SL60/TP10 ROE, one-way fee 5 bp, one-way slippage 2 bp, two positions per permitted side, same BTC regime policy, same validated candidate screen and data loader as EXP-101. Controls: matched MEAFLOW72 fixed-13 and static initial liquidity top-13.
+- Only the losers variant is executed; no gainers run is included. Primary acceptance remains higher net return AND less-negative hourly adverse-mark maximum drawdown than matched MEAFLOW72. No live orders.
+- Driver: `research/exp102_24m_losers_exit_then_activate.py`; simulator: `research/funding_carry_liquidation_exp102.py`; workflow: `.github/workflows/exp102-losers-exit-then-activate.yml`; expected artifact: `exp102_24m_losers_exit_then_activate.json`.
+- Status: registered; GitHub Actions replay and artifact inspection pending. Do not report results or completion until the workflow succeeds and the JSON artifact is downloaded and inspected.
