@@ -124,7 +124,8 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
      completed_swaps.append({**item,'activated_timestamp':t,'wait_hours':0,'activation_reason':'outgoing_position_already_flat','incoming_added_to_trade_universe':incoming in trade_symbols,'outgoing_removed_from_trade_universe':outgoing not in trade_symbols,'eligible_for_next_rebalance':incoming in trade_symbols})
      scan_events.append({**item,'status':'swapped_immediately'})
     accepted+=1
-   if len(current_universe)!=initial_universe_size: raise RuntimeError(f'active universe size changed: {len(current_universe)} != {initial_universe_size}')\n   liquidity_scans.append({'timestamp':t,'status':'evaluated_top_liquidity_candidates','max_candidates':liquidity_candidates_per_scan,'active_universe_size':len(current_universe),'pairs':scan_events,'accepted_or_pending_count':accepted})
+   if len(current_universe)!=initial_universe_size: raise RuntimeError(f'active universe size changed: {len(current_universe)} != {initial_universe_size}')
+   liquidity_scans.append({'timestamp':t,'status':'evaluated_top_liquidity_candidates','max_candidates':liquidity_candidates_per_scan,'active_universe_size':len(current_universe),'pairs':scan_events,'accepted_or_pending_count':accepted})
   current=prev.copy()
   if ix and current:
    start=events[ix-1]
