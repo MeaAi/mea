@@ -75,7 +75,7 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
  all_events=sorted(set(t for s in symbols for t in data[s]["fund"] if first<=t<=last))
  events=[t for t in all_events if sum(t in data[s]["fund"] and t in data[s]["marks"] for s in symbols)>=math.ceil(.8*len(symbols))]
  if len(events)<100:raise RuntimeError("insufficient aligned funding events")
- equity=100.; peak=100.; maxdd=0.; peak_ts=first; qty={s:0. for s in symbols}; prev={}; last_rebal=None; entry_px={s:None for s in symbols}; episode_initial_margin={s:0. for s in symbols}
+ equity=100.; peak=100.; maxdd=0.; peak_ts=first; maxdd_ts=first; maxdd_equity=100.; maxdd_peak=100.; maxdd_notion=0.; maxdd_adverse_contributions={}; qty={s:0. for s in symbols}; prev={}; last_rebal=None; entry_px={s:None for s in symbols}; episode_initial_margin={s:0. for s in symbols}
  fee_total=slip_total=price_pnl=funding_pnl=0.; liquidated=False; liq_time=None; liq_equity=None; last_regime=None
  current_universe=list(trade_symbols); initial_universe_size=len(current_universe); pending_swaps=[]; liquidity_scan_index=0; liquidity_scans=[]; completed_swaps=[]; skipped_scans=0
  liquidity_schedule=sorted(liquidity_schedule or [],key=lambda x:x['timestamp'])
@@ -134,18 +134,20 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
   if ix and current:
    start=events[ix-1]
    for ht in range(start,t,3600000):
-    worst=equity;notion=0.
+    worst=equity;notion=0.;adverse_contributions={}
     for z in symbols:
      q=qty[z]
      bar=data[z]["marks"].get(ht)
      if not q or z not in current or bar is None:continue
      o,h,l,cl=bar;adverse=l if q>0 else h
-     worst+=q*(adverse-current[z]);notion+=abs(q*adverse)
+     adverse_pnl=q*(adverse-current[z]);worst+=adverse_pnl;notion+=abs(q*adverse);adverse_contributions[z]=adverse_pnl
     hourly_checks+=1
     # Track adverse intrabar portfolio equity, not only funding-event closes.
     # Use simultaneous adverse extremes across held symbols as a conservative stress mark.
     peak=max(peak,equity)
-    maxdd=min(maxdd,(worst/peak-1)*100 if peak else -100)
+    dd_now=(worst/peak-1)*100 if peak else -100
+    if dd_now<maxdd:
+     maxdd=dd_now;maxdd_ts=ht;maxdd_equity=worst;maxdd_peak=peak;maxdd_notion=notion;maxdd_adverse_contributions=adverse_contributions.copy()
     if worst<=notion*(mmr+liq_fee):
      equity=max(0.,worst-notion*liq_fee);liquidated=True
      liq_time=datetime.fromtimestamp(ht/1000,timezone.utc).isoformat();liq_equity=equity
@@ -303,7 +305,10 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
     qty=target;last_rebal=t;last_regime=rg;rebalances+=1
   # Save latest event mark as anchor for next interval.
   prev=px.copy()
-  record_peak(t);maxdd=min(maxdd,(equity/peak-1)*100 if peak else -100)
+  record_peak(t)
+  dd_now=(equity/peak-1)*100 if peak else -100
+  if dd_now<maxdd:
+   maxdd=dd_now;maxdd_ts=t;maxdd_equity=equity;maxdd_peak=peak;maxdd_notion=sum(abs(qty[z]*px.get(z,0)) for z in symbols);maxdd_adverse_contributions={}
   if equity<=0:liquidated=True;equity=0.;break
  gross=sum(abs(qty[s]*prev.get(s,0)) for s in symbols)
  return {"leverage":lev,"fee_bp_one_way":fee_bp,"slippage_bp_one_way":slip_bp,
@@ -311,6 +316,11 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
   "start_equity_usdt":100.,"end_equity_usdt":round(equity,6),
   "peak_equity_usdt":round(peak,6),"peak_timestamp_utc":datetime.fromtimestamp(peak_ts/1000,timezone.utc).isoformat(),"peak_day_from_start":round((peak_ts-first)/DAY,6),
   "net_return_pct":round((equity/100-1)*100,4),"max_drawdown_pct":round(maxdd,4),
+  "max_drawdown_timestamp_utc":datetime.fromtimestamp(maxdd_ts/1000,timezone.utc).isoformat(),
+  "max_drawdown_equity_usdt":round(maxdd_equity,6),
+  "max_drawdown_reference_peak_usdt":round(maxdd_peak,6),
+  "max_drawdown_gross_notional_usdt":round(maxdd_notion,6),
+  "max_drawdown_adverse_symbol_contributions_usdt":{z:round(v,6) for z,v in sorted(maxdd_adverse_contributions.items(),key=lambda kv:kv[1])},
   "liquidated":liquidated,"liquidation_time_utc":liq_time,"equity_at_liquidation_usdt":liq_equity,
   "price_pnl_usdt":round(price_pnl,6),"funding_pnl_usdt":round(funding_pnl,6),
   "trading_fees_usdt":round(fee_total,6),"slippage_usdt":round(slip_total,6),
