@@ -1258,4 +1258,20 @@
 - Controls: MEAFLOW72 fixed-13 (134.413841 USDT, +34.4138%, hourly adverse-mark DD -20.1694%) and EXP-091 static top-13 (298.211054 USDT, +198.2111%, DD -35.8643%). Primary acceptance remains both higher net return AND less-negative hourly adverse-mark max DD than MEAFLOW72.
 - Drivers: `research/exp099_bimonthly_single_candidate_liquidity.py`, `research/funding_carry_liquidation_exp099.py`; workflow `.github/workflows/exp099-bi-monthly-single-best-liquidity.yml`; artifact expected `research-results/exp099_bimonthly_single_candidate_liquidity.json`.
 - Corrected report key is EXP-099-specific; EXP-098's stale EXP-097 result-key defect is not carried forward.
-- Status: implementation committed; GitHub Actions replay pending. Do not report metrics until the workflow succeeds and its JSON artifact is inspected. In-sample 90-day screening only; no live orders; no promotion without accounting audit and chronological OOS validation.
+- Status: completed; see the inspected result section below. In-sample 90-day screening only; no live orders; no promotion without accounting audit and chronological OOS validation.
+
+
+## EXP-099 — every-two-months single-best-coin liquidity refresh with exit-wait (COMPLETED; REJECTED)
+- Canonical GitHub Actions run: [46634474123](https://github.com/MeaAi/mea/actions/runs/46634474123), conclusion success; replay and artifact upload succeeded. Artifact ID `15480367473`; artifact `exp099_bimonthly_single_candidate_liquidity.json`; tested branch `research/exp099-bi-monthly-single-best-liquidity`; head commit `2a352eb34ec3aa11cf2a23420b7ff8955cbb877e`.
+- Period: 2026-08-03 00:00 UTC through 2026-11-01 00:00 UTC exclusive (90 days); initial equity 100 USDT; 3x; SL60/TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; two positions per permitted side; 2,152 hourly adverse checks. No simulated liquidation.
+- Only one 60-day scan occurred in this 90-day window: 2026-10-02 00:00 UTC, ranked using 2026-09-02 through 2026-10-01 completed UTC daily candles. The single best outsider was UNIUSDT (30-day median quote volume 383,116,432.99) versus weakest current member DEXEUSDT (6,530,176.10). DEXEUSDT→UNIUSDT swapped immediately; outgoing coin had no open position (wait 0 hours). One swap completed; no pending swap remained at test end.
+- Results (final equity / net return / hourly adverse-mark max DD):
+  | Strategy | Final USDT | Net return | Max DD |
+  |---|---:|---:|---:|
+  | MEAFLOW72 fixed-13 control | 134.413841 | +34.4138% | -20.1694% |
+  | EXP-091 static liquidity top-13 | 298.211054 | +198.2111% | -35.8643% |
+  | EXP-099 every-two-months single-best refresh | 227.164081 | +127.1641% | -53.8457% |
+- Compared with MEAFLOW72: final equity +92.750240 USDT; net-return improvement +92.7503 percentage points; max-DD improvement -33.6763 percentage points (drawdown worsened). Strict dual gate FAIL.
+- Compared with EXP-091 static top-13: final equity -71.046973 USDT; net-return change -71.0470 percentage points; max-DD improvement -17.9814 percentage points (drawdown worsened).
+- Accounting: price PnL +131.137587 USDT; funding PnL +0.630369; trading fees 3.288486; slippage 1.315389. Reconciliation: 100 + 131.137587 + 0.630369 - 3.288486 - 1.315389 = 227.164081 USDT. 3 stop-loss exits; 28 take-profit exits; 25 portfolio rebalances; no liquidation.
+- Disposition: REJECTED. It increased net return but substantially worsened hourly adverse-mark maximum drawdown versus MEAFLOW72; do not promote. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged. The 90-day window contains only one bi-monthly scan, so this is a single-scan in-sample screen, not evidence of stable repeated two-month performance. Hourly OHLC and simplified liquidation assumptions remain limitations; no live orders.
