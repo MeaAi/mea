@@ -81,6 +81,7 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
  liquidity_schedule=sorted(liquidity_schedule or [],key=lambda x:x['timestamp'])
  long_entry_block_schedule=sorted(long_entry_block_schedule or [],key=lambda x:x['timestamp'])
  long_block_index=0; long_entries_blocked=False; long_block_events=0
+ factor_rank_schedule=sorted(factor_rank_schedule or [],key=lambda x:x['timestamp']);factor_rank_index=0;active_factor_scores=None
  def record_peak(ts):
   nonlocal peak,peak_ts
   if equity>peak:
