@@ -1,0 +1,30 @@
+name: EXP-111 four-coin fixed-universe replay
+on:
+  push:
+    branches:
+      - research/exp111-four-coin-fixed-universe
+    paths:
+      - "research/exp111_four_coin_fixed.py"
+      - ".github/workflows/exp111-four-coin-fixed.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check driver and inherited simulator
+        run: python -m py_compile research/exp109_peak_simulator.py research/exp111_four_coin_fixed.py
+      - name: Run four-symbol 48-month replay
+        run: python research/exp111_four_coin_fixed.py
+      - name: Upload JSON result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp111-four-coin-fixed
+          path: research-results/exp111_four_coin_fixed.json
+          if-no-files-found: error
