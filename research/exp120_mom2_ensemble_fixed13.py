@@ -125,12 +125,12 @@ def learn_filter(data,funds,marks,lev):
             if sigs:
                 r=regime(allbars,i); atr=tr_atr(allbars,i)
                 if atr>0:
-                    side,kind=sigs[0]
-                    result=outcome_trade(s,allbars,i,side,atr,lev,funds[s],marks[s],ms(OOS_START))
-                    if result:
-                        k=side+"_"+kind
-                        z=stats.setdefault((r,k),{"pnl":0.0,"count":0})
-                        z["pnl"]+=result["net"];z["count"]+=1
+                    for side,kind in sigs:
+                        result=outcome_trade(s,allbars,i,side,atr,lev,funds[s],marks[s],ms(OOS_START))
+                        if result:
+                            k=side+"_"+kind
+                            z=stats.setdefault((r,k),{"pnl":0.0,"count":0})
+                            z["pnl"]+=result["net"];z["count"]+=1
             i+=1
         allow[s]=stats
     return allow
