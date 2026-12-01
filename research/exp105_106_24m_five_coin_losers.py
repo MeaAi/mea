@@ -4,7 +4,7 @@ from __future__ import annotations
 import concurrent.futures as cf
 import csv, datetime as dt, io, json, math, statistics, time, zipfile
 from pathlib import Path
-import funding_carry_liquidation_exp105_106 as sim
+import funding_carry_liquidation_exp103_104 as sim
 
 BASE = "https://data.binance.vision"
 START = dt.datetime(2024, 11, 1, tzinfo=dt.timezone.utc)
