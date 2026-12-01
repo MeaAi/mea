@@ -119,6 +119,8 @@ def main():
                 errors[symbol] = repr(exc)
             print(f"MARK_FUNDING_PROGRESS {i}/{len(symbols)}", flush=True)
 
+    # Deterministic insertion order: never let asynchronous download completion order affect simulator tie-breaks.
+    loaded = {s: loaded[s] for s in sorted(loaded)}
     missing_fixed = [s for s in FIXED_13 if s not in loaded]
     if missing_fixed:
         raise RuntimeError("Protected MEAFLOW72 fixed-13 control lacks >=99% 24-month coverage: "+json.dumps({s:errors.get(s) for s in missing_fixed}))
@@ -132,6 +134,8 @@ def main():
             else:
                 daily[symbol] = rows
             print(f"DAILY_PROGRESS {i}/{len(futures)}", flush=True)
+
+    daily = {s: daily[s] for s in sorted(daily)}
 
     start_day = START.date()
     initial_scores = {s:median_score(daily[s],start_day) for s in daily if s in daily}
