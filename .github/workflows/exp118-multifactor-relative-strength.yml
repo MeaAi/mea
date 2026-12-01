@@ -31,3 +31,5 @@ jobs:
           if-no-files-found: error
 
 # Re-triggered after EXP-118 score-direction and schedule-state corrections.
+
+# Re-trigger after matching the fixed-13 sideways-hold control policy.
