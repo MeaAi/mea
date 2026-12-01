@@ -1319,4 +1319,5 @@
 - Candidate screen and coverage validation are inherited from EXP-100. Survivorship/hindsight universe bias remains; public archives do not prove historical contract eligibility; hourly OHLC and simplified liquidation assumptions remain limitations.
 - Acceptance: each variant must beat the matched MEAFLOW72 control on BOTH net return and less-negative hourly adverse-mark max drawdown. No promotion from in-sample results; no live orders.
 - Drivers: `research/exp101_24m_bimonthly_gainers_losers.py`, `research/funding_carry_liquidation_exp101.py`; workflow: `.github/workflows/exp101-24m-bimonthly-gainers-losers.yml`; result expected at `research-results/exp101_24m_bimonthly_gainers_losers.json`.
-- Status: preregistered; GitHub Actions replay and artifact inspection pending.
+- Reproducibility: loaded funding/mark data and daily-candle maps are explicitly reinserted in sorted symbol order after concurrent downloads; equal-score tie-breaks use symbol order.
+- Status: preregistered; deterministic GitHub Actions replay and artifact inspection pending.
