@@ -1622,3 +1622,20 @@
 - Required outputs: peak equity and UTC timestamp, final equity and UTC end boundary, net return, hourly adverse-mark max drawdown, liquidation flag, and per-symbol coverage. No result is accepted/rejected until the successful run and artifact are inspected.
 - Status after correction: rerun triggered by driver update; result pending. No performance metrics are valid until the corrected run completes and its artifact is inspected.
 - Disposition: pending; no promotion. Do not modify protected MEAFLOW72 main or archived MEAFLOW-52.
+
+
+## EXP-113 — legacy fixed-13 control, two-year start-date replay (COMPLETED; DIAGNOSTIC)
+- Isolated branch: `research/exp113-fixed13-two-year-replay`. Protected MEAFLOW72 main and archived MEAFLOW-52 were not modified.
+- Successful corrected GitHub Actions run: [46730029688](https://github.com/MeaAi/mea/actions/runs/46730029688), commit `ce32324410ef7cd73b10ad5f002dc23c4de4a0ab`; artifact ID `15530704733`; artifact SHA-256 `9075c1a880de194420184bbd292e8c56f0ffb597d5f8ec4ca2302ac6907010a7`.
+- Replay period: 2024-12-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (700 days); initial equity 100 USDT. Includes 2024-11 as the 30-day BTC regime warm-up buffer.
+- Universe: exact legacy fixed-13 set BTCUSDT, ETHUSDT, BNBUSDT, XRPUSDT, ADAUSDT, DOGEUSDT, SOLUSDT, LINKUSDT, LTCUSDT, BCHUSDT, DOTUSDT, TRXUSDT, AVAXUSDT. All 13 passed data gate: hourly mark coverage 99.8571%, funding coverage 100%, 2,100 funding events each, inferred 8-hour interval and max funding gap 1.0x.
+- Rules: 3x leverage; SL60 / TP10 ROE of initial position margin; 5 bp one-way commission; 2 bp one-way slippage; 2 positions per permitted side; regime policy bull=both, bear=short_only, sideways=hold, unknown=flat; trailing 30-day BTC mark-price return thresholds ±5%; weekly rebalance / 7-day funding lookback; same simulator and peak/hourly-adverse measurement definition as legacy fixed-13 control.
+- Result: peak equity 489.211517 USDT at 2025-07-12 00:00 UTC (day 223 from start); final equity 332.779336 USDT at 2026-11-01 00:00 UTC; net return +232.7793%; hourly adverse-mark maximum drawdown -68.9805%; no simulated liquidation.
+- PnL components: price +294.808115 USDT; funding +19.823092; trading fees -58.466177; slippage -23.385694. 167 rebalances; 6 stop-loss exits; 171 take-profit exits; 16,792 hourly adverse checks.
+- Market-regime execution attribution (includes costs at execution/settlement regime): bull +33.597050 USDT; bear +442.595741; sideways -243.413454; unknown 0. This attribution is by regime when PnL/cost is booked, not by entry regime.
+- Entry-cohort attribution (price/funding assigned to regime at incremental entry): bull -6.633418 USDT; bear -210.774875; sideways 0; unknown 0. Keep separate from market-regime attribution; they answer different questions and must not be conflated.
+- Largest positive symbol contributions: BCH +183.051796; LTC +134.892637; ETH +83.813076; TRX +67.168302 USDT. Largest negative: XRP -112.720515; AVAX -44.967658; DOGE -52.053805; BNB -23.680630; SOL -21.450371; BTC -13.360635.
+- Historical four-year legacy fixed-13 reference: peak 4,333.249377 USDT (2025-07-12); final 2,947.632672; return +2,847.6327%; max DD -68.9805%. Periods differ, so this is contextual, not a matched return comparison. The identical max-DD percentage across the two replays should be treated as a diagnostic requiring a drawdown-timestamp/path audit, not assumed proof of identical equity paths.
+- Interpretation: positive total return but unacceptable -68.98% adverse-mark drawdown relative to the project's prior ~-15% target region. Does not meet the dual acceptance criterion; do not promote.
+- Limitations: legacy fixed-13 set, not necessarily the current MEAFLOW72 main universe; historical contract eligibility/delisting not fully modeled; hourly OHLC + static 0.5% MMR approximation is not Binance's exact liquidation engine; no live orders; no simulated liquidation is not live safety proof.
+- Disposition: COMPLETED / DIAGNOSTIC / NOT PROMOTED. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
