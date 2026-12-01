@@ -31,3 +31,5 @@ jobs:
           if-no-files-found: error
 
 # Re-trigger after correcting the EXP-101 report metadata syntax.
+
+# Deterministic symbol ordering is frozen before replay.
