@@ -225,7 +225,8 @@ def candidate_run(data,funds,marks,lev,allow=None):
         if close_eq<=0:break
     # Mark open positions to final close; do not pretend they were closed.
     last_time=times[-1] if times else first
-    unrealized=sum(p["qty"]*(marks[s].get(last_time,(0,0,0,p["entry_actual"]))[3]-p["entry_actual"]) for s,p in positions.items())\n    unrealized_gross=sum(p["qty"]*(marks[s].get(last_time,(0,0,0,p["entry_raw"]))[3]-p["entry_raw"]) for s,p in positions.items())
+    unrealized=sum(p["qty"]*(marks[s].get(last_time,(0,0,0,p["entry_actual"]))[3]-p["entry_actual"]) for s,p in positions.items())
+    unrealized_gross=sum(p["qty"]*(marks[s].get(last_time,(0,0,0,p["entry_raw"]))[3]-p["entry_raw"]) for s,p in positions.items())
     final=cash+unrealized
     return {"final_equity_usdt":round(final,6),"net_return_pct":round((final/100-1)*100,4),
       "max_drawdown_pct":round(maxdd,4),"completed_trades":len(trades),"open_positions_end":len(positions),
