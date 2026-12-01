@@ -306,14 +306,10 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
       entry_px[z]=None;episode_initial_margin[z]=0.
      if new_q and not old_q:
       entry_px[z]=px[z];episode_initial_margin[z]=abs(new_q*px[z])/(lev*active_exposure_scale)
-     elif new_q and old_q*new_q>0:
-      if abs(new_q)>abs(old_q) and entry_px[z] is not None:
-       added=abs(new_q)-abs(old_q)
-       entry_px[z]=(abs(old_q)*entry_px[z]+added*px[z])/abs(new_q)
-      if abs(new_q)<abs(old_q):
-       episode_initial_margin[z]=abs(new_q*px[z])/(lev*active_exposure_scale)
-      elif abs(new_q)>abs(old_q):
-       episode_initial_margin[z]=abs(new_q*px[z])/(lev*active_exposure_scale)
+     elif new_q and old_q*new_q>0 and abs(new_q)>abs(old_q) and entry_px[z] is not None:
+      added=abs(new_q)-abs(old_q)
+      entry_px[z]=(abs(old_q)*entry_px[z]+added*px[z])/abs(new_q)
+      episode_initial_margin[z]=abs(new_q*px[z])/(lev*active_exposure_scale)
      elif not new_q:
       entry_px[z]=None;episode_initial_margin[z]=0.
     qty=target;last_rebal=t;last_regime=rg;last_exposure_scale=active_exposure_scale;rebalances+=1
