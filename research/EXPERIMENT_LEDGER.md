@@ -1277,7 +1277,7 @@
 - Disposition: REJECTED. It increased net return but substantially worsened hourly adverse-mark maximum drawdown versus MEAFLOW72; do not promote. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged. The 90-day window contains only one bi-monthly scan, so this is a single-scan in-sample screen, not evidence of stable repeated two-month performance. Hourly OHLC and simplified liquidation assumptions remain limitations; no live orders.
 
 
-## EXP-100 — 24-month every-60-day single-best liquidity refresh (REGISTERED; RESULT PENDING)
+## EXP-100 — 24-month every-60-day single-best liquidity refresh (COMPLETED; REJECTED)
 - Isolated branch: `research/exp100-24m-bimonthly-liquidity`, forked from completed EXP-099 research lineage. MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
 - User request: rerun the last two-monthly single-best-liquidity test over 24 months.
 - Period: 2024-11-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive; initial equity 100 USDT; 3x; SL60/TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; two positions per permitted side; same BTC regime policy.
@@ -1286,3 +1286,21 @@
 - Controls: MEAFLOW72 fixed-13 and static initial liquidity top-13, both run over identical 24-month data and costs. Primary acceptance requires EXP-100 to beat MEAFLOW72 on BOTH net return and less-negative hourly adverse-mark max DD.
 - Driver: `research/exp100_24m_bimonthly_single_candidate.py`; simulator: `research/funding_carry_liquidation_exp100.py`; workflow: `.github/workflows/exp100-24m-bimonthly-liquidity.yml`.
 - Workflow run [46635875508](https://github.com/MeaAi/mea/actions/runs/46635875508); syntax check passed; replay pending at registration. No metrics may be reported until the workflow succeeds and its JSON artifact is inspected. No live orders.
+
+
+### EXP-100 inspected result
+- Canonical GitHub Actions run [46635875508](https://github.com/MeaAi/mea/actions/runs/46635875508), conclusion success; syntax check, 24-month replay and artifact upload all succeeded. Artifact ID `15481581890`; ZIP `exp100-result.zip`; JSON `exp100_24m_bimonthly_single_candidate.json`; branch `research/exp100-24m-bimonthly-liquidity`; run head `32ae28f8ceb964a3a37f64ab637a4914cc6df18b`.
+- Period: 2024-11-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (730 days). Initial 100 USDT; 3x; SL60/TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; two positions per side; same frozen regime policy (bull=both, bear=short_only, sideways=hold, unknown=flat), 7-day funding lookback and rebalance, 20% cross-sectional tails. All three portfolios use the same period, simulator, costs and risk settings.
+- Coverage: 31 of 32 screened symbols passed mark/funding coverage; TLMUSDT failed the >=99% coverage/gap test and was excluded. All 13 fixed-control symbols passed. No daily archive errors. Initial top-13: BTCUSDT, ETHUSDT, SOLUSDT, 1000PEPEUSDT, DOGEUSDT, WIFUSDT, WLDUSDT, BNBUSDT, TIAUSDT, XRPUSDT, 1000SHIBUSDT, TAOUSDT, AVAXUSDT.
+- Twelve 60-day scans were performed. Eleven replacements completed immediately; one scan retained the incumbent because it was more liquid. No outgoing position was open at a replacement request, so there were zero exit-wait hours and no pending swaps at the end. Final universe: BTCUSDT, ETHUSDT, SOLUSDT, 1000PEPEUSDT, DOGEUSDT, BNBUSDT, XRPUSDT, AVAXUSDT, ADAUSDT, ZECUSDT, WLDUSDT, UNIUSDT, TAOUSDT.
+- Results (final equity / net return / hourly adverse-mark max DD):
+  | Strategy | Final USDT | Net return | Max DD |
+  |---|---:|---:|---:|
+  | MEAFLOW72 fixed-13, 24-month matched control | 192.180178 | +92.1802% | -68.9805% |
+  | Static initial liquidity top-13 | 139.377859 | +39.3779% | -83.6204% |
+  | EXP-100 60-day single-best liquidity refresh | 108.877033 | +8.8770% | -85.9377% |
+- Matched deltas vs the 24-month MEAFLOW72 fixed-13 control: final equity -83.303145 USDT; net return -83.3032 percentage points; max-DD improvement -16.9572 pp (drawdown worsened). Strict dual gate FAIL. Versus static initial top-13: final equity -30.500826 USDT; net return -30.5009 pp; max-DD improvement -2.3173 pp (drawdown worsened).
+- EXP-100 accounting: price PnL +106.451956 USDT; funding PnL +19.533273; trading fees 83.649593; slippage 33.458604. Rounded reconciliation: 100 + 106.451956 + 19.533273 - 83.649593 - 33.458604 = 108.877032 USDT; reported final equity 108.877033 USDT, a 0.000001 USDT rounding difference. 16 stop-loss exits; 205 take-profit exits; 172 portfolio rebalances; 17,512 hourly adverse checks; no simulated liquidation; no pending liquidity swaps.
+- The 24-month matched fixed-13 control result (+92.1802%, DD -68.9805%) is specific to this 730-day replay and must not be confused with the earlier 90-day MEAFLOW72 baseline (+34.4138%, DD -20.1694%). The two windows are not directly comparable.
+- Limitations: candidate screen is inherited from the EXP-099 2026 validated list, creating survivorship/hindsight-universe bias despite causal scoring; 31 symbols passed full-window coverage filtering; public archives do not prove historical contract eligibility; hourly OHLC and static margin/liquidation assumptions approximate rather than reproduce Binance liquidation. No live orders.
+- Disposition: REJECTED; EXP-100 underperformed the matched MEAFLOW72 control on both return and max drawdown. Do not promote. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged. Chronological OOS validation was not pursued because the candidate failed the primary dual gate.
