@@ -1438,3 +1438,54 @@
 - Regime attribution is present in the inspected JSON. No live orders.
 - Limitations: candidate screen is inherited from the EXP-099 2026 validated list, creating survivorship/hindsight-universe bias even though all trailing return scores are timestamp-causal; full-window mark/funding coverage filter; public archives do not prove historical contract eligibility; hourly OHLC and static maintenance-margin/liquidation assumptions approximate rather than reproduce Binance's liquidation engine. A no-liquidation simulation does not establish live safety.
 - Disposition: EXP-105 REJECTED; EXP-106 REJECTED. Do not promote either. Preserve MEAFLOW72 main and archived MEAFLOW-52 unchanged. Do not repeat this same five-loser/30-or-60-day rotation without a materially different hypothesis.
+
+
+## EXP-107 — quarterly (90-day) five-loser rotation (COMPLETED; REJECTED)
+## EXP-108 — semiannual (180-day) five-loser rotation (COMPLETED; REJECTED)
+- Isolated branch: `research/exp107-108-five-coin-losers`, created from the EXP-105/106 research lineage. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Hypothesis: reducing the frequency of the same five-loser rotation may reduce turnover and improve the return/drawdown profile. Only scan cadence changed from EXP-105/106: EXP-107 scans every 90 calendar days (quarterly); EXP-108 scans every 180 calendar days (semiannual).
+- Selection and execution rules are unchanged: initial active universe is the same 30-day median quote-volume top-13; at each scan rank the 31 validated candidates by trailing 30 completed UTC daily-candle close-to-close return; pair up to five lowest-return outsiders with up to five highest-return active incumbents; replace only when the incoming return is strictly lower. Active universe remains exactly 13.
+- Close-then-activate: if an outgoing coin has an open position, freeze its quantity, block new entries/add-ons, and keep incoming outside the active universe until natural TP/SL closure. Then remove outgoing and activate incoming. No forced close.
+- Matched conditions: 2024-11-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (730 days); initial 100 USDT; 3x; SL60 / TP10 ROE (percent of initial position margin); 5 bp one-way commission; 2 bp one-way slippage; two positions per permitted side; bull=both, bear=short_only, sideways=hold, unknown=flat; BTC regime uses trailing 30-day mark return >+5% bull, <-5% bear, otherwise sideways. Same data screen, simulator and matched MEAFLOW72 fixed-13 control as EXP-105/106.
+- Driver: `research/exp107_108_24m_five_coin_losers.py`; workflow: `.github/workflows/exp107-108-five-coin-losers.yml`; artifact JSON: `research-results/exp107_108_24m_five_coin_losers.json`.
+- Verified GitHub Actions run [46700243688](https://github.com/MeaAi/mea/actions/runs/46700243688) completed successfully on 2026-12-01; syntax check, 24-month replay and artifact upload all succeeded. Successful head SHA: `c69d69459f18b39b8465a992fa2fc2bfb4930836`. Artifact ID: `15516950767`; ZIP: `exp107-108-five-coin-losers.zip`; artifact SHA-256: `0dbdd03803ec738b59ef10c9718cd4fd0df14bd290e715d2c6c77a460c65b3bc`. Downloaded and inspected JSON SHA-256: `0f4b6accccc9608dd71e2d27ad1200c508fa1d2dfe1b7cc68bbb2d9c2be12040`.
+- Earlier automatic runs on intermediate commits `d8c9cf1` and `6bcdcfd` failed during replay and produced no artifact. They are superseded by the successful corrected run above; do not treat them as experiment outcomes.
+- Verified performance (USDT):
+  | Strategy | Final equity | Net return | Hourly adverse-mark max DD |
+  |---|---:|---:|---:|
+  | MEAFLOW72 fixed-13 matched control | 192.180178 | +92.1802% | -68.9805% |
+  | Static initial liquidity top-13 control | 139.377859 | +39.3779% | -83.6204% |
+  | EXP-107 quarterly bottom-five losers | 217.561144 | +117.5611% | -75.3464% |
+  | EXP-108 semiannual bottom-five losers | 115.086173 | +15.0862% | -80.5756% |
+- Primary comparison vs MEAFLOW72 fixed-13:
+  | Variant | Final equity delta | Return delta | DD improvement delta (negative = worse) | Dual gate |
+  |---|---:|---:|---:|---|
+  | EXP-107 | +25.380966 USDT | +25.3809 pp | -6.3659 pp | FAIL |
+  | EXP-108 | -77.094005 USDT | -77.0940 pp | -11.5951 pp | FAIL |
+  EXP-107 improved net return but worsened max DD; EXP-108 worsened both. Neither satisfies the mandatory rule (higher net return AND less-negative max DD), so both are REJECTED and neither may be promoted.
+- Secondary comparison vs static initial liquidity top-13: EXP-107 is higher by 78.183285 USDT / 78.1832 pp return and improves DD by 8.2740 pp; this does not override the primary MEAFLOW72 control. EXP-108 is lower by 24.291686 USDT / 24.2917 pp return; DD improves by 3.0448 pp versus this weaker static control, but it still fails the primary gate.
+- Turnover and exits:
+  | Metric | EXP-107 quarterly | EXP-108 semiannual |
+  |---|---:|---:|
+  | Scheduled scans | 8 | 4 |
+  | Completed coin swaps | 40 | 20 |
+  | Pending swaps at end | 0 | 0 |
+  | Stop-loss exits | 17 | 24 |
+  | Take-profit exits | 217 | 217 |
+  | Portfolio rebalances | 172 | 172 |
+  | Hourly adverse checks | 17,512 | 17,512 |
+  | Final active universe | 13 | 13 |
+  | Simulated liquidation | No | No |
+- PnL/cost accounting (USDT; fees and slippage are costs deducted from equity):
+  | Component | EXP-107 | EXP-108 |
+  |---|---:|---:|
+  | Price PnL | +178.661035 | +87.351935 |
+  | Funding PnL | +20.361155 | +14.916314 |
+  | Trading fees | -58.187120 | -62.273664 |
+  | Slippage | -23.273925 | -24.908413 |
+  Reconciles to final equity within rounding.
+- Exit-wait audit: EXP-107 had 40 completed swaps; 3 were activated after an outgoing position closed, of which 2 involved nonzero waits (maximum 663 hours); the other 37 were immediate. EXP-108 had 20 completed swaps; 1 followed outgoing-position closure with an 81-hour wait; 19 were immediate. Both ended with zero pending swaps. The close-then-activate logic was exercised.
+- Cadence interpretation: scans were fixed intervals of 90/180 calendar days, not calendar-quarter/half-year boundaries. EXP-107 scan dates: 2025-01-30, 2025-04-30, 2025-07-29, 2025-10-27, 2026-01-25, 2026-04-25, 2026-07-24, 2026-10-22. EXP-108 scan dates: 2025-04-30, 2025-10-27, 2026-04-25, 2026-10-22.
+- The inherited simulator's scan telemetry still labels scans as `evaluated_top_liquidity_candidates`; this is stale wording. The inspected driver and JSON selection method confirm the actual replacements are based on negated trailing 30-day returns (losers), not liquidity.
+- Limitations: candidate screen inherited from the EXP-099 2026 validated list, creating survivorship/hindsight-universe bias despite timestamp-causal return scoring; symbols require >=99% full-window mark and funding coverage; public archives do not prove historical Binance contract eligibility; hourly OHLC and static maintenance-margin/liquidation assumptions approximate rather than reproduce Binance's liquidation engine. No live orders; no simulated liquidation does not establish live safety.
+- Disposition: EXP-107 and EXP-108 REJECTED under the primary dual gate. The result suggests quarterly rotation is better than 180-day rotation and the 30/60-day loser variants on final equity, but its drawdown is still worse than MEAFLOW72; this does not establish that fewer swaps always improve results. Preserve MEAFLOW72 main and archived MEAFLOW-52 unchanged. Do not promote either variant.
