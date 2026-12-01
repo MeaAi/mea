@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Conservative liquidation-aware cross-sectional funding carry simulation.
+"""EXP-095 isolated simulator: conservative liquidation-aware funding carry with exit-wait liquidity swaps.
 Free Binance Vision markPriceKlines + fundingRate; no credentials or orders.
 This is a portfolio-level approximation, not Binance's private liquidation engine.
 """
