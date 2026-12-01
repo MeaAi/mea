@@ -1,0 +1,31 @@
+name: EXP-112 semiannual low-liquidity 13-coin rotation
+on:
+  push:
+    branches:
+      - research/exp112-semiannual-low-liquidity
+    paths:
+      - "research/exp112_semiannual_low_liquidity.py"
+      - "research/funding_carry_liquidation_exp103_104.py"
+      - ".github/workflows/exp112-semiannual-low-liquidity.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check isolated driver and simulator
+        run: python -m py_compile research/funding_carry_liquidation_exp103_104.py research/exp112_semiannual_low_liquidity.py
+      - name: Run 24-month matched replay
+        run: python research/exp112_semiannual_low_liquidity.py
+      - name: Upload EXP-112 result JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp112-semiannual-low-liquidity
+          path: research-results/exp112_semiannual_low_liquidity.json
+          if-no-files-found: error
