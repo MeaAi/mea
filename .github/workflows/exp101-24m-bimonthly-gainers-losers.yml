@@ -29,3 +29,5 @@ jobs:
           name: exp101-24m-bimonthly-gainers-losers
           path: research-results/exp101_24m_bimonthly_gainers_losers.json
           if-no-files-found: error
+
+# Re-trigger after correcting the EXP-101 report metadata syntax.
