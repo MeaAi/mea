@@ -1,0 +1,31 @@
+name: EXP-117 common downside-jump long-entry block
+on:
+  push:
+    branches:
+      - research/exp117-common-downside-jump-long-block
+    paths:
+      - "research/exp117_peak_simulator.py"
+      - "research/exp117_common_downside_jump.py"
+      - ".github/workflows/exp117-common-downside-jump.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check
+        run: python -m py_compile research/exp117_peak_simulator.py research/exp117_common_downside_jump.py
+      - name: Run matched fixed-13 replay
+        run: python research/exp117_common_downside_jump.py
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp117-common-downside-jump
+          path: research-results/exp117_common_downside_jump.json
+          if-no-files-found: error
