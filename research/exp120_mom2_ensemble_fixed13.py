@@ -3,7 +3,7 @@
 from __future__ import annotations
 import concurrent.futures as cf
 import datetime as dt
-import json, math, statistics, time, urllib.parse, urllib.request
+import csv, io, json, math, statistics, time, urllib.parse, urllib.request, zipfile
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -27,20 +27,23 @@ LIQ_FEE=.01
 
 def ms(x): return int(x.timestamp()*1000)
 
-def fetch_4h(symbol,start_ms,end_ms):
-    rows=[]; cursor=start_ms; interval="4h"; step=FOUR_H
-    while cursor<end_ms:
-        q=urllib.parse.urlencode({"symbol":symbol,"interval":interval,"startTime":cursor,"endTime":end_ms,"limit":1500})
-        req=urllib.request.Request("https://fapi.binance.com/fapi/v1/klines?"+q,headers={"User-Agent":"MEAFLOW-research/1.0"})
-        with urllib.request.urlopen(req,timeout=45) as response: batch=json.loads(response.read().decode())
-        if not batch: break
-        for r in batch:
-            t=int(r[0])
-            if start_ms<=t<end_ms:
-                rows.append({"t":t,"o":float(r[1]),"h":float(r[2]),"l":float(r[3]),"c":float(r[4]),"v":float(r[5])})
-        cursor=int(batch[-1][0])+step
-        if len(batch)<1500: break
-        time.sleep(.15)
+def fetch_4h(symbol,months,start_ms,end_ms):
+    rows=[]
+    for mo in months:
+        fn=f"{symbol}-4h-{mo}.zip"
+        fp=ROOT/"cache"/symbol/"klines4h"/fn
+        url=f"https://data.binance.vision/data/futures/um/monthly/klines/{symbol}/4h/{fn}"
+        sim.download(url,fp)
+        with zipfile.ZipFile(fp) as z:
+            if z.testzip() is not None:raise RuntimeError("corrupt 4h archive "+str(fp))
+            name=next(n for n in z.namelist() if n.endswith(".csv"))
+            with io.TextIOWrapper(z.open(name),encoding="utf-8-sig",newline="") as f:
+                for r in csv.reader(f):
+                    try:
+                        t=int(float(r[0]))
+                        if start_ms<=t<end_ms:
+                            rows.append({"t":t,"o":float(r[1]),"h":float(r[2]),"l":float(r[3]),"c":float(r[4]),"v":float(r[5])})
+                    except (ValueError,IndexError):pass
     unique={r["t"]:r for r in rows}
     return [unique[t] for t in sorted(unique)]
 
@@ -245,7 +248,7 @@ def main():
             except Exception as e:errors[s]=repr(e)
     if errors:raise RuntimeError("mark/funding download errors: "+json.dumps(errors))
     with cf.ThreadPoolExecutor(max_workers=6) as pool:
-        fut={pool.submit(fetch_4h,s,ms(DATA_START),ms(OOS_END)+FOUR_H):s for s in SYMBOLS}
+        fut={pool.submit(fetch_4h,s,months,ms(DATA_START),ms(OOS_END)+FOUR_H):s for s in SYMBOLS}
         for f in cf.as_completed(fut):
             s=fut[f]
             try:market[s]=f.result();print("4H_LOADED",s,len(market[s]),flush=True)
