@@ -33,8 +33,8 @@ def pivots(data,left=3,right=3):
  """Pivot flags are computed globally but are only consumed after right bars close."""
  n=len(data); sh=[False]*n; sl=[False]*n
  for p in range(left,n-right):
-  hh=[data[j][1] for j in range(p-left,p+right+1)]
-  ll=[data[j][2] for j in range(p-left,p+right+1)]
+  hh=[data[j][2] for j in range(p-left,p+right+1)]
+  ll=[data[j][3] for j in range(p-left,p+right+1)]
   if data[p][1]==max(hh) and hh.count(data[p][1])==1: sh[p]=True
   if data[p][2]==min(ll) and ll.count(data[p][2])==1: sl[p]=True
  return sh,sl
@@ -42,7 +42,7 @@ def pivots(data,left=3,right=3):
 def make_setup(rows,sh,sl,sweep,known_at):
  """Build only after exactly three post-sweep displacement candles have closed."""
  if sweep<6 or known_at!=sweep+3:return None
- op=[x[0] for x in rows]; hi=[x[1] for x in rows]; lo=[x[2] for x in rows]; cl=[x[3] for x in rows]
+ op=[x[1] for x in rows]; hi=[x[2] for x in rows]; lo=[x[3] for x in rows]; cl=[x[4] for x in rows]
  piv_hi=next((p for p in range(sweep-1,max(-1,sweep-101),-1) if sh[p] and p+3<=sweep),None)
  piv_lo=next((p for p in range(sweep-1,max(-1,sweep-101),-1) if sl[p] and p+3<=sweep),None)
  short=None; long=None
@@ -81,7 +81,7 @@ def lsob_run(data,first,last):
   for s,b in bars.items(): last_mark[s]=b[3]
   for s in SYMBOLS:
    if s in positions and t in funds[s]:
-    p=positions[s]; cf=-p["qty"]*last_mark[s]*funds[s][t]
+    p=positions[s]; cf=-p["qty"]*bars[s][3]*funds[s][t]
     equity+=cf; funding_pnl+=cf; p["funding"]+=cf
   # Conservative simultaneous adverse mark; compare to the same 1.5% margin/liquidation proxy.
   worst=equity; notion=0.0
@@ -107,11 +107,11 @@ def lsob_run(data,first,last):
    elif target_hit: reason="target"; raw=p["target"]
    if reason:
     fill=raw*(1-.0002 if side=="long" else 1+.0002)
-    gross=p["qty"]*(raw-p["entry_actual"])
+    delta=p["qty"]*(raw-p["last_mark"])
     fee=abs(p["qty"]*fill)*.0005; slip=abs(p["qty"]*(fill-raw))
-    pnl=gross-fee-slip
-    equity+=pnl; price_pnl+=gross; fees+=fee; slippage+=slip
-    trades.append({"symbol":s,"side":side,"entry_time":p["entry_time"],"exit_time":t,"entry":p["entry_actual"],"exit_price":fill,"exit":reason,"gross_pnl":gross,"fees":p["entry_fee"]+fee,"slippage":p["entry_slip"]+slip,"funding":p["funding"],"pnl":p["realized"]+pnl})
+    pnl=delta-fee-slip
+    equity+=pnl; price_pnl+=delta; fees+=fee; slippage+=slip
+    trades.append({"symbol":s,"side":side,"entry_time":p["entry_time"],"exit_time":t,"entry":p["entry_actual"],"exit_price":fill,"exit":reason,"gross_pnl":gross,"fees":p["entry_fee"]+fee,"slippage":p["entry_slip"]+slip,"funding":p["funding"],"pnl":p["realized"]+pnl-p["entry_fee"]-p["entry_slip"]+p["funding"]})
     counts["targets" if reason=="target" else "stops"]+=1
     del positions[s]
    else:
@@ -132,8 +132,8 @@ def lsob_run(data,first,last):
     cap=max(0,equity*3-gross_now)
     qty=min(qty,cap/z["entry"] if z["entry"] else 0)
     if qty>0:
-     side=z["side"]; actual=z["entry"]*(1+.0002 if side=="long" else 1-.0002)
-     notional=qty*actual; fee=notional*.0005; slip=qty*abs(actual-z["entry"])
+     side=z["side"]; qty=qty if side=="long" else -qty; actual=z["entry"]*(1+.0002 if side=="long" else 1-.0002)
+     notional=abs(qty*actual); fee=notional*.0005; slip=abs(qty)*abs(actual-z["entry"])
      equity-=fee+slip;fees+=fee;slippage+=slip
      positions[s]={"side":side,"qty":qty,"entry":z["entry"],"entry_actual":actual,"stop":z["stop"],"target":z["target"],"last_mark":actual,"entry_time":t,"entry_fee":fee,"entry_slip":slip,"funding":0.0,"realized":0.0}
      counts["fills"]+=1
@@ -163,7 +163,7 @@ def lsob_run(data,first,last):
  unrealized=0.0
  for s,p in positions.items():
   if last_mark[s] is not None: unrealized+=p["qty"]*(last_mark[s]-p["entry_actual"])
- final=equity+unrealized
+ final=equity
  # Trade PnL sum is not a complete equity identity while positions remain open; record explicit residual.
  return {"start_equity_usdt":100.0,"end_equity_usdt":round(final,6),
  "net_return_pct":round((final/100-1)*100,4),"max_drawdown_pct":round(maxdd,4),
