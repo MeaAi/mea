@@ -111,7 +111,7 @@ def lsob_run(data,first,last):
     fee=abs(p["qty"]*fill)*.0005; slip=abs(p["qty"]*(fill-raw))
     pnl=delta-fee-slip
     equity+=pnl; price_pnl+=delta; fees+=fee; slippage+=slip
-    trades.append({"symbol":s,"side":side,"entry_time":p["entry_time"],"exit_time":t,"entry":p["entry_actual"],"exit_price":fill,"exit":reason,"gross_pnl":gross,"fees":p["entry_fee"]+fee,"slippage":p["entry_slip"]+slip,"funding":p["funding"],"pnl":p["realized"]+pnl-p["entry_fee"]-p["entry_slip"]+p["funding"]})
+    trades.append({"symbol":s,"side":side,"entry_time":p["entry_time"],"exit_time":t,"entry":p["entry_actual"],"exit_price":fill,"exit":reason,"gross_pnl":delta,"fees":p["entry_fee"]+fee,"slippage":p["entry_slip"]+slip,"funding":p["funding"],"pnl":p["realized"]+pnl-p["entry_fee"]-p["entry_slip"]+p["funding"]})
     counts["targets" if reason=="target" else "stops"]+=1
     del positions[s]
    else:
