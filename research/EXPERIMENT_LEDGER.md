@@ -1221,7 +1221,7 @@ To prevent confusion between the three distinct configurations, use these exact 
 - Limitations unchanged: CoinGecko/NasdaqTrader classification lists are current snapshots rather than historical point-in-time records; Binance archive presence and coverage do not prove exact historical contract eligibility; hourly OHLC and static 0.5% maintenance-margin / 1% liquidation-fee proxy are not Binance's exact cross-margin liquidation engine; this is in-sample screening, not live trading.
 
 
-## EXP-094 — dynamic liquidity top-13 with immediate vacancy refill (RUNNING)
+## EXP-094 — dynamic liquidity top-13 with immediate vacancy refill (COMPLETED; REJECTED)
 - Isolated branch: `research/exp094-dynamic-top13-immediate-refill`, forked from EXP-093; MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
 - Preregistration: `research/exp094_dynamic_top13_immediate_refill_preregistration.md`.
 - Simulator: `research/funding_carry_liquidation_exp094.py`; driver: `research/exp094_dynamic_top13_immediate_refill.py`; workflow: `.github/workflows/exp094-dynamic-top13-immediate-refill.yml`.
@@ -1230,3 +1230,26 @@ To prevent confusion between the three distinct configurations, use these exact 
 - Matched comparators include fixed MEAFLOW72-13, static top-13/30/50, dynamic close-on-removal, dynamic sticky-until-exit, and dynamic immediate-refill. Acceptance requires both higher net return and less-negative hourly adverse-mark DD than the fixed MEAFLOW72-13 control.
 - GitHub Actions run [46613454468](https://github.com/MeaAi/mea/actions/runs/46613454468), tested workflow commit `b51f0bf67b0e1df94d300727d0dd9f70ec7b3ba0`; Python syntax-check passed; 90-day replay currently in progress. No performance result or artifact is available yet.
 - No promotion or tuning before verified artifact. Model caveats: hourly OHLC fill approximation; static margin/liquidation proxy; current CoinGecko/NasdaqTrader classification snapshots; no live orders.
+
+
+### EXP-094 — completed result (2026-12-01)
+- GitHub Actions run [46613454468](https://github.com/MeaAi/mea/actions/runs/46613454468) completed successfully; job `142524298310`; artifact ID `15469537342`; artifact ZIP SHA256 `022a91c5ee88a6c45fd7bf9d1668930fd096ca004d5edde507506326154ba776`. Tested workflow commit: `b51f0bf67b0e1df94d300727d0dd9f70ec7b3ba0`.
+- Period: 2026-08-03 00:00 UTC through 2026-11-01 00:00 UTC exclusive (90 days); 100 USDT initial equity; 3x; SL60 + TP10 ROE; 5 bp one-way commission + 2 bp one-way slippage; two positions per permitted side; 25 scheduled rebalances; 2,152 hourly adverse checks.
+- All candidates use the same 90-day data and policy: bull both sides, bear short-only, sideways hold/no additions, unknown flat; dynamic top-13 is ranked daily using trailing 30 completed daily bars; funding ranking uses trailing 7 days. Existing positions removed from top-13 remain sticky.
+- Results (final equity / net return / hourly adverse-mark max DD / SL exits / TP exits / immediate-refill events / new entries):
+  
+| Variant | Final USDT | Net return | Max DD | SL | TP | Refill events | New entries |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| MEAFLOW72 fixed-13 control | 134.413841 | +34.4138% | -20.1694% | 0 | 28 | 0 | 0 |
+| Static liquidity top-13 (EXP-091) | 298.211054 | +198.2111% | -35.8643% | 2 | 29 | 0 | 0 |
+| Static liquidity top-30 | 175.554174 | +75.5542% | -43.3806% | 2 | 42 | 0 | 0 |
+| Static liquidity top-50 | 123.976583 | +23.9766% | -43.3161% | 4 | 40 | 0 | 0 |
+| Dynamic top-13, close on removal (EXP-092) | 122.802304 | +22.8023% | -31.2110% | 3 | 35 | 0 | 0 |
+| Dynamic top-13, sticky until exit (EXP-093) | 129.233596 | +29.2336% | -31.2110% | 3 | 35 | 0 | 0 |
+| Dynamic top-13, immediate refill (EXP-094) | 65.700980 | -34.2990% | -70.9173% | 21 | 139 | 133 | 150 |
+- EXP-094 immediate-refill vs fixed-13 control: final equity delta -68.712861 USDT; net-return delta -68.7128 percentage points; max-DD improvement -50.7479 pp (drawdown worsened from -20.1694% to -70.9173%). Strict dual gate FAILS both conditions.
+- EXP-094 execution costs: trading fees 8.808986 USDT; slippage 3.523449 USDT; price PnL -22.909933 USDT; funding PnL +0.943348 USDT. No simulated liquidation.
+- Immediate refill path was exercised: 133 refill events and 150 new entries. This substantially increased turnover, exit/re-entry activity and costs; it did not improve the return-risk pair.
+- Data coverage: 104 common symbols loaded; 90 daily top-13 snapshots; all 104 coverage records were checked. BTC mark-price coverage was 2,160/2,160 hours (100%); inferred funding coverage 270/270 events (100%). The full artifact contains per-symbol coverage, selected universes, daily equity curves and detailed attribution.
+- Decision: REJECT immediate vacancy refill. It is materially worse than both the fixed MEAFLOW72 control and EXP-093 sticky-until-exit. Do not promote or tune this variant. MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Limitations: this is a 90-day in-sample screening replay. Replacement is modeled at the hourly candle close after exit detection; hourly OHLC cannot establish intrahour sequencing or real fills. Margin/liquidation uses a static proxy, not Binance's exact cross-margin engine. Current CoinGecko/NasdaqTrader classification snapshots are not historical point-in-time metadata. No live orders were placed.
