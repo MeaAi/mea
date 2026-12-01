@@ -1574,3 +1574,22 @@
 - EXP-109 PnL components: price +156.932783 USDT; funding +71.976299; fees -144.899480; slippage -57.957767. EXP-110: price +378.370996; funding +121.126910; fees -247.382174; slippage -98.948829.
 - Critical comparison caveat: fixed-13 control here is the legacy EXP-109 fixed symbol set (BTC, ETH, BNB, XRP, ADA, DOGE, SOL, LINK, LTC, BCH, DOT, TRX, AVAX), not the updated current MEAFLOW72 13-symbol universe. It is matched within this replay and valid for judging this legacy EXP-109 experiment, but its metrics must not be compared as if it were a current-main matched control. The candidate screen also retains the survivorship/hindsight limitation documented in EXP-109.
 - Disposition: EXP-109 60-day and EXP-110 90-day both REJECTED. Do not promote; do not repeat this loser-rotation approach or treat longer history as rescuing it. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+
+
+## EXP-109-4Y — peak-equity timestamp diagnostic (COMPLETED; MEASUREMENT ONLY)
+- Isolated branch: `research/exp109-4y-peak-date`. Protected MEAFLOW72 main and archived MEAFLOW-52 were not modified.
+- Purpose: rerun the exact 48-month EXP-109/110 replay with peak-equity timestamp instrumentation; no strategy parameters or selection rules were changed.
+- Successful GitHub Actions run: [46720803619](https://github.com/MeaAi/mea/actions/runs/46720803619), commit `98940a15a668a1ca7ada7fe38442df0569a3afaa`; artifact ID `15526869361`; artifact ZIP SHA-256 `08dfaff5b35119f1bed19d9793436594fd597f57061ce5daa58e2437369515e6`. Downloaded JSON SHA-256 `73ff2023e85798a7aad25149540f00a44e08c3def470bd33ddd6bcbb96420ef9` (180,146 bytes).
+- Measurement definition: peak equity is the highest portfolio equity recorded at hourly mark-price closes, funding settlements, realized exits and rebalance-cost timestamps. Intrabar adverse OHLC extremes contribute to drawdown stress, not to realizable peak equity.
+- Replay: 2022-11-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (1,461 calendar days); initial equity 100 USDT; 3x; SL60 / TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; same legacy EXP-109 fixed-13 universe, candidate screen and regime policy. This is not the current MEAFLOW72 13-symbol universe.
+- Peak-equity measurements (USDT):
+  | Portfolio | Peak equity | Peak timestamp (UTC) | Day from start | Final equity | Net return | Hourly adverse-mark max DD |
+  |---|---:|---|---:|---:|---:|---:|
+  | Legacy fixed-13 control | 4,333.249377 | 2025-07-12 00:00 | 984.000 | 2,947.632672 | +2,847.6327% | -68.9805% |
+  | Static initial liquidity top-13 | 1,015.229789 | 2025-06-11 08:00 | 953.333 | 511.909058 | +411.9091% | -75.2765% |
+  | EXP-109 60-day one-loser rotation | 845.820277 | 2025-07-12 15:00 | 984.625 | 126.051835 | +26.0518% | -90.8087% |
+  | EXP-110 90-day one-loser diagnostic | 1,337.926255 | 2025-08-30 01:00 | 1,033.042 | 253.166904 | +153.1669% | -89.1991% |
+- Interpretation: the legacy fixed-13 control reached its highest recorded equity on 2025-07-12 UTC, then ended at 2,947.63 USDT, approximately 32.0% below its peak. EXP-109 peaked on the same date 15 hours later, but its ending equity was only 126.05 USDT; EXP-110 peaked on 2025-08-30 and ended at 253.17 USDT. Static top-13 peaked on 2025-06-11.
+- The diagnostic reproduces the previously reported end equity, return and max-DD values for all four portfolios; it adds peak magnitude/date only. It does not change EXP-109/110's rejected disposition: both rotation variants remain materially worse than the matched legacy fixed-13 control on return and drawdown.
+- Limitations remain: candidate pool has survivorship/hindsight-universe bias; >=99% full-window mark/funding coverage screen; public archives do not prove historical contract eligibility; hourly OHLC and static maintenance-margin/liquidation assumptions approximate rather than reproduce Binance's liquidation engine. No live orders; no simulated liquidation does not establish live safety.
+- Disposition: diagnostic only; no strategy promotion and no change to protected main/archive. Keep the original EXP-109/110 rotation approach rejected.
