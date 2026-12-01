@@ -10,7 +10,7 @@ from __future__ import annotations
 import concurrent.futures as cf
 import csv, datetime as dt, io, json, math, statistics, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET, zipfile
 from pathlib import Path
-import funding_carry_liquidation_exp095 as sim
+import funding_carry_liquidation_exp096 as sim
 
 BASE = "https://data.binance.vision"
 S3 = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
