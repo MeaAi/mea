@@ -180,9 +180,9 @@ def main():
     print("RUN static initial liquidity top-13 control",flush=True)
     static_control = sim.run(data,period,trade_universe=top13,**common)
     print("RUN EXP-109 60-day single-loser rotation",flush=True)
-    quarterly = sim.run(data,period,trade_universe=top13,liquidity_schedule=schedules["quarterly"],liquidity_candidates_per_scan=1,**common)
+    quarterly = sim.run(data,period,trade_universe=top13,liquidity_schedule=schedules["60d"],liquidity_candidates_per_scan=1,**common)
     print("RUN EXP-110 90-day single-loser rotation",flush=True)
-    semiannual = sim.run(data,period,trade_universe=top13,liquidity_schedule=schedules["semiannual"],liquidity_candidates_per_scan=1,**common)
+    semiannual = sim.run(data,period,trade_universe=top13,liquidity_schedule=schedules["90d"],liquidity_candidates_per_scan=1,**common)
     results = {"MEAFLOW72_fixed_13_control":fixed_control,
                "static_initial_liquidity_top13_control":static_control,
                "EXP109_60d_one_loser":quarterly,
