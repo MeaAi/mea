@@ -1219,3 +1219,14 @@ To prevent confusion between the three distinct configurations, use these exact 
 - Regime contribution for sticky dynamic top-13: bull +2.455708 USDT; bear +51.668487 USDT; sideways -24.890600 USDT; unknown 0. Sideways losses remain material.
 - Decision: REJECT dynamic liquidity top-13, including the sticky-until-exit correction. Do not promote or continue optimizing this variant unless a genuinely new, preregistered hypothesis appears. Keep MEAFLOW72 unchanged; preserve EXP-092/093 as research records.
 - Limitations unchanged: CoinGecko/NasdaqTrader classification lists are current snapshots rather than historical point-in-time records; Binance archive presence and coverage do not prove exact historical contract eligibility; hourly OHLC and static 0.5% maintenance-margin / 1% liquidation-fee proxy are not Binance's exact cross-margin liquidation engine; this is in-sample screening, not live trading.
+
+
+## EXP-094 — dynamic liquidity top-13 with immediate vacancy refill (RUNNING)
+- Isolated branch: `research/exp094-dynamic-top13-immediate-refill`, forked from EXP-093; MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Preregistration: `research/exp094_dynamic_top13_immediate_refill_preregistration.md`.
+- Simulator: `research/funding_carry_liquidation_exp094.py`; driver: `research/exp094_dynamic_top13_immediate_refill.py`; workflow: `.github/workflows/exp094-dynamic-top13-immediate-refill.yml`.
+- Test protocol frozen to EXP-093: 2026-08-03 through 2026-10-31 UTC; 100 USDT; 3x; SL60 + TP10 ROE; 5 bp one-way commission; 2 bp one-way slippage; 2 positions per permitted side; bull both, bear short-only, sideways hold, unknown flat; daily top-13 using trailing 30 completed daily bars and trailing 7-day funding rank.
+- New behavior: after SL/TP exits a position, refill the vacant permitted directional slot at the same hourly mark-candle close, using only the current daily top-13 and funding data timestamped no later than that hourly close. Charge entry commission and slippage. Existing positions removed from top-13 remain sticky while the regime permits them. Sideways hold does not open new positions.
+- Matched comparators include fixed MEAFLOW72-13, static top-13/30/50, dynamic close-on-removal, dynamic sticky-until-exit, and dynamic immediate-refill. Acceptance requires both higher net return and less-negative hourly adverse-mark DD than the fixed MEAFLOW72-13 control.
+- GitHub Actions run [46613454468](https://github.com/MeaAi/mea/actions/runs/46613454468), tested workflow commit `b51f0bf67b0e1df94d300727d0dd9f70ec7b3ba0`; Python syntax-check passed; 90-day replay currently in progress. No performance result or artifact is available yet.
+- No promotion or tuning before verified artifact. Model caveats: hourly OHLC fill approximation; static margin/liquidation proxy; current CoinGecko/NasdaqTrader classification snapshots; no live orders.
