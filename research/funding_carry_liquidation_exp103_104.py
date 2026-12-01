@@ -77,7 +77,7 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
  if len(events)<100:raise RuntimeError("insufficient aligned funding events")
  equity=100.; peak=100.; maxdd=0.; qty={s:0. for s in symbols}; prev={}; last_rebal=None; entry_px={s:None for s in symbols}; episode_initial_margin={s:0. for s in symbols}
  fee_total=slip_total=price_pnl=funding_pnl=0.; liquidated=False; liq_time=None; liq_equity=None; last_regime=None
- current_universe=list(trade_symbols); pending_swaps=[]; liquidity_scan_index=0; liquidity_scans=[]; completed_swaps=[]; skipped_scans=0
+ current_universe=list(trade_symbols); initial_universe_size=len(current_universe); pending_swaps=[]; liquidity_scan_index=0; liquidity_scans=[]; completed_swaps=[]; skipped_scans=0
  liquidity_schedule=sorted(liquidity_schedule or [],key=lambda x:x['timestamp'])
  def activate_pending(ts):
   nonlocal pending_swaps,current_universe,trade_symbols
@@ -124,7 +124,7 @@ def run(data,period,lev,fee_bp,slip_bp=2,mmr=.005,liq_fee=.01,lookback_days=7,re
      completed_swaps.append({**item,'activated_timestamp':t,'wait_hours':0,'activation_reason':'outgoing_position_already_flat','incoming_added_to_trade_universe':incoming in trade_symbols,'outgoing_removed_from_trade_universe':outgoing not in trade_symbols,'eligible_for_next_rebalance':incoming in trade_symbols})
      scan_events.append({**item,'status':'swapped_immediately'})
     accepted+=1
-   liquidity_scans.append({'timestamp':t,'status':'evaluated_top_liquidity_candidates','max_candidates':liquidity_candidates_per_scan,'pairs':scan_events,'accepted_or_pending_count':accepted})
+   if len(current_universe)!=initial_universe_size: raise RuntimeError(f'active universe size changed: {len(current_universe)} != {initial_universe_size}')\n   liquidity_scans.append({'timestamp':t,'status':'evaluated_top_liquidity_candidates','max_candidates':liquidity_candidates_per_scan,'active_universe_size':len(current_universe),'pairs':scan_events,'accepted_or_pending_count':accepted})
   current=prev.copy()
   if ix and current:
    start=events[ix-1]
