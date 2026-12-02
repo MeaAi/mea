@@ -1,0 +1,30 @@
+name: EXP-124 fixed13 drawdown throttle
+on:
+  push:
+    branches:
+      - research/exp124-drawdown-throttle
+    paths:
+      - "research/exp124_fixed13_drawdown_throttle.py"
+      - ".github/workflows/exp124-drawdown-throttle.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax check
+        run: python -m py_compile research/exp121_peak_simulator.py research/exp124_fixed13_drawdown_throttle.py
+      - name: Run matched two-year fixed13 replay
+        run: python research/exp124_fixed13_drawdown_throttle.py
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp124-fixed13-drawdown-throttle
+          path: research-results/exp124_fixed13_drawdown_throttle.json
+          if-no-files-found: error
