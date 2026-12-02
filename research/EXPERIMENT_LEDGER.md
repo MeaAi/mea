@@ -1944,3 +1944,12 @@
 - Candidate minus control: final equity -239.543307 USDT; net-return delta -239.5433pp; max-DD improvement -6.8081pp (candidate DD worsened by 6.8081pp). Both strict acceptance gates failed. REJECT; do not promote or deploy.
 - Baseline reproduction passed exactly; accounting reconciliation was 0.000000 USDT for both portfolios. All 13 data coverage checks passed.
 - Conclusion: funding acceleration was substantially inferior to the original funding-level ranking in this replay. Do not repeat this exact 7d-minus-previous-7d acceleration signal unchanged. Protected MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+
+
+## EXP-128 — 7-day funding-sign consistency ranking (REGISTERED; replay pending)
+- Isolated branch: `research/exp128-funding-consistency`, created from completed EXP-127 ledger commit `638a93cfd8954928abcb72ced5dacf3f9b806700`. Protected MEAFLOW72 main and archived MEAFLOW-52 remain unchanged.
+- Hypothesis: replace funding-level magnitude with the fraction of trailing 7-day funding settlements that were positive. The two lowest positive-settlement fractions rank long; the two highest rank short. This tests persistence/sign consistency rather than funding magnitude or acceleration.
+- Strictly causal: only settlements in (rebalance timestamp - 7 days, rebalance timestamp] are counted; at least 12 observations are required. Ranking is the only intended strategy change.
+- Matched control: original 7-day funding-level ranking. Same fixed13 universe, 100 USDT, 3x total gross, 2 positions/active side, weekly rebalance, SL60/TP10 ROE, bull=both, bear=short-only, sideways=hold, unknown=flat, 5bp one-way commission +2bp one-way slippage, funding and 700-day replay.
+- Driver: `research/exp128_fixed13_funding_consistency.py`; workflow: `.github/workflows/exp128-funding-consistency.yml`; expected artifact: `research-results/exp128_fixed13_funding_consistency.json`.
+- Acceptance: candidate must improve net return AND hourly adverse-mark max DD against matched control. Control must reproduce EXP-113; coverage and accounting must pass. Otherwise reject; no promotion from an in-sample replay.
