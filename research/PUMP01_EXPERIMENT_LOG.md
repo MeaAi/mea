@@ -70,3 +70,31 @@ Before implementing features, inspect the existing experiment ledger and avoid r
 
 ## Current status
 First event-study run completed successfully, but the initial watch heuristic is not accepted. Next experiment should identify and deduplicate actual pump episodes, then measure whether features are present 48h/24h/12h/6h/3h/1h before the first threshold crossing. Compare against matched non-event controls and reserve a chronological out-of-sample period. Do not tune this first result on the full sample or report it as strategy profitability.
+
+
+## PUMP-01 episode / lead-time validation (2026-12-02)
+
+- Separate follow-on branch: `research/pump01-episodes`; PR #4 merged into the research branch only. MEAFLOW72 main and archives untouched.
+- Workflow run: https://github.com/MeaAi/mea/actions/runs/46966263750 (success).
+- Artifact: `pump01-episode-study`, artifact ID `15652037677`.
+- The unchanged watch rule was evaluated hourly on the same 33-symbol USD-M 1h history, 2024-01 through 2026-10. 33 symbols loaded; 5,582 hourly watch timestamps.
+- Mechanical episode definition: first hourly candle whose high reaches +20/+50/+100/+200% relative to close 24h or 7d earlier; 168h cooldown per symbol/threshold/horizon.
+
+| Horizon / target | Deduplicated events | At least one watch signal in prior 48h | At least one watch signal in prior 24h |
+|---|---:|---:|---:|
+| 24h +20% | 507 | 11.637% | 7.495% |
+| 24h +50% | 38 | 5.263% | 0.000% |
+| 24h +100% | 4 | 0.000% | 0.000% |
+| 24h +200% | 0 | N/A | N/A |
+| 7d +20% | 1,013 | 11.747% | 8.687% |
+| 7d +50% | 172 | 5.814% | 1.744% |
+| 7d +100% | 29 | 3.448% | 0.000% |
+| 7d +200% | 5 | 0.000% | 0.000% |
+
+Timestamp-level descriptive precision (hourly watch timestamps followed by a deduplicated event in the forward horizon): 24h +20% 1.8631%; 24h +50%/+100%/+200% 0%; 7d +20% 26.7467%; 7d +50% 3.5829%; 7d +100% 0.2508%; 7d +200% 0.0896%.
+
+**Decision: reject the current PUMP-01 watch rule as a large-pump early detector.** It captured only 5.814% of 7d +50% episodes and 3.448% of 7d +100% episodes within 48h; it captured none of the five 7d +200% episodes. Only 1.744% of 7d +50% episodes had a watch signal within 24h. This is not enough lead-time coverage for the intended +50% to +200% objective.
+
+Caveats: events are mechanical threshold crossings, not manually curated pump episodes; the 168h cooldown may merge/suppress events; timestamp precision is not independent-trade precision and may count multiple hourly signals around one event; no matched controls, executable fills, fees, funding, spread/depth, sizing, exits or PnL are modeled; fixed universe survivorship/selection bias remains. Do not deploy or use leverage. Any follow-up detector must be separately pre-registered, compare matched controls, use point-in-time universe membership and chronological OOS validation.
+
+Detailed record: https://github.com/MeaAi/mea/blob/research/pump01-episodes/research/PUMP01_EPISODE_LOG.md
