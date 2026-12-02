@@ -1876,3 +1876,13 @@
 - Driver: `research/exp124_fixed13_drawdown_throttle.py`; workflow: `.github/workflows/exp124-drawdown-throttle.yml`; output expected: `research-results/exp124_fixed13_drawdown_throttle.json`.
 - Status: implementation committed on the isolated branch, but GitHub Actions has not produced a run/result in the observed run query. Do not report a backtest result or promote until the workflow executes, data coverage passes, baseline reproduces EXP123, and accounting reconciles.
 - Acceptance: candidate must improve net return AND reduce hourly adverse-mark max DD versus matched control. Absolute DD and liquidation risk remain separate safety checks.
+
+
+## EXP-124 — drawdown-triggered gross exposure throttle (COMPLETED / REJECTED; authoritative run)
+- Successful GitHub Actions run: [46932262486](https://github.com/MeaAi/mea/actions/runs/46932262486); artifact ID 15631509754; tested HEAD `90e0245ab1cf493a00687ab5eee33815e879b898`. Syntax check, replay and artifact upload all succeeded.
+- Two-year fixed13 replay (2024-12-01 through 2026-11-01 exclusive), 100 USDT, 3x total gross control, SL60/TP10 ROE, 5bp one-way commission +2bp one-way slippage, funding included; 167 rebalances; 16,792 hourly adverse checks. All 13 symbols passed coverage (99.8571% hourly marks, 100% funding, 2,100 events/symbol, max funding gap 1.0x).
+- Control reproduces EXP-113 exactly: final 332.779336 USDT (+232.7793%), max DD -68.9805%, peak 489.211517 USDT on 2025-07-12.
+- Drawdown throttle candidate (<10% DD 1.00; 10–20% 0.67; 20–30% 0.33; 30–40% 0.15; >=40% 0.00): final 326.312068 USDT (+226.3121%), max DD -39.1361%, peak 450.002926 USDT on 2025-07-12; not liquidated.
+- Difference vs control: final equity -6.467268 USDT; net return -6.4672 percentage points; max DD improved by 29.8444 percentage points. Lower-DD gate passes, higher-return gate fails; dual gate fails. REJECT; do not promote or deploy.
+- Accounting reconciliation: control 0.000000 USDT; candidate 0.000000 USDT. Model limitation: hourly mark OHLC and static 0.5% maintenance-margin / 1% liquidation-fee assumptions approximate, not Binance's exact liquidation engine; fixed13 survivorship/contract-eligibility bias remains.
+- Protected MEAFLOW72 main and MEAFLOW-52 archive were not modified. This completed result supersedes the earlier “not yet run” status above.
