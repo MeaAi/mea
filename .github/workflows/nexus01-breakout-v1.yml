@@ -1,0 +1,32 @@
+name: NEXUS-01 independent volatility breakout
+on:
+  push:
+    branches:
+      - research/nexus01-breakout-v1
+    paths:
+      - "research/nexus01_breakout_v1.py"
+      - ".github/workflows/nexus01-breakout-v1.yml"
+      - "research/NEXUS01_EXPERIMENT_LOG.md"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip pandas numpy
+      - name: Run NEXUS-01 backtest
+        run: python research/nexus01_breakout_v1.py
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus01-breakout-v1
+          path: research-results/nexus01_breakout_v1.json
+          if-no-files-found: error
+          retention-days: 90
