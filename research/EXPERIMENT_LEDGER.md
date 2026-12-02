@@ -1886,3 +1886,13 @@
 - Difference vs control: final equity -6.467268 USDT; net return -6.4672 percentage points; max DD improved by 29.8444 percentage points. Lower-DD gate passes, higher-return gate fails; dual gate fails. REJECT; do not promote or deploy.
 - Accounting reconciliation: control 0.000000 USDT; candidate 0.000000 USDT. Model limitation: hourly mark OHLC and static 0.5% maintenance-margin / 1% liquidation-fee assumptions approximate, not Binance's exact liquidation engine; fixed13 survivorship/contract-eligibility bias remains.
 - Protected MEAFLOW72 main and MEAFLOW-52 archive were not modified. This completed result supersedes the earlier “not yet run” status above.
+
+
+## EXP-125 — softer drawdown throttle (REGISTERED; replay running)
+- Isolated branch: `research/exp125-soft-dd-throttle`, forked from completed EXP-124 research branch; protected MEAFLOW72 main and MEAFLOW-52 archive unchanged.
+- Hypothesis: EXP-124's aggressive throttle cut drawdown by 29.8444pp but lowered return 6.4672pp. A milder, later-triggered schedule may preserve more return while still improving adverse DD.
+- Control: matched fixed 3x gross EXP-113/124 baseline. Candidate multiplier by peak-to-current equity drawdown at rebalance: <15%=1.00; 15–25%=0.85; 25–35%=0.65; 35–45%=0.40; >=45%=0.20. No exposure is set to zero.
+- Same fixed13, 700-day period, 100 USDT, weekly/regime rebalancing, two positions/side, SL60/TP10 ROE, bull=both, bear=short-only, sideways=hold, unknown=flat, 5bp one-way commission +2bp one-way slippage, funding and coverage gates.
+- Driver: `research/exp125_fixed13_soft_drawdown_throttle.py`; workflow: `.github/workflows/exp125-soft-dd-throttle.yml`; expected artifact: `research-results/exp125_fixed13_soft_drawdown_throttle.json`.
+- Run [46932601909](https://github.com/MeaAi/mea/actions/runs/46932601909) is currently in progress after syntax check passed. The first run failed at syntax-check step because the workflow referenced the wrong driver filename; the filename was corrected and this rerun is the authoritative run.
+- Acceptance remains strict: candidate must increase net return AND reduce hourly adverse-mark max DD vs control. Otherwise reject. In-sample replay only; no promotion without OOS validation.
