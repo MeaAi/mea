@@ -1,0 +1,31 @@
+name: PUMP-01 episode and lead-time study
+on:
+  push:
+    branches:
+      - research/pump01-episodes
+  pull_request:
+    branches:
+      - research/pump01-early-breakout
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  episode-study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip pandas numpy
+      - name: Run deduplicated episode study
+        run: python research/pump01_episode_study.py
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump01-episode-study
+          path: research-results/pump01_episode_study.json
+          if-no-files-found: error
+          retention-days: 90
