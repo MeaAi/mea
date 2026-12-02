@@ -75,30 +75,54 @@ def api_json(path, params=None):
         return json.loads(response.read())
 
 def fetch_exchange_rules():
-    info=api_json("/fapi/v1/exchangeInfo")
-    rules={}
-    for item in info["symbols"]:
-        if item["symbol"] not in SYMBOLS: continue
-        filters={f["filterType"]:f for f in item["filters"]}
-        lot=filters.get("MARKET_LOT_SIZE") or filters.get("LOT_SIZE")
-        rules[item["symbol"]]={"status":item["status"],"min_qty":float(lot["minQty"]),"step_size":float(lot["stepSize"]),"min_notional":float(filters.get("MIN_NOTIONAL",{}).get("notional",0) or 0)}
-    if set(SYMBOLS)-set(rules): raise RuntimeError("Missing exchange filters")
-    return rules
+    # Binance USD-M public trading-parameter snapshot (2026-12-02).
+    # Binance changes minimum notionals over time; BTC's documented 2026-04-14
+    # change is modelled explicitly below. Lot steps are recorded as the current
+    # published market-order increments and are disclosed as a limitation.
+    return {
+        "BTCUSDT": {"status":"TRADING","min_qty":0.001,"step_size":0.001,"min_notional":50.0},
+        "ETHUSDT": {"status":"TRADING","min_qty":0.001,"step_size":0.001,"min_notional":20.0},
+        "SOLUSDT": {"status":"TRADING","min_qty":0.1,"step_size":0.1,"min_notional":5.0},
+        "_metadata": {"source":"Binance USD-M Trading Parameters public page","snapshot_date":"2026-12-02","historical_min_notional":"BTCUSDT=100 USDT before 2026-04-14 06:30 UTC, then 50; ETHUSDT=20; SOLUSDT=5"}
+    }
+
+def min_notional_at(symbol, ts, rules):
+    base=float(rules[symbol]["min_notional"])
+    if symbol=="BTCUSDT" and ts < pd.Timestamp("2026-04-14T06:30:00Z"):
+        return 100.0
+    return base
 
 def fetch_funding(symbol):
-    start=int(pd.Timestamp(START,tz="UTC").timestamp()*1000)
-    end=int(pd.Timestamp(END,tz="UTC").timestamp()*1000)
+    # Official Binance Vision monthly archive avoids geo-restricted fapi REST.
     rows=[]
-    while start<end:
-        batch=api_json("/fapi/v1/fundingRate",{"symbol":symbol,"startTime":start,"endTime":end-1,"limit":1000})
-        if not batch: break
-        rows.extend(batch)
-        nxt=int(batch[-1]["fundingTime"])+1
-        if nxt<=start: raise RuntimeError("Funding pagination stalled")
-        start=nxt
-        if len(batch)<1000: break
-        time.sleep(0.15)
-    return {pd.to_datetime(int(r["fundingTime"]),unit="ms",utc=True):float(r["fundingRate"]) for r in rows}
+    for month in months(START, END):
+        y,m=month.split("-")
+        url=f"https://data.binance.vision/data/futures/um/monthly/fundingRate/{symbol}/{symbol}-fundingRate-{y}-{m}.zip"
+        try:
+            req=Request(url,headers={"User-Agent":"NEXUS01-research/1.0"})
+            with urlopen(req,timeout=45) as response:
+                raw=response.read()
+            with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                name=next(n for n in z.namelist() if n.endswith(".csv"))
+                reader=csv.DictReader(io.TextIOWrapper(z.open(name),encoding="utf-8"))
+                for row in reader:
+                    calc_time=int(float(row["calc_time"]))
+                    rate=float(row["last_funding_rate"])
+                    ts=pd.to_datetime(calc_time,unit="ms",utc=True)
+                    if pd.Timestamp(START,tz="UTC") <= ts < pd.Timestamp(END,tz="UTC"):
+                        rows.append((ts,rate))
+            print(f"{symbol} funding {month}: {len(rows)} cumulative events")
+        except HTTPError as e:
+            if e.code==404:
+                print(f"{symbol} funding {month}: archive missing; skip")
+            else:
+                raise
+    if not rows:
+        raise RuntimeError(f"No Binance Vision funding archive data for {symbol}")
+    out={}
+    for ts,rate in rows:
+        out[ts]=rate
+    return out
 
 def indicators(df):
     x=df.copy()
@@ -143,7 +167,7 @@ def backtest(data, funding, rules):
                     raw_qty=min(risk_qty,equity*MAX_GROSS/entry)
                     step=rule["step_size"]
                     qty=math.floor((raw_qty+1e-12)/step)*step
-                    min_notional=max(rule["min_notional"],rule["min_qty"]*entry)
+                    min_notional=max(min_notional_at(sym,ts,rules),rule["min_qty"]*entry)
                     if rule["status"]=="TRADING" and qty>=rule["min_qty"] and qty*entry+1e-9>=min_notional:
                         fee=qty*entry*FEE
                         equity-=fee
@@ -240,7 +264,7 @@ def backtest(data, funding, rules):
         "worst_month_pct":round(min(returns),4) if returns else None,
         "cagr_pct":round(cagr*100,4) if cagr is not None else None,
         "trades":trades,
-        "limitations":["5m OHLC cannot resolve intrabar order; stop fills at stop price plus adverse slippage approximation","single-position portfolio; no exchange liquidation engine simulation","Binance Vision archive coverage must be checked in run logs","in-sample and OOS periods are reported separately; no parameter optimization performed"]
+        "limitations":["5m OHLC cannot resolve intrabar order; stop fills at stop price plus adverse slippage approximation","single-position portfolio; no exchange liquidation engine simulation","Funding rates are downloaded from official Binance Vision monthly archives; missing months are logged","Current market lot-size increments are used as a proxy across history; historical quantity-step changes are not archived","BTC minimum notional is modelled as 100 USDT before 2026-04-14 06:30 UTC and 50 thereafter; ETH=20 and SOL=5 based on available Binance trading-parameter snapshots","in-sample and OOS periods are reported separately; no parameter optimization performed"]
     }
     # Chronological split: 2024-2025 development, 2026 untouched validation.
     split=pd.Timestamp("2026-01-01",tz="UTC")
