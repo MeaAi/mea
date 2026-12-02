@@ -113,9 +113,9 @@ def main():
         sideways_action="hold",stop_loss_roe=60.0,take_profit_roe=10.0,
         positions_per_side=2,trade_universe=SYMBOLS,lookback_days=7,rebalance_days=7,
         signal_mode="funding")
-    global DRAWDOWN_THROTTLE\n    DRAWDOWN_THROTTLE=False
+    sim.DRAWDOWN_THROTTLE=False
     control=sim.run(data,period,**common)
-    DRAWDOWN_THROTTLE=True
+    sim.DRAWDOWN_THROTTLE=True
     candidate=sim.run(data,period,**common)
     c=control["end_equity_usdt"];b=candidate["end_equity_usdt"]
     cdd=control["max_drawdown_pct"];bdd=candidate["max_drawdown_pct"]
