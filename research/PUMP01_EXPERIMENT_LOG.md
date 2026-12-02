@@ -89,3 +89,15 @@ First event-study run completed successfully, but the initial watch heuristic is
 - The GitHub API failed-job rerun restarted the original workflow SHA, not the fix commit. It is not a valid test of the fix. A fresh push on the corrected branch head is being used to trigger the audit again.
 - No historical universe counts or PUMP-02 matched-control results are available yet. Do not proceed to matched controls until this audit succeeds and its symbol/month coverage is inspected.
 - Protected MEAFLOW72 main SHA and all archives remain unchanged.
+
+
+## PUMP-02A filtered universe audit — verified result (2026-12-03)
+
+- Corrected workflow run: [46978893436](https://github.com/MeaAi/mea/actions/runs/46978893436), conclusion: success; head SHA `d61a3905bbd056889860725fa72653db386ff171`. This is the run using the USDT-only filter. Ignore run 46978757581 for filtered counts because it was triggered from the preceding log commit and used the earlier script revision.
+- Artifact: `pump02-universe-audit`, ID `15660856701`, digest `sha256:f1fdac4e9001208a5852f304f340634de5caf685398f51ade6f29b2a23f4ec1e`.
+- Window: 2024-01 through 2026-10 inclusive (34 monthly periods), Binance Vision USD-M monthly 1h kline archive object listing.
+- Verified counts from the artifact JSON: 999 symbols across all quote types; 18,322 monthly archive objects across all quote types. USDT-filtered: 911 symbols with any archive, 597 with at least 12 monthly files, 244 with all 34 monthly files, and 17,037 USDT monthly archive objects.
+- The first unfiltered audit was not the study universe: it included non-USDT quote/index symbols. The corrected audit stores USDT-ending symbols separately and reports all-quote counts only for transparency.
+- Archive presence is not proof of continuous tradability, liquidity, or valid historical contract status. Missing files can reflect pre-listing, delisting, archive gaps or symbol migration. The counts are universe-coverage evidence only; event labels, matched controls, detector performance, execution and PnL remain untested.
+- Initial S3 TLS timeout run 46971148882 remains an infrastructure failure. The successful filtered run validates the retry-hardened script and corrected USDT filter.
+- Next: inspect USDT symbol coverage and decide explicit eligible sample rules before downloading klines and building event/control rows. Do not silently discard leveraged-token or unusual symbols; document any exclusion rule before analysis. MEAFLOW72 and protected archives remain untouched.
