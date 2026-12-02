@@ -80,3 +80,12 @@ First event-study run completed successfully, but the initial watch heuristic is
 - Data audit: official Binance Vision documentation lists USD-M futures klines, aggregate trades and trades; the standard historical OI endpoint is limited to the latest month. OI is therefore deferred rather than fabricated for the 2024–2026 sample.
 - PUMP-02 is registered only; its data-universe reconstruction and matched-control workflow have not yet run. No results are claimed.
 - MEAFLOW72 main and archives remain untouched.
+
+
+## PUMP-02A execution and retry record (2026-12-03)
+
+- First audit workflow run `46971148882`, attempt 1, failed before producing an artifact. Python's HTTPS TLS handshake to the Binance Vision S3 endpoint timed out after 60 seconds. This is an infrastructure/data-access failure, not a strategy result.
+- The audit script was hardened with a 90-second timeout, seven bounded retries with exponential backoff, explicit progress output and a clear terminal error. Fix commit: `28275a13eedc487268a6df0bb67907d4a8139de6`.
+- The GitHub API failed-job rerun restarted the original workflow SHA, not the fix commit. It is not a valid test of the fix. A fresh push on the corrected branch head is being used to trigger the audit again.
+- No historical universe counts or PUMP-02 matched-control results are available yet. Do not proceed to matched controls until this audit succeeds and its symbol/month coverage is inspected.
+- Protected MEAFLOW72 main SHA and all archives remain unchanged.
