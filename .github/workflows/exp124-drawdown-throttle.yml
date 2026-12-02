@@ -28,3 +28,5 @@ jobs:
           name: exp124-fixed13-drawdown-throttle
           path: research-results/exp124_fixed13_drawdown_throttle.json
           if-no-files-found: error
+
+# Trigger isolated EXP-124 replay after driver and ledger registration.
