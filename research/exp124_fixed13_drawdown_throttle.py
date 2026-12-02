@@ -137,7 +137,7 @@ def main():
         "period_utc":{"start":START.isoformat(),"end_exclusive":END.isoformat(),"calendar_days":(END-START).days},
         "initial_equity_usdt":100.0,"universe":SYMBOLS,
         "settings":{"gross_leverage_total":3.0,
-            "control_throttle":false,"candidate_throttle":true,
+            "control_throttle":False,"candidate_throttle":True,
             "drawdown_multipliers":{"0-10%":1.0,"10-20%":0.67,"20-30%":0.33,"30-40%":0.15,"40%+":0.0},
             "bear":"short-only uses full 3x gross for both",
             "positions_per_side":2,"lookback_days":7,"rebalance_days":7,
@@ -152,7 +152,7 @@ def main():
         "limitations":["Historical in-sample replay, not live trading.",
             "Hourly mark OHLC and static maintenance/liquidation assumptions approximate Binance's margin engine.",
             "Fixed-13 survivorship and historical contract-eligibility bias remain.",
-            "The long/short allocation changes only in bull/both-side regimes; bear is short-only and sideways holds existing positions."],
+            "The exposure multiplier is recalculated at each rebalance from portfolio peak-to-current-equity drawdown; bear remains short-only and sideways holds existing positions."],
         "runtime_seconds":round(time.time()-started,2)}
     OUT.parent.mkdir(parents=True,exist_ok=True);OUT.write_text(json.dumps(report,indent=2),encoding="utf-8")
     print("CONTROL_3X_UNTHROTTLED",json.dumps(summary(control)),flush=True)
@@ -164,4 +164,4 @@ def main():
 
 if __name__=="__main__":main()
 
-# Trigger EXP-123 replay after workflow registration.
+# Trigger EXP-124 replay after workflow registration.
