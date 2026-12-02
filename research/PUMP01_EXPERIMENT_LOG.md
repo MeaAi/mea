@@ -1,6 +1,6 @@
 # PUMP-01 — Post-drawdown explosive-move detection
 
-Status: REGISTERED / DATASET AND EVENT STUDY PENDING
+Status: FIRST EVENT STUDY COMPLETE — INITIAL HEURISTIC NOT ACCEPTED FOR TRADING
 Branch: `research/pump01-early-breakout`
 Parent: `research/exp128-funding-consistency`
 Protected MEAFLOW72 main SHA: `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`
@@ -41,5 +41,32 @@ A post-drawdown base may exhibit a combination of volatility compression, abnorm
 ## Prior-work guardrail
 Before implementing features, inspect the existing experiment ledger and avoid relabeling previously tested momentum, unsigned price-volume, OBI/OFI, funding-level/acceleration/sign-consistency, leverage, volatility-weighting or drawdown-throttle experiments as new discoveries. PUMP-01 is distinct only if it tests a point-in-time post-drawdown event-detection problem with explicit lead-time labels and false-positive controls.
 
+## PUMP-01 first event-study result (2026-12-02)
+
+- Workflow run: https://github.com/MeaAi/mea/actions/runs/46961788150 (success).
+- Artifact: `pump01-event-study`, artifact ID `15649674409`.
+- Source data: Binance Vision USD-M 1h monthly klines, 2024-01 through 2026-10 inclusive.
+- Loaded all 33 requested symbols. Each has 24,840 hourly rows except symbols listed later; WIF 24,418, JUP 24,102, ONDO 24,371, RENDER 19,862 (listed 2024-07-26), TURBO 21,225 (listed 2024-05-30). Missing months in the JSON are listing-history periods, not download failures.
+- Sampling: 6-hour observations, 133,994 valid symbol-time opportunities. Forward horizons are next 24h and next 7d.
+- Watch rule: 30d OR 60d drawdown <= -30%; 7d realized-volatility percentile <=25%; quote volume >=1.25x trailing 7d median; taker-buy base-volume ratio >=0.53; completed 24h return <15%.
+- Watch signals: 931 across 31 symbols.
+
+| Forward target | Base rate | Watch precision | Lift vs base |
+|---|---:|---:|---:|
+| 24h +20% | 1.2030% | 0.9667% | 0.8036x |
+| 24h +50% | 0.0694% | 0.0000% | 0.0000x |
+| 24h +100% | 0.0030% | 0.0000% | 0.0000x |
+| 24h +200% | 0.0000% | 0.0000% | N/A |
+| 7d +20% | 14.6066% | 16.4339% | 1.1251x |
+| 7d +50% | 2.0359% | 2.3631% | 1.1607x |
+| 7d +100% | 0.3358% | 0.3222% | 0.9595x |
+| 7d +200% | 0.0493% | 0.0000% | 0.0000x |
+
+- 7d watch-signal median forward maximum high return: +7.6634%; median adverse excursion: -7.4706%.
+- Median volume ratio 1.7081x; median taker-buy ratio 0.5543.
+- Illustrative fee/slippage assumption: 5bp fee + 10bp slippage per side. The capped +20% net metric is descriptive only, not executable PnL.
+- Interpretation: the heuristic provides only a modest lift for 7d +20% and +50% labels, no lift for +100%/+200%, and underperforms the base rate for 24h +20% and 7d +100%. It is NOT accepted as a trading signal.
+- Critical limitations: not a trade backtest; overlapping windows are not independent pump episodes; fixed 33-symbol basket has survivorship/selection bias; no historical OI/order-book/spread; no deduplicated event onset or lead-time measurement; forward high is not a realizable fill; no chronological OOS split. Results are exploratory and must not be used for live trading.
+
 ## Current status
-Registered only. No PUMP-01 dataset, event labels, signal results, backtest metrics or performance claims exist yet.
+First event-study run completed successfully, but the initial watch heuristic is not accepted. Next experiment should identify and deduplicate actual pump episodes, then measure whether features are present 48h/24h/12h/6h/3h/1h before the first threshold crossing. Compare against matched non-event controls and reserve a chronological out-of-sample period. Do not tune this first result on the full sample or report it as strategy profitability.
