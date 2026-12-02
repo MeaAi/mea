@@ -4,7 +4,7 @@ on:
     branches:
       - research/exp128-funding-consistency
     paths:
-      - "research/exp128_fixed13_funding_acceleration.py"
+      - "research/exp128_fixed13_funding_consistency.py"
       - ".github/workflows/exp128-funding-consistency.yml"
   workflow_dispatch:
 permissions:
@@ -19,14 +19,14 @@ jobs:
         with:
           python-version: "3.11"
       - name: Syntax check
-        run: python -m py_compile research/exp121_peak_simulator.py research/exp128_fixed13_funding_acceleration.py
+        run: python -m py_compile research/exp121_peak_simulator.py research/exp128_fixed13_funding_consistency.py
       - name: Run matched two-year fixed13 replay
-        run: python research/exp128_fixed13_funding_acceleration.py
+        run: python research/exp128_fixed13_funding_consistency.py
       - name: Upload result
         uses: actions/upload-artifact@v4
         with:
           name: exp128-fixed13-funding-consistency
-          path: research-results/exp128_fixed13_funding_acceleration.json
+          path: research-results/exp128_fixed13_funding_consistency.json
           if-no-files-found: error
 
 # Trigger isolated EXP-128 replay after driver and ledger registration.
