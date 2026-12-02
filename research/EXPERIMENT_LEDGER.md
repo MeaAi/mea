@@ -1802,7 +1802,7 @@
 - Disposition: EXP-120 is research-only and rejected. Protected MEAFLOW-72 and archived MEAFLOW-52 remain untouched.
 
 
-## EXP-121 — fixed-13 daily reversal signal (REGISTERED; RESULT PENDING)
+## EXP-121 — fixed-13 daily reversal signal (COMPLETED / REJECTED)
 - Isolated branch: `research/exp121-fixed13-daily-reversal`, created from `archive/fixed13-baseline-2026-12-01`; protected MEAFLOW72 main and archived MEAFLOW-52 are not modified.
 - Question: does a one-day cross-sectional reversal signal improve both net return and hourly adverse-mark maximum drawdown within the exact legacy fixed-13 portfolio?
 - Universe: BTCUSDT, ETHUSDT, BNBUSDT, XRPUSDT, ADAUSDT, DOGEUSDT, SOLUSDT, LINKUSDT, LTCUSDT, BCHUSDT, DOTUSDT, TRXUSDT, AVAXUSDT.
@@ -1811,4 +1811,9 @@
 - Gross sizing: when both sides active, 1.5x long + 1.5x short; bear short-only receives 3x gross; two equal-weight positions per active side.
 - Regime: trailing 30-day BTC mark return >+5% bull, <-5% bear, otherwise sideways; bull both, bear short-only, sideways hold, unknown flat.
 - Replay: 2024-12-01 through 2026-11-01 exclusive; initial 100 USDT; Binance Vision USD-M hourly markPriceKlines and fundingRate; coverage >=99% and max funding gap <=2.01x median interval.
-- Status: implementation and workflow committed to the isolated branch; result pending. Acceptance requires candidate higher net return AND less-negative hourly adverse-mark max DD than the matched daily funding-rank control. No promotion from in-sample result alone.
+- Data validation: all 13 symbols passed; hourly mark coverage 99.8571% each; funding coverage 100.0% each (2,100 events per symbol, 8-hour interval, max gap 1.0x). Replay completed in 26 seconds; 700 calendar days; 16,792 hourly adverse checks.
+- Matched daily funding-rank control: final equity 15.464957 USDT; net return -84.5350%; hourly adverse-mark max DD -95.7877%; 554 rebalances; 18 SL exits; 292 TP exits; price PnL -68.071022; funding +2.849098; fees 13.795224; slippage 5.517895 USDT; no liquidation.
+- Daily reversal candidate: final equity 4.396779 USDT; net return -95.6032%; hourly adverse-mark max DD -97.8990%; 554 rebalances; 19 SL exits; 337 TP exits; price PnL -76.033758; funding +0.089126; fees 14.041913; slippage 5.616676 USDT; no liquidation.
+- Candidate minus control: final equity -11.068178 USDT; net-return delta -11.0682 percentage points; max-DD improvement -2.1113 pp (candidate DD is 2.1113 pp worse). Neither gate passed. Accounting reconciliation: control 0.00000000 USDT; candidate 0.00000000 USDT.
+- Disposition: EXP-121 COMPLETED / REJECTED. Daily reversal underperformed the matched daily funding-rank control on both net return and drawdown; no promotion. Protected MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
+- Workflow: run 46920593053 (success); artifact 15627436776; final result recorded in artifact. Both daily portfolios lost most of their starting capital over this 700-day replay; this is not a deployable strategy result and does not supersede canonical MEAFLOW72 schedule.
