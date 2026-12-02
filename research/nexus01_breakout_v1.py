@@ -19,6 +19,8 @@ RISK_FRACTION = 0.01
 MAX_GROSS = 3.0
 ATR_STOP = 2.0
 TRAIL_ATR = 2.5
+FAPI = "https://fapi.binance.com"
+
 VOL_MULT = 1.5
 LOOKBACK_BREAK = 20
 COMPRESSION_LOOKBACK = 288
@@ -64,6 +66,40 @@ def download_symbol(symbol):
     out["symbol"]=symbol
     return out
 
+def api_json(path, params=None):
+    from urllib.parse import urlencode
+    url=FAPI+path
+    if params: url += "?" + urlencode(params)
+    req=Request(url,headers={"User-Agent":"NEXUS01-research/1.0"})
+    with urlopen(req,timeout=45) as response:
+        return json.loads(response.read())
+
+def fetch_exchange_rules():
+    info=api_json("/fapi/v1/exchangeInfo")
+    rules={}
+    for item in info["symbols"]:
+        if item["symbol"] not in SYMBOLS: continue
+        filters={f["filterType"]:f for f in item["filters"]}
+        lot=filters.get("MARKET_LOT_SIZE") or filters.get("LOT_SIZE")
+        rules[item["symbol"]]={"status":item["status"],"min_qty":float(lot["minQty"]),"step_size":float(lot["stepSize"]),"min_notional":float(filters.get("MIN_NOTIONAL",{}).get("notional",0) or 0)}
+    if set(SYMBOLS)-set(rules): raise RuntimeError("Missing exchange filters")
+    return rules
+
+def fetch_funding(symbol):
+    start=int(pd.Timestamp(START,tz="UTC").timestamp()*1000)
+    end=int(pd.Timestamp(END,tz="UTC").timestamp()*1000)
+    rows=[]
+    while start<end:
+        batch=api_json("/fapi/v1/fundingRate",{"symbol":symbol,"startTime":start,"endTime":end-1,"limit":1000})
+        if not batch: break
+        rows.extend(batch)
+        nxt=int(batch[-1]["fundingTime"])+1
+        if nxt<=start: raise RuntimeError("Funding pagination stalled")
+        start=nxt
+        if len(batch)<1000: break
+        time.sleep(0.15)
+    return {pd.to_datetime(int(r["fundingTime"]),unit="ms",utc=True):float(r["fundingRate"]) for r in rows}
+
 def indicators(df):
     x=df.copy()
     prev=x.close.shift(1)
@@ -85,11 +121,11 @@ def indicators(df):
     x["short_signal"]=x.compressed.shift(1).fillna(False)&(x.close<x.prior_low)&(x.volume>x.vol_mean*VOL_MULT)&(x.close<x.ema1h)
     return x
 
-def backtest(data):
+def backtest(data, funding, rules):
     # Deterministic merged event stream. At most one position is open portfolio-wide.
     all_times=sorted(set().union(*(set(d.index) for d in data.values())))
     lookup={s:d for s,d in data.items()}
-    equity=100.0; peak=100.0; maxdd=0.0
+    equity=100.0; peak=100.0; maxdd=0.0; skipped_minimum=0; funding_cashflow=0.0
     pos=None; pending=None; trades=[]; curve=[]
     last_close={}; prev_atr={}
     for ts in all_times:
@@ -102,12 +138,28 @@ def backtest(data):
                 atr=float(prev_atr.get(sym,np.nan))
                 if np.isfinite(atr) and atr>0:
                     stop_dist=ATR_STOP*atr
-                    qty=min(equity*MAX_GROSS/entry,(equity*RISK_FRACTION)/stop_dist)
-                    if qty>0:
+                    rule=rules[sym]
+                    risk_qty=(equity*RISK_FRACTION)/(stop_dist + entry*(FEE+SLIPPAGE)*2)
+                    raw_qty=min(risk_qty,equity*MAX_GROSS/entry)
+                    step=rule["step_size"]
+                    qty=math.floor((raw_qty+1e-12)/step)*step
+                    min_notional=max(rule["min_notional"],rule["min_qty"]*entry)
+                    if rule["status"]=="TRADING" and qty>=rule["min_qty"] and qty*entry+1e-9>=min_notional:
                         fee=qty*entry*FEE
                         equity-=fee
                         pos={"symbol":sym,"side":side,"entry":entry,"qty":qty,"stop":entry-side*stop_dist,"best":entry,"entry_time":ts,"entry_fee":fee}
+                    else:
+                        skipped_minimum+=1
                 pending=None
+        # Apply funding cash flow at each exchange funding timestamp.
+        if pos is not None:
+            sym=pos["symbol"]
+            rate=funding.get(sym,{}).get(ts)
+            if rate is not None:
+                mark_px=float(lookup[sym].loc[ts].open) if ts in lookup[sym].index else float(last_close.get(sym,pos["entry"]))
+                cashflow=-pos["side"]*pos["qty"]*mark_px*rate
+                equity+=cashflow
+                funding_cashflow+=cashflow
         # Process open position using intrabar adverse extreme; stop checked before updating trail.
         if pos is not None:
             sym=pos["symbol"]
@@ -157,10 +209,17 @@ def backtest(data):
         equity+=gross-fee
         trades.append({"symbol":sym,"side":"long" if pos["side"]==1 else "short","entry_time":pos["entry_time"].isoformat(),"exit_time":lookup[sym].index[-1].isoformat(),"entry":pos["entry"],"exit":px,"pnl":gross-fee-pos["entry_fee"],"reason":"end_of_test"})
     c=pd.DataFrame(curve,columns=["time","equity"]).set_index("time")
-    c["month"]=c.index.to_period("M").astype(str)
-    monthly=c.groupby("month").equity.agg(["first","last"])
-    monthly["return_pct"]=(monthly["last"]/monthly["first"]-1)*100
-    returns=[float(x) for x in monthly.return_pct]
+    month_ends=c["equity"].resample("ME").last().dropna()
+    monthly_returns=month_ends.pct_change()
+    if len(month_ends): monthly_returns.iloc[0]=month_ends.iloc[0]/100.0-1
+    monthly={str(k.to_period("M")):round(float(v)*100,4) for k,v in monthly_returns.items()}
+    returns=list(monthly.values())
+    split=pd.Timestamp("2026-01-01",tz="UTC")
+    oos=c.loc[c.index>=split]
+    oos_start=float(c.loc[c.index<split,"equity"].iloc[-1]) if (c.index<split).any() else 100.0
+    oos_end=float(oos.equity.iloc[-1]) if len(oos) else oos_start
+    oos_peak=oos.equity.cummax() if len(oos) else pd.Series(dtype=float)
+    oos_dd=float((oos.equity/oos_peak-1).min()*100) if len(oos) else None
     years=(c.index[-1]-c.index[0]).total_seconds()/(365.25*86400)
     cagr=(equity/100)**(1/years)-1 if years>0 and equity>0 else None
     result={
@@ -173,8 +232,9 @@ def backtest(data):
         "win_rate_pct":round(100*sum(t["pnl"]>0 for t in trades)/len(trades),4) if trades else 0,
         "profit_factor":round(sum(t["pnl"] for t in trades if t["pnl"]>0)/abs(sum(t["pnl"] for t in trades if t["pnl"]<0)),4) if any(t["pnl"]<0 for t in trades) else None,
         "fees_one_way":FEE,"slippage_one_way":SLIPPAGE,"risk_fraction":RISK_FRACTION,
+        "funding_cashflow_usdt":round(funding_cashflow,8),"minimum_order_skips":skipped_minimum,"exchange_filters":rules,
         "max_gross_leverage":MAX_GROSS,"atr_stop":ATR_STOP,"trailing_atr":TRAIL_ATR,
-        "monthly_returns_pct":{str(k):round(float(v),4) for k,v in monthly.return_pct.items()},
+        "monthly_returns_pct":monthly,
         "months_10x":int(sum(x>=900 for x in returns)),
         "best_month_pct":round(max(returns),4) if returns else None,
         "worst_month_pct":round(min(returns),4) if returns else None,
@@ -186,6 +246,10 @@ def backtest(data):
     split=pd.Timestamp("2026-01-01",tz="UTC")
     result["development_trades"]=sum(pd.Timestamp(t["exit_time"])<split for t in trades)
     result["oos_2026_trades"]=sum(pd.Timestamp(t["exit_time"])>=split for t in trades)
+    result["oos_2026_start_equity"]=round(oos_start,8)
+    result["oos_2026_end_equity"]=round(oos_end,8)
+    result["oos_2026_net_return_pct"]=round((oos_end/oos_start-1)*100,6) if oos_start else None
+    result["oos_2026_max_drawdown_pct"]=round(oos_dd,6) if oos_dd is not None else None
     result["equity_curve_points"]=len(c)
     return result
 
@@ -193,7 +257,9 @@ def main():
     data={}
     for sym in SYMBOLS:
         data[sym]=indicators(download_symbol(sym))
-    result=backtest(data)
+    rules=fetch_exchange_rules()
+    funding={sym:fetch_funding(sym) for sym in SYMBOLS}
+    result=backtest(data,funding,rules)
     os.makedirs("research-results",exist_ok=True)
     with open("research-results/nexus01_breakout_v1.json","w") as f: json.dump(result,f,indent=2)
     print(json.dumps({k:v for k,v in result.items() if k!="trades"},indent=2))
