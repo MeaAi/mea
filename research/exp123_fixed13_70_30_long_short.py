@@ -157,3 +157,5 @@ def main():
     print("REPORT",OUT,flush=True)
 
 if __name__=="__main__":main()
+
+# Trigger EXP-123 replay after workflow registration.
