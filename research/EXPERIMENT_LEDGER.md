@@ -1817,3 +1817,14 @@
 - Candidate minus control: final equity -11.068178 USDT; net-return delta -11.0682 percentage points; max-DD improvement -2.1113 pp (candidate DD is 2.1113 pp worse). Neither gate passed. Accounting reconciliation: control 0.00000000 USDT; candidate 0.00000000 USDT.
 - Disposition: EXP-121 COMPLETED / REJECTED. Daily reversal underperformed the matched daily funding-rank control on both net return and drawdown; no promotion. Protected MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
 - Workflow: run 46920593053 (success); artifact 15627436776; final result recorded in artifact. Both daily portfolios lost most of their starting capital over this 700-day replay; this is not a deployable strategy result and does not supersede canonical MEAFLOW72 schedule.
+
+
+## EXP-122 — fixed13, each position at 3x (REGISTERED; RESULT PENDING)
+- Isolated branch: `research/exp122-fixed13-3x-per-position`, forked from completed EXP-121 research branch. Protected MEAFLOW72 main, archived MEAFLOW-52 and fixed13 baseline remain unchanged.
+- User-requested variant A: every selected coin position individually targets 3.0x current portfolio equity notional. With two longs and two shorts in bull regime, gross exposure is 12x total (6x long + 6x short); in bear short-only regime, gross exposure is 6x total. This is distinct from 3x portfolio gross exposure in EXP-121.
+- Signal comparison: EXP-121 daily reversal (long two weakest prior-day returns, short two strongest) versus matched daily trailing-7d funding-rank control. Both use identical 3x-per-position sizing.
+- Period: 2024-12-01 through 2026-11-01 exclusive; 100 USDT; fixed 13 coins; daily rebalance; two positions per active side; SL60/TP10 position-margin ROE; bull=both, bear=short-only, sideways=hold, unknown=flat; 5 bp one-way commission + 2 bp one-way slippage; funding cashflows included.
+- Sizing implementation explicitly changes per-side target notional to `3.0 x equity x positions_per_side`; margin/ROE accounting remains 3x per position. This yields 12x gross in bull and 6x in bear. Data coverage gate matches EXP-121 (>=99% hourly marks/funding and <=2.01x funding gap).
+- Acceptance: candidate must beat its same-3x-per-position control on both net return and less-negative hourly adverse-mark max drawdown. Absolute drawdown and liquidation flag remain critical; no promotion from in-sample results.
+- Workflow: `.github/workflows/exp122-fixed13-3x-per-position.yml`; driver: `research/exp122_fixed13_3x_per_position.py`; artifact: `research-results/exp122_fixed13_3x_per_position.json`.
+- Status: preregistered; result pending. Do not interpret until successful workflow artifact and accounting reconciliation are inspected.
