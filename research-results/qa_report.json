@@ -1,0 +1,247 @@
+{
+  "source": "Binance Vision official USD-M Futures monthly archives",
+  "start": "2024-05",
+  "end": "2024-06",
+  "symbols": {
+    "BTCUSDT": {
+      "2024-05": {
+        "klines": {
+          "rows": 44640,
+          "timestamp_units": {
+            "ms": 44640
+          },
+          "missing_minute_gaps": 0,
+          "missing_minutes_total": 0,
+          "archive": {
+            "file": "BTCUSDT-1m-2024-05.zip",
+            "download": "downloaded",
+            "checksum_download": "downloaded",
+            "sha256": "42de617ed643def54b5a2c3fceb7cd2edec91aafaa01104a097b2ded5c5122d4",
+            "bytes": 1896566
+          }
+        },
+        "aggTrades": {
+          "rows": 38945717,
+          "timestamp_units": {
+            "ms": 38945717
+          },
+          "first_trade_utc": "2024-05-01T00:00:00.017000+00:00",
+          "last_trade_utc": "2024-05-31T23:59:59.426000+00:00",
+          "archive": {
+            "file": "BTCUSDT-aggTrades-2024-05.zip",
+            "download": "downloaded",
+            "checksum_download": "downloaded",
+            "sha256": "8fca38cac627bb1fb3a5c9982ce56351be6783ec136369a3e856ae49bb971a43",
+            "bytes": 502066717
+          }
+        },
+        "features": {
+          "path": "BTCUSDT-2024-05-1m-orderflow.csv.gz",
+          "rows": 44640,
+          "aggtrade_minutes_with_activity": 44640,
+          "whale_threshold_usdt": 100000.0
+        }
+      },
+      "2024-06": {
+        "klines": {
+          "rows": 43200,
+          "timestamp_units": {
+            "ms": 43200
+          },
+          "missing_minute_gaps": 0,
+          "missing_minutes_total": 0,
+          "archive": {
+            "file": "BTCUSDT-1m-2024-06.zip",
+            "download": "downloaded",
+            "checksum_download": "downloaded",
+            "sha256": "93499da4990fec5471bb0d73c91116e7d20a8b2697d7a4491665d6d1b8e85c85",
+            "bytes": 1789499
+          }
+        },
+        "aggTrades": {
+          "rows": 26121815,
+          "timestamp_units": {
+            "ms": 26121815
+          },
+          "first_trade_utc": "2024-06-01T00:00:00.131000+00:00",
+          "last_trade_utc": "2024-06-30T23:59:59.985000+00:00",
+          "archive": {
+            "file": "BTCUSDT-aggTrades-2024-06.zip",
+            "download": "downloaded",
+            "checksum_download": "downloaded",
+            "sha256": "5ded996c5ee1985b4e3d7935f9be95c2e1f946a173fd87dbb0107c02fa68ca89",
+            "bytes": 340036587
+          }
+        },
+        "features": {
+          "path": "BTCUSDT-2024-06-1m-orderflow.csv.gz",
+          "rows": 43200,
+          "aggtrade_minutes_with_activity": 43200,
+          "whale_threshold_usdt": 100000.0
+        }
+      }
+    },
+    "ETHUSDT": {
+      "2024-05": {
+        "klines": {
+          "rows": 44640,
+          "timestamp_units": {
+            "ms": 44640
+          },
+          "missing_minute_gaps": 0,
+          "missing_minutes_total": 0,
+          "archive": {
+            "file": "ETHUSDT-1m-2024-05.zip",
+            "download": "downloaded",
+            "checksum_download": "downloaded",
+            "sha256": "d512aa43b5b6a5168fa1b6242fe4cf01c88e51c78bb9f4d202f0ca2e42338f96",
+            "bytes": 1935350
+          }
+        },
+        "aggTrades": {
+          "rows": 40724894,
+          "timestamp_units": {
+            "ms": 40724894
+          },
+          "first_trade_utc": "2024-05-01T00:00:00.135000+00:00",
+          "last_trade_utc": "2024-05-31T23:59:59.025000+00:00",
+          "archive": {
+            "file": "ETHUSDT-aggTrades-2024-05.zip",
+            "download": "downloaded",
+            "checksum_download": "downloaded",
+            "sha256": "eb21e225ede0305279cfded8a7848e8bf80b35467793adcbf35d9b0dd75f2df9",
+            "bytes": 548611023
+          }
+        },
+        "features": {
+          "path": "ETHUSDT-2024-05-1m-orderflow.csv.gz",
+          "rows": 44640,
+          "aggtrade_minutes_with_activity": 44640,
+          "whale_threshold_usdt": 100000.0
+        }
+      },
+      "2024-06": {
+        "klines": {
+          "rows": 43200,
+          "timestamp_units": {
+            "ms": 43200
+          },
+          "missing_minute_gaps": 0,
+          "missing_minutes_total": 0,
+          "archive": {
+            "file": "ETHUSDT-1m-2024-06.zip",
+            "download": "downloaded",
+            "checksum_download": "downloaded",
+            "sha256": "57e4b010904bbd754ee951ada7d9edd34bc4242379ae49fb66352e2c5f5cb525",
+            "bytes": 1842414
+          }
+        },
+        "aggTrades": {
+          "rows": 27330632,
+          "timestamp_units": {
+            "ms": 27330632
+          },
+          "first_trade_utc": "2024-06-01T00:00:00.006000+00:00",
+          "last_trade_utc": "2024-06-30T23:59:59.811000+00:00",
+          "archive": {
+            "file": "ETHUSDT-aggTrades-2024-06.zip",
+            "download": "downloaded",
+            "checksum_download": "downloaded",
+            "sha256": "3b7a5c45592c4f619955d088f81eab7eb1f870d09c843261b3793372c1e8b61e",
+            "bytes": 371113633
+          }
+        },
+        "features": {
+          "path": "ETHUSDT-2024-06-1m-orderflow.csv.gz",
+          "rows": 43200,
+          "aggtrade_minutes_with_activity": 43200,
+          "whale_threshold_usdt": 100000.0
+        }
+      }
+    },
+    "SOLUSDT": {
+      "2024-05": {
+        "klines": {
+          "rows": 44640,
+          "timestamp_units": {
+            "ms": 44640
+          },
+          "missing_minute_gaps": 0,
+          "missing_minutes_total": 0,
+          "archive": {
+            "file": "SOLUSDT-1m-2024-05.zip",
+            "download": "downloaded",
+            "checksum_download": "downloaded",
+            "sha256": "3b62d6e6e687502f37c49eb635ca1dd2c5ac973c4bd3d820fe3700a126a46f98",
+            "bytes": 1681927
+          }
+        },
+        "aggTrades": {
+          "rows": 26147510,
+          "timestamp_units": {
+            "ms": 26147510
+          },
+          "first_trade_utc": "2024-05-01T00:00:00.125000+00:00",
+          "last_trade_utc": "2024-05-31T23:59:57.466000+00:00",
+          "archive": {
+            "file": "SOLUSDT-aggTrades-2024-05.zip",
+            "download": "downloaded",
+            "checksum_download": "downloaded",
+            "sha256": "09e3c5f30fca374c9dc19c65853fe9cb8e984ff9be0d736c84b04a245ce4bd8a",
+            "bytes": 326961274
+          }
+        },
+        "features": {
+          "path": "SOLUSDT-2024-05-1m-orderflow.csv.gz",
+          "rows": 44640,
+          "aggtrade_minutes_with_activity": 44640,
+          "whale_threshold_usdt": 100000.0
+        }
+      },
+      "2024-06": {
+        "klines": {
+          "rows": 43200,
+          "timestamp_units": {
+            "ms": 43200
+          },
+          "missing_minute_gaps": 0,
+          "missing_minutes_total": 0,
+          "archive": {
+            "file": "SOLUSDT-1m-2024-06.zip",
+            "download": "downloaded",
+            "checksum_download": "downloaded",
+            "sha256": "55bee5af4510c5c05186cd62343895ce0dfcd5ed1b442b901c6cc5db300d0582",
+            "bytes": 1591430
+          }
+        },
+        "aggTrades": {
+          "rows": 17249122,
+          "timestamp_units": {
+            "ms": 17249122
+          },
+          "first_trade_utc": "2024-06-01T00:00:00.131000+00:00",
+          "last_trade_utc": "2024-06-30T23:59:59.438000+00:00",
+          "archive": {
+            "file": "SOLUSDT-aggTrades-2024-06.zip",
+            "download": "downloaded",
+            "checksum_download": "downloaded",
+            "sha256": "775fca5d9cc6d4386c4229a1ffbcdd923f31491ea9becc357f61215cc7cfa202",
+            "bytes": 218799484
+          }
+        },
+        "features": {
+          "path": "SOLUSDT-2024-06-1m-orderflow.csv.gz",
+          "rows": 43200,
+          "aggtrade_minutes_with_activity": 43200,
+          "whale_threshold_usdt": 100000.0
+        }
+      }
+    }
+  },
+  "limitations": [
+    "This run performs data acquisition and QA, not a profitability backtest.",
+    "AggTrade buyer-maker=true is classified as aggressive sell; false as aggressive buy.",
+    "Whale is a configurable single aggregate-trade notional threshold, not investor identity.",
+    "No historical L2 queue reconstruction or guaranteed maker fill simulation is performed."
+  ]
+}

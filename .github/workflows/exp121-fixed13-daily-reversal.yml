@@ -1,0 +1,31 @@
+name: EXP-121 fixed13 daily reversal
+on:
+  push:
+    branches:
+      - research/exp121-fixed13-daily-reversal
+    paths:
+      - "research/exp121_peak_simulator.py"
+      - "research/exp121_fixed13_daily_reversal.py"
+      - ".github/workflows/exp121-fixed13-daily-reversal.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax check
+        run: python -m py_compile research/exp121_peak_simulator.py research/exp121_fixed13_daily_reversal.py
+      - name: Run two-year matched replay
+        run: python research/exp121_fixed13_daily_reversal.py
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp121-fixed13-daily-reversal
+          path: research-results/exp121_fixed13_daily_reversal.json
+          if-no-files-found: error
