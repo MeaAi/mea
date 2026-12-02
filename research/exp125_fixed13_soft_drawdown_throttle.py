@@ -13,7 +13,7 @@ SYMBOLS=["BTCUSDT","ETHUSDT","BNBUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","SOLUSDT",
 FEE_BP=5
 SLIP_BP=2
 ROOT=Path("research-output/exp125-fixed13-cache")
-OUT=Path("research-results/exp125_fixed13_drawdown_throttle.json")
+OUT=Path("research-results/exp125_fixed13_soft_drawdown_throttle.json")
 POLICY={"bull":"both","bear":"short_only","sideways":"hold","unknown":"flat"}
 
 def install_split_sizing_and_accounting():
