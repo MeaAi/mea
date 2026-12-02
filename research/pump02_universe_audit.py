@@ -100,11 +100,19 @@ def main():
     months = month_range(START_MONTH, END_MONTH)
     expected = set(months)
     coverage = defaultdict(dict)
-    object_count = 0
+    all_quote_symbols = set()
+    all_quote_objects = 0
+    usdt_object_count = 0
     for symbol, month, key in list_objects():
         if month in expected:
+            all_quote_symbols.add(symbol)
+            all_quote_objects += 1
+            # PUMP-02 targets USDT-margined contracts only. Exclude USDC,
+            # coin-margined and index/ratio contracts from the study universe.
+            if not symbol.endswith("USDT"):
+                continue
             coverage[symbol][month] = key
-            object_count += 1
+            usdt_object_count += 1
 
     rows = []
     for symbol in sorted(coverage):
@@ -125,12 +133,15 @@ def main():
         "study": "PUMP-02A point-in-time universe archive audit",
         "source": "Binance Vision public USD-M monthly 1h kline archive (S3 object listing)",
         "window": {"start": START_MONTH, "end": END_MONTH, "months": len(months)},
-        "symbols_with_any_archive": len(rows),
-        "symbols_with_at_least_12_months": len(eligible),
-        "symbols_with_full_window": sum(r["continuous_months"] for r in rows),
-        "monthly_archive_objects_in_window": object_count,
+        "all_quote_symbols_with_any_archive": len(all_quote_symbols),
+        "all_quote_archive_objects_in_window": all_quote_objects,
+        "usdt_symbols_with_any_archive": len(rows),
+        "usdt_symbols_with_at_least_12_months": len(eligible),
+        "usdt_symbols_with_full_window": sum(r["continuous_months"] for r in rows),
+        "usdt_monthly_archive_objects_in_window": usdt_object_count,
         "symbols": rows,
         "limitations": [
+            "The raw archive listing includes quote types beyond USDT; the study rows are explicitly filtered to symbols ending in USDT.",
             "Archive object existence is evidence of a published monthly kline file, not proof of continuous tradability or liquidity.",
             "Missing monthly files may reflect pre-listing, delisting, archive gaps, or symbol migrations.",
             "This is universe reconstruction only; event labels, matched controls, execution and PnL are not evaluated in this phase."
