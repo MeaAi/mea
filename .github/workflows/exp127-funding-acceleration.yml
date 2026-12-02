@@ -1,11 +1,11 @@
-name: EXP-127 fixed13 drawdown throttle
+name: EXP-127 fixed13 funding acceleration
 on:
   push:
     branches:
-      - research/exp127-late-dd-throttle
+      - research/exp127-funding-acceleration
     paths:
       - "research/exp127_fixed13_funding_acceleration.py"
-      - ".github/workflows/exp127-late-dd-throttle.yml"
+      - ".github/workflows/exp127-funding-acceleration.yml"
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
       - name: Upload result
         uses: actions/upload-artifact@v4
         with:
-          name: exp127-fixed13-drawdown-throttle
+          name: exp127-fixed13-funding-acceleration
           path: research-results/exp127_fixed13_funding_acceleration.json
           if-no-files-found: error
 
