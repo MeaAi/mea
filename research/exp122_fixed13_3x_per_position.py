@@ -22,12 +22,30 @@ def install_per_position_sizing():
     source=inspect.getsource(sim.run)
     old="leg=max(0.,equity)*lev*(.5 if active_mode=='both' else 1.0)"
     new="leg=max(0.,equity)*3.0*int(positions_per_side)"
-    if source.count(old)!=1:
-        raise RuntimeError("Expected exactly one portfolio-sizing expression; refusing to patch.")
-    patched=source.replace(old,new)
+    liq_old="if worst<=notion*(mmr+liq_fee):\\n     equity=max(0.,worst-notion*liq_fee);liquidated=True"
+    liq_new="""if worst<=notion*(mmr+liq_fee):
+     book_before=100.+price_pnl+funding_pnl-fee_total-slip_total-liquidation_fee_total+liquidation_adjustment_total
+     raw_after_fee=worst-notion*liq_fee
+     equity=max(0.,raw_after_fee)
+     price_pnl+=worst-book_before
+     liquidation_fee_total+=notion*liq_fee
+     liquidation_adjustment_total+=equity-raw_after_fee
+     liquidated=True"""
+    dd_old="maxdd=min(maxdd,(worst/peak-1)*100 if peak else -100)"
+    dd_new="maxdd=min(maxdd,(max(0.,worst)/peak-1)*100 if peak else -100)"
+    init_old="fee_total=slip_total=price_pnl=funding_pnl=0.; liquidated=False; liq_time=None; liq_equity=None; last_regime=None"
+    init_new="fee_total=slip_total=price_pnl=funding_pnl=0.; liquidation_fee_total=liquidation_adjustment_total=0.; liquidated=False; liq_time=None; liq_equity=None; last_regime=None"
+    ret_old='"trading_fees_usdt":round(fee_total,6),"slippage_usdt":round(slip_total,6),'
+    ret_new='"trading_fees_usdt":round(fee_total,6),"slippage_usdt":round(slip_total,6),"liquidation_fee_usdt":round(liquidation_fee_total,6),"liquidation_adjustment_usdt":round(liquidation_adjustment_total,6),'
+    checks=[(old,new),(liq_old,liq_new),(dd_old,dd_new),(init_old,init_new),(ret_old,ret_new)]
+    patched=source
+    for before,after in checks:
+        if patched.count(before)!=1:
+            raise RuntimeError("Expected exactly one simulator expression; refusing to patch: "+before[:90])
+        patched=patched.replace(before,after)
     exec(compile(patched,inspect.getsourcefile(sim.run) or "<exp122-simulator>", "exec"),sim.__dict__)
-    return {"original_expression":old,"patched_expression":new,
-            "meaning":"Each selected coin position targets 3.0x current equity notional; two positions per active side."}
+    return {"position_sizing":new,"liquidation_accounting":"book adverse mark PnL and liquidation fee separately; record equity-floor adjustment",
+            "drawdown_floor":"adverse equity is clamped at zero; maximum drawdown cannot be below -100%."}
 
 def coverage(funding,marks):
     first,last=int(START.timestamp()*1000),int(END.timestamp()*1000)
@@ -44,7 +62,7 @@ def coverage(funding,marks):
 def compact(v):
     keys=["end_equity_usdt","net_return_pct","max_drawdown_pct","rebalance_count",
           "stop_loss_exits","take_profit_exits","liquidated","liquidation_time_utc",
-          "price_pnl_usdt","funding_pnl_usdt","trading_fees_usdt","slippage_usdt",
+          "price_pnl_usdt","funding_pnl_usdt","trading_fees_usdt","slippage_usdt","liquidation_fee_usdt","liquidation_adjustment_usdt",
           "hourly_adverse_checks"]
     return {k:v.get(k) for k in keys}
 
@@ -96,8 +114,8 @@ def main():
       "sizing_patch_audit":sizing_patch,"coverage_validation":cov,
       "control":control,"candidate":candidate,"comparison":comp,
       "accounting_reconciliation":{
-        "control_delta_usdt":round(100+control["price_pnl_usdt"]+control["funding_pnl_usdt"]-control["trading_fees_usdt"]-control["slippage_usdt"]-control["end_equity_usdt"],8),
-        "candidate_delta_usdt":round(100+candidate["price_pnl_usdt"]+candidate["funding_pnl_usdt"]-candidate["trading_fees_usdt"]-candidate["slippage_usdt"]-candidate["end_equity_usdt"],8)},
+        "control_delta_usdt":round(100+control["price_pnl_usdt"]+control["funding_pnl_usdt"]-control["trading_fees_usdt"]-control["slippage_usdt"]-control["liquidation_fee_usdt"]+control["liquidation_adjustment_usdt"]-control["end_equity_usdt"],8),
+        "candidate_delta_usdt":round(100+candidate["price_pnl_usdt"]+candidate["funding_pnl_usdt"]-candidate["trading_fees_usdt"]-candidate["slippage_usdt"]-candidate["liquidation_fee_usdt"]+candidate["liquidation_adjustment_usdt"]-candidate["end_equity_usdt"],8)},
       "limitations":["In-sample historical replay, not live trading.","Hourly OHLC adverse-mark and static maintenance/liquidation assumptions approximate Binance margin engine.",
         "Fixed-13 survivorship and historical contract-eligibility bias remain.","12x gross exposure in bull regime is highly leveraged; no exchange margin-tier/maintenance schedule reconstruction."],
       "runtime_seconds":round(time.time()-started,2)}
