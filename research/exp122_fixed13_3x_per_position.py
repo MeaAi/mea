@@ -22,7 +22,7 @@ def install_per_position_sizing():
     source=inspect.getsource(sim.run)
     old="leg=max(0.,equity)*lev*(.5 if active_mode=='both' else 1.0)"
     new="leg=max(0.,equity)*3.0*int(positions_per_side)"
-    liq_old="if worst<=notion*(mmr+liq_fee):\\n     equity=max(0.,worst-notion*liq_fee);liquidated=True"
+    liq_old="if worst<=notion*(mmr+liq_fee):\n     equity=max(0.,worst-notion*liq_fee);liquidated=True"
     liq_new="""if worst<=notion*(mmr+liq_fee):
      book_before=100.+price_pnl+funding_pnl-fee_total-slip_total-liquidation_fee_total+liquidation_adjustment_total
      raw_after_fee=worst-notion*liq_fee
