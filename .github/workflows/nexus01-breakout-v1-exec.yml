@@ -6,6 +6,7 @@ on:
   pull_request:
     branches:
       - research/nexus01-breakout-v1-exec
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
