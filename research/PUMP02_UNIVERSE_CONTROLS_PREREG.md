@@ -48,3 +48,11 @@ Before event/control computation, the implementation must define and log a deter
 - Do not impose a 12-month or full-window survivorship filter. Pump events on recently listed contracts must remain labelable. For any feature needing 30d or 60d history, mark it unavailable until the required prior candles exist; do not fill missing history or use future data. PUMP-01 watch signals are evaluated only when every required input has valid trailing history.
 - Keep all symbols in the raw inventory, including unusual ticker strings. No name-based exclusions (e.g., “leveraged-looking” or non-ASCII names) unless an independently verified contract-type rule is documented before analysis. Any excluded symbols must be listed with reason.
 - Event labels can be counted from the first available valid close/high and prior 24h/7d reference. Matched controls must additionally have the required 30d drawdown and 7d quote-volume features; events without valid same-quarter matches are reported as unmatched, not dropped silently.
+
+
+## PUMP-02B download preflight (2026-12-03)
+
+- Workflow: https://github.com/MeaAi/mea/actions/runs/46982442263 (success).
+- 60 deterministic HEAD requests sampled from 17,037 USDT monthly archive objects; 60 succeeded.
+- Estimated compressed download size: 476,520,631 bytes / 454.45 MiB (sample-mean estimate; not a complete download).
+- Preflight confirmed that archive retrieval is within a manageable research-run volume, but full archive download, event labels, matched controls and OOS statistics remain pending.
