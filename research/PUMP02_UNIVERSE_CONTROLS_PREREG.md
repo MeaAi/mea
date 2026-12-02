@@ -39,3 +39,12 @@ Do not repeat or rename the prior momentum EXP32/33, unsigned price-volume EXP07
 The archive listing succeeded on workflow run 46978893436 using commit d61a3905bbd056889860725fa72653db386ff171. The 34-month inventory contains 911 USDT-ending symbols with any monthly 1h archive, 597 with at least 12 monthly files, and 244 with all 34 months; 17,037 USDT monthly objects were listed. These are archive-coverage counts, not tradability or liquidity claims. All-quote inventory is 999 symbols / 18,322 objects and is not the study universe.
 
 Before event/control computation, the implementation must define and log a deterministic symbol eligibility/exclusion rule (including handling of leveraged tokens, stablecoin-underlying contracts, unusual/non-ASCII tickers and symbols with interior month gaps). Preserve a raw inventory and a separate eligible sample manifest. Event/control performance remains pending; no PUMP-02 detector result exists yet.
+
+
+## Deterministic eligibility rule after archive inspection
+
+- Use the 911 USDT-ending symbols as the point-in-time archive universe, not only the 244 symbols with a complete 34-month history. Each symbol enters the observable universe at its first published monthly archive file; it is not backfilled into earlier months.
+- Audit of all 911 symbol manifests found no missing monthly archive objects between a symbol's first and last listed month. Leading missing months are treated as pre-archive/listing history; trailing missing months are outside the archive window. This is archive continuity only, not proof of uninterrupted exchange trading.
+- Do not impose a 12-month or full-window survivorship filter. Pump events on recently listed contracts must remain labelable. For any feature needing 30d or 60d history, mark it unavailable until the required prior candles exist; do not fill missing history or use future data. PUMP-01 watch signals are evaluated only when every required input has valid trailing history.
+- Keep all symbols in the raw inventory, including unusual ticker strings. No name-based exclusions (e.g., “leveraged-looking” or non-ASCII names) unless an independently verified contract-type rule is documented before analysis. Any excluded symbols must be listed with reason.
+- Event labels can be counted from the first available valid close/high and prior 24h/7d reference. Matched controls must additionally have the required 30d drawdown and 7d quote-volume features; events without valid same-quarter matches are reported as unmatched, not dropped silently.
