@@ -27,3 +27,25 @@
 - Execution-rule caveat: current quantity steps are used as historical proxies; minimum notionals are modelled as BTC 100 USDT before 2026-04-14 06:30 UTC and 50 thereafter, ETH 20, SOL 5. These are explicit assumptions, not a reconstructed complete historical exchange-filter archive. Binance notes minimum notional values can change; the model records this limitation.
 - Follow-up marker commit: `5ca530deb231b87fce0e98ca53dabee56c43ddb8`. As of this log update, no Actions run has been returned for either new commit. Corrected test remains unexecuted; no performance result is claimed.
 - External data references: Binance documents funding-rate history at `/fapi/v1/fundingRate` and its public archive distributes monthly ZIP datasets. The archived data route is used to avoid the 451 REST restriction. [Binance public data README](https://github.com/binance/binance-public-data/).
+
+
+## EXP-NX01-003 — corrected archive-based replay (executed; rejected)
+
+- Run: GitHub Actions run `46956824710`, job `143733346689`, workflow conclusion `success`; source/merge commit `47751250dfad255be59c4e8b633ed74338a964d7`.
+- Artifact: `nexus01-breakout-v1-corrected`, artifact ID `15646777712`, ZIP SHA-256 `373bbbbdba72a0b84d619e8a9e3c7cedaf0aa8380ab59402dd3ed422c37106` (downloaded and inspected).
+- The run completed the corrected replay using Binance Vision 5m klines and monthly funding archives. Historical exchange filters are approximated: current lot increments are used as historical proxies; BTC min notional is modelled as 100 USDT before 2026-04-14 06:30 UTC and 50 thereafter, ETH 20, SOL 5. Therefore this is materially improved over v1 but is not an exact reconstruction of every historical exchange filter.
+- Result, 100 USDT initial, 2024-01-01 through 2026-10-31:
+  - Final equity: **3.32827109 USDT**
+  - Net return: **-96.671729%**
+  - Maximum marked drawdown: **-97.009727%**
+  - Trades: **1,392**; win rate **24.4253%**; profit factor **0.5407**
+  - Funding cash flow: **-0.08024423 USDT**
+  - Minimum-order skips: **5,254**
+  - Best month: **+5.2170% (2025-05)**; worst month: **-38.3544% (2024-06)**; months at +900% or more: **0**
+  - Development period (2024-2025): 1,204 closed trades.
+  - 2026 OOS: 188 trades; start equity **6.34665933**, end equity **3.32827109**, net return **-47.558693%**, OOS max DD **-48.1840%**.
+- Monthly returns: 2024-01 -31.3937%, 2024-02 -14.4682%, 2024-03 -20.8691%, 2024-04 -6.6043%, 2024-05 -31.1611%, 2024-06 -38.3544%, 2024-07 -27.2306%, 2024-08 -6.3373%, 2024-09 -16.6277%, 2024-10 -5.9414%, 2024-11 -4.6203%, 2024-12 -2.6334%; 2025-01 -2.3372%, 2025-02 -2.2921%, 2025-03 -3.5779%, 2025-04 -6.5589%, 2025-05 +5.2170%, 2025-06 -8.8887%, 2025-07 -3.6959%, 2025-08 -0.8786%, 2025-09 -1.1419%, 2025-10 -0.1011%, 2025-11 -2.1122%, 2025-12 -8.6520%; 2026-01 -7.7789%, 2026-02 -2.7624%, 2026-03 -10.7099%, 2026-04 -13.9308%, 2026-05 -6.0268%, 2026-06 -1.5207%, 2026-07 -9.4984%, 2026-08 -8.6518%, 2026-09 0.0000%, 2026-10 -0.5390%.
+- Rejection reason: strongly negative expectancy (PF below 1), severe capital loss, severe drawdown, and poor 2026 OOS. Do not promote, optimize, or deploy this v1. Increasing leverage is not justified.
+- Additional interpretation: 5,254 entries were skipped by minimum-order checks; the small account and conservative 1% risk budget often could not meet minimum notional/quantity constraints. This is a meaningful execution constraint, not an edge.
+- Model limitations remain: 5m OHLC intrabar order ambiguity, approximate stop fill/slippage, no exact liquidation engine, historical lot-step proxy and approximate historical minimum-notional schedule. No live deployment.
+- This completed run supersedes earlier log statements that the corrected replay was still pending. The earlier HTTP 451 blocker was resolved by using Binance Vision monthly funding archives and removing the REST exchangeInfo dependency. A pull_request/workflow_dispatch trigger was added in the isolated research workflow; PR #2 was merged. No MEAFLOW72, MEAFLOW-52, or Fixed13 main/archive branch was changed.
