@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - research/nexus01-breakout-v1-exec
+  pull_request:
+    branches:
+      - research/nexus01-breakout-v1-exec
 permissions:
   contents: read
 jobs:
