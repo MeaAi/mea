@@ -1,0 +1,31 @@
+name: PUMP-02 historical universe matched controls
+on:
+  push:
+    branches:
+      - research/pump02-universe-controls
+    paths:
+      - research/pump02_event_controls.py
+      - .github/workflows/pump02-event-controls.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  event-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install analysis dependencies
+        run: python -m pip install --no-cache-dir numpy pandas
+      - name: Reconstruct archive universe, download monthly klines, and run controls
+        run: python research/pump02_event_controls.py
+      - name: Upload PUMP-02 event/control output
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump02-event-controls
+          path: research-results/pump02_event_controls.json
+          if-no-files-found: error
+          retention-days: 90
