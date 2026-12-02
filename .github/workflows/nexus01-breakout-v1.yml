@@ -1,4 +1,5 @@
 name: NEXUS-01 independent volatility breakout
+# Isolated research workflow; never deploys or changes protected strategies.
 on:
   push:
     branches:
