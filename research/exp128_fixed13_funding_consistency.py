@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EXP-128: fixed13 drawdown-triggered gross exposure throttle versus fixed 3x control."""
+"""EXP-128: fixed13 trailing funding-sign consistency rank versus funding-level rank."""
 from __future__ import annotations
 import concurrent.futures as cf
 import datetime as dt
@@ -54,7 +54,7 @@ def install_split_sizing_and_accounting():
         if source.count(before)!=1:
             raise RuntimeError("Patch anchor count mismatch; refusing simulation: "+before[:100])
         source=source.replace(before,after)
-    consistency_block="""    if signal_mode=='funding_consistency':"""
+    consistency_block="""    if signal_mode=='funding':"""
     consistency_replacement="""    if signal_mode=='funding_consistency':
      recent=[r for et,r in data[s]["fund"].items() if t-lookback_days*DAY<et<=t]
      if len(recent)>=12 and s in px:
@@ -141,18 +141,18 @@ def main():
         "max_drawdown_delta_pp":round(cdd-baseline["max_drawdown_pct"],4),
         "passed":abs(c-baseline["final_equity_usdt"])<0.02 and abs(control["net_return_pct"]-baseline["net_return_pct"])<0.02 and abs(cdd-baseline["max_drawdown_pct"])<0.02}
     report={"experiment":"EXP-128 fixed13 7-day funding consistency rank vs funding-level rank",
-        "branch":"research/exp128-funding-acceleration",
+        "branch":"research/exp128-funding-consistency",
         "period_utc":{"start":START.isoformat(),"end_exclusive":END.isoformat(),"calendar_days":(END-START).days},
         "initial_equity_usdt":100.0,"universe":SYMBOLS,
         "settings":{"gross_leverage_total":3.0,
             "control_signal":"7-day sum funding level; lowest ranks long, highest ranks short",
-            "candidate_signal":"7-day sum change vs preceding 7-day sum; lowest positive-funding fraction ranks long, highest ranks short",
+            "candidate_signal":"fraction of positive funding settlements in trailing 7-day window; lowest fraction ranks long, highest ranks short",
             "bear":"short-only uses full 3x gross for both",
             "positions_per_side":2,"lookback_days":7,"rebalance_days":7,
             "sl_roe_pct":60,"tp_roe_pct":10,"regime_policy":POLICY,
             "sideways_action":"hold","commission_bp_one_way":FEE_BP,
             "slippage_bp_one_way":SLIP_BP,"funding_cashflows":True},
-        "signal_patch_audit":{"candidate":"recent 7-day sum funding minus prior 7-day sum; trailing 7-day window strictly ends at rebalance timestamp"}, "patch_audit":patch_audit,"coverage":cov,
+        "signal_patch_audit":{"candidate":"positive-settlement fraction in trailing 7-day window; window strictly ends at rebalance timestamp; minimum 12 settlements"}, "patch_audit":patch_audit,"coverage":cov,
         "control_3x_funding_rank":control,"candidate_funding_consistency":candidate,
         "comparison":comparison,"baseline_reproduction_vs_EXP113":baseline_reproduction,
         "accounting_reconciliation":{"control_delta_usdt":round(control_recon,8),
