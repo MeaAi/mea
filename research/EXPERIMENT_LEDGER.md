@@ -1908,10 +1908,20 @@
 - Protected MEAFLOW72 main and MEAFLOW-52 archive unchanged. Historical hourly mark/static liquidation assumptions remain approximate; fixed13 survivorship/contract eligibility bias remains.
 
 
-## EXP-126 — late-triggered DD throttle (REGISTERED; replay pending)
+## EXP-126 — late-triggered DD throttle (COMPLETED / REJECTED)
 - Isolated branch: `research/exp126-late-dd-throttle`, forked from EXP-125 research branch. Protected MEAFLOW72 main and MEAFLOW-52 archive remain untouched.
 - Hypothesis: EXP-125 started reducing exposure at 15% DD and gave up 51.19 USDT of final equity. EXP-126 delays the intervention to 30% DD to preserve more of the winning baseline path while reducing the deepest adverse excursion.
 - Candidate multiplier at rebalance: <30% DD 1.00; 30–40% 0.85; 40–50% 0.65; >=50% 0.40. Control remains fixed 3x total gross.
 - Same fixed13, 700-day period, 100 USDT, 7-day funding rank, weekly/regime rebalance, two positions/side, SL60/TP10 ROE, bull=both, bear=short-only, sideways=hold, unknown=flat, 5bp one-way commission +2bp one-way slippage and funding.
 - Driver: `research/exp126_fixed13_late_drawdown_throttle.py`; workflow: `.github/workflows/exp126-late-dd-throttle.yml`; expected output: `research-results/exp126_fixed13_late_drawdown_throttle.json`.
 - Strict acceptance: candidate must increase net return AND reduce hourly adverse-mark max DD vs control. If either fails, reject; no promotion without out-of-sample validation.
+
+
+### EXP-126 — final matched results
+- Successful GitHub Actions run: [46933897231](https://github.com/MeaAi/mea/actions/runs/46933897231); tested commit `1bec2117c3eff47f9870d8281ad41916b4de49a4`; artifact ID `15636491402`, ZIP SHA-256 `622b97693411c6b6d38c59fe2ffd4eee3f6e2bdce2d46f51e9c76e8643a01d1c`.
+- Control exactly reproduced EXP-113/124/125: final 332.779336 USDT (+232.7793%), max DD -68.9805%. Baseline reproduction passed; both accounting reconciliation deltas were 0.000000 USDT.
+- Candidate (DD <30% 1.00; 30–40% 0.85; 40–50% 0.65; >=50% 0.40): final 261.654988 USDT (+161.6550%), max DD -61.9868%; no liquidation. 167 rebalances, 16,792 hourly adverse checks; all 13 data coverage gates passed.
+- Candidate final equity -71.124348 USDT vs control; net-return delta -71.1243pp; max DD improved only 6.9937pp. Return gate failed; DD gate passed; dual gate failed. EXP-126 REJECTED; do not promote or deploy.
+- EXP-124/125/126 throttle family consistently reduces DD but fails the return gate. Stop repeating this exposure-throttle family unchanged; next research should shift to entry/ranking signal changes, with prior EXP-118/119/120 results checked to avoid duplication.
+- EXP-125 artifact confirmation rerun [46933855249](https://github.com/MeaAi/mea/actions/runs/46933855249) succeeded and uploaded artifact ID `15636687398` (SHA-256 `d4dfbc1b651e4dfa4f9eeec30fba941114974e09da584fda71e216986634be2a`).
+- Protected MEAFLOW72 main and MEAFLOW-52 archive remain unchanged.
