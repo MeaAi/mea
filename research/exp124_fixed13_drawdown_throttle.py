@@ -86,7 +86,9 @@ def summary(x):
           "liquidation_fee_usdt","liquidation_adjustment_usdt","hourly_adverse_checks")
     return {k:x.get(k) for k in keys}
 
-DRAWDOWN_THROTTLE=False\n\ndef main():
+DRAWDOWN_THROTTLE=False
+
+def main():
     started=time.time()
     patch_audit=install_split_sizing_and_accounting()
     months=list(sim.months_between("2024-11","2026-10"))
@@ -130,13 +132,13 @@ DRAWDOWN_THROTTLE=False\n\ndef main():
         "net_return_delta_pp":round(control["net_return_pct"]-baseline["net_return_pct"],4),
         "max_drawdown_delta_pp":round(cdd-baseline["max_drawdown_pct"],4),
         "passed":abs(c-baseline["final_equity_usdt"])<0.02 and abs(control["net_return_pct"]-baseline["net_return_pct"])<0.02 and abs(cdd-baseline["max_drawdown_pct"])<0.02}
-    report={"experiment":"EXP-123 fixed13 drawdown-triggered exposure throttle vs fixed 3x control",
+    report={"experiment":"EXP-124 fixed13 drawdown-triggered gross exposure throttle vs fixed 3x control",
         "branch":"research/exp124-drawdown-throttle",
         "period_utc":{"start":START.isoformat(),"end_exclusive":END.isoformat(),"calendar_days":(END-START).days},
         "initial_equity_usdt":100.0,"universe":SYMBOLS,
-        "settings":{"gross_leverage_total":3.0,"control_long_share":0.50,"candidate_long_share":0.70,
-            "candidate_bull_long_gross":2.1,"candidate_bull_short_gross":0.9,
-            "control_bull_long_gross":1.5,"control_bull_short_gross":1.5,
+        "settings":{"gross_leverage_total":3.0,
+            "control_throttle":false,"candidate_throttle":true,
+            "drawdown_multipliers":{"0-10%":1.0,"10-20%":0.67,"20-30%":0.33,"30-40%":0.15,"40%+":0.0},
             "bear":"short-only uses full 3x gross for both",
             "positions_per_side":2,"lookback_days":7,"rebalance_days":7,
             "sl_roe_pct":60,"tp_roe_pct":10,"regime_policy":POLICY,
