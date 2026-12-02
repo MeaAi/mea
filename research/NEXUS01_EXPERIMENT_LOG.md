@@ -16,3 +16,5 @@
 - Required report: final equity, net return, 5-minute adverse-mark max drawdown, trade count, win rate, profit factor, monthly returns, best/worst month, 2026 OOS trade count/results.
 - Acceptance: a high return alone is insufficient. Reject if accounting/data integrity fails, OOS collapses, or drawdown/liquidation risk is unacceptable. 10x monthly is an aspirational research target, not a promised or assumed outcome.
 - Model limitations: 5m OHLC cannot resolve intrabar ordering; stop fill is approximated at stop price plus adverse slippage; no exact Binance liquidation engine; single-position simulation. No live deployment or promotion.
+
+- Infrastructure follow-up: created a harmless marker commit `c97922face0cb4c2da9706a4ef96328acc81c5fd` on `research/nexus01-breakout-v1-exec` to force a fresh `push` event. GitHub returned zero workflow runs for that commit as well. Corrected replay remains pending; no metrics are inferred. The connected GitHub actions interface exposes read/rerun operations but no `workflow_dispatch` or workflow-enable action, so this environment cannot directly dispatch a new run. No protected strategy branch was modified.
