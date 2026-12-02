@@ -56,3 +56,13 @@ Before event/control computation, the implementation must define and log a deter
 - 60 deterministic HEAD requests sampled from 17,037 USDT monthly archive objects; 60 succeeded.
 - Estimated compressed download size: 476,520,631 bytes / 454.45 MiB (sample-mean estimate; not a complete download).
 - Preflight confirmed that archive retrieval is within a manageable research-run volume, but full archive download, event labels, matched controls and OOS statistics remain pending.
+
+
+## Implementation record (2026-12-03)
+
+The first PUMP-02C implementation is committed on the research branch:
+- Script: `research/pump02_event_controls.py`
+- Workflow: `.github/workflows/pump02-event-controls.yml`
+- Run: https://github.com/MeaAi/mea/actions/runs/46988805342
+
+The script reconstructs the USDT archive manifest from Binance Vision, downloads monthly 1h files in bounded symbol batches, applies the PUMP-01 rule unchanged, labels threshold crossings with 168h cooldown, and samples up to five matched controls per event. The run is in progress at the time of this entry. Its output is descriptive and does not establish predictive edge or tradable profitability. Any code/result corrections must be logged before interpreting the output.
