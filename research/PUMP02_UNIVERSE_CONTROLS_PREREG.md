@@ -32,3 +32,10 @@ PUMP-01's 33-symbol basket has survivorship/selection bias and its event study h
 
 ## Prior-work guardrails
 Do not repeat or rename the prior momentum EXP32/33, unsigned price-volume EXP073, OBI/OFI, funding acceleration EXP127, funding sign consistency EXP128, volatility-compression breakout NEXUS-01, or PUMP-01 watch-rule tests. This audit adds historical-universe and matched-control validity, not a renamed indicator.
+
+
+## PUMP-02A archive audit outcome (2026-12-03)
+
+The archive listing succeeded on workflow run 46978893436 using commit d61a3905bbd056889860725fa72653db386ff171. The 34-month inventory contains 911 USDT-ending symbols with any monthly 1h archive, 597 with at least 12 monthly files, and 244 with all 34 months; 17,037 USDT monthly objects were listed. These are archive-coverage counts, not tradability or liquidity claims. All-quote inventory is 999 symbols / 18,322 objects and is not the study universe.
+
+Before event/control computation, the implementation must define and log a deterministic symbol eligibility/exclusion rule (including handling of leveraged tokens, stablecoin-underlying contracts, unusual/non-ASCII tickers and symbols with interior month gaps). Preserve a raw inventory and a separate eligible sample manifest. Event/control performance remains pending; no PUMP-02 detector result exists yet.
