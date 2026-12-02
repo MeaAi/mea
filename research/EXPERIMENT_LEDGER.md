@@ -1855,3 +1855,8 @@
 - Workflow: `.github/workflows/exp123-fixed13-70-30-long-short.yml`; driver: `research/exp123_fixed13_70_30_long_short.py`; expected artifact: `research-results/exp123_fixed13_70_30_long_short.json`.
 - Acceptance: B must increase net return and make hourly adverse-mark max DD less negative than matched 50/50 control. If either gate fails, reject; even a pass remains research-only pending accounting and OOS review.
 - Status: preregistered; replay pending. Do not promote or alter protected main/archive.
+
+
+### EXP-123 execution status note
+- Driver and workflow were committed to the isolated branch. Push-trigger checks against the driver and workflow commits returned zero GitHub Actions runs; direct read of the branch's Actions run collection also returned `total_count: 0`.
+- Therefore no simulation has executed and no artifact/results exist yet. Do not mark EXP-123 completed or infer any performance result. The experiment remains REGISTERED / BLOCKED pending a successful workflow trigger.
