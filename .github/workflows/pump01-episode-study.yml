@@ -5,7 +5,7 @@ on:
       - research/pump01-episodes
   pull_request:
     branches:
-      - research/pump01-episodes
+      - research/pump01-early-breakout
   workflow_dispatch:
 permissions:
   contents: read
