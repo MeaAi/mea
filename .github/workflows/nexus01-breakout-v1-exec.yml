@@ -1,0 +1,27 @@
+name: NEXUS-01 corrected exchange-cost replay
+on:
+  push:
+    branches:
+      - research/nexus01-breakout-v1-exec
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip pandas numpy
+      - name: Run corrected NEXUS-01 backtest
+        run: python research/nexus01_breakout_v1.py
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus01-breakout-v1-corrected
+          path: research-results/nexus01_breakout_v1.json
+          if-no-files-found: error
+          retention-days: 90
