@@ -1,0 +1,34 @@
+# PUMP-02 — Point-in-time universe and matched-control audit
+
+Status: PRE-REGISTERED — IMPLEMENTATION PENDING
+Branch: `research/pump02-universe-controls`
+Parent: `research/pump01-episodes`
+Protected MEAFLOW72 main SHA: `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`
+No changes to MEAFLOW72 main, MEAFLOW-52 archive, Fixed13 archive, or prior experiment branches.
+
+## Why this experiment comes next
+PUMP-01's 33-symbol basket has survivorship/selection bias and its event study had no matched non-event controls. Before proposing another detector, establish whether any observed association survives a broader historical universe and matched controls. This is a data/design validation experiment, not a new trading signal.
+
+## Data-source audit
+- Binance Vision's official public archive documents USD-M futures klines, aggregate trades and trades, with daily/monthly downloadable files.
+- The standard USD-M `/futures/data/openInterestHist` endpoint exposes only the latest month of history; it cannot supply 2024–2026 historical OI for this study. OI will not be backfilled, inferred, or fabricated.
+- Historical order-book depth/spread and OI are excluded unless a verified public archive with matching dates and symbols is located.
+- Source references: https://github.com/binance/binance-public-data ; https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Open-Interest-Statistics
+
+## Frozen design
+1. Enumerate Binance USD-M symbols from public archive evidence, including delisted symbols where monthly klines exist. Record first/last available month and missing months; do not use today's active-symbol list as historical truth.
+2. Build the event labels exactly as PUMP-01 for comparability: first hourly high crossing +20/+50/+100/+200% relative to the close 24h or 7d earlier, with 168h cooldown per symbol/threshold/horizon.
+3. Preserve PUMP-01's original watch rule unchanged as a benchmark only. Do not tune its thresholds on the full sample.
+4. For each event, select up to five non-event control timestamps from the same symbol and calendar quarter, outside the event/cooldown windows. Match on prior 30d drawdown bucket and trailing 7d quote-volume bucket, using only data known at the control timestamp. Report unmatched events and control availability.
+5. Chronological split: 2024–2025 development; 2026-01 through 2026-10 untouched OOS. No random row split.
+6. Report event capture/recall, control signal rate, odds/lift with confidence intervals, lead-time distribution, and results by event threshold/horizon. Cluster uncertainty by symbol and event episode; do not treat hourly timestamps as independent.
+7. If point-in-time historical universe reconstruction cannot be verified, stop and report the limitation rather than presenting the 33-symbol sample as unbiased.
+
+## Decision rules
+- This phase does not approve a trade or modify MEAFLOW72.
+- Reject the detector if the OOS event capture is not materially higher than matched-control signal incidence, or if the edge vanishes under the historical universe.
+- Do not add leverage, execution assumptions, or PnL claims until the control comparison passes.
+- OI is a deferred feature pending a verifiable historical source; the one-month API history is insufficient.
+
+## Prior-work guardrails
+Do not repeat or rename the prior momentum EXP32/33, unsigned price-volume EXP073, OBI/OFI, funding acceleration EXP127, funding sign consistency EXP128, volatility-compression breakout NEXUS-01, or PUMP-01 watch-rule tests. This audit adds historical-universe and matched-control validity, not a renamed indicator.
