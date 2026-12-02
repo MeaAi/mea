@@ -1896,3 +1896,13 @@
 - Driver: `research/exp125_fixed13_soft_drawdown_throttle.py`; workflow: `.github/workflows/exp125-soft-dd-throttle.yml`; expected artifact: `research-results/exp125_fixed13_soft_drawdown_throttle.json`.
 - Run [46932601909](https://github.com/MeaAi/mea/actions/runs/46932601909) is currently in progress after syntax check passed. The first run failed at syntax-check step because the workflow referenced the wrong driver filename; the filename was corrected and this rerun is the authoritative run.
 - Acceptance remains strict: candidate must increase net return AND reduce hourly adverse-mark max DD vs control. Otherwise reject. In-sample replay only; no promotion without OOS validation.
+
+
+## EXP-125 — softer drawdown throttle (COMPLETED / REJECTED)
+- Authoritative simulation run: [46932601909](https://github.com/MeaAi/mea/actions/runs/46932601909), tested commit `c271daca6e4d35ae681e0643f73db597323539bf`. Syntax and simulation succeeded; initial artifact upload failed only because driver output path differed from workflow path. Result values are from completed run logs; artifact path has since been corrected for rerun.
+- Fixed13 two-year replay, 100 USDT, 3x total gross control, SL60/TP10 ROE, 5bp one-way commission +2bp one-way slippage, funding; 167 rebalances, 16,792 hourly adverse checks. All 13 symbols passed coverage (99.8571% hourly marks, 100% funding, 2,100 events/symbol, max gap 1.0x).
+- Control exactly reproduced EXP-113: final 332.779336 USDT (+232.7793%), max DD -68.9805%; baseline reproduction passed; accounting reconciliation 0.000000 USDT.
+- Candidate multiplier <15% DD 1.00; 15–25% 0.85; 25–35% 0.65; 35–45% 0.40; >=45% 0.20: final 281.585685 USDT (+181.5857%), max DD -55.0706%; not liquidated. Accounting reconciliation 0.000000 USDT.
+- Difference: final equity -51.193651 USDT; net-return delta -51.1936pp; DD improvement 13.9099pp. Return gate failed; DD gate passed; dual gate failed. EXP-125 REJECTED; do not promote/deploy. This softer but earlier-triggered throttle materially cut return and did not satisfy both gates.
+- Artifact-path mismatch corrected in driver commit `68630dc6114e0815ae1b988a2eca050649d5bb57`; rerun is for artifact confirmation only, not a new independent result.
+- Protected MEAFLOW72 main and MEAFLOW-52 archive unchanged. Historical hourly mark/static liquidation assumptions remain approximate; fixed13 survivorship/contract eligibility bias remains.
