@@ -1828,3 +1828,17 @@
 - Acceptance: candidate must beat its same-3x-per-position control on both net return and less-negative hourly adverse-mark max drawdown. Absolute drawdown and liquidation flag remain critical; no promotion from in-sample results.
 - Workflow: `.github/workflows/exp122-fixed13-3x-per-position.yml`; driver: `research/exp122_fixed13_3x_per_position.py`; artifact: `research-results/exp122_fixed13_3x_per_position.json`.
 - Status: preregistered; result pending. Do not interpret until successful workflow artifact and accounting reconciliation are inspected.
+
+
+### EXP-122 — corrected final results (COMPLETED / REJECTED)
+- Authoritative corrected GitHub Actions run: [46926009074](https://github.com/MeaAi/mea/actions/runs/46926009074), success; tested HEAD `727c089faed32e06b342d5860bcbf0517c1a67bb`; artifact ID `15630129964`; artifact SHA-256 `7bdababd255c96b3113f59e27d7144775c72ec7fe086112988cc9fa358a59c91`.
+- The initial artifact from run `46925723066` was excluded from headline reporting because liquidation stress PnL/fee accounting was not fully reconciled and adverse equity was allowed below zero. A first attempted correction run `46925966369` failed safely because the runtime patch's newline matcher did not match; it produced no artifact. The final run separately corrected liquidation accounting and clamped adverse equity at zero.
+- Period: 2024-12-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (700 days); 100 USDT initial equity; fixed 13 symbols; 3x notional per selected coin position; two positions per active side; daily rebalance; SL60/TP10 ROE; bull=both, bear=short-only, sideways=hold, unknown=flat; 5 bp commission + 2 bp slippage per side; funding cashflows included.
+- Sizing: each selected coin position targets 3x current equity. Bull regime with 2 longs + 2 shorts = 12x gross (6x long + 6x short); bear regime with 2 shorts = 6x gross. This is materially more exposure than EXP-121's 3x portfolio gross.
+- All 13 symbols passed data coverage: 99.8571% hourly marks, 100% funding coverage, 2,100 funding events per symbol, 8-hour funding interval, max gap 1.0x.
+- Matched daily funding-rank control: final equity 0.000000 USDT; net return -100.0000%; hourly adverse-mark max DD -100.0000%; liquidation 2025-03-02 15:00 UTC; 89 rebalances; 3 SL exits; 45 TP exits.
+- Daily reversal candidate: final equity 0.000000 USDT; net return -100.0000%; hourly adverse-mark max DD -100.0000%; liquidation 2024-12-09 21:00 UTC; 2 rebalances; 0 SL exits; 4 TP exits.
+- Matched differences: final equity 0.000000 USDT; net-return delta 0.0000 pp; max-DD difference 0.0000 pp. Both dual-gate conditions fail (no improvement in either metric); candidate liquidates approximately 83 days earlier than the control.
+- Accounting audit: control reconciliation 0.000000 USDT; candidate +0.000001 USDT (rounding). Liquidation fee and equity-floor adjustment are separately recorded. Drawdown is floored at -100%, because equity cannot be negative.
+- Disposition: EXP-122 COMPLETED / REJECTED. 3x per-position sizing (12x bull gross / 6x bear gross) wipes out both portfolios in the historical replay; daily reversal is substantially worse in time-to-liquidation. Do not promote, do not deploy, and do not repeat unchanged.
+- Protected MEAFLOW72 main and archived MEAFLOW-52 were not modified. This is a historical approximation using hourly mark OHLC and static margin/liquidation assumptions, not Binance's exact liquidation engine.
