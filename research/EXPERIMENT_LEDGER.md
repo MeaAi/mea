@@ -1888,13 +1888,13 @@
 - Protected MEAFLOW72 main and MEAFLOW-52 archive were not modified. This completed result supersedes the earlier “not yet run” status above.
 
 
-## EXP-125 — softer drawdown throttle (REGISTERED; replay running)
+## EXP-125 — softer drawdown throttle (COMPLETED / REJECTED; see authoritative result below)
 - Isolated branch: `research/exp125-soft-dd-throttle`, forked from completed EXP-124 research branch; protected MEAFLOW72 main and MEAFLOW-52 archive unchanged.
 - Hypothesis: EXP-124's aggressive throttle cut drawdown by 29.8444pp but lowered return 6.4672pp. A milder, later-triggered schedule may preserve more return while still improving adverse DD.
 - Control: matched fixed 3x gross EXP-113/124 baseline. Candidate multiplier by peak-to-current equity drawdown at rebalance: <15%=1.00; 15–25%=0.85; 25–35%=0.65; 35–45%=0.40; >=45%=0.20. No exposure is set to zero.
 - Same fixed13, 700-day period, 100 USDT, weekly/regime rebalancing, two positions/side, SL60/TP10 ROE, bull=both, bear=short-only, sideways=hold, unknown=flat, 5bp one-way commission +2bp one-way slippage, funding and coverage gates.
 - Driver: `research/exp125_fixed13_soft_drawdown_throttle.py`; workflow: `.github/workflows/exp125-soft-dd-throttle.yml`; expected artifact: `research-results/exp125_fixed13_soft_drawdown_throttle.json`.
-- Run [46932601909](https://github.com/MeaAi/mea/actions/runs/46932601909) is currently in progress after syntax check passed. The first run failed at syntax-check step because the workflow referenced the wrong driver filename; the filename was corrected and this rerun is the authoritative run.
+- The authoritative replay completed; see the completed results entry below. Initial syntax and artifact-path errors were corrected in subsequent commits.
 - Acceptance remains strict: candidate must increase net return AND reduce hourly adverse-mark max DD vs control. Otherwise reject. In-sample replay only; no promotion without OOS validation.
 
 
@@ -1906,3 +1906,12 @@
 - Difference: final equity -51.193651 USDT; net-return delta -51.1936pp; DD improvement 13.9099pp. Return gate failed; DD gate passed; dual gate failed. EXP-125 REJECTED; do not promote/deploy. This softer but earlier-triggered throttle materially cut return and did not satisfy both gates.
 - Artifact-path mismatch corrected in driver commit `68630dc6114e0815ae1b988a2eca050649d5bb57`; rerun is for artifact confirmation only, not a new independent result.
 - Protected MEAFLOW72 main and MEAFLOW-52 archive unchanged. Historical hourly mark/static liquidation assumptions remain approximate; fixed13 survivorship/contract eligibility bias remains.
+
+
+## EXP-126 — late-triggered DD throttle (REGISTERED; replay pending)
+- Isolated branch: `research/exp126-late-dd-throttle`, forked from EXP-125 research branch. Protected MEAFLOW72 main and MEAFLOW-52 archive remain untouched.
+- Hypothesis: EXP-125 started reducing exposure at 15% DD and gave up 51.19 USDT of final equity. EXP-126 delays the intervention to 30% DD to preserve more of the winning baseline path while reducing the deepest adverse excursion.
+- Candidate multiplier at rebalance: <30% DD 1.00; 30–40% 0.85; 40–50% 0.65; >=50% 0.40. Control remains fixed 3x total gross.
+- Same fixed13, 700-day period, 100 USDT, 7-day funding rank, weekly/regime rebalance, two positions/side, SL60/TP10 ROE, bull=both, bear=short-only, sideways=hold, unknown=flat, 5bp one-way commission +2bp one-way slippage and funding.
+- Driver: `research/exp126_fixed13_late_drawdown_throttle.py`; workflow: `.github/workflows/exp126-late-dd-throttle.yml`; expected output: `research-results/exp126_fixed13_late_drawdown_throttle.json`.
+- Strict acceptance: candidate must increase net return AND reduce hourly adverse-mark max DD vs control. If either fails, reject; no promotion without out-of-sample validation.
