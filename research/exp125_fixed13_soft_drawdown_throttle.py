@@ -133,7 +133,7 @@ def main():
         "max_drawdown_delta_pp":round(cdd-baseline["max_drawdown_pct"],4),
         "passed":abs(c-baseline["final_equity_usdt"])<0.02 and abs(control["net_return_pct"]-baseline["net_return_pct"])<0.02 and abs(cdd-baseline["max_drawdown_pct"])<0.02}
     report={"experiment":"EXP-125 fixed13 drawdown-triggered gross exposure throttle vs fixed 3x control",
-        "branch":"research/exp125-drawdown-throttle",
+        "branch":"research/exp125-soft-dd-throttle",
         "period_utc":{"start":START.isoformat(),"end_exclusive":END.isoformat(),"calendar_days":(END-START).days},
         "initial_equity_usdt":100.0,"universe":SYMBOLS,
         "settings":{"gross_leverage_total":3.0,
