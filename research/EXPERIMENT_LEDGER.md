@@ -1842,3 +1842,16 @@
 - Accounting audit: control reconciliation 0.000000 USDT; candidate +0.000001 USDT (rounding). Liquidation fee and equity-floor adjustment are separately recorded. Drawdown is floored at -100%, because equity cannot be negative.
 - Disposition: EXP-122 COMPLETED / REJECTED. 3x per-position sizing (12x bull gross / 6x bear gross) wipes out both portfolios in the historical replay; daily reversal is substantially worse in time-to-liquidation. Do not promote, do not deploy, and do not repeat unchanged.
 - Protected MEAFLOW72 main and archived MEAFLOW-52 were not modified. This is a historical approximation using hourly mark OHLC and static margin/liquidation assumptions, not Binance's exact liquidation engine.
+
+
+## EXP-123 — fixed13 long/short 70/30 allocation (REGISTERED; RESULT PENDING)
+- Isolated branch: `research/exp123-fixed13-70-30-long-short`, forked from corrected EXP-122 research branch; protected MEAFLOW72 main, archived MEAFLOW-52 and fixed13 baseline are not modified.
+- User-selected option B: keep total gross exposure unchanged and allocate 70% to long / 30% to short when both sides are active. Matched control uses 50% long / 50% short. Options A/C are not run in this experiment.
+- Universe: same fixed 13 USDT-M symbols; initial equity 100 USDT.
+- Period: 2024-12-01 00:00 UTC through 2026-11-01 00:00 UTC exclusive (700 days).
+- Portfolio rules: 3x total gross target; two positions per active side; 7-day trailing funding ranking; weekly rebalance; bull=both sides, bear=short-only (all permitted gross exposure to shorts), sideways=hold existing positions, unknown=flat; SL60 / TP10 position-margin ROE; 5 bp one-way commission + 2 bp one-way slippage; funding cashflows included.
+- B sizing in bull: 2.1x gross long + 0.9x gross short = 3.0x total. Control: 1.5x long + 1.5x short = 3.0x total. In bear, both use 3.0x short-only; sideways freezes current holdings.
+- Signal, coin universe, leverage, total gross exposure, rebalance cadence, risk exits and costs remain identical; only long/short allocation changes. Compare final equity/net return and hourly adverse-mark max DD. Control must reproduce EXP-113 fixed13 two-year baseline (100 -> 332.779336 USDT, +232.7793%, DD -68.9805%) before candidate can be interpreted.
+- Workflow: `.github/workflows/exp123-fixed13-70-30-long-short.yml`; driver: `research/exp123_fixed13_70_30_long_short.py`; expected artifact: `research-results/exp123_fixed13_70_30_long_short.json`.
+- Acceptance: B must increase net return and make hourly adverse-mark max DD less negative than matched 50/50 control. If either gate fails, reject; even a pass remains research-only pending accounting and OOS review.
+- Status: preregistered; replay pending. Do not promote or alter protected main/archive.
