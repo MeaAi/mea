@@ -70,3 +70,13 @@ Before implementing features, inspect the existing experiment ledger and avoid r
 
 ## Current status
 First event-study run completed successfully, but the initial watch heuristic is not accepted. Next experiment should identify and deduplicate actual pump episodes, then measure whether features are present 48h/24h/12h/6h/3h/1h before the first threshold crossing. Compare against matched non-event controls and reserve a chronological out-of-sample period. Do not tune this first result on the full sample or report it as strategy profitability.
+
+
+## Follow-on after PUMP-01 rejection (2026-12-03)
+
+- PUMP-01 episode/lead-time analysis was rerun after its log update and completed successfully (workflow run 46969025676); the original event study rerun also completed successfully (workflow run 46969075856). These are reproducibility reruns, not new evidence or a new strategy test.
+- Next branch: `research/pump02-universe-controls`.
+- PUMP-02 is pre-registered in `research/PUMP02_UNIVERSE_CONTROLS_PREREG.md` (commit `ec08131bc046e1aed477d322162658a08f38f725`). It addresses the two largest validity gaps before trying another indicator: the fixed 33-symbol universe and absence of matched non-event controls.
+- Data audit: official Binance Vision documentation lists USD-M futures klines, aggregate trades and trades; the standard historical OI endpoint is limited to the latest month. OI is therefore deferred rather than fabricated for the 2024–2026 sample.
+- PUMP-02 is registered only; its data-universe reconstruction and matched-control workflow have not yet run. No results are claimed.
+- MEAFLOW72 main and archives remain untouched.
