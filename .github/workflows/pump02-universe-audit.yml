@@ -1,0 +1,26 @@
+name: PUMP-02A point-in-time universe audit
+on:
+  push:
+    branches:
+      - research/pump02-universe-controls
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  universe-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Enumerate Binance Vision monthly 1h archive
+        run: python research/pump02_universe_audit.py
+      - name: Upload universe audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump02-universe-audit
+          path: research-results/pump02_universe_audit.json
+          if-no-files-found: error
+          retention-days: 90
