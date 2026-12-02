@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EXP-124: matched fixed13 replay of 70/30 versus 50/50 long-short allocation."""
+"""EXP-124: fixed13 drawdown-triggered gross exposure throttle versus fixed 3x control."""
 from __future__ import annotations
 import concurrent.futures as cf
 import datetime as dt
@@ -13,7 +13,7 @@ SYMBOLS=["BTCUSDT","ETHUSDT","BNBUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","SOLUSDT",
 FEE_BP=5
 SLIP_BP=2
 ROOT=Path("research-output/exp124-fixed13-cache")
-OUT=Path("research-results/exp123_fixed13_70_30_long_short.json")
+OUT=Path("research-results/exp124_fixed13_drawdown_throttle.json")
 POLICY={"bull":"both","bear":"short_only","sideways":"hold","unknown":"flat"}
 
 def install_split_sizing_and_accounting():
