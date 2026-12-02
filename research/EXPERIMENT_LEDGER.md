@@ -1933,3 +1933,14 @@
 - Signal is strictly causal: both windows end at or before the rebalance timestamp; 14 days of history are required. Candidate changes ranking only; same fixed13, 100 USDT, 3x total gross, 2 positions/side, 7-day rebalance, SL60/TP10 ROE, regime policy, 5bp one-way commission +2bp one-way slippage, funding and 700-day replay.
 - Matched control is the original 7-day funding-level rank. Strict acceptance: candidate must increase net return AND improve hourly adverse-mark max DD; otherwise reject. Baseline control must reproduce EXP-113 and accounting must reconcile before interpreting.
 - Driver: `research/exp127_fixed13_funding_acceleration.py`; workflow: `.github/workflows/exp127-funding-acceleration.yml`; expected artifact: `research-results/exp127_fixed13_funding_acceleration.json`.
+
+
+### EXP-127 — final matched results (COMPLETED / REJECTED)
+- Successful GitHub Actions run: [46934053401](https://github.com/MeaAi/mea/actions/runs/46934053401); tested HEAD `59b0f94a5e6d81d79cf0bb6e8e399dccc7b666be`; artifact ID `15636747850`; artifact ZIP SHA-256 `250f07088856118aaa3ba58c5962604a5d929fac1ae1ce221932631a32b6e100`.
+- Two-year fixed13 replay (2024-12-01 through 2026-11-01 exclusive), 100 USDT, 3x total gross, two positions/active side, 7-day rebalance, SL60/TP10 ROE, bull=both, bear=short-only, sideways=hold, unknown=flat, 5bp one-way commission +2bp one-way slippage, funding included; 167 rebalances and 16,792 hourly adverse checks.
+- All 13 symbols passed data coverage: 99.8571% hourly marks, 100% funding coverage, 2,100 funding events/symbol, 8-hour interval, maximum funding gap 1.0x.
+- Control (7-day funding-level ranking) exactly reproduced EXP-113: final 332.779336 USDT (+232.7793%), hourly adverse-mark max DD -68.9805%; peak equity 489.211517 USDT on 2025-07-12.
+- Candidate (recent 7-day funding sum minus preceding 7-day sum; lowest acceleration long, highest short): final 93.236029 USDT (-6.7640%), hourly adverse-mark max DD -75.7886%; peak 293.341381 USDT on 2025-05-05.
+- Candidate minus control: final equity -239.543307 USDT; net-return delta -239.5433pp; max-DD improvement -6.8081pp (candidate DD worsened by 6.8081pp). Both strict acceptance gates failed. REJECT; do not promote or deploy.
+- Baseline reproduction passed exactly; accounting reconciliation was 0.000000 USDT for both portfolios. All 13 data coverage checks passed.
+- Conclusion: funding acceleration was substantially inferior to the original funding-level ranking in this replay. Do not repeat this exact 7d-minus-previous-7d acceleration signal unchanged. Protected MEAFLOW72 main and archived MEAFLOW-52 remain untouched.
