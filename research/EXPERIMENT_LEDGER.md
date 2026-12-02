@@ -1925,3 +1925,11 @@
 - EXP-124/125/126 throttle family consistently reduces DD but fails the return gate. Stop repeating this exposure-throttle family unchanged; next research should shift to entry/ranking signal changes, with prior EXP-118/119/120 results checked to avoid duplication.
 - EXP-125 artifact confirmation rerun [46933855249](https://github.com/MeaAi/mea/actions/runs/46933855249) succeeded and uploaded artifact ID `15636687398` (SHA-256 `d4dfbc1b651e4dfa4f9eeec30fba941114974e09da584fda71e216986634be2a`).
 - Protected MEAFLOW72 main and MEAFLOW-52 archive remain unchanged.
+
+
+## EXP-127 — 7-day funding acceleration ranking (REGISTERED; replay pending)
+- Isolated branch: `research/exp127-funding-acceleration`, forked from completed EXP-126 research ledger; protected MEAFLOW72 main and MEAFLOW-52 archive remain unchanged.
+- Hypothesis: baseline ranks symbols by the sum of funding rates over the last 7 days. EXP-127 ranks by the change in funding pressure: recent 7-day funding sum minus the preceding 7-day sum. The lowest acceleration scores are long; highest are short. This tests whether a shift toward more negative/positive funding is more informative than the funding level alone.
+- Signal is strictly causal: both windows end at or before the rebalance timestamp; 14 days of history are required. Candidate changes ranking only; same fixed13, 100 USDT, 3x total gross, 2 positions/side, 7-day rebalance, SL60/TP10 ROE, regime policy, 5bp one-way commission +2bp one-way slippage, funding and 700-day replay.
+- Matched control is the original 7-day funding-level rank. Strict acceptance: candidate must increase net return AND improve hourly adverse-mark max DD; otherwise reject. Baseline control must reproduce EXP-113 and accounting must reconcile before interpreting.
+- Driver: `research/exp127_fixed13_funding_acceleration.py`; workflow: `.github/workflows/exp127-funding-acceleration.yml`; expected artifact: `research-results/exp127_fixed13_funding_acceleration.json`.
