@@ -115,3 +115,13 @@ First event-study run completed successfully, but the initial watch heuristic is
 - This is a volume estimate, not a full download. Monthly object sizes vary; no candle files were downloaded and no event/control analysis was run by this preflight.
 - Next step: download/parse the archive on the research branch with retry/resume and per-symbol processing, then generate event labels and matched controls under the preregistered chronological split. Do not claim PUMP-02 detector results until that analysis completes.
 - MEAFLOW72 main and all archives remain unchanged.
+
+
+## PUMP-02C implementation and first full run (2026-12-03)
+
+- Added `research/pump02_event_controls.py` (commit `01c535e5ac4fb8fe6be00fa6066308b71e546e90`) and workflow `.github/workflows/pump02-event-controls.yml` (commit `7015c49159cd5ea5f5e6fa81184f5ea0cdd4ed0a`) on `research/pump02-universe-controls` only.
+- Workflow run: [46988805342](https://github.com/MeaAi/mea/actions/runs/46988805342); status at log entry: in progress. A separate existing PUMP-02A archive audit workflow was also triggered by the script push; it is not the event/control result.
+- Implementation downloads monthly Binance Vision USDT 1h klines in 16-symbol batches (12 concurrent requests), computes the PUMP-01 watch rule unchanged, creates event labels for 24h/7d and +20/+50/+100/+200%, applies 168h cooldown, and samples up to five same-symbol/same-quarter controls outside event windows matched on drawdown and quote-volume buckets.
+- It reports development (2024–2025), OOS 2026-01–2026-10, and all-period descriptive watch rates over the prior 48h. Output includes event/control rows, coverage and download failures.
+- This is still a descriptive event/control study, not a trade backtest. Cluster-adjusted confidence intervals, executable lead time, costs, fills, funding, liquidity and PnL are not provided. No results should be inferred until the workflow finishes and artifact is checked.
+- Code is research-only. MEAFLOW72 protected main SHA `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`, MEAFLOW-52 and Fixed13 archives remain unchanged.
