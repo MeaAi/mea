@@ -124,8 +124,8 @@ def main():
          )
     sim.DRAWDOWN_THROTTLE=False
     control=sim.run(data,period,**common)
-    sim.DRAWDOWN_THROTTLE=True
-    candidate=sim.run(data,period,**common)
+    sim.DRAWDOWN_THROTTLE=False
+    candidate=sim.run(data,period,signal_mode="funding_acceleration",**common)
     c=control["end_equity_usdt"];b=candidate["end_equity_usdt"]
     cdd=control["max_drawdown_pct"];bdd=candidate["max_drawdown_pct"]
     comparison={"final_equity_delta_usdt":round(b-c,6),
@@ -141,13 +141,13 @@ def main():
         "net_return_delta_pp":round(control["net_return_pct"]-baseline["net_return_pct"],4),
         "max_drawdown_delta_pp":round(cdd-baseline["max_drawdown_pct"],4),
         "passed":abs(c-baseline["final_equity_usdt"])<0.02 and abs(control["net_return_pct"]-baseline["net_return_pct"])<0.02 and abs(cdd-baseline["max_drawdown_pct"])<0.02}
-    report={"experiment":"EXP-127 fixed13 drawdown-triggered gross exposure throttle vs fixed 3x control",
+    report={"experiment":"EXP-127 fixed13 7-day funding acceleration rank vs funding-level rank",
         "branch":"research/exp127-funding-acceleration",
         "period_utc":{"start":START.isoformat(),"end_exclusive":END.isoformat(),"calendar_days":(END-START).days},
         "initial_equity_usdt":100.0,"universe":SYMBOLS,
         "settings":{"gross_leverage_total":3.0,
-            "control_throttle":False,"candidate_throttle":True,
-            "drawdown_multipliers":{"0-30%":1.0,"30-40%":0.85,"40-50%":0.65,"50%+":0.40},
+            "control_signal":"7-day sum funding level; lowest ranks long, highest ranks short",
+            "candidate_signal":"7-day sum change vs preceding 7-day sum; lowest acceleration ranks long, highest ranks short",
             "bear":"short-only uses full 3x gross for both",
             "positions_per_side":2,"lookback_days":7,"rebalance_days":7,
             "sl_roe_pct":60,"tp_roe_pct":10,"regime_policy":POLICY,
@@ -161,11 +161,11 @@ def main():
         "limitations":["Historical in-sample replay, not live trading.",
             "Hourly mark OHLC and static maintenance/liquidation assumptions approximate Binance's margin engine.",
             "Fixed-13 survivorship and historical contract-eligibility bias remain.",
-            "The exposure multiplier is recalculated at each rebalance from portfolio peak-to-current-equity drawdown; bear remains short-only and sideways holds existing positions."],
+            "Candidate funding acceleration score uses only two completed windows ending no later than rebalance timestamp; bear remains short-only and sideways holds existing positions."],
         "runtime_seconds":round(time.time()-started,2)}
     OUT.parent.mkdir(parents=True,exist_ok=True);OUT.write_text(json.dumps(report,indent=2),encoding="utf-8")
-    print("CONTROL_3X_UNTHROTTLED",json.dumps(summary(control)),flush=True)
-    print("CANDIDATE_DRAWDOWN_THROTTLE",json.dumps(summary(candidate)),flush=True)
+    print("CONTROL_3X_FUNDING_LEVEL",json.dumps(summary(control)),flush=True)
+    print("CANDIDATE_FUNDING_ACCELERATION",json.dumps(summary(candidate)),flush=True)
     print("COMPARISON",json.dumps(comparison),flush=True)
     print("BASELINE_REPRODUCTION",json.dumps(baseline_reproduction),flush=True)
     print("ACCOUNTING",json.dumps(report["accounting_reconciliation"]),flush=True)
