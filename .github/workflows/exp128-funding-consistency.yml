@@ -31,3 +31,5 @@ jobs:
 
 # Trigger isolated EXP-128 replay after driver and ledger registration.
 # Push-trigger refresh: 2026-12-02.
+
+# Re-run after EXP-128 signal patch-anchor correction.
