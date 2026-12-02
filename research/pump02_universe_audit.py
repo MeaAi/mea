@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
 """PUMP-02A: audit the point-in-time Binance USD-M 1h monthly-kline universe.
 
-This phase enumerates archive objects only. It does not infer listings from today's
-active symbols and does not claim event/control results.
+Enumerates archive objects only. It does not infer listings from today's active
+symbols and does not claim event/control results.
 """
 import json
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from datetime import datetime
 
 ENDPOINT = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision/"
 PREFIX = "data/futures/um/monthly/klines/"
 START_MONTH = "2024-01"
 END_MONTH = "2026-10"
-USER_AGENT = "MEAFLOW-PUMP02-universe-audit/1.0"
+USER_AGENT = "MEAFLOW-PUMP02-universe-audit/1.1"
+MAX_ATTEMPTS = 7
+REQUEST_TIMEOUT = 90
 
 
 def month_range(start, end):
@@ -31,18 +33,43 @@ def month_range(start, end):
     return out
 
 
+def fetch_page(url):
+    last_error = None
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": USER_AGENT,
+                "Accept": "application/xml,text/xml,*/*",
+                "Connection": "close",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as response:
+                return response.read()
+        except (TimeoutError, OSError, urllib.error.URLError) as exc:
+            last_error = exc
+            if attempt == MAX_ATTEMPTS:
+                break
+            delay = min(60, 2 ** (attempt - 1))
+            print(f"Transient S3 request error ({attempt}/{MAX_ATTEMPTS}): {exc}; retrying in {delay}s", flush=True)
+            time.sleep(delay)
+    raise RuntimeError(f"S3 listing failed after {MAX_ATTEMPTS} attempts: {last_error}")
+
+
 def list_objects():
     token = None
+    page = 0
     while True:
         params = {"list-type": "2", "prefix": PREFIX, "max-keys": "1000"}
         if token:
             params["continuation-token"] = token
         url = ENDPOINT + "?" + urllib.parse.urlencode(params)
-        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-        with urllib.request.urlopen(req, timeout=60) as response:
-            body = response.read()
+        body = fetch_page(url)
         root = ET.fromstring(body)
         ns = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
+        page += 1
+        count = 0
         for item in root.findall("s3:Contents", ns):
             key = item.findtext("s3:Key", default="", namespaces=ns)
             if not key.endswith(".zip"):
@@ -51,23 +78,22 @@ def list_objects():
             parts = key.split("/")
             if len(parts) != 8 or parts[6] != "1h":
                 continue
-            filename = parts[7]
-            if not filename.endswith(".zip"):
-                continue
-            stem = filename[:-4]
+            stem = parts[7][:-4]
             bits = stem.rsplit("-1h-", 1)
             if len(bits) != 2 or len(bits[1]) != 7:
                 continue
             symbol, month = bits
-            if month[:4].isdigit() and month[5:7].isdigit():
+            if month[4:5] == "-" and month[:4].isdigit() and month[5:7].isdigit():
+                count += 1
                 yield symbol, month, key
+        print(f"S3 listing page {page} parsed ({count} matching 1h monthly files)", flush=True)
         truncated = root.findtext("s3:IsTruncated", default="false", namespaces=ns).lower() == "true"
         if not truncated:
             break
         token = root.findtext("s3:NextContinuationToken", default="", namespaces=ns)
         if not token:
             raise RuntimeError("S3 said listing was truncated but supplied no continuation token")
-        time.sleep(0.05)
+        time.sleep(0.2)
 
 
 def main():
