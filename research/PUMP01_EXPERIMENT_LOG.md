@@ -104,3 +104,14 @@ First event-study run completed successfully, but the initial watch heuristic is
 
 
 - Follow-up coverage check over the downloaded filtered JSON: all 911 symbols have no interior missing monthly archive object between their first and last listed month (there are only leading pre-first and trailing post-last months). This was computed from each symbol's `archive_keys`; it does not establish exchange tradability or rule out intramonth gaps. Eligibility policy was frozen in the preregistration at commit `784df8d4f89734efc0876d762abc6493877d43ce`: retain the full point-in-time 911-symbol archive universe, avoid a 12-month/full-window survivorship filter, and mark feature warm-up periods unavailable rather than backfilling.
+
+
+## PUMP-02B archive download preflight outcome (2026-12-03)
+
+- Preflight workflow run: https://github.com/MeaAi/mea/actions/runs/46982442263 (success; commit 2e371325390aeb47bd3849f5e2f76d75f23b9ced).
+- Artifact: `pump02-universe-audit`, artifact ID `15660649136`, digest `sha256:a1b82f678b51a8dad96b7936af060f25f86ebbd7c577f9caad7fd60bcfad1c4c`.
+- Deterministic evenly spaced HEAD sample: 60/60 successful, 0 failed. Sample ZIP sizes: minimum 4,743 bytes, median 31,092 bytes, mean 27,969.75 bytes, maximum 37,489 bytes.
+- Estimated total compressed download for all 17,037 USDT monthly 1h archive objects: 476,520,631 bytes (454.45 MiB), based on the sample mean.
+- This is a volume estimate, not a full download. Monthly object sizes vary; no candle files were downloaded and no event/control analysis was run by this preflight.
+- Next step: download/parse the archive on the research branch with retry/resume and per-symbol processing, then generate event labels and matched controls under the preregistered chronological split. Do not claim PUMP-02 detector results until that analysis completes.
+- MEAFLOW72 main and all archives remain unchanged.
