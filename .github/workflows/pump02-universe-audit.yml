@@ -17,10 +17,12 @@ jobs:
           python-version: "3.11"
       - name: Enumerate Binance Vision monthly 1h archive
         run: python research/pump02_universe_audit.py
-      - name: Upload universe audit
+      - name: Estimate archive download size (HEAD sample only)
+        run: python research/pump02_download_preflight.py
+      - name: Upload universe audit and preflight
         uses: actions/upload-artifact@v4
         with:
           name: pump02-universe-audit
-          path: research-results/pump02_universe_audit.json
+          path: research-results/pump02_*.json
           if-no-files-found: error
           retention-days: 90
