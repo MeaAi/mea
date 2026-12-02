@@ -2,10 +2,10 @@ name: EXP-126 fixed13 drawdown throttle
 on:
   push:
     branches:
-      - research/exp126-soft-dd-throttle
+      - research/exp126-late-dd-throttle
     paths:
       - "research/exp126_fixed13_late_drawdown_throttle.py"
-      - ".github/workflows/exp126-soft-dd-throttle.yml"
+      - ".github/workflows/exp126-late-dd-throttle.yml"
   workflow_dispatch:
 permissions:
   contents: read
