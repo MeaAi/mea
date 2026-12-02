@@ -1855,3 +1855,24 @@
 - Workflow: `.github/workflows/exp123-fixed13-70-30-long-short.yml`; driver: `research/exp123_fixed13_70_30_long_short.py`; expected artifact: `research-results/exp123_fixed13_70_30_long_short.json`.
 - Acceptance: B must increase net return and make hourly adverse-mark max DD less negative than matched 50/50 control. If either gate fails, reject; even a pass remains research-only pending accounting and OOS review.
 - Status: preregistered; replay pending. Do not promote or alter protected main/archive.
+
+
+## EXP-121 — fixed13 daily reversal (REJECTED)
+- Two-year replay, 2024-12-01 to 2026-11-01 exclusive; 100 USDT; fixed13; 3x gross; SL60/TP10 ROE; 5bp commission + 2bp slippage each way; funding included.
+- Control final 15.464957 USDT (-84.5350%), DD -95.7877%; daily reversal candidate 4.396779 USDT (-95.6032%), DD -97.8990%. Candidate worse on both gates. Run 46920593053; artifact 15627436776.
+
+## EXP-122 — 3x per selected position (REJECTED)
+- User-requested interpretation: each selected position targets 3x portfolio equity; bull with 2 longs + 2 shorts implies 12x gross, bear short-only 6x. Two-year fixed13 replay with SL60/TP10 ROE and same fees/slippage/funding.
+- Both control and candidate liquidated to 0 USDT / -100% return / -100% DD; candidate liquidated earlier. Coverage passed: hourly mark 99.8571%, funding 100%. Run 46926009074; artifact 15630129964. Rejected for catastrophic liquidation risk.
+
+## EXP-123 — fixed13 70/30 long-short allocation (REJECTED)
+- Two-year replay; 3x total gross. Bull candidate 2.1x long + 0.9x short versus 1.5x/1.5x control; bear short-only full 3x; SL60/TP10 ROE; 5bp commission + 2bp slippage each way; funding included.
+- Control: 332.779336 USDT, +232.7793%, hourly adverse DD -68.9805%. Candidate: 276.320123 USDT, +176.3201%, DD -74.8607%. Both gates failed. Run 46926773351; artifact 15629459805. No promotion.
+
+## EXP-124 — drawdown-triggered gross exposure throttle (REGISTERED; RESULT NOT YET RUN)
+- Isolated branch: `research/exp124-drawdown-throttle`; based on EXP-123 research branch, not protected MEAFLOW72 main. Protected main SHA remains `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`.
+- Matched control: fixed 3x total gross, no throttle. Candidate: same strategy, leverage, universe, signal, SL60/TP10 ROE, costs and funding, but exposure multiplier recalculated at each rebalance from peak-to-current-equity drawdown: <10%=1.00; 10–20%=0.67; 20–30%=0.33; 30–40%=0.15; >=40%=0.00.
+- Period 2024-12-01 to 2026-11-01 exclusive; initial 100 USDT; fixed13; 2 positions per side; weekly/regime rebalance; 5bp commission +2bp slippage per side. Same regime policy as EXP123.
+- Driver: `research/exp124_fixed13_drawdown_throttle.py`; workflow: `.github/workflows/exp124-drawdown-throttle.yml`; output expected: `research-results/exp124_fixed13_drawdown_throttle.json`.
+- Status: implementation committed on the isolated branch, but GitHub Actions has not produced a run/result in the observed run query. Do not report a backtest result or promote until the workflow executes, data coverage passes, baseline reproduces EXP123, and accounting reconciles.
+- Acceptance: candidate must improve net return AND reduce hourly adverse-mark max DD versus matched control. Absolute DD and liquidation risk remain separate safety checks.
