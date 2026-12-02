@@ -108,3 +108,5 @@ def main():
     print("ACCOUNTING",json.dumps(report["accounting_reconciliation"]),flush=True)
     print("REPORT",OUT,flush=True)
 if __name__=="__main__":main()
+
+# EXP-122 trigger commit: run after workflow registration.
