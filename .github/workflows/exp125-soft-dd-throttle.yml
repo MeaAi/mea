@@ -4,7 +4,7 @@ on:
     branches:
       - research/exp125-soft-dd-throttle
     paths:
-      - "research/exp125_fixed13_drawdown_throttle.py"
+      - "research/exp125_fixed13_soft_drawdown_throttle.py"
       - ".github/workflows/exp125-soft-dd-throttle.yml"
   workflow_dispatch:
 permissions:
@@ -19,14 +19,14 @@ jobs:
         with:
           python-version: "3.11"
       - name: Syntax check
-        run: python -m py_compile research/exp121_peak_simulator.py research/exp125_fixed13_drawdown_throttle.py
+        run: python -m py_compile research/exp121_peak_simulator.py research/exp125_fixed13_soft_drawdown_throttle.py
       - name: Run matched two-year fixed13 replay
-        run: python research/exp125_fixed13_drawdown_throttle.py
+        run: python research/exp125_fixed13_soft_drawdown_throttle.py
       - name: Upload result
         uses: actions/upload-artifact@v4
         with:
           name: exp125-fixed13-drawdown-throttle
-          path: research-results/exp125_fixed13_drawdown_throttle.json
+          path: research-results/exp125_fixed13_soft_drawdown_throttle.json
           if-no-files-found: error
 
 # Trigger isolated EXP-125 replay after driver and ledger registration.
