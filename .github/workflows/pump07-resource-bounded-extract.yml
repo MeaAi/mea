@@ -24,6 +24,7 @@ jobs:
         run: |
           python -m py_compile research/binance_public_pipeline.py research/pump07_resource_bounded_extract.py
           python -m unittest research/test_pump07_size_tail.py research/test_pump07_resource_bounded_extract.py -v
+  # Extraction runs only after tests, via manual dispatch or an explicitly gated commit.
   extract:
     needs: test
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[run-pump07-extract]'))
