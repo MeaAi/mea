@@ -215,3 +215,17 @@ Pipeline kod incelemesi:
 Karar: **İNDİRME BEKLEMEDE — teknik düzeltme gerekli.** Veri kaynağı ve boyut denetimi PASS; fakat çıkarım tasarımı henüz PASS değil. Bir sonraki iş, her coin'in gerekli aylarını tek kronolojik süreçte işleyen, 30 günlük rolling histogram durumunu aylar boyunca koruyan, yalnızca anchor öncesi 48 saatlik dakikaları yazan ve her arşivi checksum doğrulamasından sonra geçici cache'den silen ayrı bir PUMP-07 çıkarım betiği + sentetik sınır testleri hazırlamaktır. Tüm 78 günlük geçmiş, eşik warm-up için işlenmeye devam edecek; yalnızca çıktı penceresi daraltılacaktır.
 
 **MEAFLOW72 etkisi:** Yok. Ana strateji ve ana dal değiştirilmedi.
+
+### 9.5. Kaynak-kısıtlı çıkarım kodu — ilk sürüm hazır, test kapısı açık
+
+- Yeni betik: `research/pump07_resource_bounded_extract.py`.
+- Yeni sentetik test: `research/test_pump07_resource_bounded_extract.py`.
+- Yeni workflow: `.github/workflows/pump07-resource-bounded-extract.yml`.
+- İşleyiş: Her coin'in gerekli ayları kronolojik sırayla aynı süreçte işler; `size_state` aylar arasında korunur. Eşik geçmişi için anchor başına tam 78 günlük arşiv kapsamı işlenir; çıktı yalnızca anchor öncesi 48 saatlik (2.880 adet 1m bar) penceredir.
+- Her aylık klines ve aggTrades arşivi SHA-256 CHECKSUM doğrulamasından sonra işlenir ve geçici cache'den silinir. Saklanacak çıktılar yalnızca 16 anchor penceresinin gzip CSV özellikleri ve QA JSON raporudur.
+- QA, her pencerenin 2.880 ardışık dakika içerdiğini zorunlu tutar; eksik veya kopuk pencere varsa süreç başarısız olur.
+- İlk kod incelemesinde önemli bir kapsam düzeltmesi yapıldı: ilk taslak yalnızca 48 saatlik pencerenin aylarını kapsıyordu; 30 günlük eşik geçmişi için manifestteki 78 günlük geçmiş ayları da kapsayacak şekilde düzeltildi. Sentetik test bu 78 günlük farkı doğrulamak üzere güncellendi.
+- Dosyalar araştırma dalına commit edildi: betik `ee95fc33736f149e591d7cd37e0d449790bf2db3`, test `c5105e02dcd2aba0dfe60bd0137730b1e5025629`, workflow `3e0e773a428ba3e5ffd81df5e5328ea141a0cb25`.
+- **Henüz GitHub Actions test sonucu alınmadı; veri indirme başlatılmadı.** Bu nedenle kod henüz test PASS sayılmıyor. Workflow'un test işi başarıyla tamamlanmadan 876 MB indirme aşamasına geçilmeyecek.
+
+Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW72 etkisi yok.
