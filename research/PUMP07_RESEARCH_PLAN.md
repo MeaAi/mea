@@ -197,3 +197,12 @@ First inspect available Actions artifacts/caches for the existing Binance pipeli
 
 - A separate archive-QA workflow was added to run the existing parser against the already audited BTCUSDT May–June 2024 sample (one symbol, two months). It uploads only `qa_report.json` as a short-retention artifact and deletes raw/processed market files from the runner. Workflow run ID: `47155940483`; status at plan update: running. This sample is for ingestion/parser QA only; it is explicitly not the predictive event sample.
 - The aggressive-side fixture was strengthened to include both `buyer_is_maker=false` and `true` trades in the same minute and assert separate buy/sell quantities and counts. The first attempt had a test-fixture syntax error and failed at compilation; the fixture was corrected. The latest unit-test run **47156267863** passed compilation and all three tests. This is the authoritative parser-unit-test status.
+
+
+## Raw-data retention policy update (2026-12-03)
+
+- User requested that raw market data not be deleted while PUMP-07 experiments are in progress.
+- Updated `.github/workflows/pump07-binance-qa.yml`: the next archive-QA run uploads the complete `research-output/` directory as artifact `pump07-binance-raw-and-features`, including original Binance ZIP archives, checksum files, compressed minute feature files, and `qa_report.json`. Artifact retention is 90 days; compression level 0 avoids recompressing ZIP/GZIP files.
+- Removed the unconditional `rm -rf research-output` cleanup step. Raw files remain available in the artifact for download and repeatable tests. No raw archive is committed into the Git repository.
+- Important: archive-QA run `47155940483` was already running with the old workflow definition when this change was made. Its checked-out job still has the old cleanup step, so this edit cannot retroactively change that in-progress runner. The updated workflow is triggered by the workflow-file commit and will run with retention enabled. Verify the new run and artifact before treating the sample as preserved.
+- No strategy profitability claim or event-prediction result is implied by this data-retention change.
