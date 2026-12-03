@@ -151,3 +151,5 @@ def main():
     with open("research-results/pump02_signal_mae.json","w") as f:json.dump(result,f)
     print(json.dumps({k:v for k,v in result.items() if k not in ("signals","failures")},indent=2),flush=True)
 if __name__=="__main__":main()
+
+# Reproducibility note: this script rebuilds the Binance Vision monthly 1h archive universe.
