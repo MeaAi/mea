@@ -115,3 +115,31 @@ Run from the repository root:
 python research/pump07_aggtrade_pilot.py --year 2024 --month 5 --symbols BTCUSDT ETHUSDT SOLUSDT --out data/pump07_pilot
 ```
 The script downloads monthly USD-M Futures aggTrades ZIPs and CHECKSUM files, verifies SHA-256, validates the seven-field schema, computes aggressive buy/sell counts and quote notionals, and writes `pilot_manifest.json`. It is ingestion QA only, not a predictive backtest. Execution and downloaded-row counts remain pending.
+
+
+## Repository data and prior-work audit (2026-12-03)
+
+The proposed standalone PUMP-07 downloader was removed because the repository already contains a broader Binance public-data pipeline. Do not create another downloader or re-fetch data blindly.
+
+### Persistent data inventory verified
+- The default `main` tree contains `ETHUSDT_5m.csv` (~23.8 MB), but this is 5-minute ETH data and is not the full BTC/ETH/SOL aggTrades event dataset required for pump detection.
+- The `research/binance-data-pipeline` branch contains `research/binance_public_pipeline.py`, `research/binance_bookdepth_pipeline.py`, existing order-flow/book-depth diagnostic scripts and compact JSON reports.
+- Its workflow downloads monthly USD-M 1m klines + aggTrades and daily bookDepth, validates SHA-256, builds per-minute aggressive buy/sell and fixed-notional large-trade features, runs order-flow and book-depth diagnostics, then deliberately deletes raw and processed market files from the ephemeral runner. Only compact reports are committed.
+- The pipeline README explicitly documents the workflow as acquisition + QA and artifact output. The observed push-triggered run associated with the pipeline commit failed in the NEXUS-01 job and skipped acquisition; no artifact was attached to that run. Thus the repository has code and compact derived reports, but this audit did not verify a persistent raw aggTrades cache or a retained full pipeline artifact.
+
+### Prior-work overlap: do not repeat
+- `research/orderflow_diagnostic.py` already evaluates aggressive taker quote imbalance, large-trade ("whale") buy/sell imbalance, whale buy/sell share and OFI/whale agreement at 5/15/60-minute horizons, including continuation and contrarian variants and multiple costs/leverage sensitivities.
+- The absorption-maker OOS branch already evaluates order-flow / whale imbalance and maker absorption variants; its results were negative after modeled costs.
+- EXP-016 already tests multi-minute (5/15/60m) signed taker quote flow with weak price response, using 2024-05/06 calibration and 2024-09/10 OOS. It is a flow/price-impact absorption proxy, not true L2 absorption. Its checked-in report currently has empty per-symbol results, so it is not a completed result to cite.
+- EXP-015 / EXP-018 / EXP-021 explored actual-order/L2 data source probes and replay/source QA. Do not present order-book depth, whale flow or generic absorption as new discoveries.
+- PUMP-02 already downloaded and audited 911 USDT symbols / 17,037 monthly 1h archive objects. Its corrected output was retained as a GitHub Actions artifact (ID 15701271584; SHA-256 259e4438b4dd3522091d2af8a6c5e03ac4a75ab2016ea59c56a6fc81a45a548d). That is event/control output, not raw aggTrades. PUMP-02 OOS results rejected the old PUMP-01 watch rule.
+
+### PUMP-07 permissible novelty
+Only proceed with a new event-level question not answered by the above:
+- Does the *time-persistent, symbol-normalized tail of individual aggTrade notional sizes* (e.g. rolling per-symbol 95th/99th percentile exceedance frequency and concentration) predict PUMP-02's independently defined +20/+50/+100% events at 6–48h lead times?
+- This must be measured against PUMP-02 matched controls and simple volume/return baselines, with event-level splits and false alerts per coin-day.
+- Do not merely reuse the existing fixed $100k whale bucket, minute-level whale buy/sell share, taker imbalance, or 5/15/60m absorption proxy.
+- Reuse existing pipeline code and verified archives/artifacts wherever they still exist. Before any new download, inspect Actions artifacts and cache availability. If raw aggTrades are no longer retained, download only the missing date/symbol partitions, not the whole dataset.
+
+### Updated next step
+First inspect available Actions artifacts/caches for the existing Binance pipeline and PUMP-02 runs. Then identify exact missing aggTrades months and symbols. Only after that, extend the existing pipeline with a new per-symbol rolling size-tail persistence feature and event/control evaluation. No new download script is needed.
