@@ -17,6 +17,10 @@ class ResourceBoundedExtractionTests(unittest.TestCase):
             self.assertEqual(t["anchor_ms"]-t["history_start_ms"],78*86400000)
             self.assertEqual(t["role"],"event" if "12:00" in t["anchor_utc"] else "control")
 
+    def test_month_range_is_chronological_and_inclusive(self):
+        self.assertEqual(list(extract.P.months_between("2025-11", "2026-02")),
+                         ["2025-11", "2025-12", "2026-01", "2026-02"])
+
     def test_feature_row_has_stable_schema_and_side_mapping(self):
         bar={"open":1.,"high":2.,"low":.5,"close":1.5,"volume":10.,
              "quote_volume":15.,"trades":2,"taker_buy_base":4.,"taker_buy_quote":6.}
