@@ -1,0 +1,31 @@
+name: PUMP-08 P95 sample archive HEAD-only audit
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - ".github/workflows/pump08-p95-size-audit.yml"
+      - "research/PUMP08_SAMPLE_MANIFEST.json"
+      - "research/pump08_p95_size_audit.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: HEAD-only availability and byte audit (no archive downloads)
+        run: python research/pump08_p95_size_audit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump08-p95-size-audit
+          path: pump08-p95-size-audit.json
+          retention-days: 30
+          compression-level: 9
