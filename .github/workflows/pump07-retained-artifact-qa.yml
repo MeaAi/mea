@@ -1,0 +1,28 @@
+name: PUMP-07 retained raw artifact replay QA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  retained-artifact-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout PUMP-07 branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+      - name: Download retained Binance artifact (no market-data redownload)
+        uses: actions/download-artifact@v4
+        with:
+          name: pump07-binance-raw-and-features
+          repository: MeaAi/mea
+          run-id: 47157338729
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: research-output
+      - name: Validate retained archives, checksums and rolling-feature metadata
+        run: python research/pump07_retained_artifact_qa.py research-output
