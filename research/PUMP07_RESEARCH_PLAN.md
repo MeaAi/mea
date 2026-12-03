@@ -91,3 +91,19 @@ Run a small data-ingestion pilot on BTCUSDT, ETHUSDT and SOLUSDT USD-M Futures a
 - Fantazzini & Xiao (2023): https://www.mdpi.com/2225-1146/11/3/22
 - SNN pump target prediction (2023): https://doi.org/10.1145/3588686
 
+
+## Additional research lead: event-history / target-coin prediction
+
+Hu et al., SIGMOD 2023, release a public Telegram P&D activity dataset covering 1,335 samples and 709 events (2019-01-01 to 2022-01-15), plus code and target-coin prediction features. Their reported HitRatio@3 is 0.361 for SNN and 0.445 for the SNN_s variant in the repository's current results table. These are top-k target-coin ranking metrics within their Telegram-organized pump setting, not general market pump precision, and must not be compared directly with PUMP-02's price-event recall.
+
+Potential use:
+- Treat public Telegram/event history as an independent candidate feature source, not as a replacement for market data.
+- Test whether repeated group/coin behavior and channel-specific event sequences add predictive value over market-only features.
+- Evaluate market-only, event-history-only, and combined models separately.
+- Avoid using information posted at or after the pump announcement when claiming pre-announcement prediction.
+- Check whether historical Telegram features are available at prediction time; do not use future group activity or future event labels.
+
+Repository: https://github.com/Bayi-Hu/Pump-and-Dump-Detection-on-Cryptocurrency
+Paper: https://doi.org/10.1145/3588686
+
+This is a separate exploratory track. It may be useful for coordinated Telegram-style pumps, but generalization to organic market rallies and current Binance USD-M markets is unproven.
