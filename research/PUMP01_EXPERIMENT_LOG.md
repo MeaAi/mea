@@ -195,3 +195,13 @@ First event-study run completed successfully, but the initial watch heuristic is
 - Decision: reject PUMP-01 + TP20/SL3 + 3x + 70%-equity margin as a trading configuration. It loses almost all starting capital and fails in both development and OOS. Do not deploy, do not tune it into a new name, and do not promote it. Preserve the negative result as a benchmark.
 - Limitations: this is a historical hourly-OHLC simulation, not live fills. Funding, liquidation engine/maintenance-margin tiers, market-impact curve, partial fills and historical executable liquidity are not modelled. The high 70% margin allocation and 3x leverage produce severe compounding drawdown. The one-position rule also skips almost all signal episodes.
 - Research branch only. MEAFLOW72 protected main SHA `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`, MEAFLOW-52 archive and Fixed13 archive remain unchanged.
+
+
+## PUMP-04 — TP10 / SL3 immediate-entry test (2026-12-03)
+
+- Follow-up to PUMP-03: unchanged PUMP-01 signal; 3x isolated assumption; 70% current-equity margin allocation; 100 USDT start; TP +10%; SL -3%.
+- Entry timing changed from next hourly open to signal candle close, modeled with 10 bps adverse slippage. Signal uses completed-candle data; entry is at the earliest observable close, not before candle completion. Signal candle's earlier high/low is excluded from TP/SL evaluation.
+- Fees/slippage: 5 bps taker fee and 10 bps adverse slippage per side. One global position; signals while open skipped. Funding and liquidation engine omitted.
+- Separate branch `research/pump04-tp10-sl3-immediate`; source `research/pump04_tp10_sl3_immediate.py`; preregistration `research/PUMP04_TP10_SL3_IMMEDIATE_PREREG.md`.
+- Status: waiting for GitHub Actions run and artifact. No result claimed yet.
+- PUMP-03 negative result remains unchanged; MEAFLOW72 main and protected archives remain untouched.
