@@ -12,7 +12,7 @@ pipeline = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pipeline)
 
 
-def make_archive(path, days, omit_indices=()):
+def make_archive(path, days, omit_indices=(), buyer_maker_values=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         with zf.open("trades.csv", "w") as raw:
@@ -25,7 +25,7 @@ def make_archive(path, days, omit_indices=()):
                 ts = int(datetime(day.year, day.month, day.day, 12, tzinfo=timezone.utc).timestamp() * 1000)
                 # Binance aggTrades seven-column schema:
                 # aggTradeId, price, qty, firstTradeId, lastTradeId, time, isBuyerMaker
-                writer.writerow([i, "100", "10", i, i, ts, "false"])
+                maker = buyer_maker_values[i] if buyer_maker_values is not None else False\n                writer.writerow([i, "100", "10", i, i, ts, str(maker).lower()])
             text.flush()
             # ZipFile owns the underlying stream; do not close the wrapper here.
 
@@ -62,7 +62,7 @@ class SizeTailHistoryTests(unittest.TestCase):
     def test_flow_vector_keeps_18_fields_and_side_mapping(self):
         with tempfile.TemporaryDirectory() as tmp:
             archive = Path(tmp) / "sides.zip"
-            make_archive(archive, [date(2024, 1, 1), date(2024, 1, 1)])
+            make_archive(archive, [date(2024, 1, 1), date(2024, 1, 1)], buyer_maker_values=[False, True])
             flow, meta = pipeline.load_aggtrades(archive, 100000)
             minute = next(iter(flow))
             self.assertEqual(len(flow[minute]), 18)
