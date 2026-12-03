@@ -163,3 +163,19 @@ Ana defterdeki sonraki aşama başlatıldı. Örneklem, PUMP-02 etiket dosyasın
 - Karar: **INCONCLUSIVE / indirme beklemede.** Veri arşivleri indirilmedi. Özellik değerlerine bakarak örneklem değiştirmek yok. Bir sonraki adım, yalnızca önceden tanımlı kapsam ve etiket ölçütleriyle daha küçük bir örneklem/partition tasarımı yapmak; gerekiyorsa AIOUSDT 2025-07 eksikliğini tasarımdan açıkça çıkarmak ve seçim kurallarını yeni manifestte tekrar önceden kaydetmek. Orijinal manifest korunacak.
 
 **MEAFLOW72 etkisi:** Yok; ana strateji ve ana dal değiştirilmedi.
+
+
+### 9.2. Kaynak-kısıtlı alt örneklem — yeni ön kayıt
+
+Orijinal 8 coinlik manifest korunarak ayrı, daha düşük indirme maliyetli bir alt örneklem oluşturuldu:
+- Her bir özgün kapsam tabakasından, yalnızca HEAD denetiminde ölçülen arşiv byte toplamı daha düşük olan coin seçildi.
+- Seçim PUMP-07 özelliklerine, sinyal değerlerine veya olay öncesi performansa bakılmadan yapıldı.
+- Seçilen coinler: USELESSUSDT (1. tabaka), MUBARAKUSDT (2.), CATIUSDT (3.), THETAUSDT (4.).
+- Aynı orijinal olay/kontrol zamanları korunuyor: 8 olay + 8 eşleştirilmiş kontrol = 16 anchor.
+- Gerekli kapsam 36 coin-ay partition'ı / 72 aylık arşiv ve CHECKSUM kontrolüdür.
+- Parent audit verisine göre bu alt örneklemin bilinen arşiv toplamı 876.126.350 byte (~0,876 GB); 4 coinin tüm ilgili arşivleri 200 ve CHECKSUM uçları da 200 döndürdü.
+- Bu, tam 8 coinlik örneklemin yerine geçmez; kaynak-kısıtlı keşif pilotudur. İstatistiksel güç ve genellenebilirlik daha düşüktür; sonuçlar bu sınırlamayla raporlanacaktır.
+
+Yeni ön kayıt: [PUMP07_RESOURCE_BOUNDED_MANIFEST.json](PUMP07_RESOURCE_BOUNDED_MANIFEST.json), commit `a64659b3dd4d128d2059c1a80103636fd496f42a`.
+
+**Sonraki teknik adım:** yalnızca bu 4 coinlik manifest için ayrı HEAD-only doğrulama çalıştırılacak; ardından 0,876 GB tahmini tekrar teyit edilirse indirme/özellik çıkarımı iş akışı hazırlanacak. Orijinal 8 coinlik manifest değiştirilmeyecek.
