@@ -61,7 +61,7 @@ Secondary diagnostics:
 
 1. Recover and parse PUMP-02 labels; build a label-only candidate inventory.
 2. Predeclare symbol/event/control selection and write an immutable manifest.
-3. Enumerate every required symbol-month partition for both event and control windows, including the full 78-day historical warm-up/lookback requirement.
+3. Enumerate every required symbol-day for both event and control windows. The exact minimum calendar coverage is a 32-day date offset plus the anchor UTC date (33 dates inclusive): the 48h pre-anchor feature window plus the prior 30 completed UTC days needed to calculate each minute's P95 threshold. Do not fetch an additional 78 days.
 4. Run HEAD-only archive and CHECKSUM availability/byte audit. Do not download market data before this gate passes.
 5. Reuse the existing chronological, resource-bounded extractor. Preserve per-symbol rolling state across months and keep raw ZIPs ephemeral.
 6. QA every scored window for 2,880 contiguous 1-minute rows, threshold readiness and timestamp alignment. If continuous coin-day evaluation is planned, add explicit continuous coverage QA before any predictive metric is calculated.
@@ -77,3 +77,10 @@ Secondary diagnostics:
 ## 7. Current state and next action
 
 No new labels have been sampled, no new archive has been downloaded, and no PUMP-08 predictive test has run. The next action is a label-only inventory of the recovered PUMP-02 artifact, followed by a deterministic stratified manifest and HEAD-only size audit. Existing PUMP-07 results remain unchanged.
+
+
+## 8. Data-window correction (2026-12-04)
+
+The initial manifest used a conservative 78-day date offset, inherited from the earlier PUMP-07 extraction envelope. That is not required by the frozen PUMP-08 feature definition. For each anchor, the scored feature window is the 48 hours immediately before the anchor. The earliest minute in that window requires a P95 threshold from the previous 30 completed UTC calendar days. Therefore the exact required UTC archive-date span is the anchor date minus 32 days through the anchor date, inclusive (33 dates). The manifest's `lookback_days` is corrected from 78 to 32; this changes only raw-data coverage, not symbols, event/control timestamps, selection seed, labels, feature definition, or evaluation split. This correction is made before any market data download or feature inspection.
+
+The prior 78-day daily HEAD audit is a superset of the corrected requirement. Filtering its recorded per-day Content-Length values to the exact 33-date windows yields 1,813 unique symbol-days, 3.142 GB aggTrades, and 3.350 GB including the separately audited monthly 1m klines. This is a metadata-only estimate; no market ZIP was downloaded. A fresh HEAD-only workflow is still run against the corrected manifest to independently verify the exact reduced set.
