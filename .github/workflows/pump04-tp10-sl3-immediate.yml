@@ -1,0 +1,29 @@
+name: PUMP-04 TP10 SL3 immediate-entry execution backtest
+on:
+  push:
+    branches:
+      - research/pump04-tp10-sl3-immediate
+    paths:
+      - research/pump04_tp10_sl3_immediate.py
+      - .github/workflows/pump04-tp10-sl3-immediate.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run historical TP10 SL3 immediate-entry backtest
+        run: python research/pump04_tp10_sl3_immediate.py
+      - name: Upload PUMP-04 results
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump04-tp10-sl3-immediate
+          path: research-results/pump04_tp10_sl3_immediate.json
+          if-no-files-found: error
+          retention-days: 90
