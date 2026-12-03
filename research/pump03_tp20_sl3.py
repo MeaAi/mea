@@ -16,7 +16,7 @@ TP_PCT = 0.20
 SL_PCT = 0.03
 FEE_RATE = 0.0005
 SLIPPAGE = 0.0010
-HORIZON_CAP_HOURS = 24 * 30  # operational time stop; disclosed separately
+
 def get(url, timeout=90):
     err = None
     for attempt in range(7):
@@ -119,7 +119,7 @@ def summarize(trades):
             "profit_factor":round(gp/gl,4) if gl else None,
             "tp":sum(t["exit_reason"]=="TP" for t in trades),
             "sl":sum(t["exit_reason"]=="SL" for t in trades),
-            "time_exit":sum(t["exit_reason"]=="TIME_OR_DATA_END" for t in trades)}
+            "time_exit":sum(t["exit_reason"]=="DATA_END_FORCE_CLOSE" for t in trades)}
 
 def main():
     os.makedirs("research-results", exist_ok=True)
@@ -169,7 +169,7 @@ def main():
     equity_curve = []
     for sig in signals:
         entry_ts = pd.Timestamp(sig["entry_ts"])
-        if next_free_ts is not None and entry_ts < next_free_ts:
+        if next_free_ts is not None and entry_ts <= next_free_ts:
             skipped += 1
             continue
         d = sig["frame"]
@@ -190,7 +190,7 @@ def main():
         exit_i = None
         exit_px = None
         ambiguous = 0
-        last_i = min(len(d)-1, i + HORIZON_CAP_HOURS)
+        last_i = len(d)-1
         for j in range(i, last_i+1):
             o,h,l,c = [float(d[k].iloc[j]) for k in ("open","high","low","close")]
             # Hourly adverse-mark equity; use conservative low for long position.
@@ -259,10 +259,10 @@ def main():
         "one_global_position_at_a_time":True,"entry":"next hourly open after signal candle close",
         "taker_fee_bps_per_side":FEE_RATE*10000,"slippage_bps_per_side":SLIPPAGE*10000,
         "funding":"omitted; results net of assumed fees/slippage only, not funding",
-        "time_stop_hours":HORIZON_CAP_HOURS,
+        "time_stop":"none; hold until TP/SL or end of that symbol data",
         "same_bar_tp_and_sl":"SL first","accounting":"isolated margin; PnL = qty * (exit_fill - entry_fill) - entry/exit fees"},
       "limitations":["Funding payments are omitted.","Hourly OHLC cannot establish intrabar ordering; ambiguous TP/SL bars resolve SL first.",
-        "30-day maximum holding period is an operational time stop; exits are reported separately from TP/SL.",
+        "Positions without TP/SL are force-closed only at the end of that symbol available archive.",
         "Historical archive presence is not proof of historical liquidity or fill capacity.",
         "No liquidation engine, maintenance margin tiers, market impact curve, or partial fills.",
         "The global one-position rule skips signals arriving during an open trade."],
