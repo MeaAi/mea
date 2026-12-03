@@ -102,7 +102,7 @@ def load_klines(path: Path):
     return bars, dict(units)
 
 # Logarithmic notional histogram: 512 bins across 0.01..1e9 USDT.
-# Daily thresholds use only the preceding 30 completed UTC days.
+# Daily thresholds use only the preceding 30 completed UTC days; ready on day 31 (30 prior days).
 SIZE_EDGES = [10 ** (-2 + i * (11 / 512)) for i in range(513)]
 SIZE_BINS = len(SIZE_EDGES) - 1
 SIZE_WINDOW_DAYS = 30
@@ -123,7 +123,7 @@ def _hist_quantile(history, q: float):
 
 def _prior_size_thresholds(size_state, day):
     elapsed = (day - size_state["first_day"]).days
-    ready = elapsed >= SIZE_WINDOW_DAYS + 1 and len(size_state["days"]) >= SIZE_WINDOW_DAYS
+    ready = elapsed >= SIZE_WINDOW_DAYS and len(size_state["days"]) >= SIZE_WINDOW_DAYS
     prior = [0] * SIZE_BINS
     if ready:
         for _, hist in size_state["days"]:
