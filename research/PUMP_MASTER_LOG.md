@@ -271,3 +271,16 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Sonraki aşama: eşik veya kuralı bu küçük örneklem üzerinde optimize etmeden, bağımsız ve daha geniş kronolojik örneklem için ön kayıt hazırlamak. P95 payı genel hacim artışından ayrıştırılmalı; precision, recall, PR-AUC, coin-gün başına yanlış alarm ve lead-time ölçülmeli. 4,984 GB'lık orijinal 8 coin örneklemi doğrudan indirilmeden önce yeni kaynak-kısıtlı örneklem/partition tasarımı ve HEAD maliyet kontrolü yapılmalı.
 - **MEAFLOW72 etkisi:** Yok. Ana stratejiye ve ana dala dokunulmadı.
 
+
+
+### 9.9. PUMP-08 — P95 notional payı ana hipotez olarak seçildi (2026-12-03)
+
+- Kullanıcı kararı: PUMP araştırmasında P95 notional payı ile devam edilecek. P99 ana sinyal olmayacak; yalnızca ikincil tanısal karşılaştırma olarak tutulacak.
+- Yeni ön kayıt planı: [PUMP-08 P95 doğrulama planı](PUMP08_P95_VALIDATION_PLAN.md), commit `31b871d76a3fa934065cfa92197162919bacff4e`.
+- P95 özelliği sabitlendi: bireysel aggTrade quote notional'ı, yalnızca önceki 30 tamamlanmış UTC gününden hesaplanan sembole özgü P95 eşiğiyle karşılaştırılır; eşiği aşan işlemlerin quote notional toplamı, aynı penceredeki toplam aggTrade quote notional'ına bölünür. Çok saatli pencere payı, dakika paylarının ortalaması değil, toplam kuyruk notional / toplam notional oranıdır.
+- Önceki 8 çiftlik pilotta eşik/kural optimizasyonu yapılmayacak. Yeni örneklem PUMP-02 etiketlerinden, özellik değerlerine bakılmadan ve önceden kaydedilmiş likidite/kapsam tabakalarıyla seçilecek.
+- 2025 geliştirme, 2026 kronolojik OOS holdout olarak ayrılacak; 2026 üzerinde ayar yapılmayacak. Örtüşen etiket pencereleri purge edilecek.
+- Kritik karıştırıcı kontrolü: toplam quote hacmi, işlem sayısı ve gerçekleşen volatilite. P95 özelliği bunların ötesinde bilgi eklemiyorsa hipotez reddedilecek.
+- Precision/recall/PR-AUC ve coin-gün başına yanlış alarm yalnızca sürekli, tam zaman damgalı coin-gün kapsaması ve 2025'te dondurulmuş alarm kuralı varsa raporlanacak. Sadece örneklenmiş olay/kontrol pencerelerinden bu metrikler iddia edilmeyecek.
+- **Durum: PRE-REGISTERED DESIGN.** Henüz yeni örneklem manifesti oluşturulmadı, yeni piyasa arşivi indirilmedi ve PUMP-08 tahmin testi çalıştırılmadı. Sıradaki adım PUMP-02 etiket artifact'inden yalnızca etiket/kapsam bilgisiyle aday envanteri çıkarmak; ardından manifest ve HEAD-only byte denetimi yapmak.
+- **MEAFLOW72 etkisi:** Yok. Ana stratejiye veya ana dala hiçbir değişiklik yapılmadı.
