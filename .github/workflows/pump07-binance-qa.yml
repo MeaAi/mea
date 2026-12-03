@@ -32,13 +32,11 @@ jobs:
             --end "2024-06" \
             --symbols "BTCUSDT" \
             --out research-output
-      - name: Publish compact QA report only
+      - name: Preserve raw archives, checksums, features and QA report
         uses: actions/upload-artifact@v4
         with:
-          name: pump07-binance-parser-qa
-          path: research-output/qa_report.json
+          name: pump07-binance-raw-and-features
+          path: research-output/
           if-no-files-found: error
-          retention-days: 30
-      - name: Discard downloaded and processed market data
-        if: always()
-        run: rm -rf research-output
+          retention-days: 90
+          compression-level: 0
