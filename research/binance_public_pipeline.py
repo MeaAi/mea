@@ -147,7 +147,7 @@ def load_aggtrades(path: Path, whale_usdt: float, size_state=None):
     def finish_day(day):
         if day is not None:
             size_state["days"].append((day, daily_hist.copy()))
-            cutoff = day.toordinal() - SIZE_WINDOW_DAYS
+            cutoff = day.toordinal() - (SIZE_WINDOW_DAYS - 1)
             while size_state["days"] and size_state["days"][0][0].toordinal() < cutoff:
                 size_state["days"].popleft()
             size_state["last_day"] = day
