@@ -339,3 +339,15 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Sonraki adım: örneklemi, anchor'ları, 30 tamamlanmış UTC günlük P95 eşiğini ve 6/12/24/48h kesin P95 notional share tanımını değiştirmeden, daha az ham veriyle tam özellik hesaplayabilecek bir yöntem araştırılacak. Yaklaşım yaklaşık değer üretirse birincil P95 özelliği yerine kullanılamaz. Tam ve düşük hacimli bir yöntem bulunamazsa çok GB'lık indirme öncesinde kullanıcıdan onay alınacak.
 - P95 birincil; P99 ikincil tanısal; 2025 geliştirme / 2026 OOS. PUMP-08 tahmin sonucu henüz yok.
 - **MEAFLOW72 etkisi:** Yok.
+
+
+### 9.14. PUMP-08 veri penceresi düzeltmesi — 78 gün yerine matematiksel minimum (2026-12-04)
+
+- Özellik tanımı yeniden denetlendi: 48 saatlik anchor-öncesi skor penceresindeki en eski dakika için P95 eşiği, önceki 30 tamamlanmış UTC takvim gününden hesaplanır. Dolayısıyla gerekli günlük arşiv aralığı anchor UTC tarihinden 32 gün öncesi ile anchor tarihi arasıdır (33 tarih, iki uç dahil); 78 günlük tarih farkı gereksiz aşırı indirmeydi.
+- Manifest `lookback_days: 78` → `32` olarak düzeltildi. Commit `546a92e1377d30a7f0307a01e6a0cac299fc62c4`. Coinler, olay/kontrol timestamp'leri, deterministik seçim, etiketler, P95 tanımı ve 2025/2026 ayrımı değişmedi.
+- Validasyon planı bu matematiksel gerekçeyle güncellendi; commit `667668f942e5e79e06cab6bb1bd730395d209a8e`.
+- Tamamlanmış 78 günlük HEAD audit'inin metadata kayıtları düzeltilmiş 33 günlük aralığa filtrelendi: **1.813 benzersiz sembol-gün**, 3.141.824.590 byte aggTrades (~3,142 GB); aylık 1m klines 208.231.067 byte ile birleşik tahmin **3.350.055.657 byte (~3,350 GB)**. Bu, 78 günlük günlük-aggTrades tahmininden %52,7 daha düşük. Hesap yalnızca HEAD Content-Length verilerinden; henüz piyasa arşivi indirilmedi.
+- Ayrıntılı düzeltme raporu: [PUMP-08 veri penceresi düzeltmesi](PUMP08_DATA_WINDOW_CORRECTION_2026-12-04.md), commit `96417b3cce45b1a74321d8c8dd4efcdbd01833a4`.
+- Düzeltilmiş manifesti bağımsız doğrulayan yeni HEAD-only işler: günlük aggTrades [47211255664](https://github.com/MeaAi/mea/actions/runs/47211255664), aylık klines [47211255199](https://github.com/MeaAi/mea/actions/runs/47211255199). Sonuçları henüz bekleniyor.
+- Karar: veri kapsamı matematiksel olarak daraltıldı; extraction henüz başlamadı. İki taze denetim tamamlanıp extractor disk/süre stratejisi kontrol edilmeden 3,350 GB veri indirilmez.
+- P95 birincil, P99 ikincil tanısal. **MEAFLOW72 etkisi yok.**
