@@ -125,3 +125,19 @@ First event-study run completed successfully, but the initial watch heuristic is
 - It reports development (2024–2025), OOS 2026-01–2026-10, and all-period descriptive watch rates over the prior 48h. Output includes event/control rows, coverage and download failures.
 - This is still a descriptive event/control study, not a trade backtest. Cluster-adjusted confidence intervals, executable lead time, costs, fills, funding, liquidity and PnL are not provided. No results should be inferred until the workflow finishes and artifact is checked.
 - Code is research-only. MEAFLOW72 protected main SHA `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`, MEAFLOW-52 and Fixed13 archives remain unchanged.
+
+
+## PUMP-02C first full output audit — preliminary, incomplete universe (2026-12-03)
+
+- Workflow run https://github.com/MeaAi/mea/actions/runs/46988805342 completed successfully; artifact ID 15669790932, digest sha256:2ea19a0ec8a7547cc78fbdf0d9300d302de4ba9fadf91e952404f9cc473e96da. JSON was downloaded and parsed; status is descriptive_not_trade_backtest.
+- Output counts: 911 archive-universe symbols; 906 symbols processed; 17,037 monthly files listed; 36 file requests failed. The 36 failures were all Unicode/ASCII URL encoding errors affecting 5 Chinese-character symbols: 哈基米USDT, 币安人生USDT, 我踏马来了USDT, 牛来USDT, 龙虾USDT. These five symbols were present in the official archive inventory and were not intentionally excluded.
+- Preliminary matched-control results (watch present in prior 48h):
+  - Development 24h +20%: events 6,510; event watch rate 16.22%; matched-control rate 31.81%; rate ratio 0.510.
+  - OOS 2026 24h +20%: events 3,961; event rate 19.92%; controls 6,337; control rate 37.53%; ratio 0.531.
+  - Development 7d +20%: events 9,672; event rate 15.26%; controls 24,566; control rate 23.92%; ratio 0.638.
+  - OOS 2026 7d +20%: events 5,548; event rate 16.47%; controls 12,254; control rate 24.78%; ratio 0.665.
+  - At 24h +50%, development ratio 0.306 (12.46% event vs 40.70% control); OOS ratio 0.339 (14.63% vs 43.11%). At 7d +50%, development ratio 0.372 and OOS ratio 0.347.
+- Preliminary interpretation: the unchanged PUMP-01 watch rule is less frequent before these threshold-crossing events than in matched controls; no positive detector association is evident. This is not a trade backtest and does not measure PnL.
+- Important limitations visible in the artifact: no cluster-adjusted confidence intervals; threshold-crossing labels are mechanical, not curated pump episodes; prior-48h watch is not an executable lead-time; no fees/funding/spread/depth/fills/sizing; very sparse controls at high thresholds. For example, OOS 24h +200% had 54 events, only 16 controls and 47 unmatched; OOS 7d +200% had 145 events, 47 controls and 132 unmatched. These strata are not reliable for conclusions.
+- Corrective code commit 0cf8c64c6a17c71ad8d5b8474ab535fa24bc8ccf percent-encodes archive object keys before HTTP requests. A full rerun is active at https://github.com/MeaAi/mea/actions/runs/47056813203; do not treat the first output as final until the rerun artifact confirms all 911 symbols and no Unicode download failures.
+- MEAFLOW72 main and all protected archives remain unchanged.
