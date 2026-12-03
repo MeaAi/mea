@@ -1,0 +1,31 @@
+name: PUMP-07 pilot archive size audit
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - "research/pump07_pilot_archive_size_audit.py"
+      - ".github/workflows/pump07-pilot-size-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  head-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout PUMP-07 research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+      - name: Run HEAD-only archive metadata audit (no archive downloads)
+        run: python research/pump07_pilot_archive_size_audit.py | tee pump07-pilot-archive-size-audit.log
+      - name: Upload compact metadata report
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump07-pilot-archive-size-audit
+          path: |
+            pump07-pilot-archive-size-audit.json
+            pump07-pilot-archive-size-audit.log
+          retention-days: 30
+          compression-level: 9
