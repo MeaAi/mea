@@ -1,0 +1,34 @@
+name: PUMP-07 parser unit tests
+
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - "research/binance_public_pipeline.py"
+      - "research/test_pump07_size_tail.py"
+      - ".github/workflows/pump07-parser-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout PUMP-07 research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile parser and tests
+        run: |
+          python -m py_compile research/binance_public_pipeline.py research/test_pump07_size_tail.py
+      - name: Run synthetic parser tests
+        run: |
+          python -m unittest discover -s research -p "test_pump07_size_tail.py" -v
