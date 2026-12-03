@@ -3,7 +3,7 @@
 No API keys, private endpoints, account access, or order placement.
 """
 from __future__ import annotations
-import argparse, csv, gzip, hashlib, io, json, re, sys, time, urllib.request, zipfile
+import argparse, csv, gzip, hashlib, io, json, math, re, sys, time, urllib.request, zipfile
 from collections import defaultdict, deque
 from datetime import datetime, timezone
 from pathlib import Path
@@ -114,7 +114,7 @@ def _size_bin(notional: float) -> int:
 def _hist_quantile(history, q: float):
     total = sum(history)
     if total <= 0: return None
-    target = max(1, int((total - 1) * q) + 1)
+    target = max(1, math.ceil(total * q))
     running = 0
     for i, n in enumerate(history):
         running += n
@@ -123,7 +123,7 @@ def _hist_quantile(history, q: float):
 
 def _prior_size_thresholds(size_state, day):
     elapsed = (day - size_state["first_day"]).days
-    ready = elapsed >= SIZE_WINDOW_DAYS and len(size_state["days"]) >= SIZE_WINDOW_DAYS
+    ready = elapsed >= SIZE_WINDOW_DAYS + 1 and len(size_state["days"]) >= SIZE_WINDOW_DAYS
     prior = [0] * SIZE_BINS
     if ready:
         for _, hist in size_state["days"]:
