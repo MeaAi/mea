@@ -1,0 +1,419 @@
+{
+  "study": "PUMP-08 P95 notional-share independent validation sample",
+  "created_utc": "2026-12-04",
+  "parent_label_artifact": {
+    "run_id": 47056813203,
+    "artifact_id": 15701271584,
+    "sha256": "259e4438b4dd3522091d2af8a6c5e03ac4a75ab2016ea59c56a6fc81a45a548d"
+  },
+  "selection": {
+    "label": "24h +20% first crossing with at least one linked matched control",
+    "years": [
+      2025,
+      2026
+    ],
+    "eligible_symbols_before_exclusions": 408,
+    "excluded_prior_pilot_symbols": [
+      "1000RATSUSDT",
+      "AIOUSDT",
+      "CATIUSDT",
+      "EGLDUSDT",
+      "MAVIAUSDT",
+      "MUBARAKUSDT",
+      "OMUSDT",
+      "PNUTUSDT",
+      "THETAUSDT",
+      "USELESSUSDT",
+      "WIFUSDT"
+    ],
+    "eligible_symbols_after_exclusions": 397,
+    "coverage_strata": "four equal-count strata by PUMP-02 hourly coverage row count",
+    "selection_per_stratum": 4,
+    "seed": 707,
+    "symbol_rank": "SHA256(PUMP08|707|symbol)",
+    "event_selection": "chronological median eligible event per symbol-year with at least one linked matched control",
+    "control_selection": "SHA256-ranked single linked control timestamp per selected event",
+    "feature_values_used": false
+  },
+  "years": [
+    2025,
+    2026
+  ],
+  "event_label": {
+    "h": "24h",
+    "threshold": 0.2
+  },
+  "lookback_days": 78,
+  "symbols": [
+    {
+      "symbol": "FUSDT",
+      "coverage_stratum": 1,
+      "coverage_rows": 12012,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-10-10T21:00:00Z",
+          "control_utc": "2025-11-23T07:00:00Z",
+          "eligible_events_in_symbol_year": 3,
+          "available_controls_for_selected_event": 1
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-04-07T00:00:00Z",
+          "control_utc": "2026-05-23T08:00:00Z",
+          "eligible_events_in_symbol_year": 2,
+          "available_controls_for_selected_event": 5
+        }
+      ]
+    },
+    {
+      "symbol": "ZKJUSDT",
+      "coverage_stratum": 1,
+      "coverage_rows": 12879,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-11-02T12:00:00Z",
+          "control_utc": "2025-11-25T11:00:00Z",
+          "eligible_events_in_symbol_year": 2,
+          "available_controls_for_selected_event": 5
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-02-13T06:00:00Z",
+          "control_utc": "2026-03-17T15:00:00Z",
+          "eligible_events_in_symbol_year": 3,
+          "available_controls_for_selected_event": 5
+        }
+      ]
+    },
+    {
+      "symbol": "MITOUSDT",
+      "coverage_stratum": 1,
+      "coverage_rows": 10304,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-12-26T16:00:00Z",
+          "control_utc": "2025-12-16T20:00:00Z",
+          "eligible_events_in_symbol_year": 2,
+          "available_controls_for_selected_event": 5
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-07-21T19:00:00Z",
+          "control_utc": "2026-09-01T18:00:00Z",
+          "eligible_events_in_symbol_year": 2,
+          "available_controls_for_selected_event": 2
+        }
+      ]
+    },
+    {
+      "symbol": "ZORAUSDT",
+      "coverage_stratum": 1,
+      "coverage_rows": 11125,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-11-20T04:00:00Z",
+          "control_utc": "2025-12-17T10:00:00Z",
+          "eligible_events_in_symbol_year": 4,
+          "available_controls_for_selected_event": 5
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-05-31T19:00:00Z",
+          "control_utc": "2026-05-06T04:00:00Z",
+          "eligible_events_in_symbol_year": 2,
+          "available_controls_for_selected_event": 5
+        }
+      ]
+    },
+    {
+      "symbol": "ZEREBROUSDT",
+      "coverage_stratum": 2,
+      "coverage_rows": 16018,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-06-09T10:00:00Z",
+          "control_utc": "2025-06-22T15:00:00Z",
+          "eligible_events_in_symbol_year": 7,
+          "available_controls_for_selected_event": 3
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-07-19T12:00:00Z",
+          "control_utc": "2026-09-04T12:00:00Z",
+          "eligible_events_in_symbol_year": 3,
+          "available_controls_for_selected_event": 5
+        }
+      ]
+    },
+    {
+      "symbol": "PIPPINUSDT",
+      "coverage_stratum": 2,
+      "coverage_rows": 15494,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-07-18T06:00:00Z",
+          "control_utc": "2025-08-01T22:00:00Z",
+          "eligible_events_in_symbol_year": 6,
+          "available_controls_for_selected_event": 5
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-06-07T17:00:00Z",
+          "control_utc": "2026-05-23T07:00:00Z",
+          "eligible_events_in_symbol_year": 5,
+          "available_controls_for_selected_event": 4
+        }
+      ]
+    },
+    {
+      "symbol": "HIVEUSDT",
+      "coverage_stratum": 2,
+      "coverage_rows": 16261,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-07-03T00:00:00Z",
+          "control_utc": "2025-08-10T23:00:00Z",
+          "eligible_events_in_symbol_year": 3,
+          "available_controls_for_selected_event": 5
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-05-31T05:00:00Z",
+          "control_utc": "2026-04-19T00:00:00Z",
+          "eligible_events_in_symbol_year": 1,
+          "available_controls_for_selected_event": 1
+        }
+      ]
+    },
+    {
+      "symbol": "GPSUSDT",
+      "coverage_stratum": 2,
+      "coverage_rows": 14911,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-09-06T06:00:00Z",
+          "control_utc": "2025-09-22T06:00:00Z",
+          "eligible_events_in_symbol_year": 6,
+          "available_controls_for_selected_event": 5
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-06-15T07:00:00Z",
+          "control_utc": "2026-05-15T18:00:00Z",
+          "eligible_events_in_symbol_year": 5,
+          "available_controls_for_selected_event": 5
+        }
+      ]
+    },
+    {
+      "symbol": "PORTALUSDT",
+      "coverage_stratum": 3,
+      "coverage_rows": 23409,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-07-11T04:00:00Z",
+          "control_utc": "2025-08-25T22:00:00Z",
+          "eligible_events_in_symbol_year": 7,
+          "available_controls_for_selected_event": 5
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-05-30T07:00:00Z",
+          "control_utc": "2026-05-21T04:00:00Z",
+          "eligible_events_in_symbol_year": 5,
+          "available_controls_for_selected_event": 2
+        }
+      ]
+    },
+    {
+      "symbol": "1000PEPEUSDT",
+      "coverage_stratum": 3,
+      "coverage_rows": 24840,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-04-23T00:00:00Z",
+          "control_utc": "2025-04-30T13:00:00Z",
+          "eligible_events_in_symbol_year": 3,
+          "available_controls_for_selected_event": 1
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-02-14T17:00:00Z",
+          "control_utc": "2026-01-25T16:00:00Z",
+          "eligible_events_in_symbol_year": 3,
+          "available_controls_for_selected_event": 5
+        }
+      ]
+    },
+    {
+      "symbol": "ALICEUSDT",
+      "coverage_stratum": 3,
+      "coverage_rows": 24840,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-11-08T15:00:00Z",
+          "control_utc": "2025-12-03T14:00:00Z",
+          "eligible_events_in_symbol_year": 4,
+          "available_controls_for_selected_event": 5
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-07-06T02:00:00Z",
+          "control_utc": "2026-09-12T16:00:00Z",
+          "eligible_events_in_symbol_year": 6,
+          "available_controls_for_selected_event": 3
+        }
+      ]
+    },
+    {
+      "symbol": "PIXELUSDT",
+      "coverage_stratum": 3,
+      "coverage_rows": 23649,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-09-11T07:00:00Z",
+          "control_utc": "2025-09-29T01:00:00Z",
+          "eligible_events_in_symbol_year": 7,
+          "available_controls_for_selected_event": 3
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-03-27T13:00:00Z",
+          "control_utc": "2026-01-29T15:00:00Z",
+          "eligible_events_in_symbol_year": 4,
+          "available_controls_for_selected_event": 3
+        }
+      ]
+    },
+    {
+      "symbol": "LPTUSDT",
+      "coverage_stratum": 4,
+      "coverage_rows": 24840,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-08-27T06:00:00Z",
+          "control_utc": "2025-08-17T03:00:00Z",
+          "eligible_events_in_symbol_year": 4,
+          "available_controls_for_selected_event": 5
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-01-24T10:00:00Z",
+          "control_utc": "2026-03-31T14:00:00Z",
+          "eligible_events_in_symbol_year": 1,
+          "available_controls_for_selected_event": 5
+        }
+      ]
+    },
+    {
+      "symbol": "STXUSDT",
+      "coverage_stratum": 4,
+      "coverage_rows": 24840,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-05-07T21:00:00Z",
+          "control_utc": "2025-05-21T04:00:00Z",
+          "eligible_events_in_symbol_year": 5,
+          "available_controls_for_selected_event": 5
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-02-03T04:00:00Z",
+          "control_utc": "2026-03-21T23:00:00Z",
+          "eligible_events_in_symbol_year": 3,
+          "available_controls_for_selected_event": 5
+        }
+      ]
+    },
+    {
+      "symbol": "CYBERUSDT",
+      "coverage_stratum": 4,
+      "coverage_rows": 24840,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-10-12T20:00:00Z",
+          "control_utc": "2025-10-01T07:00:00Z",
+          "eligible_events_in_symbol_year": 5,
+          "available_controls_for_selected_event": 5
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-02-18T00:00:00Z",
+          "control_utc": "2026-01-12T00:00:00Z",
+          "eligible_events_in_symbol_year": 3,
+          "available_controls_for_selected_event": 3
+        }
+      ]
+    },
+    {
+      "symbol": "WLDUSDT",
+      "coverage_stratum": 4,
+      "coverage_rows": 24840,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-07-11T00:00:00Z",
+          "control_utc": "2025-08-29T14:00:00Z",
+          "eligible_events_in_symbol_year": 4,
+          "available_controls_for_selected_event": 5
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-08-22T04:00:00Z",
+          "control_utc": "2026-08-30T23:00:00Z",
+          "eligible_events_in_symbol_year": 2,
+          "available_controls_for_selected_event": 1
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "symbols": 16,
+    "pairs": 32,
+    "anchors": 64,
+    "unique_symbol_month_partitions": 140,
+    "expected_archive_head_checks": 280,
+    "coverage_strata": {
+      "1": [
+        "FUSDT",
+        "ZKJUSDT",
+        "MITOUSDT",
+        "ZORAUSDT"
+      ],
+      "2": [
+        "ZEREBROUSDT",
+        "PIPPINUSDT",
+        "HIVEUSDT",
+        "GPSUSDT"
+      ],
+      "3": [
+        "PORTALUSDT",
+        "1000PEPEUSDT",
+        "ALICEUSDT",
+        "PIXELUSDT"
+      ],
+      "4": [
+        "LPTUSDT",
+        "STXUSDT",
+        "CYBERUSDT",
+        "WLDUSDT"
+      ]
+    }
+  },
+  "status": "Label-only sample pre-registered; no market archives downloaded. HEAD-only archive audit is next."
+}
