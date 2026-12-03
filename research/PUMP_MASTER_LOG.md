@@ -229,3 +229,16 @@ Karar: **İNDİRME BEKLEMEDE — teknik düzeltme gerekli.** Veri kaynağı ve b
 - **Henüz GitHub Actions test sonucu alınmadı; veri indirme başlatılmadı.** Bu nedenle kod henüz test PASS sayılmıyor. Workflow'un test işi başarıyla tamamlanmadan 876 MB indirme aşamasına geçilmeyecek.
 
 Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW72 etkisi yok.
+
+
+### 9.6. Kod denetimi düzeltmeleri — test çalıştırması hâlâ beklemede
+
+- 9.5'te eklenen çıkarım betiği ve sentetik test yeniden satır-satır incelendi. Her iki dosyada da Python kaynak koduna yanlışlıkla literal `\\n` karakter dizisi girmişti; bunlar gerçek satır sonlarıyla düzeltildi.
+- Arşiv temizliği sertleştirildi: `P.archive()` checksum indirme/doğrulaması sırasında hata verip dosya yolunu döndürmese bile beklenen ZIP, `.CHECKSUM` ve `.part` yolları `finally` bloğunda temizlenir.
+- Her coin için anchor kümesinin boş veya yinelenen olması reddedilir.
+- QA beklenen anchor sayısını manifestteki olay/kontrol çiftlerinden hesaplar; sabit 16 sayısına bağımlı değildir.
+- Düzeltme commit'leri: betik `5e60af89ca4c9bb9c4109e6b69510388f1d9bc2b`; sentetik test `979d4fcf102bdf661167505f20304c5d0570891a`.
+- Bu commit'ler için GitHub Actions push run sorgusu boş döndü. Mevcut GitHub araç bağlantısında workflow_dispatch çağrısı yapabilen bir işlem de bulunamadı. Bu nedenle py_compile/unittest sonucu henüz yok; kod **PASS değildir**.
+- Veri indirme hâlâ başlatılmadı. Sonraki kapı: gerçek bir Actions test run'ı elde etmek; py_compile ve iki test modülünün tamamı PASS olmadan veri indirmemek.
+
+**Karar:** INCONCLUSIVE — statik kod düzeltmeleri commit edildi, otomatik çalıştırma doğrulaması bekleniyor. **MEAFLOW72 etkisi:** Yok.
