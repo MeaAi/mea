@@ -351,3 +351,15 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Düzeltilmiş manifesti bağımsız doğrulayan yeni HEAD-only işler: günlük aggTrades [47211255664](https://github.com/MeaAi/mea/actions/runs/47211255664), aylık klines [47211255199](https://github.com/MeaAi/mea/actions/runs/47211255199). Sonuçları henüz bekleniyor.
 - Karar: veri kapsamı matematiksel olarak daraltıldı; extraction henüz başlamadı. İki taze denetim tamamlanıp extractor disk/süre stratejisi kontrol edilmeden 3,350 GB veri indirilmez.
 - P95 birincil, P99 ikincil tanısal. **MEAFLOW72 etkisi yok.**
+
+
+### 9.15. PUMP-08 exact-window extraction authorized and started (2026-12-04)
+
+- Kullanıcı 3,350,055,657 byte (~3,350 GB decimal) birleşik HEAD tahmini için açık onay verdi.
+- Exact 32-day-offset / 33-date kapsamı için yenilenen HEAD-only workflow'ları başarıyla tamamlandı: daily aggTrades Run [47211255199](https://github.com/MeaAi/mea/actions/runs/47211255199), monthly archive audit Run [47211255664](https://github.com/MeaAi/mea/actions/runs/47211255664). Her iki job da başarılı.
+- PUMP-08 günlük aggTrades extractor eklendi: `research/pump08_p95_daily_extract.py`, commit `f63cdf6d758c110e3ff8ea42e8d0054799acbbdf`.
+- İzole GitHub Actions workflow eklendi: `.github/workflows/pump08-p95-extract.yml`, commit `ae7abd12b5b6c31d921ed0c0115b9a6085c1751c`.
+- Extraction Run [47214859488](https://github.com/MeaAi/mea/actions/runs/47214859488) başlatıldı; son kontrolde job `extract` çalışıyordu. Bu çalışma günlük aggTrades ZIP'lerini indirip SHA-256 CHECKSUM doğrulaması yapar, P95 eşiklerini yalnızca önceki 30 tamamlanmış UTC gününden kurar, ham ZIP ve checksum dosyalarını işleme sonrası siler.
+- Çıktı tasarımı: 6/12/24/48 saatlik anchor-exclusive P95 notional share, P95-tail quote notional, toplam quote notional, aggTrade sayısı ve QA. Ham arşivler artifact'e dahil edilmez.
+- Önemli sınırlama: bu workflow henüz kârlılık testi değildir. Artifact tamamlanıp QA doğrulanmadan hiçbir PUMP-08 ilişki/başarı sonucu açıklanmayacak. Sonraki analizde 2025 development ve 2026 chronological OOS eşleşmeleri, hacim/işlem sayısı aktivite tabanlarına karşı incelenecek.
+- **MEAFLOW72 etkisi:** Yok; yalnızca `research/pump07-early-accumulation` dalında değişiklik yapıldı.
