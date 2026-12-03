@@ -1,0 +1,31 @@
+name: PUMP-08 daily aggTrades HEAD-only size audit
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - ".github/workflows/pump08-daily-aggtrades-audit.yml"
+      - "research/PUMP08_SAMPLE_MANIFEST.json"
+      - "research/pump08_daily_aggtrades_size_audit.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: HEAD-only daily aggTrades availability and byte audit (no downloads)
+        run: python research/pump08_daily_aggtrades_size_audit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump08-daily-aggtrades-size-audit
+          path: pump08-daily-aggtrades-size-audit.json
+          retention-days: 30
+          compression-level: 9
