@@ -1,0 +1,31 @@
+name: PUMP-02 signal forward adverse excursion
+on:
+  push:
+    branches:
+      - research/pump02-universe-controls
+    paths:
+      - research/pump02_signal_mae.py
+      - .github/workflows/pump02-signal-mae.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  signal-mae:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install analysis dependencies
+        run: python -m pip install --no-cache-dir numpy pandas
+      - name: Rebuild historical universe and calculate forward signal MAE
+        run: python research/pump02_signal_mae.py
+      - name: Upload signal MAE results
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump02-signal-mae
+          path: research-results/pump02_signal_mae.json
+          if-no-files-found: error
+          retention-days: 90
