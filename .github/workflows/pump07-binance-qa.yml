@@ -1,0 +1,44 @@
+name: PUMP-07 Binance parser archive QA
+
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - "research/binance_public_pipeline.py"
+      - ".github/workflows/pump07-binance-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  archive-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout PUMP-07 research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and QA one-symbol two-month Binance sample
+        run: |
+          python research/binance_public_pipeline.py \
+            --start "2024-05" \
+            --end "2024-06" \
+            --symbols "BTCUSDT" \
+            --out research-output
+      - name: Publish compact QA report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump07-binance-parser-qa
+          path: research-output/qa_report.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Discard downloaded and processed market data
+        if: always()
+        run: rm -rf research-output
