@@ -1,0 +1,163 @@
+{
+  "study": "PUMP-07 expanded stratified sample",
+  "created_utc": "2026-12-03",
+  "source_artifact_id": 15701271584,
+  "source_label": "PUMP-02 matched 24h +20% event/control labels",
+  "selection": "Among symbols with at least one matched event in both 2025 and 2026, sort by PUMP-02 coverage row count, divide into four equal-sized strata, select two symbols per stratum using deterministic random seed 707. Within each selected symbol-year, select the median event by timestamp; take its matched control timestamp. Selection uses labels and coverage only, not PUMP-07 features.",
+  "seed": 707,
+  "years": [
+    2025,
+    2026
+  ],
+  "event_label": {
+    "h": "24h",
+    "threshold": 0.2
+  },
+  "lookback_days": 78,
+  "symbols": [
+    {
+      "symbol": "USELESSUSDT",
+      "coverage_rows": 10620,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-12-02T17:00:00Z",
+          "control_utc": "2025-12-11T15:00:00Z",
+          "eligible_events": 2
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-06-26T13:00:00Z",
+          "control_utc": "2026-04-29T10:00:00Z",
+          "eligible_events": 7
+        }
+      ]
+    },
+    {
+      "symbol": "AIOUSDT",
+      "coverage_rows": 10669,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-10-10T21:00:00Z",
+          "control_utc": "2025-12-05T08:00:00Z",
+          "eligible_events": 1
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-03-02T17:00:00Z",
+          "control_utc": "2026-03-29T14:00:00Z",
+          "eligible_events": 1
+        }
+      ]
+    },
+    {
+      "symbol": "MUBARAKUSDT",
+      "coverage_rows": 14243,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-11-15T19:00:00Z",
+          "control_utc": "2025-10-29T18:00:00Z",
+          "eligible_events": 2
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-07-31T07:00:00Z",
+          "control_utc": "2026-07-17T10:00:00Z",
+          "eligible_events": 5
+        }
+      ]
+    },
+    {
+      "symbol": "PNUTUSDT",
+      "coverage_rows": 17268,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-03-14T16:00:00Z",
+          "control_utc": "2025-01-26T22:00:00Z",
+          "eligible_events": 7
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-01-02T05:00:00Z",
+          "control_utc": "2026-03-23T11:00:00Z",
+          "eligible_events": 1
+        }
+      ]
+    },
+    {
+      "symbol": "CATIUSDT",
+      "coverage_rows": 18517,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-07-15T21:00:00Z",
+          "control_utc": "2025-09-30T17:00:00Z",
+          "eligible_events": 6
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-08-08T18:00:00Z",
+          "control_utc": "2026-07-04T15:00:00Z",
+          "eligible_events": 4
+        }
+      ]
+    },
+    {
+      "symbol": "OMUSDT",
+      "coverage_rows": 23794,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-07-20T16:00:00Z",
+          "control_utc": "2025-08-22T14:00:00Z",
+          "eligible_events": 7
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-02-13T10:00:00Z",
+          "control_utc": "2026-01-31T17:00:00Z",
+          "eligible_events": 1
+        }
+      ]
+    },
+    {
+      "symbol": "THETAUSDT",
+      "coverage_rows": 24840,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-10-12T20:00:00Z",
+          "control_utc": "2025-10-27T11:00:00Z",
+          "eligible_events": 3
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-10-20T17:00:00Z",
+          "control_utc": "2026-10-08T15:00:00Z",
+          "eligible_events": 2
+        }
+      ]
+    },
+    {
+      "symbol": "EGLDUSDT",
+      "coverage_rows": 24840,
+      "events": [
+        {
+          "year": 2025,
+          "event_utc": "2025-04-25T00:00:00Z",
+          "control_utc": "2025-05-31T03:00:00Z",
+          "eligible_events": 4
+        },
+        {
+          "year": 2026,
+          "event_utc": "2026-09-21T12:00:00Z",
+          "control_utc": "2026-08-10T18:00:00Z",
+          "eligible_events": 1
+        }
+      ]
+    }
+  ]
+}
