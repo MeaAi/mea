@@ -299,3 +299,18 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - GitHub Actions Run [47202575341](https://github.com/MeaAi/mea/actions/runs/47202575341) başlatıldı; son kayıt anında HEAD denetimi sürüyor. Henüz hiçbir piyasa ZIP arşivi indirilmedi.
 - Sonraki kapı: HEAD denetimi tamamlanınca 404/eksik ayları ve toplam byte maliyetini incelemek. Bütçe/erişilebilirlik uygun değilse veri indirmeden önce manifesti yalnızca önceden tanımlı kapsama/byte kurallarıyla daraltmak; özellik sonuçlarına göre seçim değiştirmemek.
 - **MEAFLOW72 etkisi:** Yok; ana stratejiye ve ana dala dokunulmadı.
+
+
+### 9.11. PUMP-08 aylık arşiv HEAD denetimi — erişim PASS, indirme ertelendi (2026-12-04)
+
+- GitHub Actions Run [47202575341](https://github.com/MeaAi/mea/actions/runs/47202575341) tamamlandı; job `audit` başarılı.
+- Artifact: `pump08-p95-size-audit`, ID `15772482878`, 19.202 byte; SHA-256 `be2f89e7a7bc94008e3f1fd1477b6fa653b2ea36b47ed2169b58908782e57ed9`.
+- Denetim kapsamı: 16 coin, 32 olay anchor'ı, 32 kontrol anchor'ı, toplam 64 anchor; 140 sembol-ay partition'ı.
+- 280 arşiv + CHECKSUM çifti kontrol edildi; **280/280 çiftin ikisi de HTTP 200**, erişilemeyen/bilinmeyen çift 0.
+- HEAD Content-Length toplamı **8.349.373.836 byte (~8,349 GB decimal)**. Bunun 8.141.142.769 byte'ı aggTrades (~8,141 GB; toplamın yaklaşık %97,5'i), 208.231.067 byte'ı 1m klines (~0,208 GB).
+- En büyük sembol maliyetleri: 1000PEPEUSDT 2,586 GB; PIPPINUSDT 0,812 GB; WLDUSDT 0,730 GB; FUSDT 0,584 GB; ZEREBROUSDT 0,550 GB.
+- Bu çalışma yalnızca HEAD ve CHECKSUM metadata kontrolüdür. **Hiçbir piyasa ZIP'i indirilmedi.**
+- Ayrıntılı rapor: [PUMP-08 aylık arşiv denetimi](PUMP08_ARCHIVE_AUDIT_2026-12-04.md), commit `9c73225d432e57b4a3990c64d61481757a2d14d4`.
+- Karar: **ERİŞİLEBİLİRLİK PASS; EXTRACTION BEKLEMEDE.** 8,349 GB sıkıştırılmış maliyet, özellikle tam aylık aggTrades arşivleri nedeniyle yüksek. Veri indirmeden önce yalnızca önceden sabitlenmiş anchor'ların 78 günlük geçmiş günlerini hedefleyen günlük arşiv tasarımı için ayrı HEAD boyut denetimi yapılacak. Örneklem ve özellikler byte maliyetine/özellik değerlerine bakarak değiştirilmeyecek.
+- P95 notional share birincil özellik, P99 yalnızca ikincil tanısal karşılaştırma olarak kalır. PUMP-08 tahmin sonucu henüz yok; 2025 geliştirme / 2026 kronolojik OOS ayrımı değişmedi.
+- **MEAFLOW72 etkisi:** Yok; ana strateji ve ana dal değiştirilmedi.
