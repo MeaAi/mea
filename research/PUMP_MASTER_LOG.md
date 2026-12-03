@@ -152,4 +152,14 @@ Ana defterdeki sonraki aşama başlatıldı. Örneklem, PUMP-02 etiket dosyasın
 - [HEAD-only boyut denetim kodu](pump07_expanded_archive_size_audit.py)
 - [Boyut denetimi iş akışı](../.github/workflows/pump07-expanded-size-audit.yml)
 
-İlk olarak yalnızca HTTP HEAD + CHECKSUM erişilebilirlik ve sıkıştırılmış byte tahmini yapılacak. Sonuç görülmeden arşiv indirme başlatılmayacak. İndirme maliyeti ve erişilebilirlik makulse, özellik çıkarımı ayrı bir onay kapısından sonra yürütülecek.
+### 9.1. Arşiv erişilebilirliği ve indirme boyutu denetimi — tamamlandı
+
+- GitHub Actions Run [47183702793](https://github.com/MeaAi/mea/actions/runs/47183702793), Artifact `15765555405`; yalnızca HTTP HEAD + CHECKSUM erişim kontrolü yaptı, arşiv indirmedi.
+- 73 sembol-ay partition'ı için 146 arşiv kontrolü yapıldı: 144 HTTP 200, 2 HTTP 404.
+- 404 olanlar yalnızca AIOUSDT / 2025-07 aylık 1m klines ve aggTrades arşivleri; CHECKSUM uçları da 404. Bu ay eksik veriyle sessizce doldurulmayacak.
+- Erişilebilir arşivlerin bilinen toplam sıkıştırılmış boyutu 4.984.328.789 byte (~4,984 GB, decimal). Bu miktar indirme tahminidir; henüz indirme yapılmadı.
+- Coin bazında erişilebilir arşiv boyutları: PNUTUSDT 2,847 GB; OMUSDT 0,738 GB; USELESSUSDT 0,372 GB; AIOUSDT 0,305 GB (eksik Temmuz hariç); EGLDUSDT 0,218 GB; CATIUSDT 0,215 GB; THETAUSDT 0,150 GB; MUBARAKUSDT 0,139 GB.
+- Boyutun yaklaşık %57'si tek başına PNUTUSDT arşivlerinden geliyor. 5 GB indirme, geçici depolama ve tekrar eden ayların yönetimi için mevcut planla verimli değil.
+- Karar: **INCONCLUSIVE / indirme beklemede.** Veri arşivleri indirilmedi. Özellik değerlerine bakarak örneklem değiştirmek yok. Bir sonraki adım, yalnızca önceden tanımlı kapsam ve etiket ölçütleriyle daha küçük bir örneklem/partition tasarımı yapmak; gerekiyorsa AIOUSDT 2025-07 eksikliğini tasarımdan açıkça çıkarmak ve seçim kurallarını yeni manifestte tekrar önceden kaydetmek. Orijinal manifest korunacak.
+
+**MEAFLOW72 etkisi:** Yok; ana strateji ve ana dal değiştirilmedi.
