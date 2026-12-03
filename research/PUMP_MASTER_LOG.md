@@ -193,3 +193,25 @@ Yeni ön kayıt: [PUMP07_RESOURCE_BOUNDED_MANIFEST.json](PUMP07_RESOURCE_BOUNDED
 - Sonraki adım: 78 günlük geçmişi, önceki 30 tamamlanmış UTC gününden hesaplanan p95/p99 eşik durumunu ve olay/kontrol anchor pencerelerini koruyacak şekilde küçük, ardışık iki-ay indirme/özellik çıkarım işleri hazırlamak. Ham ZIP'ler kalıcı artifact olarak tutulmayacak; yalnızca kompakt özellikler ve QA saklanacak. İlk veri indirmesinden önce pipeline'ın mevcut akış ve depolama davranışı gözden geçirilecek.
 
 **MEAFLOW72 etkisi:** Yok. Ana strateji ve ana dal değiştirilmedi.
+
+### 9.4. İndirme öncesi pipeline incelemesi — teknik kapı
+
+HEAD denetim artifact'i yeniden açılıp JSON içeriği doğrulandı:
+- Toplam: **876.126.350 byte** (decimal 0,876 GB); 36 partition, 72/72 arşiv+CHECKSUM HTTP 200.
+- Coin bazında kesin HEAD Content-Length toplamı:
+  - USELESSUSDT: 371.952.368 byte (~372,0 MB)
+  - MUBARAKUSDT: 139.475.658 byte (~139,5 MB)
+  - CATIUSDT: 215.006.256 byte (~215,0 MB)
+  - THETAUSDT: 149.692.068 byte (~149,7 MB)
+- Toplamlar dört coin için de JSON artifact'indeki 72 kayıt üzerinden yeniden toplandı; 876.126.350 byte ile birebir eşleşti.
+
+Pipeline kod incelemesi:
+1. Mevcut `binance_public_pipeline.py` tek çalıştırmada en fazla iki ay kabul ediyor.
+2. `load_aggtrades(..., size_state)` aynı Python süreci içinde aylar arasında geçmiş histogram durumunu koruyabiliyor. Mevcut sentetik test `test_month_file_boundary_preserves_rolling_history` bu davranışı doğruluyor.
+3. Ancak aylar ayrı GitHub Actions işleri/süreçleri olarak çalıştırılırsa `size_state` yeniden başlar. Böyle bir parçalama 30 günlük geçmiş p95/p99 eşiklerini bozabilir.
+4. Mevcut ana akış her ayın tamamı için geniş dakikalık özellik dosyası yazar; istenen çıktı ise sadece önceden tanımlı olay/kontrol anchor'larının 48 saatlik sinyal pencereleridir.
+5. Bu nedenle şu anki workflow doğrudan 36 partition indirmesi için güvenli kabul edilmedi.
+
+Karar: **İNDİRME BEKLEMEDE — teknik düzeltme gerekli.** Veri kaynağı ve boyut denetimi PASS; fakat çıkarım tasarımı henüz PASS değil. Bir sonraki iş, her coin'in gerekli aylarını tek kronolojik süreçte işleyen, 30 günlük rolling histogram durumunu aylar boyunca koruyan, yalnızca anchor öncesi 48 saatlik dakikaları yazan ve her arşivi checksum doğrulamasından sonra geçici cache'den silen ayrı bir PUMP-07 çıkarım betiği + sentetik sınır testleri hazırlamaktır. Tüm 78 günlük geçmiş, eşik warm-up için işlenmeye devam edecek; yalnızca çıktı penceresi daraltılacaktır.
+
+**MEAFLOW72 etkisi:** Yok. Ana strateji ve ana dal değiştirilmedi.
