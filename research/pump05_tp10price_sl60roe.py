@@ -1,4 +1,4 @@
-# PUMP-05 frozen experiment: TP +10% price, SL -60% ROE (3x), hourly close signal then next hourly open entry.
+# PUMP-06 frozen experiment: TP +10% price, SL -20% ROE (3x), hourly close signal then next hourly open entry.
 import csv, io, json, os, time, urllib.parse, zipfile, xml.etree.ElementTree as ET
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -14,7 +14,7 @@ START_EQUITY = 100.0
 MARGIN_FRACTION = 0.70
 LEVERAGE = 3.0
 TP_PCT = 0.10
-SL_PCT = 0.20
+SL_PCT = 0.20 / LEVERAGE
 FEE_RATE = 0.0005
 SLIPPAGE = 0.0010
 
@@ -22,7 +22,7 @@ def get(url, timeout=90):
     err = None
     for attempt in range(7):
         try:
-            with urlopen(Request(url, headers={"User-Agent":"MEAFLOW-PUMP05/1.0","Connection":"close"}), timeout=timeout) as r:
+            with urlopen(Request(url, headers={"User-Agent":"MEAFLOW-PUMP06/1.0","Connection":"close"}), timeout=timeout) as r:
                 return r.read()
         except HTTPError as e:
             if e.code == 404:
@@ -254,14 +254,14 @@ def main():
 
     dev = [t for t in trades if t["entry_ts"][:4] in ("2024","2025")]
     oos = [t for t in trades if t["entry_ts"][:7] >= "2026-01" and t["entry_ts"][:7] <= "2026-10"]
-    result = {"study":"PUMP-01 PUMP-05 TP10 price SL60 ROE 3x hourly-close signal next-hour-open backtest","status":"historical_simulation_not_live",
+    result = {"study":"PUMP-01 PUMP-06 TP10 price SL20 ROE 3x hourly-close signal next-hour-open backtest","status":"historical_simulation_not_live",
       "universe_symbols":len(symbols),"symbols_with_data":len(coverage),"monthly_objects":len(tasks),
       "failed_files":len(failures),"signals":len(signals),"executed_trades":len(trades),
       "skipped_while_global_position_open":skipped,"ending_equity_usdt":round(equity,6),
       "net_return_pct":round((equity/START_EQUITY-1)*100,4),"max_adverse_mark_drawdown_pct":round(max_dd*100,4),
       "overall":summarize(trades),"development_2024_2025":summarize(dev),"oos_2026_01_to_10":summarize(oos),
       "assumptions":{"starting_equity":START_EQUITY,"margin_fraction_per_trade":MARGIN_FRACTION,
-        "leverage":LEVERAGE,"tp_price_move_pct":TP_PCT*100,"sl_price_move_pct":SL_PCT*100,"sl_nominal_roe_pct":-60.0,"sl_equivalent_price_move_pct":-20.0,
+        "leverage":LEVERAGE,"tp_price_move_pct":TP_PCT*100,"sl_price_move_pct":SL_PCT*100,"sl_nominal_roe_pct":-20.0,"sl_equivalent_price_move_pct":-(SL_PCT*100),
         "one_global_position_at_a_time":True,"entry":"next hourly candle open after completed hourly signal candle; adverse slippage applied",
         "taker_fee_bps_per_side":FEE_RATE*10000,"slippage_bps_per_side":SLIPPAGE*10000,
         "funding":"omitted; results net of assumed fees/slippage only, not funding",
@@ -273,7 +273,7 @@ def main():
         "No liquidation engine, maintenance margin tiers, market impact curve, or partial fills.",
         "The global one-position rule skips signals arriving during an open trade."],
       "trades":trades,"failures":failures}
-    with open("research-results/pump05_tp10price_sl60roe.json","w") as f:
+    with open("research-results/pump06_tp10price_sl20roe.json","w") as f:
         json.dump(result,f)
     print(json.dumps({k:v for k,v in result.items() if k not in ("trades","failures")},indent=2),flush=True)
 
