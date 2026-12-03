@@ -194,3 +194,5 @@ First inspect available Actions artifacts/caches for the existing Binance pipeli
 - Added isolated workflow `.github/workflows/pump07-parser-tests.yml`; it runs only parser compilation and synthetic tests on the PUMP-07 branch. It does not download market data or touch other branches.
 - GitHub Actions run **47155783524** completed with conclusion **success** on 2026-12-03. Both the compile step and all three synthetic unit tests passed.
 - This is parser/unit-test QA only. No live Binance archive was downloaded in this run, and no PUMP-07 event/control predictive backtest or profitability result exists yet.
+
+- A separate archive-QA workflow was added to run the existing parser against the already audited BTCUSDT May–June 2024 sample (one symbol, two months). It uploads only `qa_report.json` as a short-retention artifact and deletes raw/processed market files from the runner. Workflow run ID: `47155940483`; status at plan update: running. This sample is for ingestion/parser QA only; it is explicitly not the predictive event sample.
