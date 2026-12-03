@@ -184,3 +184,13 @@ First inspect available Actions artifacts/caches for the existing Binance pipeli
 - Fixed empty-minute output rows to use an 18-field default, and documented the warm-up and approximation limitations in the QA report.
 - Commit sequence: `0e3ed523` initial feature; `b8dc6dca` empty-minute/default and limitation fix; `57b70f0b` quantile rank and full-day warm-up; `f42e1b1e` exact 30-day trailing window correction.
 - Static GitHub read-back verified p95/p99 columns, state carried across months, and the updated parser call. **No live archive run or predictive test has been executed yet.** Before using this feature for event/control analysis, run parser-level synthetic tests and a small archive QA run; inspect warm-up day counts, threshold stability and per-minute row alignment.
+
+
+## Parser QA correction and synthetic test result (2026-12-03)
+
+- Code review found that the rolling histogram previously appended only dates containing at least one trade. A no-trade UTC date could therefore be omitted, causing the nominal 30-day window to span more than 30 calendar days and potentially retain stale observations across a data gap.
+- Corrected `finish_day` to materialize missing UTC dates as zero-count histograms before trimming to the 30-calendar-day window. This preserves calendar-time semantics; missing dates contribute no trades rather than disappearing from the lookback.
+- Added `research/test_pump07_size_tail.py` with synthetic tests for (a) a missing UTC day and 30-day readiness, (b) state continuity across adjacent monthly archive files, and (c) 18-field flow-vector and aggressive-side parsing.
+- Added isolated workflow `.github/workflows/pump07-parser-tests.yml`; it runs only parser compilation and synthetic tests on the PUMP-07 branch. It does not download market data or touch other branches.
+- GitHub Actions run **47155783524** completed with conclusion **success** on 2026-12-03. Both the compile step and all three synthetic unit tests passed.
+- This is parser/unit-test QA only. No live Binance archive was downloaded in this run, and no PUMP-07 event/control predictive backtest or profitability result exists yet.
