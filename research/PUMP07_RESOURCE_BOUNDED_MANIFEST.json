@@ -1,0 +1,55 @@
+{
+  "study": "PUMP-07 resource-bounded expanded pilot",
+  "created_utc": "2026-12-03",
+  "parent_manifest": "research/PUMP07_EXPANDED_SAMPLE_MANIFEST.json",
+  "parent_sample_preserved": true,
+  "selection": "Resource-constrained subset of the preregistered 8-symbol sample. Preserve the four original coverage strata and select the symbol with the smaller measured archive-byte requirement within each stratum. Selection is based only on archive availability and compressed size, never on PUMP-07 feature values or outcome metrics. Original 8-symbol manifest remains unchanged.",
+  "selection_basis": "HEAD-only audit run 47183702793, artifact 15765555405",
+  "years": [2025, 2026],
+  "event_label": {"h": "24h", "threshold": 0.2},
+  "lookback_days": 78,
+  "symbols": [
+    {
+      "symbol": "USELESSUSDT",
+      "coverage_stratum": 1,
+      "coverage_rows": 10620,
+      "events": [
+        {"year": 2025, "event_utc": "2025-12-02T17:00:00Z", "control_utc": "2025-12-11T15:00:00Z", "eligible_events": 2},
+        {"year": 2026, "event_utc": "2026-06-26T13:00:00Z", "control_utc": "2026-04-29T10:00:00Z", "eligible_events": 7}
+      ]
+    },
+    {
+      "symbol": "MUBARAKUSDT",
+      "coverage_stratum": 2,
+      "coverage_rows": 14243,
+      "events": [
+        {"year": 2025, "event_utc": "2025-11-15T19:00:00Z", "control_utc": "2025-10-29T18:00:00Z", "eligible_events": 2},
+        {"year": 2026, "event_utc": "2026-07-31T07:00:00Z", "control_utc": "2026-07-17T10:00:00Z", "eligible_events": 5}
+      ]
+    },
+    {
+      "symbol": "CATIUSDT",
+      "coverage_stratum": 3,
+      "coverage_rows": 18517,
+      "events": [
+        {"year": 2025, "event_utc": "2025-07-15T21:00:00Z", "control_utc": "2025-09-30T17:00:00Z", "eligible_events": 6},
+        {"year": 2026, "event_utc": "2026-08-08T18:00:00Z", "control_utc": "2026-07-04T15:00:00Z", "eligible_events": 4}
+      ]
+    },
+    {
+      "symbol": "THETAUSDT",
+      "coverage_stratum": 4,
+      "coverage_rows": 24840,
+      "events": [
+        {"year": 2025, "event_utc": "2025-10-12T20:00:00Z", "control_utc": "2025-10-27T11:00:00Z", "eligible_events": 3},
+        {"year": 2026, "event_utc": "2026-10-20T17:00:00Z", "control_utc": "2026-10-08T15:00:00Z", "eligible_events": 2}
+      ]
+    }
+  ],
+  "expected_unique_symbol_month_partitions": 36,
+  "expected_archive_head_checks": 72,
+  "known_archive_bytes_from_parent_audit": 876126350,
+  "known_archive_GB_decimal": 0.876,
+  "known_archive_accessibility": "All 36 symbol-month partitions were present in the parent audit; all 72 monthly klines/aggTrades archive and checksum checks returned HTTP 200.",
+  "status": "Pre-registered reduced-cost pilot; no archive downloads started."
+}
