@@ -141,3 +141,28 @@ First event-study run completed successfully, but the initial watch heuristic is
 - Important limitations visible in the artifact: no cluster-adjusted confidence intervals; threshold-crossing labels are mechanical, not curated pump episodes; prior-48h watch is not an executable lead-time; no fees/funding/spread/depth/fills/sizing; very sparse controls at high thresholds. For example, OOS 24h +200% had 54 events, only 16 controls and 47 unmatched; OOS 7d +200% had 145 events, 47 controls and 132 unmatched. These strata are not reliable for conclusions.
 - Corrective code commit 0cf8c64c6a17c71ad8d5b8474ab535fa24bc8ccf percent-encodes archive object keys before HTTP requests. A full rerun is active at https://github.com/MeaAi/mea/actions/runs/47056813203; do not treat the first output as final until the rerun artifact confirms all 911 symbols and no Unicode download failures.
 - MEAFLOW72 main and all protected archives remain unchanged.
+
+
+## PUMP-02C corrected full-run audit and decision (2026-12-03)
+
+- Corrected workflow run: https://github.com/MeaAi/mea/actions/runs/47056813203 (success; commit `0cf8c64c6a17c71ad8d5b8474ab535fa24bc8ccf`). Artifact `pump02-event-controls`, ID `15701271584`, SHA-256 `259e4438b4dd3522091d2af8a6c5e03ac4a75ab2016ea59c56a6fc81a45a548d`.
+- Downloaded and parsed the artifact JSON. Verification: 911/911 symbols downloaded; all 17,037 monthly objects accounted for; 0 failed files; 0 failure records. All five Unicode tickers are now represented in the coverage output. The first run remains preliminary only; use this corrected output as the final PUMP-02C dataset.
+- Study period 2024-01 through 2026-10; status `descriptive_not_trade_backtest`. PUMP-01 rule and event/control definitions were unchanged.
+- Final development results (prior-48h watch presence):
+  - 24h +20%: events 6,515; event watch 16.21%; matched controls 11,346; control watch 31.84%; ratio 0.509.
+  - 24h +50%: events 1,069; event watch 12.44%; controls 683; control watch 40.70%; ratio 0.306.
+  - 24h +100%: events 239; event watch 10.88%; controls 52; control watch 34.62%; ratio 0.314.
+  - 7d +20%: events 9,675; event watch 15.27%; controls 24,566; control watch 23.92%; ratio 0.638.
+  - 7d +50%: events 2,083; event watch 9.41%; controls 2,037; control watch 25.33%; ratio 0.371.
+  - 7d +100%: events 546; event watch 7.14%; controls 125; control watch 28.00%; ratio 0.255.
+- Final untouched OOS (2026-01 through 2026-10):
+  - 24h +20%: events 4,015; event watch 19.85%; controls 6,405; control watch 37.53%; ratio 0.529.
+  - 24h +50%: events 855; event watch 14.50%; controls 575; control watch 42.96%; ratio 0.338.
+  - 24h +100%: events 224; event watch 8.93%; controls 103; control watch 33.98%; ratio 0.263.
+  - 7d +20%: events 5,599; event watch 16.47%; controls 12,331; control watch 24.82%; ratio 0.664.
+  - 7d +50%: events 1,407; event watch 10.66%; controls 1,169; control watch 30.54%; ratio 0.349.
+  - 7d +100%: events 462; event watch 4.98%; controls 204; control watch 42.65%; ratio 0.117.
+- The signal's prior-48h presence is consistently lower in pump-threshold events than in matched controls for the adequately represented +20/+50/+100% strata, both development and OOS. Thus PUMP-01 does not show a positive early-pump association in this study and is rejected as an early-pump detector; keep it only as an archived benchmark, do not tune/rebrand or deploy it as a trading signal.
+- +200% strata are sparse and/or heavily unmatched (e.g. OOS 24h +200%: 56 events, 18 controls, 48 unmatched; OOS 7d +200%: 148 events, 47 controls, 135 unmatched). Do not draw strong conclusions from these rows.
+- Limitations remain: mechanical high-crossing labels rather than curated episodes; descriptive matched rates without cluster-adjusted confidence intervals; prior-48h watch is not executable lead time; no fees, funding, spread, order-book depth, fills, position sizing or PnL. This does not test or change MEAFLOW72.
+- Decision: close PUMP-02C as a negative detector validation. Keep scripts, artifact and logs on `research/pump02-universe-controls`; no changes to MEAFLOW72 main or MEAFLOW-52/Fixed13 archives.
