@@ -43,7 +43,7 @@
     "h": "24h",
     "threshold": 0.2
   },
-  "lookback_days": 78,
+  "lookback_days": 32,
   "symbols": [
     {
       "symbol": "FUSDT",
@@ -415,5 +415,6 @@
       ]
     }
   },
-  "status": "Label-only sample pre-registered; no market archives downloaded. HEAD-only archive audit is next."
+  "status": "Label-only sample pre-registered; no market archives downloaded. HEAD-only archive audit is next.",
+  "data_window_note": "32-day date offset plus anchor UTC date (33 dates inclusive): exact minimum calendar coverage for the prior-30-completed-UTC-day P95 threshold across the 48h pre-anchor feature window. Sample symbols, events, controls, and selection hashes unchanged. Corrects the earlier conservative 78-day overfetch."
 }
