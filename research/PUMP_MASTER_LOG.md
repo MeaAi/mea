@@ -314,3 +314,14 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Karar: **ERİŞİLEBİLİRLİK PASS; EXTRACTION BEKLEMEDE.** 8,349 GB sıkıştırılmış maliyet, özellikle tam aylık aggTrades arşivleri nedeniyle yüksek. Veri indirmeden önce yalnızca önceden sabitlenmiş anchor'ların 78 günlük geçmiş günlerini hedefleyen günlük arşiv tasarımı için ayrı HEAD boyut denetimi yapılacak. Örneklem ve özellikler byte maliyetine/özellik değerlerine bakarak değiştirilmeyecek.
 - P95 notional share birincil özellik, P99 yalnızca ikincil tanısal karşılaştırma olarak kalır. PUMP-08 tahmin sonucu henüz yok; 2025 geliştirme / 2026 kronolojik OOS ayrımı değişmedi.
 - **MEAFLOW72 etkisi:** Yok; ana strateji ve ana dal değiştirilmedi.
+
+
+### 9.12. PUMP-08 günlük aggTrades arşiv denetimi başlatıldı (2026-12-04)
+
+- Aylık aggTrades arşivlerinin 8,141 GB maliyeti nedeniyle, aynı 64 anchor ve 78 günlük geçmişi koruyarak yalnızca gereken UTC günlerinin günlük aggTrades ZIP'lerini denetleyen HEAD-only betik eklendi.
+- Betik: `research/pump08_daily_aggtrades_size_audit.py`, commit `ef72d5ffb0223df53bcbf156cf2d23e3712a9d9a`.
+- Workflow: `.github/workflows/pump08-daily-aggtrades-audit.yml`, commit `78feebef91ab9ab437b4dfa3cb3da5784d07e1b5`.
+- Günlük arşiv tasarımı, klines tarafını değiştirmiyor; 0,208 GB aylık klines kapsamı ayrı tutulacak. Bu aşamada yalnızca günlük aggTrades arşivlerinin erişilebilirliği ve sıkıştırılmış byte maliyeti ölçülüyor.
+- GitHub Actions Run [47205470487](https://github.com/MeaAi/mea/actions/runs/47205470487) başladı; son kontrol anında HEAD denetimi sürüyordu. Henüz sonuç/artifact yok ve hiçbir piyasa ZIP'i indirilmedi.
+- Sonraki kapı: günlük denetim tamamlanınca erişim oranı, günlük aggTrades toplam byte'ı ve 0,208 GB klines ile birleşik maliyet raporlanacak. Günlük arşivlerin eksik olması veya maliyetin yeterince düşmemesi hâlinde extraction başlamayacak.
+- **MEAFLOW72 etkisi:** Yok.
