@@ -1,0 +1,31 @@
+name: PUMP-05 TP10 price SL60 ROE (3x), hourly-close entry
+on:
+  push:
+    branches:
+      - research/pump05-intrabar-tp10-sl60roe
+    paths:
+      - research/pump05_tp10price_sl60roe.py
+      - .github/workflows/pump05-tp10price-sl60roe.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install --no-cache-dir numpy pandas
+      - name: Run PUMP-05 historical backtest
+        run: python research/pump05_tp10price_sl60roe.py
+      - name: Upload PUMP-05 results
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump05-tp10price-sl60roe
+          path: research-results/pump05_tp10price_sl60roe.json
+          if-no-files-found: error
+          retention-days: 90
