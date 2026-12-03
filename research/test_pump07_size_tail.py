@@ -25,7 +25,8 @@ def make_archive(path, days, omit_indices=(), buyer_maker_values=None):
                 ts = int(datetime(day.year, day.month, day.day, 12, tzinfo=timezone.utc).timestamp() * 1000)
                 # Binance aggTrades seven-column schema:
                 # aggTradeId, price, qty, firstTradeId, lastTradeId, time, isBuyerMaker
-                maker = buyer_maker_values[i] if buyer_maker_values is not None else False\n                writer.writerow([i, "100", "10", i, i, ts, str(maker).lower()])
+                maker = buyer_maker_values[i] if buyer_maker_values is not None else False
+                writer.writerow([i, "100", "10", i, i, ts, str(maker).lower()])
             text.flush()
             # ZipFile owns the underlying stream; do not close the wrapper here.
 
@@ -67,8 +68,10 @@ class SizeTailHistoryTests(unittest.TestCase):
             minute = next(iter(flow))
             self.assertEqual(len(flow[minute]), 18)
             self.assertEqual(meta["rows"], 2)
-            self.assertEqual(flow[minute][0], 20.0)  # aggressive buy base qty
-            self.assertEqual(flow[minute][4], 2.0)   # aggressive buy count
+            self.assertEqual(flow[minute][0], 10.0)  # buyer_is_maker=false: aggressive buy
+            self.assertEqual(flow[minute][1], 10.0)  # buyer_is_maker=true: aggressive sell
+            self.assertEqual(flow[minute][4], 1.0)
+            self.assertEqual(flow[minute][5], 1.0)
 
 
 if __name__ == "__main__":
