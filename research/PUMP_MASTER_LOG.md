@@ -284,3 +284,18 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Precision/recall/PR-AUC ve coin-gün başına yanlış alarm yalnızca sürekli, tam zaman damgalı coin-gün kapsaması ve 2025'te dondurulmuş alarm kuralı varsa raporlanacak. Sadece örneklenmiş olay/kontrol pencerelerinden bu metrikler iddia edilmeyecek.
 - **Durum: PRE-REGISTERED DESIGN.** Henüz yeni örneklem manifesti oluşturulmadı, yeni piyasa arşivi indirilmedi ve PUMP-08 tahmin testi çalıştırılmadı. Sıradaki adım PUMP-02 etiket artifact'inden yalnızca etiket/kapsam bilgisiyle aday envanteri çıkarmak; ardından manifest ve HEAD-only byte denetimi yapmak.
 - **MEAFLOW72 etkisi:** Yok. Ana stratejiye veya ana dala hiçbir değişiklik yapılmadı.
+
+
+### 9.10. PUMP-08 bağımsız etiket örneklemi ve HEAD-only audit başlatıldı (2026-12-04)
+
+- PUMP-02 event/control artifact'i (Run 47056813203, Artifact 15701271584) indirildi ve yerel olarak yalnızca etiket/kapsam alanları incelendi. Artifact SHA-256: `259e4438b4dd3522091d2af8a6c5e03ac4a75ab2016ea59c56a6fc81a45a548d`.
+- Seçim hedefi: 24h +20% ilk eşik geçişi, en az bir bağlı eşleştirilmiş kontrolü olan sembol-yıl olayları. 2025 ve 2026'nın her ikisinde uygun olayı olan semboller kullanıldı.
+- Önceki PUMP-07 örneklemlerinde kullanılan 11 sembol dışlandı. Kalan 397 sembol, PUMP-02 saatlik kapsama satır sayısına göre dört eşit sayılı tabakaya ayrıldı. Seed=707 ve SHA256 sıralamasıyla her tabakadan dört sembol seçildi (16 coin).
+- Her coin-yıl için kronolojik ortanca uygun olay seçildi; o olaya bağlı kontrollerden SHA256 ile deterministik tek kontrol seçildi. Hiçbir PUMP-07/P95/P99 özellik değeri veya sonuç metriği seçimde kullanılmadı.
+- Örneklem: 16 sembol, 32 olay-kontrol çifti, 64 anchor. Semboller: FUSDT, ZKJUSDT, MITOUSDT, ZORAUSDT, ZEREBROUSDT, PIPPINUSDT, HIVEUSDT, GPSUSDT, PORTALUSDT, 1000PEPEUSDT, ALICEUSDT, PIXELUSDT, LPTUSDT, STXUSDT, CYBERUSDT, WLDUSDT.
+- Manifest: [PUMP08_SAMPLE_MANIFEST.json](PUMP08_SAMPLE_MANIFEST.json), commit `03db40570ac68c8b9092f9501029fde9bbd13784`.
+- HEAD-only denetim kodu: `research/pump08_p95_size_audit.py`, commit `48c9d9d4a373ea258866b850f36487d1250bb54d`. Workflow: `.github/workflows/pump08-p95-size-audit.yml`, commit `bf9016eb5ef5c7ad29cd980d5ed8f1702ebe77e6`.
+- Ön manifest hesaplaması: 140 benzersiz sembol-ay partition'ı ve 280 arşiv/checksum HEAD kontrolü. Bu sayı indirme değildir; gerçek byte toplamı ve erişilebilirlik Actions denetimiyle doğrulanacak.
+- GitHub Actions Run [47202575341](https://github.com/MeaAi/mea/actions/runs/47202575341) başlatıldı; son kayıt anında HEAD denetimi sürüyor. Henüz hiçbir piyasa ZIP arşivi indirilmedi.
+- Sonraki kapı: HEAD denetimi tamamlanınca 404/eksik ayları ve toplam byte maliyetini incelemek. Bütçe/erişilebilirlik uygun değilse veri indirmeden önce manifesti yalnızca önceden tanımlı kapsama/byte kurallarıyla daraltmak; özellik sonuçlarına göre seçim değiştirmemek.
+- **MEAFLOW72 etkisi:** Yok; ana stratejiye ve ana dala dokunulmadı.
