@@ -242,3 +242,15 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Veri indirme hâlâ başlatılmadı. Sonraki kapı: gerçek bir Actions test run'ı elde etmek; py_compile ve iki test modülünün tamamı PASS olmadan veri indirmemek.
 
 **Karar:** INCONCLUSIVE — statik kod düzeltmeleri commit edildi, otomatik çalıştırma doğrulaması bekleniyor. **MEAFLOW72 etkisi:** Yok.
+
+
+### 9.7. İlk gerçek çıkarım denemesi ve ay aralığı düzeltmesi — devam ediyor
+
+- Sentetik doğrulama: GitHub Actions Run [47195779262](https://github.com/MeaAi/mea/actions/runs/47195779262) ve [47195784993](https://github.com/MeaAi/mea/actions/runs/47195784993) başarılı. Python 3.12 `py_compile` ve iki test modülünde toplam 5/5 test PASS.
+- İlk gerçek çıkarım Run [47198626443](https://github.com/MeaAi/mea/actions/runs/47198626443), test işi PASS olduktan sonra extraction aşamasında durdu. Hata: `P.months_between()` YYYY-MM metinleri döndürürken betik bunları datetime sanıp `.strftime()` çağırıyordu. Bu hata ilk sembolün başında, arşiv indirmesi başlamadan oluştu.
+- Düzeltme: ay aralığı metinleri doğrudan küme içine alındı; kronolojik ve bitiş ayı dâhil aralık için sentetik test eklendi.
+- Düzeltme commit'leri: betik `a006b2c9e3a2e56d57b3d70395fba5ac0a7c7c6b`; test `d0423e1703d42a80dcfcdeb073e917519fbb76ab`.
+- Sonraki Actions Run [47198806906](https://github.com/MeaAi/mea/actions/runs/47198806906): test işi PASS; extraction işi başlatıldı ve son kontrol anında çalışıyordu. Bu çalışma için henüz başarı/başarısızlık ve artifact sonucu yok.
+- İlk başarısız denemede arşiv indirilmedi. İkinci denemede gerçek veri indirme/çıkarım başladı; tamamlanmadan özellik sonuçları raporlanmayacak.
+
+**Karar:** IN PROGRESS — extraction sonucu bekleniyor. MEAFLOW72 etkisi yok.
