@@ -205,3 +205,12 @@ First event-study run completed successfully, but the initial watch heuristic is
 - Separate branch `research/pump04-tp10-sl3-immediate`; source `research/pump04_tp10_sl3_immediate.py`; preregistration `research/PUMP04_TP10_SL3_IMMEDIATE_PREREG.md`.
 - Status: waiting for GitHub Actions run and artifact. No result claimed yet.
 - PUMP-03 negative result remains unchanged; MEAFLOW72 main and protected archives remain untouched.
+
+
+## PUMP-06 — TP +10% price / SL -20% ROE at 3x (RUNNING; 2026-12-03)
+
+- User-requested change from PUMP-05: keep all other assumptions fixed and change only the stop from -60% nominal ROE to -20% nominal ROE.
+- Separate branch: `research/pump06-tp10-sl20roe`; source: `research/pump06_tp10price_sl20roe.py`; workflow: `.github/workflows/pump06-tp10-sl20roe.yml`.
+- Frozen settings: initial equity 100 USDT; long-only unchanged PUMP-01 first false-to-true hourly-close signal; entry at next hourly candle open with 10 bps adverse slippage; 3x leverage; 70% current-equity margin; TP +10% underlying price; SL -20% nominal ROE, equivalent to -6.6667% underlying price move before fees/funding; one global position, skip signals while open; taker fees 5 bps per side; adverse slippage 10 bps per side; SL-first on ambiguous same-hour TP/SL; no funding, liquidation engine, maintenance tiers, partial fills, market-impact model, or time stop; development 2024–2025 and OOS Jan–Oct 2026.
+- GitHub Actions run: https://github.com/MeaAi/mea/actions/runs/47117703591 (run ID 47117703591; status was in progress at log update). The script and workflow are committed on the isolated branch. No result metrics are recorded until the run succeeds and its JSON artifact is inspected.
+- Decision pending. Do not compare or accept/reject until output artifact, coverage, and accounting have been checked. MEAFLOW72 main and the MEAFLOW-52 / Fixed13 archives are unchanged.
