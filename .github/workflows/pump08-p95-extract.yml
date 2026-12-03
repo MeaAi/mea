@@ -1,0 +1,31 @@
+name: PUMP-08 P95 daily aggTrades extraction
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - ".github/workflows/pump08-p95-extract.yml"
+      - "research/pump08_p95_daily_extract.py"
+      - "research/PUMP08_SAMPLE_MANIFEST.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Extract daily aggTrades and calculate prior-only P95 shares
+        run: python research/pump08_p95_daily_extract.py --out pump08-p95-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump08-p95-features
+          path: pump08-p95-output/
+          retention-days: 30
+          compression-level: 6
