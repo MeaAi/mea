@@ -363,3 +363,21 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Çıktı tasarımı: 6/12/24/48 saatlik anchor-exclusive P95 notional share, P95-tail quote notional, toplam quote notional, aggTrade sayısı ve QA. Ham arşivler artifact'e dahil edilmez.
 - Önemli sınırlama: bu workflow henüz kârlılık testi değildir. Artifact tamamlanıp QA doğrulanmadan hiçbir PUMP-08 ilişki/başarı sonucu açıklanmayacak. Sonraki analizde 2025 development ve 2026 chronological OOS eşleşmeleri, hacim/işlem sayısı aktivite tabanlarına karşı incelenecek.
 - **MEAFLOW72 etkisi:** Yok; yalnızca `research/pump07-early-accumulation` dalında değişiklik yapıldı.
+
+
+### 9.16. PUMP-08 daily aggTrades extraction and first paired comparison (2026-12-04)
+
+- Extraction Run [47214859488](https://github.com/MeaAi/mea/actions/runs/47214859488) completed successfully; artifact `pump08-p95-features`, ID `15782616175`, 125,226 bytes, SHA-256 `b05f3128ba94d9a7ca55523d9ae75a1898e7c8e81890ce87c259f4d0b6cc347e`.
+- Artifact QA: 16 symbols, 64 anchors, 32 symbol-year event/control pairs, 1,813 daily aggTrades archives; total actual compressed aggTrades bytes **3,141,824,590 (~3.142 GB)**. Feature CSV has 256 rows (64 anchors × 4 horizons). Raw ZIPs were not retained.
+- All feature shares were non-null; range 0.233–0.828. Observed active-trade minutes range 350–2,880 per window; this is activity minutes, not missing-minute coverage, because no-trade minutes contribute zero to quote-notional numerator and denominator.
+- Preliminary paired comparison, event minus matched control, 2026 OOS (n=16):
+  - 6h: event higher 6/16; median paired difference -3.52 percentage points; exact two-sided sign test p=0.4545.
+  - 12h: 5/16; median paired difference -3.34 pp; p=0.2101.
+  - 24h primary: 6/16; median paired difference -3.71 pp; p=0.4545.
+  - 48h: 5/16; median paired difference -2.15 pp; p=0.2101.
+- 2025 development direction was also weak: event higher 7/16, 7/16, 8/16, 8/16 respectively; median paired differences were -1.10, -0.83, -0.67, -0.71 pp.
+- Activity baseline at primary 24h: total aggTrade quote notional was higher at event anchors in 14/16 OOS pairs; aggTrade count higher in 13/16. However P95 notional share was higher only 6/16. This suggests raw activity increase is not the same as increased P95-tail concentration; confounder adjustment is still required.
+- Preliminary decision: **NO PASS / no predictive evidence in the initial paired comparison.** Do not promote or use as an alert. Formal final decision waits for minute-kline realized-volatility and activity-baseline validation; do not tune thresholds or change sample.
+- Kline baseline extractor added: `research/pump08_kline_baseline_extract.py`, commit `00c5bc58a3b9a0318cefe6eea88a2119cf6a672e`; workflow `.github/workflows/pump08-kline-baseline.yml`, commit `2fe11ec25d9d58f73fcec1c5841b15c4647fad9b`.
+- Kline baseline Run [47224685836](https://github.com/MeaAi/mea/actions/runs/47224685836) started. It will calculate exact 6/12/24/48h 1m close-to-close realized volatility with completeness checks. This uses the previously approved monthly-kline portion of the data budget; it does not re-download aggTrades.
+- **MEAFLOW72 impact:** none; all changes remain on the PUMP research branch.
