@@ -36,7 +36,8 @@ def build_targets(symbol_record, lookback_days):
             anchor_ms = int(dt.timestamp() * 1000)
             targets.append({"symbol":symbol_record["symbol"],"role":role,
                             "anchor_utc":dt.isoformat().replace("+00:00","Z"),
-                            "anchor_ms":anchor_ms,"start_ms":anchor_ms-WINDOW_MINUTES*60000,\n                            "history_start_ms":anchor_ms-lookback_days*86400000,
+                            "anchor_ms":anchor_ms,"start_ms":anchor_ms-WINDOW_MINUTES*60000,
+                            "history_start_ms":anchor_ms-lookback_days*86400000,
                             "rows":[]})
     return targets
 
@@ -60,9 +61,17 @@ def extract_symbol(symbol_record, out_dir, whale_usdt, lookback_days):
         required_months.update(m.strftime("%Y-%m") for m in P.months_between(
             month_of_ms(t["history_start_ms"]), month_of_ms(t["anchor_ms"])))
     months = sorted(required_months)
+    if not targets or len({(t["role"], t["anchor_ms"]) for t in targets}) != len(targets):
+        raise ValueError(f"{symbol}: empty or duplicate anchor set")
     state = {"days":deque(),"first_day":None,"last_day":None}
     month_qa = []
     for month in months:
+        # Compute expected cache paths before calling archive(): archive() may
+        # raise during checksum download/verification, before returning a path.
+        raw_paths = []
+        for kind, name in (("klines", f"{symbol}-1m-{month}.zip"),
+                           ("aggTrades", f"{symbol}-aggTrades-{month}.zip")):
+            raw_paths.append(out_dir / "cache" / symbol / kind / name)
         kp = tp = None
         try:
             kp, km = P.archive("klines", symbol, month, out_dir)
@@ -89,10 +98,10 @@ def extract_symbol(symbol_record, out_dir, whale_usdt, lookback_days):
         finally:
             # Raw archives and checksum sidecars are temporary; compact outputs
             # and QA metadata are the only retained products.
-            for path in (kp,tp):
-                if path is not None:
-                    Path(path).unlink(missing_ok=True)
-                    Path(str(path)+".CHECKSUM").unlink(missing_ok=True)
+            for path in raw_paths:
+                Path(path).unlink(missing_ok=True)
+                Path(str(path)+".CHECKSUM").unlink(missing_ok=True)
+                Path(str(path)+".part").unlink(missing_ok=True)
     anchor_qa = []
     for target in targets:
         target["rows"].sort(key=lambda r:r[0])
@@ -130,9 +139,12 @@ def main():
         report["symbols"].append(result)
         print(f'[{record["symbol"]}] extracted {len(result["anchors"])} anchor windows',flush=True)
     all_anchors=[a for s in report["symbols"] for a in s["anchors"]]
+    expected_anchor_count = sum(2 * len(s["events"]) for s in manifest["symbols"])
     report["anchor_count"]=len(all_anchors)
+    report["expected_anchor_count"]=expected_anchor_count
     report["anchors_with_complete_48h"]=sum(a["contiguous_48h"] for a in all_anchors)
-    report["all_windows_complete"]=report["anchor_count"]==16 and report["anchors_with_complete_48h"]==16
+    report["all_windows_complete"]=(report["anchor_count"]==expected_anchor_count and
+        report["anchors_with_complete_48h"]==expected_anchor_count)
     report["archive_month_count"]=sum(len(s["months"]) for s in report["symbols"])
     (out/"qa_report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     print("QA SUMMARY "+json.dumps({k:v for k,v in report.items() if k!="symbols"}),flush=True)
