@@ -235,7 +235,9 @@ def main():
                 "This run performs data acquisition and QA, not a profitability backtest.",
                 "AggTrade buyer-maker=true is classified as aggressive sell; false as aggressive buy.",
                 "Whale is a configurable single aggregate-trade notional threshold, not investor identity.",
-                "No historical L2 queue reconstruction or guaranteed maker fill simulation is performed."
+                "No historical L2 queue reconstruction or guaranteed maker fill simulation is performed.",
+                "Dynamic size-tail thresholds use a 30-calendar-day trailing histogram, frozen per UTC day and based only on prior completed days.",
+                "The first 30 calendar days are warm-up only; p95/p99 are approximate log-histogram quantiles, not exact order statistics."
               ]}
     for symbol in symbols:
         report["symbols"][symbol] = {}
@@ -263,7 +265,7 @@ def main():
                             "size_tail_p99_count","size_tail_p99_quote","size_tail_p99_buy_quote","size_tail_p99_sell_quote",
                             "size_tail_ready"])
                 for minute in mins:
-                    k = bars[minute]; f = flow.get(minute, [0.0]*10)
+                    k = bars[minute]; f = flow.get(minute, [0.0]*18)
                     base_den = f[0] + f[1]; quote_den = f[2] + f[3]
                     ofi_base = (f[0]-f[1])/base_den if base_den else 0.0
                     ofi_quote = (f[2]-f[3])/quote_den if quote_den else 0.0
