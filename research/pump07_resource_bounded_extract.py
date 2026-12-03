@@ -28,7 +28,7 @@ HEADER = ["open_time_ms","open","high","low","close","base_volume","quote_volume
 def month_of_ms(ms):
     return datetime.fromtimestamp(ms / 1000, timezone.utc).strftime("%Y-%m")
 
-def build_targets(symbol_record):
+def build_targets(symbol_record, lookback_days):
     targets = []
     for event in symbol_record["events"]:
         for role, field in (("event","event_utc"),("control","control_utc")):
@@ -36,7 +36,7 @@ def build_targets(symbol_record):
             anchor_ms = int(dt.timestamp() * 1000)
             targets.append({"symbol":symbol_record["symbol"],"role":role,
                             "anchor_utc":dt.isoformat().replace("+00:00","Z"),
-                            "anchor_ms":anchor_ms,"start_ms":anchor_ms-WINDOW_MINUTES*60000,
+                            "anchor_ms":anchor_ms,"start_ms":anchor_ms-WINDOW_MINUTES*60000,\n                            "history_start_ms":anchor_ms-lookback_days*86400000,
                             "rows":[]})
     return targets
 
@@ -50,15 +50,15 @@ def feature_row(minute, bar, flow, ready):
             (f[2]-f[3])/quote_den if quote_den else 0.0,
             f[8],f[9],f[10],f[11],f[12],f[13],f[14],f[15],f[16],f[17],int(ready)]
 
-def extract_symbol(symbol_record, out_dir, whale_usdt):
+def extract_symbol(symbol_record, out_dir, whale_usdt, lookback_days):
     symbol = symbol_record["symbol"]
-    targets = build_targets(symbol_record)
+    targets = build_targets(symbol_record, lookback_days)
     # Process every required month in strict chronological order. State is never
     # reconstructed between months, including gaps between anchor clusters.
     required_months = set()
     for t in targets:
         required_months.update(m.strftime("%Y-%m") for m in P.months_between(
-            month_of_ms(t["start_ms"]), month_of_ms(t["anchor_ms"])))
+            month_of_ms(t["history_start_ms"]), month_of_ms(t["anchor_ms"])))
     months = sorted(required_months)
     state = {"days":deque(),"first_day":None,"last_day":None}
     month_qa = []
@@ -126,7 +126,7 @@ def main():
         "window_minutes":WINDOW_MINUTES,"symbols":[],"raw_archives_retained":False}
     for record in manifest["symbols"]:
         print(f'[{record["symbol"]}] chronological extraction starting',flush=True)
-        result=extract_symbol(record,out,args.whale_usdt)
+        result=extract_symbol(record,out,args.whale_usdt,manifest["lookback_days"])
         report["symbols"].append(result)
         print(f'[{record["symbol"]}] extracted {len(result["anchors"])} anchor windows',flush=True)
     all_anchors=[a for s in report["symbols"] for a in s["anchors"]]
