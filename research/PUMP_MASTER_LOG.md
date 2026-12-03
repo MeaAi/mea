@@ -325,3 +325,17 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - GitHub Actions Run [47205470487](https://github.com/MeaAi/mea/actions/runs/47205470487) başladı; son kontrol anında HEAD denetimi sürüyordu. Henüz sonuç/artifact yok ve hiçbir piyasa ZIP'i indirilmedi.
 - Sonraki kapı: günlük denetim tamamlanınca erişim oranı, günlük aggTrades toplam byte'ı ve 0,208 GB klines ile birleşik maliyet raporlanacak. Günlük arşivlerin eksik olması veya maliyetin yeterince düşmemesi hâlinde extraction başlamayacak.
 - **MEAFLOW72 etkisi:** Yok.
+
+
+### 9.13. PUMP-08 günlük aggTrades HEAD denetimi — erişim PASS, extraction ertelendi (2026-12-04)
+
+- GitHub Actions Run [47205470487](https://github.com/MeaAi/mea/actions/runs/47205470487) başarıyla tamamlandı.
+- Artifact: `pump08-daily-aggtrades-size-audit`, ID `15777320126`, 230.056 byte; SHA-256 `0634b3407e5bde7496fbfbe24a035d4dd9d81647e381b2bdbe86655450e468c9`.
+- Denetim 16 sembol, 64 anchor ve 78 günlük geçmişi kapsadı. 3.483 benzersiz sembol-gün için günlük aggTrades ZIP + CHECKSUM çifti kontrol edildi; **3.483/3.483 çiftte her iki endpoint HTTP 200**, eksik/bilinmeyen 0.
+- Günlük aggTrades sıkıştırılmış boyutu **6.644.288.766 byte (~6,644 GB decimal)**. Önceden denetlenen aylık 1m klines boyutu 208.231.067 byte; toplam tahmini indirme **6.852.519.833 byte (~6,853 GB)**.
+- Aylık aggTrades arşivlerine göre (~8,141 GB) günlük yöntem yalnızca ~1,497 GB / %18,4 tasarruf sağlıyor; buna karşılık 3.483 günlük dosya ve checksum isteği var. HEAD audit yaklaşık 30 dakika sürdü.
+- Ayrıntılı rapor: [PUMP-08 günlük aggTrades denetimi](PUMP08_DAILY_AGGTRADES_AUDIT_2026-12-04.md), commit `8cdc571beb88b070134b1e90ee6901fe6741ad7a`.
+- Karar: **ERİŞİLEBİLİRLİK PASS; EXTRACTION ERTELENDİ.** 6,853 GB ve binlerce dosya indirme/parse yükü, mevcut 45 dakikalık workflow bütçesiyle güvenli/gerçekçi değil. Ham aggTrades indirilmedi.
+- Sonraki adım: örneklemi, anchor'ları, 30 tamamlanmış UTC günlük P95 eşiğini ve 6/12/24/48h kesin P95 notional share tanımını değiştirmeden, daha az ham veriyle tam özellik hesaplayabilecek bir yöntem araştırılacak. Yaklaşım yaklaşık değer üretirse birincil P95 özelliği yerine kullanılamaz. Tam ve düşük hacimli bir yöntem bulunamazsa çok GB'lık indirme öncesinde kullanıcıdan onay alınacak.
+- P95 birincil; P99 ikincil tanısal; 2025 geliştirme / 2026 OOS. PUMP-08 tahmin sonucu henüz yok.
+- **MEAFLOW72 etkisi:** Yok.
