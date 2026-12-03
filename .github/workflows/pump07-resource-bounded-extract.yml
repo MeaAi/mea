@@ -1,0 +1,46 @@
+name: PUMP-07 resource-bounded feature extraction
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - "research/pump07_resource_bounded_extract.py"
+      - "research/test_pump07_resource_bounded_extract.py"
+      - ".github/workflows/pump07-resource-bounded-extract.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and run PUMP-07 synthetic tests
+        run: |
+          python -m py_compile research/binance_public_pipeline.py research/pump07_resource_bounded_extract.py
+          python -m unittest research/test_pump07_size_tail.py research/test_pump07_resource_bounded_extract.py -v
+  extract:
+    needs: test
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Extract compact event/control feature windows
+        run: python research/pump07_resource_bounded_extract.py --out pump07-resource-bounded-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump07-resource-bounded-features
+          path: pump07-resource-bounded-output/
+          retention-days: 30
+          compression-level: 6
