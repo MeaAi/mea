@@ -10,10 +10,10 @@ extract=importlib.util.module_from_spec(spec); spec.loader.exec_module(extract)
 class ResourceBoundedExtractionTests(unittest.TestCase):
     def test_targets_are_exactly_48_hours_and_anchor_exclusive(self):
         rec={"symbol":"TESTUSDT","events":[{"event_utc":"2026-01-03T12:00:00Z","control_utc":"2026-01-04T00:00:00Z"}]}
-        targets=extract.build_targets(rec)
+        targets=extract.build_targets(rec,78)
         self.assertEqual(len(targets),2)
         for t in targets:
-            self.assertEqual(t["anchor_ms"]-t["start_ms"],2880*60000)
+            self.assertEqual(t["anchor_ms"]-t["start_ms"],2880*60000)\n            self.assertEqual(t["anchor_ms"]-t["history_start_ms"],78*86400000)
             self.assertEqual(t["role"],"event" if "12:00" in t["anchor_utc"] else "control")
 
     def test_feature_row_has_stable_schema_and_side_mapping(self):
