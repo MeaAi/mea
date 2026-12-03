@@ -37,7 +37,7 @@ def listing():
   if not tok:raise RuntimeError("S3 truncated without token")
  return ks
 def fetch(task):
- s,m,k=task; raw=get(BASE+k)
+ s,m,k=task; raw=get(BASE+urllib.parse.quote(k,safe="/-_."))
  if raw is None:return s,m,None
  with zipfile.ZipFile(io.BytesIO(raw)) as z:
   n=next((n for n in z.namelist() if n.endswith(".csv")),None)
