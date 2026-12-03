@@ -1,6 +1,12 @@
 name: PUMP-07 retained raw artifact replay QA
 
 on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - "research/pump07_retained_artifact_qa.py"
+      - ".github/workflows/pump07-retained-artifact-qa.yml"
   workflow_dispatch:
 
 permissions:
