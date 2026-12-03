@@ -107,3 +107,11 @@ Repository: https://github.com/Bayi-Hu/Pump-and-Dump-Detection-on-Cryptocurrency
 Paper: https://doi.org/10.1145/3588686
 
 This is a separate exploratory track. It may be useful for coordinated Telegram-style pumps, but generalization to organic market rallies and current Binance USD-M markets is unproven.
+
+Pilot script added: `research/pump07_aggtrade_pilot.py`.
+
+Run from the repository root:
+```bash
+python research/pump07_aggtrade_pilot.py --year 2024 --month 5 --symbols BTCUSDT ETHUSDT SOLUSDT --out data/pump07_pilot
+```
+The script downloads monthly USD-M Futures aggTrades ZIPs and CHECKSUM files, verifies SHA-256, validates the seven-field schema, computes aggressive buy/sell counts and quote notionals, and writes `pilot_manifest.json`. It is ingestion QA only, not a predictive backtest. Execution and downloaded-row counts remain pending.
