@@ -1,0 +1,31 @@
+name: PUMP-03 TP20 SL3 execution backtest
+on:
+  push:
+    branches:
+      - research/pump02-universe-controls
+    paths:
+      - research/pump03_tp20_sl3.py
+      - .github/workflows/pump03-tp20-sl3.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install --no-cache-dir numpy pandas
+      - name: Run historical TP20 SL3 backtest
+        run: python research/pump03_tp20_sl3.py
+      - name: Upload PUMP-03 results
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump03-tp20-sl3
+          path: research-results/pump03_tp20_sl3.json
+          if-no-files-found: error
+          retention-days: 90
