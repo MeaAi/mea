@@ -170,3 +170,17 @@ First inspect available Actions artifacts/caches for the existing Binance pipeli
 - Avoid future leakage: thresholds at time t may use only earlier trades; warm-up periods must be marked unavailable, not filled from future data. Use a bounded-memory rolling quantile approximation or a documented histogram with a measured quantile error.
 - Keep raw ZIPs ephemeral. Persist only compact per-event/per-control feature windows and QA summaries needed for the evaluation; record archive checksums, symbol/month coverage and missing intervals.
 - No PUMP-07 predictive result exists yet. The artifact recovery and code audit are preparation, not a strategy test.
+
+
+## PUMP-07 feature implementation v1 (2026-12-03)
+
+- Added the existing Binance Vision downloader/parser as a PUMP-07 branch-local copy at `research/binance_public_pipeline.py`; the `research/binance-data-pipeline` branch and MEAFLOW72 main were not changed.
+- The parser now retains per-minute individual-trade size-tail features before aggregation:
+  - p95 and p99 threshold-exceeding trade counts and quote notionals;
+  - aggressive-buy and aggressive-sell notional components for both thresholds;
+  - a per-minute warm-up/ready flag.
+- Thresholds are frozen per UTC day and computed from exactly the preceding 30 completed UTC days. The first 31 calendar days from the first observed date are warm-up only, ensuring the threshold window is composed of 30 completed days after a possible partial listing day.
+- Quantiles use a 512-bin logarithmic histogram spanning 0.01 to 1e9 USDT. The reported maximum bin width is approximately 5.1%; these are approximate quantiles, not exact order statistics. Histogram state is bounded (30 x 512 bins) and carried across adjacent monthly archive files for each symbol.
+- Fixed empty-minute output rows to use an 18-field default, and documented the warm-up and approximation limitations in the QA report.
+- Commit sequence: `0e3ed523` initial feature; `b8dc6dca` empty-minute/default and limitation fix; `57b70f0b` quantile rank and full-day warm-up; `f42e1b1e` exact 30-day trailing window correction.
+- Static GitHub read-back verified p95/p99 columns, state carried across months, and the updated parser call. **No live archive run or predictive test has been executed yet.** Before using this feature for event/control analysis, run parser-level synthetic tests and a small archive QA run; inspect warm-up day counts, threshold stability and per-minute row alignment.
