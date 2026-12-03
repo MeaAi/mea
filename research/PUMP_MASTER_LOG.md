@@ -88,7 +88,7 @@ PUMP-07'nin büyük tekil aggTrade boyutlarının coin-kendi-geçmiş p95/p99 ku
 ## 5. Dosya ve rapor indeksi
 
 - [PUMP-07 araştırma planı](PUMP07_RESEARCH_PLAN.md) — hipotez, veri kaynakları, sızıntı önlemleri ve kabul kapıları.
-- [PUMP-07 pilot sonuçları](PUMP07_PILOT_RESULTS.md) — 6 olay/6 kontrol karşılaştırması ve karar.
+- [PUMP-07 pilot sonuçları](PUMP07_PILOT_RESULTS.md) — 6 olay/6 kontrol karşılaştırması ve karar.\n- [PUMP-07 kaynak-kısıtlı sonuç raporu](PUMP07_RESOURCE_BOUNDED_RESULTS.md) — 4 coin, 8 olay-kontrol çifti, 16 pencere QA ve 6/12/24/48h özellik karşılaştırması.
 - [PUMP-07 PUMP-02 etiket/artifact denetimi](PUMP07_EVENT_ARTIFACT_AUDIT_2026-12-03.md) — olay/kontrol dosyasının kapsamı ve eski PUMP-01 OOS sonuçları.
 - [PUMP-07 veri saklama ve sonraki test planı](PUMP07_RAW_RETENTION_AND_NEXT_TEST.md) — 856 MB retained artifact, depolama sınırları, örneklem ve veri indirme planı.
 - [PUMP-07 pipeline](binance_public_pipeline.py) — Binance arşiv indirme, checksum, 1m feature ve geçmişe dayalı eşik üretimi.
@@ -254,3 +254,20 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - İlk başarısız denemede arşiv indirilmedi. İkinci denemede gerçek veri indirme/çıkarım başladı; tamamlanmadan özellik sonuçları raporlanmayacak.
 
 **Karar:** IN PROGRESS — extraction sonucu bekleniyor. MEAFLOW72 etkisi yok.
+
+
+### 9.8. Kaynak-kısıtlı çıkarım tamamlandı ve olay-kontrol özellik karşılaştırması
+
+- GitHub Actions Run [47198806906](https://github.com/MeaAi/mea/actions/runs/47198806906) tamamlandı: test işi başarılı, gerçek extraction işi başarılı.
+- Extraction commit'i: `f4d1458f55d440596679fdff06fc2bfc54f58f09`.
+- Artifact: `pump07-resource-bounded-features`, ID `15772106813`, boyut 3.381.675 byte; 30 gün süreli.
+- QA özeti: 16/16 anchor tamam; her pencerede 2.880 kesintisiz 1m satır; `size_tail_ready=1`; 36 sembol-ay partition'ı işlendi; `raw_archives_retained=false`. Ham ZIP'ler artifact'e alınmadı.
+- Karşılaştırma, manifestteki aynı coin ve aynı yıl olay-kontrol eşleştirmesiyle yapıldı: 4 coin × 2 yıl = **8 eşleştirilmiş çift**. 16 anchor, 16 bağımsız çift değildir.
+- Son 6/12/24/48 saatlik pencerelerde olay tarafında p95 notional payı 7/8, 6/8, 7/8, 7/8 çiftte daha yüksekti. p99 notional payı ise tüm ufuklarda yalnızca 5/8 çiftte daha yüksekti.
+- p99 işlem sayısı/dakika olaylarda sırasıyla 7/8, 6/8, 5/8, 6/8 çiftte yüksekti; ancak toplam quote hacmi/dakika da 7/8, 6/8, 6/8, 6/8 çiftte yüksekti. Bu nedenle mutlak kuyruk sayıları genel aktivite artışından ayrıştırılmış değildir.
+- Taker buy share tutarlı ayrışmadı; whale notional share olaylarda üstünlük göstermedi.
+- Tam metrikler, örneklem ve sınırlamalar: [PUMP-07 kaynak-kısıtlı sonuç raporu](PUMP07_RESOURCE_BOUNDED_RESULTS.md).
+- **Karar: INCONCLUSIVE.** p95 notional payı aday bir araştırma ipucu; yalnızca 8 çiftteki gözlemsel fark, bağımsız OOS erken uyarı kanıtı değildir. P99 payı ve yön bilgisi doğrulamayı desteklemiyor.
+- Sonraki aşama: eşik veya kuralı bu küçük örneklem üzerinde optimize etmeden, bağımsız ve daha geniş kronolojik örneklem için ön kayıt hazırlamak. P95 payı genel hacim artışından ayrıştırılmalı; precision, recall, PR-AUC, coin-gün başına yanlış alarm ve lead-time ölçülmeli. 4,984 GB'lık orijinal 8 coin örneklemi doğrudan indirilmeden önce yeni kaynak-kısıtlı örneklem/partition tasarımı ve HEAD maliyet kontrolü yapılmalı.
+- **MEAFLOW72 etkisi:** Yok. Ana stratejiye ve ana dala dokunulmadı.
+
