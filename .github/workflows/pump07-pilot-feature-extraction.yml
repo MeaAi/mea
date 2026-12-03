@@ -1,0 +1,55 @@
+name: PUMP-07 pilot feature extraction
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - ".github/workflows/pump07-pilot-feature-extraction.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    name: ${{ matrix.symbol }} ${{ matrix.start }}-${{ matrix.end }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - { symbol: MAVIAUSDT, start: "2025-06", end: "2025-07", name: mav-2025-06-07 }
+          - { symbol: MAVIAUSDT, start: "2025-08", end: "2025-09", name: mav-2025-08-09 }
+          - { symbol: MAVIAUSDT, start: "2026-01", end: "2026-02", name: mav-2026-01-02 }
+          - { symbol: WIFUSDT, start: "2025-01", end: "2025-02", name: wif-2025-01-02 }
+          - { symbol: WIFUSDT, start: "2025-12", end: "2026-01", name: wif-2025-12-2026-01 }
+          - { symbol: 1000RATSUSDT, start: "2024-12", end: "2025-01", name: rats-2024-12-2025-01 }
+          - { symbol: 1000RATSUSDT, start: "2025-01", end: "2025-02", name: rats-2025-01-02 }
+          - { symbol: 1000RATSUSDT, start: "2026-03", end: "2026-04", name: rats-2026-03-04 }
+          - { symbol: 1000RATSUSDT, start: "2026-04", end: "2026-05", name: rats-2026-04-05 }
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download, checksum-verify and extract features
+        run: |
+          python research/binance_public_pipeline.py \
+            --start "${{ matrix.start }}" \
+            --end "${{ matrix.end }}" \
+            --symbols "${{ matrix.symbol }}" \
+            --out research-output
+      - name: Preserve compact features and QA only (never raw ZIPs)
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump07-pilot-${{ matrix.name }}
+          path: |
+            research-output/*-1m-orderflow.csv.gz
+            research-output/qa_report.json
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 9
