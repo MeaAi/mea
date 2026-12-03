@@ -58,7 +58,7 @@ def extract_symbol(symbol_record, out_dir, whale_usdt, lookback_days):
     # reconstructed between months, including gaps between anchor clusters.
     required_months = set()
     for t in targets:
-        required_months.update(m.strftime("%Y-%m") for m in P.months_between(
+        required_months.update(P.months_between(
             month_of_ms(t["history_start_ms"]), month_of_ms(t["anchor_ms"])))
     months = sorted(required_months)
     if not targets or len({(t["role"], t["anchor_ms"]) for t in targets}) != len(targets):
