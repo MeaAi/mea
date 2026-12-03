@@ -14,7 +14,7 @@ START_EQUITY = 100.0
 MARGIN_FRACTION = 0.70
 LEVERAGE = 3.0
 TP_PCT = 0.10
-SL_PCT = 0.03
+SL_PCT = 0.20
 FEE_RATE = 0.0005
 SLIPPAGE = 0.0010
 
@@ -156,9 +156,13 @@ def main():
                 if i >= len(d):
                     continue
                 signal_close_ts = ix[i] + pd.Timedelta(hours=1)
-                signals.append({"symbol":s, "signal_i":int(i), "entry_i":int(i),
-                                "signal_ts":signal_close_ts.isoformat(), "entry_ts":signal_close_ts.isoformat(),
-                                "entry_close":float(d.close.iloc[i]), "frame":d})
+                entry_i = int(i + 1)
+                if entry_i >= len(d):
+                    continue
+                entry_ts = ix[entry_i]
+                signals.append({"symbol":s, "signal_i":int(i), "entry_i":entry_i,
+                                "signal_ts":signal_close_ts.isoformat(), "entry_ts":entry_ts.isoformat(),
+                                "frame":d})
             coverage[s] = {"monthly_files_loaded":len(data[s]),"rows":len(d)}
         print(f"processed {min(start+16,len(symbols))}/{len(symbols)} symbols; signals={len(signals)}; failures={len(failures)}", flush=True)
 
