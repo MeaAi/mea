@@ -1,0 +1,135 @@
+# PUMP ARAŞTIRMA ANA DEFTERİ
+**Tek merkez kayıt / sürüm indeksi — 2026-12-03**
+
+Bu dosya PUMP araştırmasının tek giriş noktasıdır. Yeni deney, veri denetimi, sonuç, hata düzeltmesi ve kararlar önce bu deftere işlenir. Ayrıntılı teknik raporlar ayrı dosyalarda kalabilir; bu defter her birine bağlantı verir. Böylece ayrıntı dosyaları çoğalsa da araştırma geçmişi tek yerden izlenir.
+
+**Koruma kuralı:** MEAFLOW72 ana stratejisi ve ana dalı bu araştırmanın dışındadır. PUMP deneyleri yalnızca `research/pump07-early-accumulation` gibi araştırma dallarında yürütülür. Başarısız deney ana stratejiye taşınmaz.
+
+## 1. Genel karar ölçütleri
+
+- Amaç: yükseliş/pump hareketini gerçekleşmeden önce tespit edebilen, yanlış alarmı düşük bir erken uyarı sistemi araştırmak.
+- 6/12/24/48 saatlik uyarı iddiası, her zaman aralığı için ayrı ve kronolojik OOS kanıt gerektirir. 15–60 dakikalık sonuç, 6–48 saat başarısı sayılmaz.
+- Veri yalnızca karar anında bilinen geçmişi kullanır. Eşikler, normalizasyon, özellik seçimi ve model ayarları gelecek veriden etkilenemez.
+- Sınıf dengesizliğinde accuracy tek başına kabul edilmez. Precision, recall, PR-AUC, coin-gün başına yanlış alarm, lead-time dağılımı ve veri kapsamı raporlanır.
+- Yeni fikir, önceki olumsuz deneylerin yeniden adlandırılmış hâli olamaz.
+- MEAFLOW72 için kabul edilen çift şart (net getiri artacak ve maksimum düşüş azalacak) PUMP araştırmasına otomatik olarak uygulanmaz; PUMP bir erken uyarı araştırmasıdır, işlem stratejisi değildir.
+
+## 2. Sürüm ve deney sicili
+
+| Sürüm / deney | Konu | Sonuç / durum | Karar |
+|---|---|---|---|
+| PUMP-01 | İlk basit izleme/uyarı kuralı | 2026 OOS olay-kontrol karşılaştırmasında olaylardan önce uyarı görülme oranı kontrollerden düşük | Başarısız temel çizgi; tekrar kullanılmayacak |
+| PUMP-02 | 911 USDT sembollü olay/kontrol etiket veri kümesi ve etiketleme | 33.108 olay, 59.688 kontrol, 17.037 aylık 1h dosya; 2024-01–2026-10; başarısız dosya yok. Etiketler küratörlü pump değil, mekanik ileri fiyat eşiği geçişleri | Etiket kaynağı; tahmin başarısı anlamına gelmez |
+| PUMP-03 | Önceki işlem simülasyonu | Simülasyon sermayeyi neredeyse tamamen kaybetti | Reddedildi; ana stratejiye alınmadı |
+| PUMP-04 | Ayrı PUMP denemesi / sürüm geçmişi | Mevcut birleşik araştırma notlarında doğrulanmış bağımsız pozitif OOS sonuç bulunmuyor | Yeni iddia üretmeden önce eski kayıtlar kontrol edilmeli |
+| PUMP-05 | Önceki işlem simülasyonu | Simülasyon sermayeyi neredeyse tamamen kaybetti | Reddedildi |
+| PUMP-06 | Önceki işlem simülasyonu | Simülasyon sermayeyi neredeyse tamamen kaybetti | Reddedildi |
+| PUMP-07 | Geçmişe dönük büyük aggTrade işlemlerinin coin-kendi-geçmiş p95/p99 kuyruklarına göre sıklığı, yönü ve sürekliliği | 3 sembol, 6 olay + 6 eşleştirilmiş kontrol pilotu tamamlandı. Ham p99 işlem sayısı 48h/24h'de 5/6 çiftte yüksek; normalize edilmiş p99 işlem payı sırasıyla 4/6, 3/6, 3/6, 2/6; p99 notional payı tüm ufuklarda 3/6 | Zayıf ön işaret; kanıtlanmış erken uyarı değil. Geniş OOS örneklem öncesi terfi yok |
+
+### PUMP-02 OOS temel çizgi — PUMP-01 kuralı
+
+2026 OOS, eşleştirilmiş kontrol karşılaştırması:
+
+| Etiket | Olay uyarı oranı | Kontrol uyarı oranı | Olay/kontrol |
+|---|---:|---:|---:|
+| 24h +20% | 19,85% (797/4.015) | 37,53% (2.404/6.405) | 0,529 |
+| 24h +50% | 14,50% (124/855) | 42,96% (247/575) | 0,338 |
+| 24h +100% | 8,93% (20/224) | 33,98% (35/103) | 0,263 |
+| 7d +20% | 16,47% (922/5.599) | 24,82% (3.060/12.331) | 0,664 |
+| 7d +50% | 10,66% (150/1.407) | 30,54% (357/1.169) | 0,349 |
+| 7d +100% | 4,98% (23/462) | 42,65% (87/204) | 0,117 |
+
+Bu oranlar gözlemsel uyarı sıklığıdır; lead-time veya işlem kârlılığı testi değildir.
+
+## 3. PUMP-07 pilotunun sabit kayıtları
+
+### Veri kapsamı
+- Kaynak: Binance Vision USD-M Futures aylık klines + aggTrades arşivleri.
+- 26 sembol-ay arşivi için HEAD metadata denetimi: 52/52 arşiv ve 52/52 CHECKSUM erişilebilir; tahmini sıkıştırılmış toplam 1.773.527.170 byte (~1,774 GB). Bu HEAD denetimidir, arşiv indirme değildir.
+- Daha verimli 9 adet ardışık iki-ay çıkarım işi: tahmini indirme 804.782.867 byte (~0,805 GB; tekrar eden aylar dâhil).
+- 9 çıkarım işinin tamamı başarılı; ham arşivler Actions artifact olarak tekrar saklanmadı, yalnızca sıkıştırılmış özellik dosyaları ve QA raporları tutuldu.
+- 30 günlük p95/p99 eşiği, önceki 30 tamamlanmış UTC gününden hesaplanır. Önceki kodda eşik hazırlığı bir gün geç başlıyordu; sınır düzeltildi ve 1000RATSUSDT 2026-04/05 yeniden çıkarıldı. Yeniden çıkarım başarılı.
+- Veri QA başarısı, tahmin başarısı değildir.
+
+### Pilot örneklem
+| Sembol | Olay UTC | Eşleştirilmiş kontrol UTC |
+|---|---|---|
+| MAVIAUSDT | 2025-09-11 10:00 | 2025-07-24 06:00 |
+| MAVIAUSDT | 2026-02-26 12:00 | 2026-02-12 08:00 |
+| WIFUSDT | 2025-02-14 10:00 | 2025-02-21 16:00 |
+| WIFUSDT | 2026-01-04 13:00 | 2026-01-18 23:00 |
+| 1000RATSUSDT | 2025-02-04 01:00 | 2025-01-22 12:00 |
+| 1000RATSUSDT | 2026-04-15 20:00 | 2026-05-02 01:00 |
+
+Bütün etiketler mekanik 24h +20% ileri fiyat hareketidir. Kontroller PUMP-02'deki eşleştirilmiş kontrol satırlarından seçilmiştir.
+
+### Pilot metrikleri
+| Geriye bakış | Olayda p99 işlem/saat daha yüksek | Olayda p99 işlem payı daha yüksek | Olayda p99 notional payı daha yüksek |
+|---|---:|---:|---:|
+| 48h | 5/6 | 4/6 | 3/6 |
+| 24h | 5/6 | 3/6 | 3/6 |
+| 12h | 4/6 | 3/6 | 3/6 |
+| 6h | 4/6 | 2/6 | 3/6 |
+
+Yorum: Mutlak büyük işlem sıklığında küçük bir işaret var; normalizasyonla zayıflıyor. Büyük işlem hacim payı kontrolleri ayırt etmiyor. Pilot örneklemi küçük ve seçilmiş olduğundan evrensel sonuç çıkarılamaz.
+
+## 4. Önceden denenmiş / tekrar edilmeyecek hipotezler
+
+Aşağıdakiler daha önce denenmiş ve olumsuz ya da anlamlı OOS üstünlük göstermemiştir. Yeni isimle yeniden sunulmayacak:
+- OBI, OFI ve OBI+OFI uyumu.
+- Taker quote imbalance / basit alıcı-satıcı dengesizliği.
+- Whale buy/sell imbalance, sabit 100k USDT whale kovaları, whale share.
+- 5/15/60 dakikalık flow/absorption, maker absorption ve maker trade-through.
+- Basit PUMP-01 watch kuralı.
+- PUMP-03/05/06 işlem simülasyonları.
+
+PUMP-07'nin büyük tekil aggTrade boyutlarının coin-kendi-geçmiş p95/p99 kuyruklarına göre ölçülmesi bu eski basit imbalance testleriyle aynı şey değildir; fakat pilotta henüz yeterli kanıt yoktur.
+
+## 5. Dosya ve rapor indeksi
+
+- [PUMP-07 araştırma planı](PUMP07_RESEARCH_PLAN.md) — hipotez, veri kaynakları, sızıntı önlemleri ve kabul kapıları.
+- [PUMP-07 pilot sonuçları](PUMP07_PILOT_RESULTS.md) — 6 olay/6 kontrol karşılaştırması ve karar.
+- [PUMP-07 PUMP-02 etiket/artifact denetimi](PUMP07_EVENT_ARTIFACT_AUDIT_2026-12-03.md) — olay/kontrol dosyasının kapsamı ve eski PUMP-01 OOS sonuçları.
+- [PUMP-07 veri saklama ve sonraki test planı](PUMP07_RAW_RETENTION_AND_NEXT_TEST.md) — 856 MB retained artifact, depolama sınırları, örneklem ve veri indirme planı.
+- [PUMP-07 pipeline](binance_public_pipeline.py) — Binance arşiv indirme, checksum, 1m feature ve geçmişe dayalı eşik üretimi.
+- [PUMP-07 arşiv boyutu denetimi](pump07_pilot_archive_size_audit.py) — 26 partition için HEAD metadata kontrolü.
+- [PUMP-07 retained artifact QA](pump07_retained_artifact_qa.py) — arşiv ve özellik QA.
+- [PUMP-07 sentetik testler](test_pump07_size_tail.py) — parser/rolling-tail birim testleri.
+- [PUMP-07 Actions iş akışları](../.github/workflows/) — QA, arşiv boyutu, feature extraction ve warmup düzeltme replay işleri.
+
+## 6. GitHub Actions / artifact kayıtları
+
+| İş | Run / Artifact | Durum / not |
+|---|---|---|
+| PUMP-07 parser sentetik testleri | Run 47156267863, 47163993653 | Önceki başarılı test koşuları |
+| Retained artifact replay QA | Run 47163993610 | Başarılı; eski BTC May–Jun 2024 arşivini yeniden indirmeden kullandı |
+| PUMP-07 archive HEAD size audit | Run 47179310645 / Artifact 15760583439 | Başarılı; 52/52 erişilebilir; 1,774 GB tahmini |
+| PUMP-07 9-job feature extraction | Run 47180787897 | 9/9 iş başarılı; kompakt özellik artifact'leri |
+| 1000RATS warmup düzeltme replay | Run 47181750223 / Artifact 15764780199 | Başarılı; kompakt çıktı ~5,51 MB; 2027-01-02'de sona erer |
+| PUMP-02 event/control artifact | Run 47056813203 / Artifact 15701271584 | 33.108 olay, 59.688 kontrol; 911 sembol audit |
+
+Artifact'ler süreli depolanır; süresi dolan artifact'lere kalıcı kayıt gibi güvenilmez. Önemli sonuçlar bu deftere ve küçük Markdown raporlarına yazılır. Ham veri ZIP'leri Git'e commit edilmez. Kullanıcı onayı olmadan artifact silinmez.
+
+## 7. Sıradaki iş / devam planı
+
+1. Bu ana defter, PUMP araştırmasının tek kayıt kapısı olarak güncel tutulacak.
+2. PUMP-07 pilotundan sonra daha geniş örneklem için PUMP-02 etiket dosyasından, özellik değerlerine bakmadan, coin likiditesi ve yıl bazında tabakalı olay-kontrol listesi hazırlanacak.
+3. Her olay/kontrol için gereken 30 günlük eşik geçmişi + 48 saat özellik penceresi ve tüm sembol-ay partition'ları manifestte listelenecek.
+4. Manifestten önce yeni Binance arşivleri indirilmeyecek; HEAD boyut tahmini ve toplam indirme sınırı raporlanacak.
+5. İlk genişletilmiş testte aynı p95/p99 özellikleri korunacak; yeni feature seçimi pilot sonuçlarına bakıp sonradan optimize edilmeyecek.
+6. OOS ayrımı kronolojik olacak; etiket pencereleri çakışıyorsa purge uygulanacak. Sonuçlar sembol ve likidite katmanlarına göre de verilecek.
+7. Geniş testte de normalize edilmiş özellikler ayrışmazsa PUMP-07 hipotezi reddedilecek; başarısız fikir farklı isimle tekrar denenmeyecek.
+
+## 8. Güncelleme protokolü
+
+Her yeni kayıt şu formatta eklenir:
+- Tarih ve deney kimliği
+- Sürüm/branch ve commit SHA
+- Hipotez ve önceden belirlenmiş metrik
+- Veri kaynağı, kapsamı, eksik veriler ve artifact/run kimliği
+- Sonuç tablosu ve belirsizlik
+- PASS / FAIL / INCONCLUSIVE kararı
+- Ana stratejiye etkisi (varsayılan: yok)
+- Bir sonraki adım
+
+**Son ana karar (2026-12-03):** PUMP-07 araştırmada kalacak. 6 olay/6 kontrol pilotu yalnızca küçük ham p99 işlem-sıklığı ipucu verdi; normalize edilmiş p99 pay ve notional payı ayrıştırıcı değil. MEAFLOW72 değişmedi.
