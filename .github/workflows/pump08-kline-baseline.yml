@@ -1,0 +1,30 @@
+name: PUMP-08 1m realized-volatility baseline
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - ".github/workflows/pump08-kline-baseline.yml"
+      - "research/pump08_kline_baseline_extract.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Extract minute realized volatility from checksum-verified monthly klines
+        run: python research/pump08_kline_baseline_extract.py --out pump08-kline-baseline
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump08-kline-baseline
+          path: pump08-kline-baseline/
+          retention-days: 30
+          compression-level: 6
