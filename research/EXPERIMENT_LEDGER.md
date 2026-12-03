@@ -1965,3 +1965,13 @@
 - The duplicate workflow run confirms reproducibility of the same code/result, not an independent experiment. Do not repeat this exact positive-funding-settlement fraction ranking unchanged. The original funding-level rank remains the stronger comparator in this replay.
 - Limitations: historical in-sample replay, not live trading; hourly mark OHLC and static 0.5% maintenance-margin / 1% liquidation-fee assumptions approximate rather than replicate Binance's exact liquidation engine; fixed13 survivorship and historical contract-eligibility bias remain.
 - Protected MEAFLOW72 main and archived MEAFLOW-52 were not modified.
+
+
+
+## PUMP-06 — TP10 price / SL20 ROE at 3x (COMPLETED / REJECTED; 2026-12-03)
+- Successful Actions run [47117703591](https://github.com/MeaAi/mea/actions/runs/47117703591), artifact `15730222122` (ZIP SHA-256 `a5b680f77b9f9edf536c245dfaddeea4098b00e722c418a4934e441400b2ad17`). Isolated branch `research/pump06-tp10-sl20roe`; tested code HEAD `0fe33fa2133fd724d31ec30d4297fcd3ae05c69d`.
+- 100 USDT start, 3x, 70% equity margin, TP +10% price, SL -20% nominal ROE (= -6.6667% price), next-hour-open after completed signal candle, 5bp fee + 10bp adverse slippage per side, long-only one global position, no funding or liquidation engine.
+- 911 symbols, 17,037 monthly objects, **1 failed download** (IncompleteRead); data coverage caveat applies.
+- 302 trades, 120 wins (39.74%), PF 0.8361; final equity 0.247204 USDT (-99.7528%); max adverse-mark DD -99.9209%; exits 119 TP / 182 SL / 1 data-end.
+- Development: 230 trades, net -98.9991 USDT, PF 0.8365. OOS Jan–Oct 2026: 72 trades, net -0.7537 USDT, PF 0.7421.
+- Versus PUMP-05, relative loss and DD improved only slightly; both variants lost virtually all capital. PUMP-06 rejected; no promotion/deployment. Funding, liquidation mechanics and realistic liquidity remain unmodeled. MEAFLOW72 main and archives untouched.
