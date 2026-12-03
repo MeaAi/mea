@@ -179,3 +179,17 @@ Orijinal 8 coinlik manifest korunarak ayrı, daha düşük indirme maliyetli bir
 Yeni ön kayıt: [PUMP07_RESOURCE_BOUNDED_MANIFEST.json](PUMP07_RESOURCE_BOUNDED_MANIFEST.json), commit `a64659b3dd4d128d2059c1a80103636fd496f42a`.
 
 **Sonraki teknik adım:** yalnızca bu 4 coinlik manifest için ayrı HEAD-only doğrulama çalıştırılacak; ardından 0,876 GB tahmini tekrar teyit edilirse indirme/özellik çıkarımı iş akışı hazırlanacak. Orijinal 8 coinlik manifest değiştirilmeyecek.
+
+
+### 9.3. Kaynak-kısıtlı 4 coin örneklemi — HEAD-only doğrulama tamamlandı
+
+- Ayrı denetim betiği: `research/pump07_resource_bounded_size_audit.py`; ayrı GitHub Actions iş akışı: `.github/workflows/pump07-resource-bounded-audit.yml`.
+- Run [47186374183](https://github.com/MeaAi/mea/actions/runs/47186374183) başarılı; Artifact `15764133239` (5.686 byte; 2027-01-02'ye kadar saklanacak).
+- 4 sembol, 8 olay + 8 eşleştirilmiş kontrol, 78 günlük lookback ve 36 benzersiz sembol-ay partition'ı doğrulandı.
+- 72 aylık arşiv kontrolünün tamamı ve bunlara ait 72 CHECKSUM kontrolünün tamamı HTTP 200: **72/72 arşiv + checksum çifti başarılı; erişilemeyen/bilinmeyen çift 0**.
+- HEAD Content-Length toplamı **876.126.350 byte (~0,876 GB decimal)**; önceki parent audit tahminiyle birebir aynı.
+- Bu çalışma yalnızca HTTP HEAD metadata ve CHECKSUM uçlarını kontrol etti; **hiçbir piyasa arşivi indirilmedi**.
+- Karar: **PASS — veri erişimi ve boyut ön koşulu sağlandı.** Bu PASS tahmin sinyalinin kalitesine ilişkin değildir.
+- Sonraki adım: 78 günlük geçmişi, önceki 30 tamamlanmış UTC gününden hesaplanan p95/p99 eşik durumunu ve olay/kontrol anchor pencerelerini koruyacak şekilde küçük, ardışık iki-ay indirme/özellik çıkarım işleri hazırlamak. Ham ZIP'ler kalıcı artifact olarak tutulmayacak; yalnızca kompakt özellikler ve QA saklanacak. İlk veri indirmesinden önce pipeline'ın mevcut akış ve depolama davranışı gözden geçirilecek.
+
+**MEAFLOW72 etkisi:** Yok. Ana strateji ve ana dal değiştirilmedi.
