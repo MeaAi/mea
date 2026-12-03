@@ -1,0 +1,40 @@
+name: PUMP-07 RATS May warmup correction
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - "research/binance_public_pipeline.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Re-extract only the affected 1000RATSUSDT months
+        run: |
+          python research/binance_public_pipeline.py \
+            --start "2026-04" \
+            --end "2026-05" \
+            --symbols "1000RATSUSDT" \
+            --out research-output
+      - name: Preserve compact features and QA only
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump07-rats-2026-04-05-warmup-fix
+          path: |
+            research-output/*-1m-orderflow.csv.gz
+            research-output/qa_report.json
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 9
