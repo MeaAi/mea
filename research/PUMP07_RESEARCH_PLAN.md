@@ -143,3 +143,30 @@ Only proceed with a new event-level question not answered by the above:
 
 ### Updated next step
 First inspect available Actions artifacts/caches for the existing Binance pipeline and PUMP-02 runs. Then identify exact missing aggTrades months and symbols. Only after that, extend the existing pipeline with a new per-symbol rolling size-tail persistence feature and event/control evaluation. No new download script is needed.
+
+
+## Actions artifact and pipeline retention audit (2026-12-03, verified)
+
+### PUMP-02 labels recovered
+- Downloaded Actions artifact `pump02-event-controls` (artifact ID `15701271584`, run `47056813203`).
+- ZIP SHA-256 verified locally: `259e4438b4dd3522091d2af8a6c5e03ac4a75ab2016ea59c56a6fc81a45a548d` (matches GitHub artifact digest).
+- Extracted JSON contains 33,108 event rows and 59,688 matched-control rows; 911 symbols were audited, 17,037 monthly 1h files, zero failed monthly files. Period: 2024-01 through 2026-10.
+- Event/control rows are reusable labels, not raw trades. Event rows carry `symbol`, `h`, `th`, `ts`; controls carry the matched control timestamp in `ts` and event anchor in `event_ts`.
+- This artifact is the existing source of PUMP-02 labels; do not regenerate PUMP-02 or redownload its 1h universe merely to recreate labels.
+
+### Binance pipeline retention verified
+- Existing `research-results/qa_report.json` proves a successful Binance public-data acquisition/QA pass for BTCUSDT, ETHUSDT and SOLUSDT, 2024-05 and 2024-06. The six aggTrade monthly archives contained approximately 17.2m–40.7m rows each and passed SHA-256 validation.
+- These monthly archives and minute feature files are not retained in the repository. The workflow explicitly deletes `research-output` after copying compact JSON reports. The current branch therefore contains QA/diagnostic reports, not a reusable raw aggTrades cache.
+- The observed push run `46946124025` was the `[run-nexus01]` path: acquisition was skipped and the NEXUS-01 job failed. It is not evidence that the Binance acquisition job itself failed.
+- The current `binance_public_pipeline.py` parses each individual aggTrade (price and quantity are available), but only accumulates minute-level buy/sell totals and fixed-`$100,000` whale totals. Individual trade-notional observations are discarded after aggregation. The new size-tail feature must therefore be computed inside this existing streaming parser, before the individual rows are lost; do not add a second downloader.
+
+### Sample sufficiency warning
+- The existing 2024-05/06 BTC/ETH/SOL QA period is not a sufficient PUMP-07 evaluation sample by itself. In the recovered PUMP-02 labels, that period contains no BTC events and only two ETH plus two SOL events. It can validate parser mechanics, but cannot establish predictive performance.
+- Across all PUMP-02 event rows, there are 787 symbols; adding the preceding month needed for a 48h lookback creates a large symbol-month acquisition footprint. Do not silently restrict to a few high-event coins and then claim universe-wide generalization.
+- A pilot should first be a parser/feature QA sample. Predictive evaluation should use a predeclared, stratified symbol/event sample with its matched controls, chronological holdout and explicit coverage accounting. The event and control windows must both be included when determining required symbol-month partitions.
+
+### Next implementation constraints
+- Extend the existing pipeline only: retain per-minute counts/notional shares of individual trades exceeding *past-only, symbol-specific* size thresholds (candidate rolling p95/p99), plus sustained-window persistence/burstiness summaries. Fixed $100k buckets remain legacy comparison only.
+- Avoid future leakage: thresholds at time t may use only earlier trades; warm-up periods must be marked unavailable, not filled from future data. Use a bounded-memory rolling quantile approximation or a documented histogram with a measured quantile error.
+- Keep raw ZIPs ephemeral. Persist only compact per-event/per-control feature windows and QA summaries needed for the evaluation; record archive checksums, symbol/month coverage and missing intervals.
+- No PUMP-07 predictive result exists yet. The artifact recovery and code audit are preparation, not a strategy test.
