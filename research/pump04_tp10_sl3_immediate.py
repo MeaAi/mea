@@ -1,3 +1,4 @@
+# PUMP-04 frozen experiment: TP +10%, SL -3%, 3x, entry at observable signal close.
 import csv, io, json, os, time, urllib.parse, zipfile, xml.etree.ElementTree as ET
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
