@@ -13,7 +13,8 @@ class ResourceBoundedExtractionTests(unittest.TestCase):
         targets=extract.build_targets(rec,78)
         self.assertEqual(len(targets),2)
         for t in targets:
-            self.assertEqual(t["anchor_ms"]-t["start_ms"],2880*60000)\n            self.assertEqual(t["anchor_ms"]-t["history_start_ms"],78*86400000)
+            self.assertEqual(t["anchor_ms"]-t["start_ms"],2880*60000)
+            self.assertEqual(t["anchor_ms"]-t["history_start_ms"],78*86400000)
             self.assertEqual(t["role"],"event" if "12:00" in t["anchor_utc"] else "control")
 
     def test_feature_row_has_stable_schema_and_side_mapping(self):
