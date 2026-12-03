@@ -66,3 +66,12 @@ The first PUMP-02C implementation is committed on the research branch:
 - Run: https://github.com/MeaAi/mea/actions/runs/46988805342
 
 The script reconstructs the USDT archive manifest from Binance Vision, downloads monthly 1h files in bounded symbol batches, applies the PUMP-01 rule unchanged, labels threshold crossings with 168h cooldown, and samples up to five matched controls per event. The run is in progress at the time of this entry. Its output is descriptive and does not establish predictive edge or tradable profitability. Any code/result corrections must be logged before interpreting the output.
+
+
+## PUMP-02C preliminary output and correction (2026-12-03)
+
+The first full run https://github.com/MeaAi/mea/actions/runs/46988805342 completed and produced artifact 15669790932. It processed 906/911 archive symbols and 17,037 listed monthly files; 36 monthly requests failed because five Unicode tickers were not percent-encoded in the request URL. The affected symbols were present in the point-in-time archive inventory and must not be excluded.
+
+Preliminary prior-48h PUMP-01 watch rates were lower in events than matched controls: development 24h +20% 16.22% vs 31.81% (ratio 0.510), OOS 2026 19.92% vs 37.53% (ratio 0.531); development 7d +20% 15.26% vs 23.92% (ratio 0.638), OOS 16.47% vs 24.78% (ratio 0.665). +50% event strata were also below controls. This does not support the detector, but the first output is incomplete and is classified preliminary.
+
+Fix commit 0cf8c64c6a17c71ad8d5b8474ab535fa24bc8ccf percent-encodes S3 object keys. Corrected full run https://github.com/MeaAi/mea/actions/runs/47056813203 is in progress. Final decision requires artifact verification: all 911 symbols accounted for, zero Unicode request failures, and a review of unmatched/control counts. High-threshold control counts are sparse and no cluster-adjusted confidence intervals are currently available. No trade/PnL claim is permitted.
