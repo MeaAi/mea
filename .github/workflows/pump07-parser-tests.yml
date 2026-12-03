@@ -1,4 +1,4 @@
-name: PUMP-07 parser unit tests
+name: PUMP-07 parser unit tests and retained-data QA
 
 on:
   push:
@@ -7,11 +7,13 @@ on:
     paths:
       - "research/binance_public_pipeline.py"
       - "research/test_pump07_size_tail.py"
+      - "research/pump07_retained_artifact_qa.py"
       - ".github/workflows/pump07-parser-tests.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   parser-tests:
@@ -28,7 +30,26 @@ jobs:
           python-version: "3.12"
       - name: Compile parser and tests
         run: |
-          python -m py_compile research/binance_public_pipeline.py research/test_pump07_size_tail.py
+          python -m py_compile research/binance_public_pipeline.py research/test_pump07_size_tail.py research/pump07_retained_artifact_qa.py
       - name: Run synthetic parser tests
         run: |
           python -m unittest discover -s research -p "test_pump07_size_tail.py" -v
+
+  retained-artifact-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout PUMP-07 research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+      - name: Download retained Binance artifact (no market-data redownload)
+        uses: actions/download-artifact@v4
+        with:
+          name: pump07-binance-raw-and-features
+          repository: MeaAi/mea
+          run-id: 47157338729
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: research-output
+      - name: Validate retained archives, checksums and rolling-feature metadata
+        run: python research/pump07_retained_artifact_qa.py research-output
