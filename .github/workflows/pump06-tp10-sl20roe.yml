@@ -2,10 +2,10 @@ name: PUMP-06 TP10 price SL20 ROE (3x), hourly-close entry
 on:
   push:
     branches:
-      - research/pump06-intrabar-tp10-sl20roe
+      - research/pump06-tp10-sl20roe
     paths:
       - research/pump06_tp10price_sl20roe.py
-      - .github/workflows/pump06-tp10price-sl20roe.yml
+      - .github/workflows/pump06-tp10-sl20roe.yml
   workflow_dispatch:
 permissions:
   contents: read
