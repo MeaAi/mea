@@ -119,7 +119,7 @@ def summarize(trades):
             "profit_factor":round(gp/gl,4) if gl else None,
             "tp":sum(t["exit_reason"]=="TP" for t in trades),
             "sl":sum(t["exit_reason"]=="SL" for t in trades),
-            "time_exit":sum(t["exit_reason"]=="DATA_END_FORCE_CLOSE" for t in trades)}
+            "time_exit":sum(t["exit_reason"]=="TIME_OR_DATA_END" for t in trades)}
 
 def main():
     os.makedirs("research-results", exist_ok=True)
