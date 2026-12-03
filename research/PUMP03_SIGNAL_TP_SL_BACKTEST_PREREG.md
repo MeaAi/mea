@@ -1,30 +1,37 @@
 # PUMP-03 — Signal TP / fixed SL leveraged execution backtest
 
-Status: SPECIFICATION RECORDED — TP DEFINITION REQUIRED BEFORE EXECUTION
+Status: PARAMETERS FROZEN — IMPLEMENTATION RUNNING
 Branch: `research/pump02-universe-controls`
 Protected MEAFLOW72 main SHA: `a1e5293e9e7b7258ab43b6c95ff13bfeefe2abb1`
-This is a research-only simulation. Do not modify MEAFLOW72 main, MEAFLOW-52 archive, Fixed13 archive, or prior experiment branches.
+Research-only; do not modify MEAFLOW72 main or protected archives.
 
-## User-requested execution parameters (2026-12-03)
+## Frozen user-requested rules (2026-12-03)
 - Starting account equity: 100 USDT.
-- Margin allocated per new trade: 70% of current available account equity (initially 70 USDT).
-- Leverage: 3x isolated position assumption; initial position notional = allocated margin × 3 (initially 210 USDT).
-- Stop-loss: adverse price move of 3% from entry, in the trade direction.
-- Take-profit: use the TP level explicitly produced by the signal. The existing PUMP-01 watch rule currently has no explicit TP field/price. Do not silently substitute an event-label threshold or invent a target. The exact TP source/meaning must be confirmed before the backtest.
-- No overlapping positions per symbol; simultaneous positions across different symbols and the account-level 70%-of-equity allocation rule must be specified/implemented deterministically. If total required margin exceeds available equity, skip the later signal and log the reason.
-- No live orders or deployment.
+- Long entry when the unchanged PUMP-01 watch rule first transitions false -> true.
+- Entry at the next hourly candle open, after the signal is observable.
+- Take-profit: +20% price move from actual entry fill.
+- Stop-loss: -3% price move from actual entry fill.
+- Leverage: 3x isolated-margin assumption.
+- Margin allocated to each accepted trade: 70% of current account equity; notional = margin × 3.
+- Portfolio constraint: one global open position at a time. Any new signal while a position is open is skipped. This operationalizes the 70%-per-trade rule without silently exceeding account equity via concurrent positions.
+- No pyramiding, no live orders.
 
-## Data and execution assumptions
-- Use the verified Binance Vision USD-M 1h historical candles already used in PUMP-02 / PUMP-02 signal-MAE.
-- Signal timestamp: first hourly candle close where the unchanged PUMP-01 watch rule transitions false -> true.
-- Entry: next hourly candle open after the signal is observable (not the signal candle close and never a retrospective low).
-- Evaluate TP and SL using subsequent candle OHLC. If TP and SL are both touched within the same 1h candle and intrabar ordering is unavailable, apply conservative SL-first ordering and report ambiguous-bar count.
-- Close any position at the end of available data; report such forced exits separately.
-- Include taker fees on entry and exit, plus a documented slippage assumption; funding must be included if reliable historical funding data can be retrieved, otherwise explicitly report it as omitted and do not label results fully net.
-- Account PnL = price PnL on leveraged notional less costs; account equity updates after each closed trade. Margin is collateral, not an additional PnL multiplier.
-- Report both price return and account-equity return; hourly adverse-mark account drawdown must be calculated from marked-to-market equity, including unrealized losses.
-- Report trade count, skipped signals, win rate, TP/SL/timeout exits, gross/net PnL, final equity, max adverse-mark drawdown, profit factor, exposure, and chronological development/OOS results.
-- This is not a MEAFLOW72 test and cannot be promoted to main strategy.
+## Execution model
+- Data: Binance Vision USD-M 1h klines, 2024-01 through 2026-10, full point-in-time archive universe.
+- Trigger: first hourly close where unchanged PUMP-01 watch rule turns true.
+- Entry: following hourly open. If the following hour is unavailable, signal is not tradable.
+- Taker fee assumption: 5 bps per side.
+- Slippage assumption: 10 bps per side, adverse to the position.
+- TP/SL trigger levels are calculated from the actual entry fill. Exit fill includes adverse slippage.
+- Long positions only (PUMP-01 is being tested as an upside-pump signal).
+- OHLC ambiguity: if TP and SL are both touched in one hourly candle, assume SL first; count ambiguous bars.
+- If a candle opens through SL, exit at its open less adverse slippage. If it opens through TP, exit at its open less adverse slippage.
+- Account PnL is based on leveraged notional, less entry/exit fees. Margin is collateral, not multiplied again.
+- Funding is omitted because this run does not yet integrate a verified historical funding-rate series. Results are therefore net of assumed fees/slippage but not funding.
+- If data ends while a trade is open, force-close at final available close and report separately.
+- Account equity is marked hourly while a position is open; max drawdown is calculated from marked-to-market account equity, not just closed trades.
 
-## Gate before running
-The user must clarify what “signal TP” means for PUMP-01. Its recorded watch rule contains no take-profit price or target field. Possible event labels (+20%, +50%, +100%, +200%) are study labels, not signal-generated TP orders; they must not be substituted without explicit confirmation.
+## Reporting
+Report universe coverage, signals, accepted trades, skipped-while-open signals, TP/SL/forced exits, ambiguous bars, win rate, gross/net PnL, final equity, net return, profit factor, max adverse-mark drawdown, average/median hold time, and development (2024–2025) / OOS (2026-01–2026-10) closed-trade summaries. Also report assumptions and limitations.
+
+This is a test of PUMP-01 only, not MEAFLOW72. No result can be promoted to MEAFLOW72.
