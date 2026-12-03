@@ -133,3 +133,23 @@ Her yeni kayıt şu formatta eklenir:
 - Bir sonraki adım
 
 **Son ana karar (2026-12-03):** PUMP-07 araştırmada kalacak. 6 olay/6 kontrol pilotu yalnızca küçük ham p99 işlem-sıklığı ipucu verdi; normalize edilmiş p99 pay ve notional payı ayrıştırıcı değil. MEAFLOW72 değişmedi.
+
+
+## 9. Genişletilmiş PUMP-07 örneklem — ön kayıt (2026-12-03)
+
+Ana defterdeki sonraki aşama başlatıldı. Örneklem, PUMP-02 etiket dosyasından PUMP-07 özelliklerine bakılmadan seçildi:
+- Yalnızca 24h +20% olayları ve bunlara bağlı eşleştirilmiş kontroller.
+- 2025 ve 2026'nın her ikisinde de en az bir eşleştirilmiş olayı bulunan semboller arasından, PUMP-02 kapsam satır sayısına göre dört eşit tabaka oluşturuldu.
+- Her tabakadan seed=707 ile iki sembol seçildi (toplam 8 sembol).
+- Her sembol-yıl grubunda zaman sıralı olayların medyanı seçildi; kontrol zamanı PUMP-02 eşleşmesinden alındı.
+- Her olay ve kontrol için 78 günlük geçmiş penceresi (30 günlük eşik geçmişi + 48 saatlik sinyal penceresi ve takvim hazırlığı) kapsanacak.
+- Toplam 16 olay + 16 kontrol = 32 anchor; ilk manifestte 73 benzersiz sembol-ay partition'ı var.
+- Semboller: USELESSUSDT, AIOUSDT, MUBARAKUSDT, PNUTUSDT, CATIUSDT, OMUSDT, THETAUSDT, EGLDUSDT.
+- Bu, daha önceki 3 sembol/6 olay pilotundan ayrı ve daha geniş bir keşif örneklemidir. Henüz hiçbir piyasa arşivi indirilmedi.
+
+Ön kayıt ve denetim dosyaları:
+- [Genişletilmiş örneklem manifesti](PUMP07_EXPANDED_SAMPLE_MANIFEST.json)
+- [HEAD-only boyut denetim kodu](pump07_expanded_archive_size_audit.py)
+- [Boyut denetimi iş akışı](../.github/workflows/pump07-expanded-size-audit.yml)
+
+İlk olarak yalnızca HTTP HEAD + CHECKSUM erişilebilirlik ve sıkıştırılmış byte tahmini yapılacak. Sonuç görülmeden arşiv indirme başlatılmayacak. İndirme maliyeti ve erişilebilirlik makulse, özellik çıkarımı ayrı bir onay kapısından sonra yürütülecek.
