@@ -196,3 +196,17 @@ No strategy promotion, no live alerting, and no change to MEAFLOW72 from explora
 - The initial implementation's run/artifact had not been confirmed at the time of that earlier historical log entry; this is superseded by the completed runs and results above.
 - Binance's README says daily archives become available the next day and monthly archives on the first Monday. Public issue #491 reports a 5-minute metrics timestamp/measurement convention change from 2026-06-25; issues #509 and #513 ask for unresolved historical unit, timestamp, population and availability definitions. These are data-quality blockers, not confirmed Binance corrections. Historical archive timestamps must not be treated as proof of real-time availability.
 - **No market ZIP was downloaded.** Any extraction remains subject to separate user approval. MEAFLOW72 remains untouched.
+
+
+## 11. Coverage-based execution adjustment (2026-12-04)
+
+The user confirmed that the research may proceed even if some coins have incomplete data. Replace the all-coins-complete requirement with **feature-specific coverage cohorts**:
+
+- Do not discard the entire panel because a small number of symbols or Spot dates are missing.
+- For each candidate feature, build the eligible symbol-time rows only where that feature's required sources are present and valid. Example: Futures-only feature cohort may use complete Futures data; Spot/Futures basis cohort requires both Spot and Futures.
+- Keep a missingness/coverage manifest by symbol, date, source and feature. Missing data is null/excluded, never silently zero-filled.
+- Report event/control counts and continuous coin-days after exclusions; compare excluded vs included symbols for survivorship/liquidity bias.
+- Use a broad available-data cohort for exploratory tests, but do not call it a full-universe confirmatory result. Confirmatory claims require predeclared minimum coverage and point-in-time availability.
+- The currently inventoried 4-symbol/16-anchor sample remains **metadata feasibility only**; it is not sufficient by itself to establish a general pump predictor. Existing PUMP-08 anchors are inspected and cannot be treated as untouched OOS.
+- Next low-cost action: reuse already-present project/repository data and produce a coverage manifest before requesting any additional archive bytes. No download/extraction is authorized by this adjustment.
+- Metrics-based H1/H2 still has the timestamp/schema/availability blocker. Kline-only H3/H5 exploratory work may proceed only if an already-existing local dataset covers the required intervals and its timestamps are validated; do not fetch missing data without explicit approval.
