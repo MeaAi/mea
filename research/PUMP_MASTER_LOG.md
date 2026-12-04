@@ -567,3 +567,15 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Design preserves the original 4-symbol / 8 matched event-control pair sample, requires strict pre-anchor candles, trailing-only robust scaling, and complete timestamp/label QA. No threshold sweep, model fitting, or use of excluded P95/OFI/whale/imbalance features.
 - Important limitation: this remains an event/control-window diagnostic only. It cannot estimate false alerts per coin-day or establish a deployable early-warning model. Positive findings would require independent continuous coin-day validation.
 - Execution status: **plan only; diagnostic has not yet been run**. No new market data downloaded/extracted. MEAFLOW72 untouched.
+
+
+### 9.32. PUMP-09 H5 jump-clustering exploratory diagnostic completed (2026-12-04)
+
+- Created `research/PUMP09_H5_JUMP_CLUSTERING_DIAGNOSTIC_RESULTS_2026-12-04.md`, commit `e67727ac5a245599f86840fc6e74fce0e536aad3`.
+- Reused existing compact artifact `15772106813` (3,381,675 bytes). No new market archive downloaded/extracted.
+- QA: 16/16 windows, 2,880 unique minutes each, 46,080 rows total; every window begins exactly 48h before its anchor and ends with the last candle closing exactly at the anchor. Primary and secondary scoring windows had complete trailing robust-scale observations.
+- Frozen primary endpoint (6h jump intensity, 3× trailing 6h robust scale): event higher in 5/8 matched symbol-year comparisons; median paired difference +0.02917 jumps/minute; exact two-sided sign-test p=0.7266.
+- Secondary horizons: 1h 4/8 higher (median +0.01667/min, p=1.0000); 12h 5/8 higher (median +0.01597/min, p=0.7266); 24h 4/8 higher (median -0.00208/min, p=1.0000).
+- Direction was not consistent across symbols; both USELESSUSDT comparisons were negative and MUBARAKUSDT 2026 was negative. Acceleration ratio was unstable when prior-five-hour jump counts were sparse.
+- Decision: **H5 is NOT validated as an early-warning signal**; do not use as live alert, tune on same anchors, or repeat under alternate thresholds. This is a small selected event/control sample and cannot estimate false alerts per coin-day.
+- Next defensible route: obtain a continuous coin-day panel for a frozen universe before evaluating any genuinely new early-warning feature family. Historical OI/funding remains blocked pending schema/timestamp/first-publication validation. No further market ZIP download proposed. MEAFLOW72 untouched.
