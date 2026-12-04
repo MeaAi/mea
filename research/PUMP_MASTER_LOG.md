@@ -614,3 +614,16 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - At log time, checkout and Python setup completed; HEAD-only inventory step was still running. No results or byte totals claimed yet.
 - This sample is feasibility-only and does not validate metrics schema or temporal semantics. Any actual ZIP/schema inspection requires a separate byte estimate and explicit next-step approval.
 - No market ZIP downloaded; no artifact deleted; MEAFLOW72 untouched.
+
+
+### 9.36. PUMP-09 Stage 0 HEAD-only archive inventory completed (2026-12-04)
+
+- Workflow [47408268472](https://github.com/MeaAi/mea/actions/runs/47408268472) completed successfully on branch `research/pump07-early-accumulation`, commit `41f761435f6ede0758b773913d474de3796973de`.
+- Four pre-registered coverage strata were sampled: FUSDT, ZEREBROUSDT, PORTALUSDT, LPTUSDT; 16 anchors. A total of 737 unique archive/CHECKSUM pairs were checked by HTTP HEAD.
+- 719 pairs returned HTTP 200; 18 missing pairs were all Spot (15 daily + 3 monthly; FUSDT 2025-10-08/09/10 and ZEREBROUSDT 2025-06, 2026-07, 2026-09). Futures-only features are unaffected; Spot-dependent rows must be excluded, not zero-filled.
+- Estimated ZIP Content-Length total across checked families: **22,297,006 bytes (~22.30 MB)**. Breakdown: USD-M metrics 5.153 MB; USD-M 1m klines 2.403 MB; mark/index/premium 3.369 MB combined; daily Spot 1.213 MB; monthly Spot 10.123 MB; funding 0.035 MB. These are HEAD estimates, not downloaded market data.
+- Workflow artifact `15880646110` contains the 46,067-byte metadata report; artifact SHA-256 `39d8658bac32b66bd2ccbbd79f48ba8acc9e59a7847ec841f6649436f9254506`. Inventory explicitly reports `downloaded_market_zip_count=0`. No market ZIP body was downloaded and no existing artifact was deleted.
+- Report: [PUMP09_STAGE0_HEAD_ONLY_INVENTORY_RESULTS_2026-12-04.md](PUMP09_STAGE0_HEAD_ONLY_INVENTORY_RESULTS_2026-12-04.md), commit `369529ed797463ab04edd67f39473745460322b1`.
+- Decision: **PASS for metadata availability/size only**. It does not validate schemas, metrics timestamp semantics, first-publication availability, or predictive value. Metrics/OI and funding remain blocked for causal prediction. The cheapest clean sampled source is USD-M 1m klines (~2.40 MB), but current retained event-window data should be reused first; this sample is not a continuous coin-day panel.
+- Next gate: prepare a narrowly scoped Futures-kline-only continuous coin-day panel plan, with frozen universe/date coverage and a fresh HEAD estimate. No ZIP download until the exact scope and size are reported and separately approved. Do not add Spot, metrics, funding, mark/index/premium by default.
+- MEAFLOW72 main strategy and branch untouched.
