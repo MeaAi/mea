@@ -579,3 +579,6 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Direction was not consistent across symbols; both USELESSUSDT comparisons were negative and MUBARAKUSDT 2026 was negative. Acceleration ratio was unstable when prior-five-hour jump counts were sparse.
 - Decision: **H5 is NOT validated as an early-warning signal**; do not use as live alert, tune on same anchors, or repeat under alternate thresholds. This is a small selected event/control sample and cannot estimate false alerts per coin-day.
 - Next defensible route: obtain a continuous coin-day panel for a frozen universe before evaluating any genuinely new early-warning feature family. Historical OI/funding remains blocked pending schema/timestamp/first-publication validation. No further market ZIP download proposed. MEAFLOW72 untouched.
+
+
+- Integrity addendum: downloaded compact ZIP SHA-256 recorded in the result report as `f52b560c54fb7a8aa66117f0efa441525e75a966262acf60a4f4e473581be5ae`; no prior expected ZIP digest was registered for an independent comparison. ZIP extraction and internal QA/schema checks succeeded. Result report amended in commit `71f1d3c0ade03c00254f490353f8bf57123c5013`.
