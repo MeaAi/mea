@@ -513,3 +513,14 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Metrics-based H1/H2 remain blocked by unresolved schema/time-label/point-in-time availability. Kline-only H3/H5 may be explored if existing data already covers the required interval and timestamps validate.
 - Plan updated: `research/PUMP09_TRADE_SIZE_DISTRIBUTION_PLAN_2026-12-04.md`, commit `05dea2de67992a9206f8f319e22ac596b0914431`.
 - No new market data downloaded or extracted; no prediction test run yet. MEAFLOW72 untouched.
+
+
+### 9.27. Existing repository data inventory and reuse decision (2026-12-04)
+
+- Inspected the current research branch Git tree (metadata only; no file download). It contains a tracked `ETHUSDT_5m.csv` of 23,808,806 bytes, prior research JSON/report outputs, PUMP-07 manifests/reports, and PUMP-08 manifests/reports.
+- PUMP-07 resource-bounded pilot already produced feature windows for 4 symbols (USELESSUSDT, MUBARAKUSDT, CATIUSDT, THETAUSDT): 8 matched event/control pairs, 16 anchor windows, each 48h/1m with complete timestamps. This can be reused for exploratory comparisons; it is not an independent broad-universe or continuous coin-day dataset.
+- PUMP-08 expanded sample used 16 symbols / 32 matched event-control pairs (64 anchors) and its P95 notional-share hypothesis formally FAILED. Do not reuse it as a positive result or re-run P95 under another name.
+- PUMP-02 recovered label artifact covered 911 symbols and 2024-01 to 2026-10, but labels/control timestamps alone are not the candidate feature panel.
+- Current PUMP-09 Stage 0 outputs are HEAD metadata inventories only. The repo tree does not show a retained continuous historical metrics/OI panel. Thus existing material is enough for label/anchor-level exploratory work and some kline diagnostics, but not yet enough to test historical OI/funding features broadly or estimate false alerts per coin-day.
+- Decision: reuse existing feature artifacts/labels and the tracked ETH 5m file where applicable; exclude missing coin-days feature-wise. For any new candidate that requires metrics, first inspect whether a previously generated Actions artifact already contains the needed raw/feature data; do not download a market ZIP until the user explicitly approves.
+- No market ZIP downloaded/extracted and no new prediction test run during this inventory. MEAFLOW72 untouched.
