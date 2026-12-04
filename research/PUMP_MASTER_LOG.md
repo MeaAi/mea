@@ -675,3 +675,12 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Detailed result report amended to include this official listing-date verification; no data download or feature test performed.
 - Source: Binance Support announcement, published 2025-06-18; contract launch time 12:45 UTC.
 - No market ZIP downloaded; no artifact deleted. MEAFLOW72 untouched.
+
+### 9.41. ZEREBROUSDT launch-date verification; no post-listing archive gaps (2026-12-04)
+
+- Binance's official announcement confirms ZEREBROUSDT USDⓈ-M perpetual launch at 2025-01-02 14:00 UTC ([Binance announcement](https://www.binance.com/en/support/announcement/detail/2e58ae9924344fbf878fcd559bfdec81)).
+- The only missing ZEREBROUSDT daily archive/checksum pair, 2025-01-01, is pre-listing. Its first daily archive on 2025-01-02 is present but covers only the post-launch portion of that UTC day.
+- Combined with the official FUSDT launch confirmation (2025-06-18 12:45 UTC; section 9.40), all 169 missing dates in the original 2,808-pair calendar are now explained as pre-listing dates: FUSDT 168 days and ZEREBROUSDT 1 day.
+- **Post-listing archive availability is 100% across all four symbols** through 2026-12-03: FUSDT 534/534 dates, ZEREBROUSDT 701/701, PORTALUSDT 702/702, LPTUSDT 702/702. The first UTC day for FUSDT and ZEREBROUSDT is partial, not a complete 24-hour coin-day.
+- Detailed results report amended; no data ZIP downloaded and no prediction/feature test run.
+- No market ZIP downloaded; no artifact deleted. MEAFLOW72 untouched.
