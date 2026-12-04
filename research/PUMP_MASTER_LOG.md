@@ -766,3 +766,15 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - HEAD only for daily 1m Spot archive ZIP and `.CHECKSUM`; no market ZIP body download.
 - Workflow run [47426036620](https://github.com/MeaAi/mea/actions/runs/47426036620) is running. Exact daily archive count, coverage, and byte total are pending.
 - PUMP-11 remains coordinated Telegram announcement research, not natural pump ground truth; no live signal conclusion. MEAFLOW72 untouched; no data deleted.
+
+
+### 9.50. PUMP-11 daily archive metadata audit completed (2026-12-04)
+
+- Workflow [47426036620](https://github.com/MeaAi/mea/actions/runs/47426036620) completed successfully; artifact `15891936656` (`pump11-daily-head-audit`, 48,076 bytes, expires 2027-01-03).
+- Fixed window: event UTC date -2, -1, 0, +1, per unique Binance `SYMBOLBTC` event-date; 318 unique symbol-event dates.
+- 1,267 unique pair/date daily archive/checksum pairs requested; 1,251 available, 16 missing (HTTP 404, all YOYOWBTC around 2018-05-10..13, 2019-08-06..09, 2020-05-12..15, 2020-10-30..2020-11-02).
+- Available daily ZIP Content-Length total: **28,456,972 bytes = 28.457 MB decimal (~27.14 MiB)**, versus monthly Stage 0 total 185,266,927 bytes. Estimated compressed-size reduction **84.64%**.
+- **Market ZIP bodies downloaded: 0.** Daily result is metadata only; extracted/temporary space will exceed compressed size.
+- Detailed report: [PUMP11_TELEGRAM_EVENT_DAILY_HEAD_RESULTS_2026-12-04.md](PUMP11_TELEGRAM_EVENT_DAILY_HEAD_RESULTS_2026-12-04.md), commit `d217583ee5521ffe55863714cd575d3d60ab57c4`.
+- Decision: daily archives are the efficient candidate, but download/extraction/features remain gated by explicit approval. Missing YOYOW windows excluded/incomplete, no replacement or imputation. Event dataset is coordinated Telegram announcements; no false-alert-per-coin-day estimate or natural-pump generalization.
+- MEAFLOW72 untouched; no existing data/artifacts deleted.
