@@ -718,3 +718,13 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Planned metrics: episode recall, matched-alert precision, unmatched alerts/coin-day, lead-time median/IQR, per-symbol counts and episode run lengths. No tuning or rule changes.
 - Important limitation: contiguous positive-label runs are mechanical, not curated ground-truth pump events; long runs may represent persistent regimes. 2026 is not untouched confirmatory OOS. If episode definition is dominated by long runs, mark INCONCLUSIVE rather than revise thresholds in this test.
 - MEAFLOW72 untouched; no artifact deleted.
+
+
+### 9.45. PUMP-10 event-level diagnostic completed (2026-12-04)
+
+- Executed the preregistered [event-level plan](PUMP10_EVENT_LEVEL_EVALUATION_PLAN_2026-12-04.md) using existing artifact `15884941676`; no market ZIP download and no threshold tuning.
+- 2026 48h: `decline15_volume_p95` hit 17/147 label episodes (11.6% recall), matched-alert precision 26.2%, 48 unmatched alerts / 0.0358 coin-day, median lead 20h; `decline15_recovery_volume` hit 10/147 (6.8%), matched-alert precision 26.3%, 28 unmatched / 0.0209 coin-day, median lead 29h. Plain `decline15` hit 69/147 (46.9%) but matched-alert precision only 13.8% and 0.322 unmatched alerts/coin-day.
+- 2026 24h: `decline15_volume_p95` hit 14/116 episodes (12.1%); `decline15_recovery_volume` hit 6/116 (5.2%). Plain `decline15` hit 54/116 (46.6%) but matched-alert precision 10.8% and 0.333 unmatched alerts/coin-day.
+- Label-run diagnostic: 2026 median episode length 6.5h (24h label) / 5h (48h); maxima 65h / 113h. Contiguous positive-label runs are mechanical episodes, not curated pump-event ground truth; long runs can represent persistent regimes.
+- Detailed report: [PUMP10_EVENT_LEVEL_DIAGNOSTIC_RESULTS_2026-12-04.md](PUMP10_EVENT_LEVEL_DIAGNOSTIC_RESULTS_2026-12-04.md), commit `d4549a285682e72d2008bcffa76aca48ab40d1b8`.
+- Decision: **INCONCLUSIVE as a validated pump-warning model; diagnostic rejects current rules for promotion.** Combined rules have low episode recall (~5–12% in 2026); plain drawdown rules catch more episodes but false/unmatched alerts remain excessive. Do not tune against these same episodes. Next defensible direction is a separately preregistered, independently curated pump-event definition/event study or a genuinely untouched forward period. MEAFLOW72 untouched; no artifact deleted.
