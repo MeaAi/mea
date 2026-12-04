@@ -10,6 +10,7 @@ MEAFLOW72: untouched
 ## 1. Data and QA
 
 - Reused the existing compact artifact only; no new market archive was downloaded.
+- Downloaded ZIP SHA-256: `f52b560c54fb7a8aa66117f0efa441525e75a966262acf60a4f4e473581be5ae`. No previously registered expected digest for this ZIP was available for an independent digest-to-digest comparison; ZIP integrity and internal QA/schema were checked during extraction.
 - 16/16 windows present; 4 symbols; 8 event/control comparisons (one event and one control per symbol-year); 46,080 total 1m rows.
 - Every window contains exactly 2,880 unique minute timestamps.
 - Every first timestamp is exactly 48h before its anchor; the last candle closes exactly at the anchor. All features use only candles strictly before the anchor.
