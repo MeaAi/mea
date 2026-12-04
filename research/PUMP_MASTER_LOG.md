@@ -627,3 +627,15 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Decision: **PASS for metadata availability/size only**. It does not validate schemas, metrics timestamp semantics, first-publication availability, or predictive value. Metrics/OI and funding remain blocked for causal prediction. The cheapest clean sampled source is USD-M 1m klines (~2.40 MB), but current retained event-window data should be reused first; this sample is not a continuous coin-day panel.
 - Next gate: prepare a narrowly scoped Futures-kline-only continuous coin-day panel plan, with frozen universe/date coverage and a fresh HEAD estimate. No ZIP download until the exact scope and size are reported and separately approved. Do not add Spot, metrics, funding, mark/index/premium by default.
 - MEAFLOW72 main strategy and branch untouched.
+
+
+### 9.37. PUMP-09 continuous coin-day panel scope frozen (2026-12-04)
+
+- Plan: [PUMP09_CONTINUOUS_COIN_DAY_PANEL_PLAN_2026-12-04.md](PUMP09_CONTINUOUS_COIN_DAY_PANEL_PLAN_2026-12-04.md), commit `f47274a36abe7c93c2242a5d8e40f4f683c4ed99`.
+- Purpose: measure within-symbol false alerts per coin-day on continuous data, rather than relying only on selected event/control windows.
+- Frozen feasibility cohort: FUSDT, ZEREBROUSDT, PORTALUSDT, LPTUSDT (one pre-registered symbol from each of four PUMP-08 coverage strata); USD-M Futures 1m daily klines only; 2025-01-01 through 2026-12-03 inclusive (702 days per symbol; maximum 2,808 ZIPs and 2,808 checksum endpoints).
+- Stage 0 observed 48 daily Futures kline ZIPs totalling 2,402,908 bytes (~50,061 bytes/file). Linear estimate for 2,808 files is ~140.6 MB, with activity/listing variation expected. This is a planning estimate, not measured total and not download authorization.
+- Explicit exclusions: Spot, metrics/OI, funding, aggTrades, mark/index/premium and order book. No model/test/tuning in this stage.
+- Next action: run a frozen-scope HEAD + CHECKSUM-only byte/coverage audit; report per-symbol available days, gaps, longest continuous run, exact Content-Length totals. ZIP bodies must not be downloaded.
+- Missing archives remain unavailable, never zero-filled. Four symbols are feasibility-only and cannot establish universe-wide false-alert performance. 2025/2026 anchors already inspected remain exploratory, not untouched OOS.
+- No market ZIP downloaded; no artifact deleted; MEAFLOW72 untouched.
