@@ -593,3 +593,14 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Storage policy: no more duplicate raw+features uploads; reuse existing valid artifacts; retain only compact features/manifests/QA/reports for new experiments; raw ZIPs ephemeral after checksum validation by default. No existing artifact was deleted.
 - PUMP-08's 3.350 GB estimate is not to be pursued because the P95 hypothesis was subsequently rejected; do not rerun it.
 - Next action is a no-download source/schema audit to identify the smallest possible OI/metrics/funding schema sample and exact byte estimate. No market ZIP downloaded, no prediction test run, MEAFLOW72 untouched.
+
+
+### 9.34. PUMP-09 public market-data temporal integrity review (2026-12-04)
+
+- Created `research/PUMP09_MARKET_DATA_TEMPORAL_INTEGRITY_REVIEW_2026-12-04.md`.
+- Reviewed Binance public-data issues #491 and #513 plus official archive/API documentation.
+- Issue #491 reports USD-M metrics timestamp convention changing on 2026-06-25 and reportedly flipping back on 2026-11-16, with duplicate/conflicting labels and up to 5-minute causal alignment risk. Issue #513 requests unresolved field definitions, measurement timing, first-publication availability and missing-value semantics. Both were open at review time; these are community-reported findings, not official Binance-confirmed corrections.
+- Decision: historical USD-M metrics/OI/ratios remain BLOCKED for causal prediction until per-file temporal convention and first-availability are validated. Funding settlement history also remains blocked as a pre-settlement predictor until first-publication timing is established.
+- Kline-only analysis remains the lowest-risk candidate, but must use a continuous coin-day panel and source-specific timestamp normalization. Binance README documents Spot timestamps from 2025-01-01 in microseconds while USD-M futures examples use milliseconds.
+- Next step: HEAD-only byte audit for a tiny schema/timing sample bracketing 2026-06-24/25 and 2026-11-15/16 plus one earlier anomalous date. No ZIP download before exact bytes are reported and the smallest sample is justified. If timing cannot be established, exclude metrics from the historical predictor.
+- No market ZIP downloaded, no feature test run, no artifact deleted, MEAFLOW72 untouched.
