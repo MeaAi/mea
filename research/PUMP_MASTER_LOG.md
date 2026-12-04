@@ -793,3 +793,18 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - **Durum: indirme henüz çalıştırılmadı.** Bağlı GitHub işlemleri workflow_dispatch başlatma eylemi sunmuyor; commit ile push tetiklenmesi de bu bağlantı üzerinden oluşmadı. Yerel çalışma ortamında dış ağ DNS erişimi bulunmadığından alternatif doğrudan indirme yapılamadı.
 - Sonuç olarak şu an indirilen ham ZIP sayısı 0; SHA256 doğrulaması yapılmış arşiv sayısı 0. Önceki 28.457 MB değeri HEAD Content-Length toplamıdır, gerçekleşmiş indirme değildir.
 - Sonraki işlem: GitHub Actions içinden bu workflow için **Run workflow** çalıştırılmalı. Çalışma tamamlandığında manifest, doğrulama sayısı, eksik/hatalı arşivler ve gerçek indirilen byte toplamı incelenmeden özellik/olay analizi başlatılmayacak.
+
+
+### 9.52. PUMP-11 günlük Binance arşivleri indirildi ve yapısal QA tamamlandı (2026-12-05)
+
+- İlk indirme denemesi [47429982962](https://github.com/MeaAi/mea/actions/runs/47429982962), 1.251 arşiv doğru doğrulandığı hâlde beklenen 16 HTTP 404'ü hata saydığı için artifact yüklemeden başarısız olmuştu.
+- Düzeltme commit'i: `61f174651014d16085acfed3f534521c2f84034e`. 404 artık yeniden denenmeden beklenen eksik partition olarak kaydediliyor; diğer HTTP/checksum/ZIP hataları hâlâ işi başarısız kılıyor.
+- Başarılı workflow: [47433843838](https://github.com/MeaAi/mea/actions/runs/47433843838). Artifact `15894582659`, `pump11-daily-raw-sha256-verified`, 28,093,776 byte; 2027-01-03'e kadar saklanır.
+- 1.267 istekten 1.251 arşiv SHA-256 + ZIP CRC + CSV üyesi doğrulandı; 16 beklenen 404, sıfır diğer hata. Ham ZIP toplamı 28,456,972 byte (28.457 MB).
+- Artifact yerel olarak da incelendi: 1.251 iç ZIP'in tümü açıldı; her birinde tek CSV, 12 kolonlu Binance Spot kline şeması. Toplam 1,794,616 dakika satırı. Timestamp'ler UTC dakika hizalı, dosya içinde artan ve istenen UTC güne ait. OHLC tutarsızlığı ve negatif hacim yok.
+- 1.223/1.251 dosya 1.440 satır içeriyor. 28 dosyada çok dakikalı zaman boşluğu var; teorik 1,801,440 dakika yuvasının 6,824'ünde satır yok. Binance Spot kline arşivleri işlem olmayan aralıkları atlayabildiğinden bu boşluklar sıfır fiyatlı mum olarak doldurulmayacak. En büyük gözlenen aralık 601 dakika.
+- 16 YOYOWBTC eksik günü, beş duyuru ankrajını etkiliyor (2018-05-12 iki grup/saat, 2019-08-08, 2020-05-14, 2020-11-01). Bu beş ankraj dışarıda bırakılacak. Kalan **333/338 (%98.52)** Binance duyuru ankrajı ve 314 sembol-olay tarihi dört günlük arşiv kapsamına sahip.
+- Ayrıntılı rapor: [PUMP11_TELEGRAM_EVENT_DAILY_DOWNLOAD_QA_2026-12-05.md](PUMP11_TELEGRAM_EVENT_DAILY_DOWNLOAD_QA_2026-12-05.md), commit `2ce276d6e92bb963abc744ada70a87907a17661b`.
+- Karar: **PASS** veri indirme/kriptografik bütünlük/CSV şeması/timestamp/OHLCV yapısal QA için; **INCONCLUSIVE** tahmin başarısı için. Henüz özellik/model testi yok. Telegram duyurusu doğal pump başlangıcıyla aynı kabul edilmeyecek; bu olay-kümesi tek başına coin-gün başına yanlış alarm oranı vermez.
+- Sonraki kapı: önceden sabitlenmiş, yalnızca duyuru öncesi veriyi kullanan küçük bir olay çalışması; işlem olmayan dakikalar eksik gözlem kalacak, beş YOYOW ankrajı dışarıda, aynı sembolde yakın duyurular train/test sızıntısı yaratmayacak. Yanlış alarm ölçümü için ayrıca kontrol zaman pencereleri gerekir.
+- Önceki 9.51 kaydındaki “indirme henüz çalıştırılmadı” durumu, o kayıt anında doğruydu ancak sonrasında otomatik push tetiklemesiyle workflow başladı ve yukarıdaki şekilde tamamlandı. **MEAFLOW72 untouched; no raw data/artifact deleted.**
