@@ -696,3 +696,15 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Detailed preregistration: PUMP10_CONTINUOUS_PANEL_BASELINE_PLAN_2026-12-04.md, commit ac5018224cd1bd269e2f44e4a7464a06b35f410a.
 - QA failure stops all performance calculations. If QA passes, first results remain exploratory; overlapping positive hours are not independent pump events. Event-level clustering, lead-time and uncertainty estimates are required before any promotion.
 - No raw archive committed; no old artifact deleted; MEAFLOW72 untouched.
+
+
+### 9.43. PUMP-10 continuous panel QA + exploratory rule results (2026-12-04)
+
+- Workflow [47412547730](https://github.com/MeaAi/mea/actions/runs/47412547730) completed successfully on `research/pump07-early-accumulation`. Artifact `15884941676` (`pump10-continuous-panel-qa-baseline`, 9,903,208 bytes; expires 2027-01-03).
+- Downloaded 2,639 Binance Vision USD-M Futures daily 1m ZIPs, **127,939,362 bytes (~127.94 MB)**; all 2,639 SHA256 checks passed. Total 3,798,555 minute rows; 0 missing hourly bars; QA PASS. First UTC day for FUSDT/ZEREBROUSDT is partial due to listing time. Raw ZIPs were ephemeral and not committed.
+- 48h 2026 temporal holdout: `decline15_volume_p95` 65 alerts / 17 true / 48 false, precision 26.2%, false alerts 0.0358 per coin-day; `decline15_recovery_volume` 38 / 10 / 28, precision 26.3%, false alerts 0.0209 per coin-day; `decline30_volume_p95` 46 / 8 / 38, precision 17.4%, false alerts 0.0284 per coin-day; plain `volume_p95` 169 / 31 / 138, precision 18.3%, false alerts 0.103 per coin-day.
+- 24h 2026: `decline15_recovery_volume` 38 alerts / 8 true / 30 false, precision 21.1%, false alerts 0.0223 per coin-day; `decline15_volume_p95` 65 / 11 / 54, precision 16.9%, false alerts 0.0402 per coin-day.
+- 48h 2025 exploratory: `decline15_volume_p95` precision 32.0% (24/75), false alerts 0.0395/coin-day; `decline15_recovery_volume` 29.5% (13/44), false alerts 0.0240/coin-day.
+- Plain drawdown rules produced very high alert volume and false-alert rates. Combined decline+volume/recovery rules reduce alert burden, but ~74% of the best 2026 48h alerts are still false. This is hourly alert-level scoring; overlapping positive hours are not independent pump events. 2026 is temporal holdout but not untouched confirmatory OOS because earlier anchors were examined.
+- Detailed report: [PUMP10_CONTINUOUS_PANEL_BASELINE_RESULTS_2026-12-04.md](PUMP10_CONTINUOUS_PANEL_BASELINE_RESULTS_2026-12-04.md), commit `750211bac0414619d02c1bb7a8c8194301660c8a`.
+- Decision: **QA PASS; preliminary screening complete; no validated early-warning model / no live-signal promotion.** Next: fixed event-level clustering, alert-to-event coverage and lead-time distribution, uncertainty intervals, using existing artifact only; no new market download or threshold tuning. MEAFLOW72 untouched; no artifact deleted.
