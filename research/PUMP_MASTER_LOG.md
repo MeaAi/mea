@@ -381,3 +381,16 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Kline baseline extractor added: `research/pump08_kline_baseline_extract.py`, commit `00c5bc58a3b9a0318cefe6eea88a2119cf6a672e`; workflow `.github/workflows/pump08-kline-baseline.yml`, commit `2fe11ec25d9d58f73fcec1c5841b15c4647fad9b`.
 - Kline baseline Run [47224685836](https://github.com/MeaAi/mea/actions/runs/47224685836) started. It will calculate exact 6/12/24/48h 1m close-to-close realized volatility with completeness checks. This uses the previously approved monthly-kline portion of the data budget; it does not re-download aggTrades.
 - **MEAFLOW72 impact:** none; all changes remain on the PUMP research branch.
+
+
+### 9.17. PUMP-08 P95 final validation — FAIL (2026-12-04)
+
+- Kline realized-volatility baseline Run [47224685836](https://github.com/MeaAi/mea/actions/runs/47224685836) completed successfully; artifact `pump08-kline-baseline`, ID `15782808208`.
+- QA: 16 symbols, 64 anchors, 56 monthly kline archives, 256 rows (64 anchors × 4 horizons). All 256 rows have zero missing closes; P95/kline join matched 256/256 rows.
+- 2026 chronological OOS (16 matched pairs): P95 share event higher 6/16, 5/16, 6/16, 5/16 for 6/12/24/48h; median paired differences -3.52, -3.34, -3.71, -2.15 percentage points. Exact two-sided sign-test p-values 0.4545, 0.2101, 0.4545, 0.2101.
+- 2025 development: event higher 7/16, 7/16, 8/16, 8/16; median paired differences -1.10, -0.83, -0.67, -0.71 pp. Thus no positive median P95-share effect in either period.
+- 2026 OOS activity baseline: realized volatility event higher 13/16, 14/16, 14/16, 14/16; total quote notional higher 12/16, 11/16, 14/16, 13/16; aggTrade count higher 12/16, 13/16, 13/16, 12/16. At primary 24h, volatility and total notional were each higher 14/16, trade count 13/16, while P95-tail share was higher only 6/16.
+- No multivariable adjusted model is claimed as reliable with only 16 OOS pairs. The preregistered primary paired comparison fails the consistent OOS association / incremental activity-baseline criterion. No 2026 tuning and no sample changes were made.
+- Final report: [PUMP-08 P95 final validation](PUMP08_P95_FINAL_VALIDATION_2026-12-04.md), commit `4352609d8ac9ee74adaded54bb6d9ee586d4be28`.
+- **Decision: FAIL for this registered P95 notional-share early-warning hypothesis in this sample.** Do not use as an alert, promote, or repackage this same feature under another name. Any genuinely new hypothesis requires separate preregistration and independent validation.
+- **MEAFLOW72 impact:** none; main strategy and main branch remain unchanged.
