@@ -835,3 +835,13 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Karar: **INCONCLUSIVE — erken uyarı doğrulaması değil.** Aktivite artışı duyuru öncesi özellikle son 6–12 saatte belirgin; ancak eşleştirilmiş kontrol pencereleri yok. Bu nedenle false alert/coin-day, precision, recall, PR-AUC veya 24–48h lead-time iddiası çıkarılamaz. Bu örneklemde 30 günlük baseline bulunmadığından P95/P99 da hesaplanmadı.
 - Sonraki adım: aynı semboller için UTC saat ve haftanın günü eşleştirilmiş, duyuru pencerelerinden arındırılmış kontrol zamanları tasarlamak; önce HEAD-only erişim ve boyut denetimi yapmak. Veri gövdeleri indirilmeden kapsam ve byte tahmini raporlanacak.
 - MEAFLOW72 untouched; ham veri/artifact silinmedi.
+
+
+### 9.55. PUMP-11 eşleştirilmiş kontrol pencereleri — HEAD-only ön kaydı ve denetimi başlatıldı (2026-12-05)
+
+- Ön kayıt: [PUMP11_CONTROL_WINDOW_PLAN_2026-12-05.md](PUMP11_CONTROL_WINDOW_PLAN_2026-12-05.md), commit `31540bea2d29872bc4a537264ab80cf516a1b19b`.
+- Tasarım: her Binance sembol-olay tarihi için aynı sembolde, aynı haftanın günü ve aynı UTC saatinde bir kontrol günü; aday uzaklıkları ±14, ±21, …, ±91 gün. Aynı sembolde bilinen duyuruların ±7 günü dışlanır; kontrol günleri yeniden kullanılmaz ve aynı sembolde seçilen kontroller en az 7 gün aralıklı olur.
+- Her kontrol adayı için event-2, event-1, event, event+1 günlerinin günlük Spot 1m ZIP ve CHECKSUM uçları yalnızca HEAD ile sorgulanır. ZIP gövdesi indirilmez.
+- Aday seçimi yalnızca takvim/duyuru çakışması ve arşiv metadata erişilebilirliğine dayanır; fiyat/hacim sonuçları kullanılmaz.
+- Kod `research/pump11_control_head_audit.py`; workflow `.github/workflows/pump11-control-head-audit.yml`; workflow commit `c4e14fe34ee295ef06e76779cd31945f061e9424`.
+- HEAD-only çalışma otomatik başlatıldı; eşleşen kontrol sayısı ve toplam byte tahmini bekleniyor. Veri gövdesi indirme yok.
