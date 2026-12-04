@@ -733,7 +733,7 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 ### 9.46. PUMP-11 independent Telegram event benchmark — Stage 0 launched (2026-12-04)
 
 - Public source audited: [SystemsLab-Sapienza/pump-and-dump-dataset](https://github.com/SystemsLab-Sapienza/pump-and-dump-dataset), `pump_telegram.csv`; README describes symbol, group, UTC date/hour and exchange, and notes actual pump onset may differ from announcement by up to 120 seconds.
-- File audit: 1,110 rows, 372 symbols, 2017-07-05 through 2021-01-18; 520 Binance rows; 338 unique symbol/date/hour/exchange anchors after collapsing 182 group-level duplicate rows; 85 Binance symbols; 37 unique SYMBOLBTC/month partitions. This differs from some paper summaries (902 unique operations); retain the raw source and report the dedup rule rather than silently reconciling.
+- File audit: 1,110 rows, 372 symbols, 2017-07-05 through 2021-01-18; 520 Binance rows; 338 unique symbol/date/hour/exchange anchors after collapsing 182 group-level duplicate rows; 85 Binance symbols; 37 distinct calendar months (289 unique SYMBOLBTC/month partitions). This differs from some paper summaries (902 unique operations); retain the raw source and report the dedup rule rather than silently reconciling.
 - Created [PUMP11_TELEGRAM_EVENT_BENCHMARK_STAGE0_PLAN_2026-12-04.md](PUMP11_TELEGRAM_EVENT_BENCHMARK_STAGE0_PLAN_2026-12-04.md), commit `861b79c32eedb142121cae7fb41d1145252ea980`.
 - Added HEAD-only audit script `research/pump11_telegram_event_stage0_audit.py` and workflow `.github/workflows/pump11-telegram-event-stage0.yml`; script commit `e9f9112949c1f1b3068e9aac09c909ed946fc0d0`, workflow commit `fd50a1388d4d467a8aeb01719ba240f327987e88`.
 - Run [47424416743](https://github.com/MeaAi/mea/actions/runs/47424416743) started; at log time HEAD-only archive/checksum step was in progress. It checks 37 unique monthly Spot 1m kline archives for SYMBOLBTC; **no market ZIP body is downloaded**. Await exact available/missing pairs and measured Content-Length before any download decision.
@@ -743,7 +743,17 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 ### 9.47. PUMP-11 public event-source CSV audit documented (2026-12-04)
 
 - Created [PUMP11_TELEGRAM_EVENT_SOURCE_AUDIT_2026-12-04.md](PUMP11_TELEGRAM_EVENT_SOURCE_AUDIT_2026-12-04.md), commit `ced9d8e2398869a532d41e4b7dfd5be28b69be52`.
-- The source CSV is 36,788 characters; 1,110 rows, 372 symbols, 2017-07-05–2021-01-18. Exchange counts: Binance 520, Yobit 276, Cryptopia 210, Bittrex 102, Kucoin 2. Deduped Binance anchors: 338, 182 duplicate group rows, 85 symbols, 37 unique monthly partitions.
+- The source CSV is 36,788 characters; 1,110 rows, 372 symbols, 2017-07-05–2021-01-18. Exchange counts: Binance 520, Yobit 276, Cryptopia 210, Bittrex 102, Kucoin 2. Deduped Binance anchors: 338, 182 duplicate group rows, 85 symbols, 37 distinct calendar months (289 unique symbol-month partitions).
 - The published paper's 902-operation figure is not directly comparable to raw CSV symbol/date/hour/exchange dedup counts; discrepancy retained for source QA.
-- Stage 0 workflow [47424416743](https://github.com/MeaAi/mea/actions/runs/47424416743) remains in progress at this update. It is HEAD-only; no market ZIP body downloaded. Exact archive availability/bytes are pending.
+- Stage 0 workflow [47424416743](https://github.com/MeaAi/mea/actions/runs/47424416743) completed successfully. It is HEAD-only; no market ZIP body downloaded. Results are recorded in [PUMP11_TELEGRAM_EVENT_STAGE0_RESULTS_2026-12-04.md](PUMP11_TELEGRAM_EVENT_STAGE0_RESULTS_2026-12-04.md).
 - MEAFLOW72 untouched; no artifact deleted.
+
+
+### 9.48. PUMP-11 Stage 0 archive metadata completed (2026-12-04)
+
+- Workflow [47424416743](https://github.com/MeaAi/mea/actions/runs/47424416743) completed successfully; artifact `15888633615` (`pump11-telegram-event-stage0`, 12,377 bytes, expires 2027-01-03).
+- HEAD-only audit checked 289 unique Binance Spot 1m `SYMBOLBTC` symbol-month partitions: 285 archive/checksum pairs available, 4 missing (YOYOWBTC: 2018-05, 2019-08, 2020-05, 2020-11; both archive and checksum 404). Available ZIP Content-Length sum: **185,266,927 bytes = 185.267 MB decimal (~176.6 MiB)**.
+- **Market ZIP bodies downloaded: 0.** This result is metadata only.
+- Count correction: 37 refers to distinct calendar months; correct unique symbol-month partitions are 289. Earlier PUMP-11 source-audit wording was corrected.
+- Result report: [PUMP11_TELEGRAM_EVENT_STAGE0_RESULTS_2026-12-04.md](PUMP11_TELEGRAM_EVENT_STAGE0_RESULTS_2026-12-04.md), commit `0abc6660a8067face7fa7ce8ea27a3afe49a6350`.
+- Decision: do not start download automatically. Request approval or narrow the archive scope first; compressed size is ~185.27 MB and extracted/intermediate space will be larger. This dataset is coordinated Telegram pump announcements, not natural pump ground truth and cannot alone estimate false alerts per coin-day. MEAFLOW72 untouched; no data/artifact deleted.
