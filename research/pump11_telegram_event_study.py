@@ -20,18 +20,17 @@ def fetch_source():
 def load_day(pair, day):
     fn = f"{pair}-1m-{day}.zip"
     path = RAW / pair / fn
-    with zipfile.ZipFile(path) as outer:
-        with zipfile.ZipFile(io.BytesIO(outer.read(f"{pair}-1m-{day}.csv"))) as inner:
-            members = [n for n in inner.namelist() if n.lower().endswith(".csv")]
-            if len(members) != 1:
-                raise ValueError(f"{pair} {day}: expected one CSV, got {len(members)}")
-            rows = []
-            for raw in csv.reader(io.StringIO(inner.read(members[0]).decode("utf-8"))):
-                if len(raw) != KLINE_FIELDS:
-                    raise ValueError(f"{pair} {day}: expected 12 columns, got {len(raw)}")
-                rows.append((int(raw[0]), float(raw[1]), float(raw[2]), float(raw[3]),
-                             float(raw[4]), float(raw[7]), int(raw[8]), float(raw[10])))
-            return rows
+    with zipfile.ZipFile(path) as archive:
+        members = [n for n in archive.namelist() if n.lower().endswith(".csv")]
+        if len(members) != 1:
+            raise ValueError(f"{pair} {day}: expected one CSV, got {len(members)}")
+        rows = []
+        for raw in csv.reader(io.StringIO(archive.read(members[0]).decode("utf-8"))):
+            if len(raw) != KLINE_FIELDS:
+                raise ValueError(f"{pair} {day}: expected 12 columns, got {len(raw)}")
+            rows.append((int(raw[0]), float(raw[1]), float(raw[2]), float(raw[3]),
+                         float(raw[4]), float(raw[7]), int(raw[8]), float(raw[10])))
+        return rows
 
 def window_metrics(rows, start_ms, end_ms):
     w = [r for r in rows if start_ms <= r[0] < end_ms]
