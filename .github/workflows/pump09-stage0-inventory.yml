@@ -29,3 +29,5 @@ jobs:
           path: pump09-stage0-inventory.json
           retention-days: 30
           compression-level: 9
+
+# Audit run requested by PUMP-09 continuation; workflow performs HEAD requests only.
