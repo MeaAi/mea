@@ -175,4 +175,13 @@ No strategy promotion, no live alerting, and no change to MEAFLOW72 from explora
 
 ## Current decision
 
-**PUMP-09 is a revised research design only.** No new data has been downloaded, no extraction/test has run, and no result is claimed. Next action is Stage 0 archive inventory and byte/schema audit. Ask the user before any new download. MEAFLOW72 remains untouched.
+**PUMP-09 remains a research design; no prediction test has run.** A zero-download Stage 0 HEAD inventory script and isolated workflow have now been added:
+- Script: `research/pump09_stage0_archive_inventory.py`
+- Workflow: `.github/workflows/pump09-stage0-inventory.yml`
+- Feasibility sample: first pre-registered symbol in each of four PUMP-08 coverage strata (4 symbols, 16 event/control anchors). This is metadata feasibility only; it is not a new predictive sample or OOS validation.
+- Planned metadata checks: daily metrics ZIP + CHECKSUM over 33 dates per anchor; 1m futures/spot/mark/index/premium klines over the 48h lookback calendar dates; fundingRate monthly ZIP + CHECKSUM for current and prior month. HEAD fields include status, content length, Last-Modified and ETag.
+- The script explicitly never downloads market ZIPs. It also labels schema as unverified because schema inspection requires reading ZIP members.
+- Code commits: script `6bc59de8eaeedd9922db973aa53daf1f09367638`; workflow `87da8a5808e93e339582c870cddf4fbc9e6d8024`.
+- At the time of this update, no matching Actions run or artifact has been confirmed, so there is no inventory result yet.
+- Binance's README says daily archives become available the next day and monthly archives on the first Monday. Public issue #491 reports a 5-minute metrics timestamp/measurement convention change from 2026-06-25; issues #509 and #513 ask for unresolved historical unit, timestamp, population and availability definitions. These are data-quality blockers, not confirmed Binance corrections. Historical archive timestamps must not be treated as proof of real-time availability.
+- **No market ZIP was downloaded.** Any extraction remains subject to separate user approval. MEAFLOW72 remains untouched.
