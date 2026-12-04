@@ -821,3 +821,17 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Eksik dakika barları fiyatla doldurulmaz; eksik arşivli beş YOYOW ankrajı dışlanır. Beklenen tam örneklem 333 duyuru / 314 sembol-olay tarihi.
 - Bu geçişte model, eşik optimizasyonu, train/test iddiası, precision/recall veya coin-gün başına yanlış alarm iddiası yoktur. Aynı sembolde yakın duyurular bağımsız örnek kabul edilmez.
 - Workflow run `47436831574` başlatıldı; artifact indirme ve özellik çıkarımı sonucu bekleniyor.
+
+
+### 9.54. PUMP-11 duyuru-öncesi olay çalışması tamamlandı — yalnızca tanımlayıcı sonuç (2026-12-05)
+
+- Workflow [47436949350](https://github.com/MeaAi/mea/actions/runs/47436949350) başarılı. Özellik artifact `15894497640` (96,573 byte), özet artifact `15896101316` (624 byte); ikisi de 2027-01-03'e kadar saklanır.
+- İlk çalışma parser'ın ZIP içinde gereksiz ikinci ZIP katmanı araması nedeniyle başarısız oldu; düzeltme commit'i `5608fdfca675981321451d2f73855c600dcdd63d`. Başarılı çalışmada aynı ön kayıtlı özellikler kullanıldı.
+- Örneklem: 338 Binance Telegram duyuru ankrajından 333 tam kapsamlı ankraj, 314 sembol-olay tarihi ve 84 sembol. Eksik YOYOW arşivleri nedeniyle 5 ankraj dışarıda.
+- Duyurudan önceki son 6 saatin quote-volume medyanı, önceki 6 saate göre **2.28x**; 179/332 (%53.9) olayda oran en az 2x. İşlem sayısı medyanı 2.01x. 12h quote-volume oranı 1.89x; 24h oranı 1.24x. Taker-buy quote share medyanı 6h'de %53.4, 24h'de %50.1.
+- Duyuru sonrası 24h maksimum high getirisi medyanı +%16.54; 148/333 (%44.4) olay +%20 high, 54/333 (%16.2) olay +%50 high gördü. Buna karşılık 24h close getirisi medyanı -%2.79 ve yalnızca 9/333 (%2.7) olay +%20 veya üzerinde kapandı. Geçici high ile sürdürülebilir kapanış ayrımı önemlidir.
+- 66/84 sembolde tekrarlanan duyuru var; 249 aynı-sembol olay aralığının 19'u 48 saatten, 29'u 7 günden kısa. Gözlemler bağımsız değil.
+- Ayrıntılı rapor: [PUMP11_TELEGRAM_EVENT_STUDY_RESULTS_2026-12-05.md](PUMP11_TELEGRAM_EVENT_STUDY_RESULTS_2026-12-05.md), commit `82b28505fbfcf9985736f62d28c88e514b82fd64`.
+- Karar: **INCONCLUSIVE — erken uyarı doğrulaması değil.** Aktivite artışı duyuru öncesi özellikle son 6–12 saatte belirgin; ancak eşleştirilmiş kontrol pencereleri yok. Bu nedenle false alert/coin-day, precision, recall, PR-AUC veya 24–48h lead-time iddiası çıkarılamaz. Bu örneklemde 30 günlük baseline bulunmadığından P95/P99 da hesaplanmadı.
+- Sonraki adım: aynı semboller için UTC saat ve haftanın günü eşleştirilmiş, duyuru pencerelerinden arındırılmış kontrol zamanları tasarlamak; önce HEAD-only erişim ve boyut denetimi yapmak. Veri gövdeleri indirilmeden kapsam ve byte tahmini raporlanacak.
+- MEAFLOW72 untouched; ham veri/artifact silinmedi.
