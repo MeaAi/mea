@@ -458,3 +458,14 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Workflow API status remained `in_progress` after artifact creation; this is recorded as an Actions status anomaly. Artifact itself was successfully retrieved and parsed.
 - Plan results update commit: `258f2b8004b8e1561a96bc81a4f0c62d0d4f0e35`.
 - **No prediction test ran; MEAFLOW72 remains untouched.**
+
+
+### 9.22. PUMP-09 Stage 0 monthly spot fallback results (2026-12-04)
+
+- Follow-up workflow run `47243144996` completed successfully on branch `research/pump07-early-accumulation`; artifact `15793415151`, 46,067 bytes, SHA-256 `859e30f222d8491510c3e84dd468e05a79bd9661285ed53219dcb7cbfd4ca961`. The Actions API now reports `completed / success`.
+- Combined HEAD-only inventory: 737 unique archive/CHECKSUM pairs; 734 HTTP 200/200; 3 HTTP 404/404. Known compressed bytes across all existing archive entries: 22,293,314 bytes (~22.29 MB). This includes the previously counted 12.17 MB daily/other inventory plus 10,122,632 bytes of existing monthly spot archives.
+- Monthly spot fallback: 13 symbol-month pairs checked; 10/13 archive+CHECKSUM pairs HTTP 200/200; 3/13 HTTP 404/404. The three missing monthly archives are ZEREBROUSDT 2025-06, 2026-07 and 2026-09.
+- Consequence for daily gaps: FUSDT 2025-10 monthly spot archive exists, so its missing daily files (Oct 8–10) may be recoverable from the monthly ZIP. ZEREBROUSDT daily gaps in June 2025, July 2026 and September 2026 have no matching monthly archive in this metadata check (12 missing daily dates total). Archive presence does not prove those exact candles are complete; archive members/schema were not inspected.
+- By-kind monthly spot: 10 available archives, 10,122,632 known compressed bytes. No market ZIP downloaded; all checks were HEAD/checksum metadata only. Schema, timestamp semantics and candle completeness remain unverified.
+- Script follow-up commit: `020168f2e8d3a19fbd8a7fb79d5a262e76300c25`. Plan updated with results; MEAFLOW72 unchanged.
+- Next gate: determine whether a low-volume, separately approved sample download/extraction is worth the cost to inspect schema and validate the FUSDT monthly archive recovery plus missing ZEREBRO periods. Do not start download/extraction without explicit user approval.
