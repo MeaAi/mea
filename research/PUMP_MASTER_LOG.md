@@ -582,3 +582,14 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 
 
 - Integrity addendum: downloaded compact ZIP SHA-256 recorded in the result report as `f52b560c54fb7a8aa66117f0efa441525e75a966262acf60a4f4e473581be5ae`; no prior expected ZIP digest was registered for an independent comparison. ZIP extraction and internal QA/schema checks succeeded. Result report amended in commit `71f1d3c0ade03c00254f490353f8bf57123c5013`.
+
+
+### 9.33. PUMP-09 Actions storage and reuse audit (2026-12-04)
+
+- Created `research/PUMP09_STORAGE_AND_REUSE_AUDIT_2026-12-04.md`.
+- Paginated Actions artifact inventory across three pages: 277 artifacts, total **2,657,492,190 bytes (~2.657 GB decimal / 2.475 GiB)**.
+- Three unexpired `pump07-binance-raw-and-features` artifacts were found: IDs `15753020839` (856,378,936 bytes), `15764460338` (856,434,148 bytes), and `15761619900` (856,434,148 bytes). Combined 2,569,247,232 bytes (~2.569 GB), about 96.7% of listed Actions artifact bytes.
+- These are Actions artifact storage figures, not normal Git repository size or a complete account-wide quota reading.
+- Storage policy: no more duplicate raw+features uploads; reuse existing valid artifacts; retain only compact features/manifests/QA/reports for new experiments; raw ZIPs ephemeral after checksum validation by default. No existing artifact was deleted.
+- PUMP-08's 3.350 GB estimate is not to be pursued because the P95 hypothesis was subsequently rejected; do not rerun it.
+- Next action is a no-download source/schema audit to identify the smallest possible OI/metrics/funding schema sample and exact byte estimate. No market ZIP downloaded, no prediction test run, MEAFLOW72 untouched.
