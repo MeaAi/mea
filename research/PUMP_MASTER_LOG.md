@@ -861,3 +861,22 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Sonraki adım: indirme QA'sını doğrula; başarılıysa aynı olay çalışması özelliklerini kontrol pencerelerine uygula ve eşleştirilmiş farkları sembol kümelenmesiyle raporla. Bu aşamada da model/threshold optimizasyonu yapılmayacak.
 - Karar: **PASS** kontrol tarihi eşleştirmesi ve arşiv erişilebilirliği için; indirme QA'sı ve olay-kontrol farkları henüz beklemede. Telegram duyuruları doğal pump ground truth değildir.
 - MEAFLOW72 untouched; hiçbir mevcut ham veri veya artifact silinmedi.
+
+
+### 9.57. PUMP-11 eşleştirilmiş olay-kontrol karşılaştırması — tamamlandı
+
+- Kontrol indirme workflow [47440212138](https://github.com/MeaAi/mea/actions/runs/47440212138) **success**. Artifact `15897711881` (`pump11-control-raw-sha256-verified`, 25.972.455 byte; 2027-01-03'e kadar saklanır).
+- **1.256/1.256** kontrol günlük ZIP'i SHA-256, ZIP CRC, tek CSV üyesi, 12 kolonlu Binance kline şeması, UTC zaman damgası, OHLC ve hacim QA'sını geçti; başarısız arşiv 0.
+- Doğrulanmış ham ZIP toplamı **26.479.679 byte (26,480 MB)**; **1.802.728** dakika satırı. Teorik dakika yuvalarından **5.912** satır yok; intra-file timestamp gap toplamı **3.901 dakika**. Eksik mumlar doldurulmadı.
+- Olay örnekleminin **333 duyuru satırı / 314 sembol-olay tarihi** için 333 kontrol özellik satırı üretildi. Her kontrol aynı sembol, aynı hafta günü ve aynı UTC duyuru saatine eşlendi. Aynı özellik formülleri ve [anchor-horizon, anchor) pencereleri kullanıldı; gelecek veri özelliklere girmedi.
+- Ana sonuçlar (satır medyanları): 6h quote-volume acceleration olay **2,28x**, kontrol **1,13x**; 6h trade-count acceleration **2,01x / 1,17x**; 12h quote-volume **1,89x / 1,16x**; 12h trade-count **1,58x / 1,07x**.
+- Birden fazla duyuru saati olan sembol-tarihleri bağımsız saymamak için tarih düzeyinde medyan alındı; 84 sembol kümesiyle 5.000 tekrarlı bootstrap yapıldı. Olay-kontrol medyan farkları ve %95 sembol-küme bootstrap aralıkları:
+  - 6h quote acceleration: +0,825x [0,563; 1,197], olay > kontrol 215/313 tarih.
+  - 6h trade acceleration: +0,659x [0,493; 0,900], 222/313.
+  - 12h quote acceleration: +0,702x [0,458; 0,955], 219/314.
+  - 12h trade acceleration: +0,489x [0,318; 0,626], 218/314.
+- Ayrıntılı rapor: [PUMP11_MATCHED_EVENT_CONTROL_RESULTS_2026-12-05.md](PUMP11_MATCHED_EVENT_CONTROL_RESULTS_2026-12-05.md), commit `efc4cc658ead8ce98c77ec53b7c263ac19864ac6`.
+- Yorum: Eşleştirilmiş örneklemde olay öncesi 6h/12h aktivite ivmesi kontrol tarihlerinden belirgin biçimde yüksek. Ancak olaylarda fiyat zaten yükselmişti (medyan +4,37% / 6h ve +5,26% / 24h); bu yüzden ivmenin pump öncülü mü yoksa başlamış fiyat hareketine/koordineli duyuruya tepki mi olduğu ayrışmıyor. Telegram duyurusu doğal pump başlangıcı değildir.
+- Karar: **PASS** yalnızca bu veri kümesinde betimleyici olay-kontrol ayrışması için; **INCONCLUSIVE** gerçek doğal pump erken uyarısı, lead-time, precision/recall, yanlış alarm oranı ve işlem kârlılığı için. Eşik optimizasyonu veya model eğitimi yapılmadı.
+- Sonraki kapı: fiyatın zaten yaptığı hareketi kontrol eden, geniş coin-zaman negatif tabanlı ve kronolojik OOS bölümlü doğal pump/forward-return veri seti tasarlamak. Bu örneklemde eşik ayarı yapılmayacak.
+- MEAFLOW72 untouched; ana strateji/ana dal değiştirilmedi, önceki ham veri veya artifact silinmedi.
