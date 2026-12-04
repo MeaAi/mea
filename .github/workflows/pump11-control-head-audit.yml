@@ -1,0 +1,27 @@
+name: PUMP-11 matched control daily archive HEAD audit
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - research/pump11_control_head_audit.py
+      - .github/workflows/pump11-control-head-audit.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Audit matched non-event control archive metadata only
+        run: python research/pump11_control_head_audit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump11-control-head-audit
+          path: out/pump11_controls/
+          retention-days: 30
