@@ -73,7 +73,13 @@ def main():
             names=[x for x in z.namelist() if x.lower().endswith(".csv")]
             if len(names)!=1: raise RuntimeError(f"{fn}: expected one CSV, got {names}")
             with z.open(names[0]) as f:
-                frame=pd.read_csv(f,header=None,names=COLS)
+                frame=pd.read_csv(f)
+                if "open_time" not in frame.columns:
+                    f2=z.open(names[0])
+                    frame=pd.read_csv(f2,header=None,names=COLS)
+                    f2.close()
+                else:
+                    frame=frame[COLS]
         if frame.empty: raise RuntimeError(f"{fn}: empty CSV")
         for c in ["open_time","close_time","trades"]: frame[c]=pd.to_numeric(frame[c],errors="raise").astype("int64")
         for c in ["open","high","low","close","volume","quote_volume","taker_buy_base","taker_buy_quote"]:
@@ -142,7 +148,7 @@ def main():
         # Forward high labels: after the observation time, not including current bar.
         future_high=g.high.shift(-1)
         for horizon in (6,12,24,48):
-            mx=future_high.iloc[::-1].rolling(horizon,min_periods=horizon).max().iloc[::-1].shift(-(horizon-1))
+            mx=future_high.iloc[::-1].rolling(horizon,min_periods=horizon).max().iloc[::-1]
             g[f"future_max_high_{horizon}h_pct"]=mx/c-1
             g[f"label_pump_{horizon}h_20pct"]=(g[f"future_max_high_{horizon}h_pct"]>=.20).astype("float")
             g.loc[mx.isna(),f"label_pump_{horizon}h_20pct"]=np.nan
