@@ -845,3 +845,19 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Aday seçimi yalnızca takvim/duyuru çakışması ve arşiv metadata erişilebilirliğine dayanır; fiyat/hacim sonuçları kullanılmaz.
 - Kod `research/pump11_control_head_audit.py`; workflow `.github/workflows/pump11-control-head-audit.yml`; workflow commit `c4e14fe34ee295ef06e76779cd31945f061e9424`.
 - HEAD-only çalışma otomatik başlatıldı; eşleşen kontrol sayısı ve toplam byte tahmini bekleniyor. Veri gövdesi indirme yok.
+
+
+### 9.56. PUMP-11 eşleştirilmiş kontrol tarihleri HEAD denetimi tamamlandı; kontrollü indirme başlatıldı (2026-12-05)
+
+- HEAD-only audit workflow [47437372551](https://github.com/MeaAi/mea/actions/runs/47437372551) başarılı; artifact `15896254952` (`pump11-control-head-audit`, 17,656 byte; 2027-01-03'e kadar saklanır).
+- Kaynakta 338 tekilleştirilmiş Binance duyuru ankrajı ve 318 sembol-olay tarihi var. Dört YOYOWBTC tarihi, bilinen eksik arşivleri nedeniyle kontrol eşleştirmesi alamadı. Önceki olay çalışmasının tam kapsamlı 314 olay biriminin **314/314'ü (%100)** kontrol tarihiyle eşleşti.
+- 314 eşsiz kontrol sembol-tarihi seçildi. Her kontrol için dört UTC günlük arşiv: toplam **1.256/1.256 ZIP + CHECKSUM çifti HTTP 200**.
+- Tahmini sıkıştırılmış kontrol verisi **26.479.679 byte = 26.480 MB decimal**. HEAD aşamasında ZIP gövdeleri indirilmedi.
+- Tasarım: aynı sembol, aynı haftanın günü, aynı duyuru UTC saati; aday uzaklığı ±14, ±21, …, ±91 gün; aynı sembolde bilinen duyuruya ±7 gün yakın adayları dışlama; kontrol tarihini tekrar kullanmama ve seçilen kontroller arasında en az 7 gün. Seçim fiyat/hacim sonuçlarına bakmadan yapıldı.
+- Kod: `research/pump11_control_head_audit.py`; HEAD workflow: `.github/workflows/pump11-control-head-audit.yml`; HEAD workflow commit `c4e14fe34ee295ef06e76779cd31945f061e9424`.
+- Offset dokümantasyonundaki ±90/±91 uyumsuzluğu düzeltildi; güncel plan [PUMP11_CONTROL_WINDOW_PLAN_2026-12-05.md](PUMP11_CONTROL_WINDOW_PLAN_2026-12-05.md), commit `48b0932308789aa622fab816e577c258a8ecd12b`.
+- Sadece seçilmiş 314 kontrol tarihinin 1.256 ZIP'ini indiren, SHA-256/ZIP CRC/CSV/OHLCV/timestamp QA yapan ayrı betik ve workflow eklendi: `research/pump11_control_daily_download.py`, `.github/workflows/pump11-control-daily-download.yml`. Kod commit `1c901c6bc645485f363e659e06f4f2fd0684af58`; workflow commit `a36225ada7ca56b82507774821fcb1c30d2c01f8`.
+- Kontrollü indirme workflow [47440212138](https://github.com/MeaAi/mea/actions/runs/47440212138) başlatıldı; son kontrol anında indirme/QA adımı `in_progress`. Artifact henüz hazır değil; gerçek indirilen byte ve QA sonucu bekleniyor. Ham ZIP'ler Git'e commit edilmeyecek, 30 günlük Actions artifact olarak korunacak.
+- Sonraki adım: indirme QA'sını doğrula; başarılıysa aynı olay çalışması özelliklerini kontrol pencerelerine uygula ve eşleştirilmiş farkları sembol kümelenmesiyle raporla. Bu aşamada da model/threshold optimizasyonu yapılmayacak.
+- Karar: **PASS** kontrol tarihi eşleştirmesi ve arşiv erişilebilirliği için; indirme QA'sı ve olay-kontrol farkları henüz beklemede. Telegram duyuruları doğal pump ground truth değildir.
+- MEAFLOW72 untouched; hiçbir mevcut ham veri veya artifact silinmedi.
