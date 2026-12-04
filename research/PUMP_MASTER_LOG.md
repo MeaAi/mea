@@ -501,3 +501,15 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Conservative data rule: do not blindly shift or deduplicate metrics rows. Preserve raw timestamp and archive date; flag the 2026-06-25 boundary; if metrics are later inspected, compare the two same-labeled rows and align each column/window separately against independent records. Do not use an inferred correction as a live feature until point-in-time availability is established.
 - The related #509/#513 questions still leave native OI units, field-specific aggregation intervals, long/short population definitions, archive/API mapping, revision lineage and first-publication time unresolved in the reviewed public material.
 - Decision: metrics-based Stage 1 remains blocked. This evidence strengthens the reason to avoid treating metrics timestamps as reliable labels without validation. No market ZIP downloaded/extracted; no prediction test; MEAFLOW72 untouched.
+
+
+### 9.26. PUMP-09 partial coin coverage accepted for exploratory research (2026-12-04)
+
+- User clarified that the research may continue even if some coins lack complete data. Updated PUMP-09 execution policy from an all-symbol completeness mindset to feature-specific coverage cohorts.
+- For each feature, include only symbol-time rows with all required source fields valid. Futures-only candidates do not require Spot; Spot/Futures basis requires both. Missing values remain null/excluded, never zero-filled.
+- Record coverage by symbol/date/source/feature, event/control counts after exclusions, continuous coin-days, and potential survivorship/liquidity bias. Separate exploratory available-data findings from confirmatory claims.
+- Existing 4-symbol/16-anchor Stage 0 sample remains metadata feasibility only; PUMP-08 anchors are already inspected and cannot be presented as untouched OOS. This sample alone does not establish a general predictor.
+- Next action: inspect/reuse already-existing repository/project data and produce a coverage manifest before considering any additional archive download. This is not authorization to download or extract market ZIPs.
+- Metrics-based H1/H2 remain blocked by unresolved schema/time-label/point-in-time availability. Kline-only H3/H5 may be explored if existing data already covers the required interval and timestamps validate.
+- Plan updated: `research/PUMP09_TRADE_SIZE_DISTRIBUTION_PLAN_2026-12-04.md`, commit `05dea2de67992a9206f8f319e22ac596b0914431`.
+- No new market data downloaded or extracted; no prediction test run yet. MEAFLOW72 untouched.
