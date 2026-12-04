@@ -215,3 +215,5 @@ def main():
       "minute_rows":qa["minute_rows"],"hourly_rows":len(features),"metrics_rows":len(metrics),
       "qa":summaries},separators=(",",":")),flush=True)
 if __name__=="__main__": main()
+
+# Trigger the PUMP-10 workflow after workflow registration.
