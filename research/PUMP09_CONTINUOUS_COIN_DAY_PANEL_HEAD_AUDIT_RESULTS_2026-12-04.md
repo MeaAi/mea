@@ -1,0 +1,68 @@
+# PUMP-09 Continuous Coin-Day Panel HEAD Audit Results — 2026-12-04
+
+## Decision summary
+
+**PASS for metadata availability and byte sizing only; INCONCLUSIVE for data validity and prediction.** The frozen four-symbol feasibility cohort has 2,639 of 2,808 expected daily archive/checksum pairs available (93.98%). HEAD Content-Length totals 127,939,362 bytes (127.94 MB decimal). No market ZIP body was downloaded.
+
+## Frozen scope
+
+- Source: Binance Vision USD-M Futures daily 1m klines.
+- Symbols: FUSDT, ZEREBROUSDT, PORTALUSDT, LPTUSDT.
+- UTC dates: 2025-01-01 through 2026-12-03 inclusive (702 calendar days per symbol).
+- Maximum: 2,808 daily ZIPs plus 2,808 .CHECKSUM endpoints.
+- Method: HTTP HEAD on each ZIP and corresponding checksum URL; no response bodies requested.
+
+## Aggregate result
+
+| Metric | Result |
+|---|---:|
+| Expected archive/checksum pairs | 2,808 |
+| Available pairs (ZIP and checksum both HTTP 200) | 2,639 |
+| Missing pairs (ZIP and checksum both HTTP 404) | 169 |
+| Availability | 93.98% |
+| Known ZIP Content-Length total | 127,939,362 bytes (127.94 MB) |
+| Downloaded market ZIP bodies | 0 |
+
+## Per-symbol coverage
+
+| Symbol | Available days | Missing days | Coverage | Longest continuous available run | Run dates | ZIP bytes |
+|---|---:|---:|---:|---:|---|---:|
+| FUSDT | 534/702 | 168 | 76.068% | 534 days | 2025-06-18–2026-12-03 | 26,556,402 |
+| ZEREBROUSDT | 701/702 | 1 | 99.858% | 701 days | 2025-01-02–2026-12-03 | 35,739,102 |
+| PORTALUSDT | 702/702 | 0 | 100.000% | 702 days | 2025-01-01–2026-12-03 | 35,413,458 |
+| LPTUSDT | 702/702 | 0 | 100.000% | 702 days | 2025-01-01–2026-12-03 | 30,230,400 |
+
+Missing dates:
+- FUSDT: every date from 2025-01-01 through 2025-06-17 (168 days).
+- ZEREBROUSDT: 2025-01-01.
+- PORTALUSDT and LPTUSDT: none.
+
+For each missing date, both the archive URL and its .CHECKSUM URL returned HTTP 404. The FUSDT gap may reflect the contract's listing/availability start, but this audit does not establish that. Do not label it pre-listing without independently verifying the historical listing date.
+
+## Interpretation and limits
+
+1. **Byte estimate is now measured at the HTTP metadata level.** The 127.94 MB sum is the total Content-Length reported for available daily ZIPs, not an estimate extrapolated from the Stage 0 sample.
+2. **This is not data QA.** ZIP contents were not downloaded or opened. CSV schema, timestamp units, candle continuity, duplicate/missing minutes, and daily file integrity remain unverified.
+3. **No silent imputation.** Missing archives are unavailable. Do not fill missing days or candles with zeros.
+4. **Feasibility cohort only.** Four representatives do not establish coverage or false-alert performance across the 911-symbol universe.
+5. **No predictive result.** This audit did not calculate features, train a model, tune thresholds, or test alerts.
+
+## Decision and next gate
+
+- Metadata availability/size gate: **PASS** for the four-symbol feasibility cohort.
+- Historical minute-data validity gate: **NOT TESTED**.
+- Predictive/false-alert validation gate: **NOT TESTED**.
+- Download decision: **not authorized by this audit**. No market ZIPs were downloaded. A separate explicit approval is required before any ZIP body download.
+- Before requesting a download, verify FUSDT's historical listing date and decide whether its pre-2025-06-18 absence should remain outside the panel. Keep the other three symbols intact; do not substitute symbols based on observed prediction performance.
+- If download is later approved, download only the frozen available ZIPs, verify checksums, inspect schema/timestamps/minute continuity, and report actual compressed bytes before proceeding to feature construction.
+
+## Reproducibility
+
+- Workflow: [PUMP-09 continuous panel HEAD audit](https://github.com/MeaAi/mea/actions/runs/47409368842)
+- Run ID: 47409368842; job ID: 145308433050.
+- Branch: research/pump07-early-accumulation.
+- Workflow commit: 8b9b67b2b556cb1d4ad9435ea63d3e983aa32716.
+- Actions artifact: 15881596115, 168,008 bytes; expires 2027-01-03.
+- Artifact SHA-256: 6906a8ed237c1fbc3af778c9a32799af2217c48ee9d9c227342ce287a0aba437.
+
+**MEAFLOW72:** untouched. No existing artifact or raw data was deleted.
