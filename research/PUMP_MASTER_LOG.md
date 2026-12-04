@@ -419,3 +419,23 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Yeni plan: [PUMP-09 comprehensive research design](PUMP09_TRADE_SIZE_DISTRIBUTION_PLAN_2026-12-04.md), commit `4b3a499d6fbc0f965502ea16d3d77456ef128e77`.
 - Sonraki adım yalnızca Stage 0: sıfır indirme ile arşiv HEAD/checksum/şema/byte ve kapsam denetimi. Yeni indirme veya extraction için kullanıcıdan ayrıca onay alınacak.
 - **MEAFLOW72 etkisi:** yok; ana strateji ve ana dal değiştirilmedi.
+
+
+### 9.20. PUMP-09 Stage 0 HEAD-only inventory implementation and Binance metrics data-quality review (2026-12-04)
+
+- PUMP-09 planına uygun olarak veri indirmeden arşiv erişilebilirliği/byte envanteri için izole script ve workflow eklendi:
+  - Script: `research/pump09_stage0_archive_inventory.py`, commit `6bc59de8eaeedd9922db973aa53daf1f09367638`.
+  - Workflow: `.github/workflows/pump09-stage0-inventory.yml`, commit `87da8a5808e93e339582c870cddf4fbc9e6d8024`.
+  - Plan güncellemesi: commit `f96b35431e5677562c88ff0eaee850bcf3c2a8ee`.
+- Envanter yalnızca fizibilite örneklemi: PUMP-08 önceden sabitlenmiş dört coverage stratum'undan ilk sembol (FUSDT, ZEREBROUSDT, PORTALUSDT, LPTUSDT), toplam 16 event/control anchor. Bu örneklem yeni tahmin testi veya doğrulama OOS'u değildir.
+- HEAD-only kapsamı: metrics günlük ZIP+CHECKSUM (anchor tarihi ve önceki 32 takvim günü); 1m USD-M futures/spot/mark/index/premium klines (48h lookback için ilgili üç UTC tarih); fundingRate aylık ZIP+CHECKSUM (anchor ayı ve önceki ay). Status, Content-Length, Last-Modified ve ETag kaydedilir.
+- Script piyasa ZIP'lerini indirmez. ZIP içeriği okunmadığı için kolon/şema doğrulaması **yapılmaz**; şema denetimi ancak ayrıca onaylanmış küçük bir örnek extraction ile mümkündür.
+- Kod commit'lerinden sonra matching Actions run/artifact henüz doğrulanamadı. Bu nedenle **envanter sonucu yoktur**; erişim oranı veya toplam byte iddiası yapılmıyor.
+- Güncel Binance Public Data README, günlük dosyaların ertesi gün; aylık dosyaların ayın ilk pazartesi günü yayımlandığını belirtiyor: https://github.com/binance/binance-public-data/blob/master/README.md
+- Binance public-data issue #491 açık; USD-M metrics `create_time` ölçüm/etiketleme semantiğinin 2026-06-25'te 5 dakika kaydığı ve ardışık dosyalarda aynı etiketli satır oluştuğu iddiasını kanıtlarıyla sunuyor. Issue #509 OI miktar birimi, timestamp ve arşiv yayın kökenini; #513 long/short alanlarının tanımı, popülasyonu ve gerçek zamanlı erişilebilirliğini soruyor. Bunlar açık veri tanımı sorularıdır; Binance tarafından teyit edilmiş düzeltme olarak kabul edilmedi:
+  - https://github.com/binance/binance-public-data/issues/491
+  - https://github.com/binance/binance-public-data/issues/509
+  - https://github.com/binance/binance-public-data/issues/513
+- Araştırma kuralı: ertesi gün yayımlanan arşiv satırı, kendi `create_time` etiketinde canlı olarak biliniyordu varsayılmayacak. Tarihsel OI/funding özelliği ancak gözlem zamanı, ölçüm penceresi, birim ve gerçek yayın gecikmesi doğrulanırsa canlı uyarı özelliği sayılabilir.
+- **Hiçbir piyasa ZIP'i indirilmedi; tahmin testi çalıştırılmadı.** Yeni indirme/extraction için ayrıca kullanıcı onayı gerekir.
+- **MEAFLOW72 etkisi:** yok; yalnızca PUMP araştırma dalı değişti.
