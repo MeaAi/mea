@@ -648,3 +648,21 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - At log update: checkout and Python setup succeeded; the HEAD-only daily archive coverage/byte audit was still in progress. Artifact upload had not started.
 - The script checks 2,808 Futures 1m daily ZIPs and their checksum endpoints using HTTP HEAD only. It does not request ZIP bodies; no schema is inspected.
 - No market ZIP downloaded, no artifact deleted. Result totals are not yet known; do not treat the ~140.6 MB extrapolation as measured.
+
+### 9.39. PUMP-09 continuous coin-day panel HEAD audit completed (2026-12-04)
+
+- Workflow [47409368842](https://github.com/MeaAi/mea/actions/runs/47409368842) completed successfully; job 145308433050; workflow commit `8b9b67b2b556cb1d4ad9435ea63d3e983aa32716`.
+- Frozen scope unchanged: FUSDT, ZEREBROUSDT, PORTALUSDT, LPTUSDT; Binance Vision USD-M Futures daily 1m klines; 2025-01-01 through 2026-12-03 (702 days/symbol); 2,808 possible ZIP + CHECKSUM pairs.
+- Result: **2,639/2,808 pairs available (93.98%); 169 missing pairs**. All 169 missing dates returned HTTP 404 for both ZIP and CHECKSUM.
+- Known ZIP Content-Length total: **127,939,362 bytes (~127.94 MB decimal)**. This replaces the earlier ~140.6 MB extrapolation with an observed HEAD metadata total.
+- Per symbol:
+  - FUSDT: 534/702 days (76.068%); missing 2025-01-01 through 2025-06-17 (168 days); longest run 534 days, 2025-06-18–2026-12-03; 26,556,402 bytes.
+  - ZEREBROUSDT: 701/702 (99.858%); missing 2025-01-01; longest run 701 days, 2025-01-02–2026-12-03; 35,739,102 bytes.
+  - PORTALUSDT: 702/702 (100%); longest run 702 days; 35,413,458 bytes.
+  - LPTUSDT: 702/702 (100%); longest run 702 days; 30,230,400 bytes.
+- FUSDT's initial gap may reflect its listing/availability start, but this audit does not verify historical listing date; do not assert pre-listing without independent evidence.
+- Actions artifact `15881596115` (168,008 bytes; expires 2027-01-03), SHA-256 `6906a8ed237c1fbc3af778c9a32799af2217c48ee9d9c227342ce287a0aba437`.
+- Detailed report: [PUMP09_CONTINUOUS_COIN_DAY_PANEL_HEAD_AUDIT_RESULTS_2026-12-04.md](PUMP09_CONTINUOUS_COIN_DAY_PANEL_HEAD_AUDIT_RESULTS_2026-12-04.md), commit `48e25ef8e8bd82fe3b7d82ab2c7733c7e1df1c30`.
+- Decision: **PASS for metadata availability/byte sizing only; INCONCLUSIVE for data validity and prediction.** ZIP bodies were not downloaded/opened, so schema, timestamp semantics, minute continuity and CSV integrity remain unverified. No feature/model/threshold test was run. Missing dates must not be zero-filled.
+- Next gate: independently verify FUSDT's historical listing date; retain the frozen cohort and do not select replacements based on outcome performance. A separate explicit approval is required before downloading any market ZIP bodies. If approved, verify checksums and minute-level QA before feature generation.
+- No market ZIP downloaded; no artifact/raw data deleted. **MEAFLOW72 untouched.**
