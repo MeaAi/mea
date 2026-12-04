@@ -19,7 +19,7 @@ SYMBOL_STARTS = {
 }
 END = date(2026, 12, 3)
 COLS = ["open_time","open","high","low","close","volume","close_time",
-        "quote_volume","trades","taker_buy_base","taker_buy_quote","ignore"]
+        "quote_volume","count","taker_buy_volume","taker_buy_quote_volume","ignore"]
 UA = "PUMP10-ContinuousPanel-DataQA/1.0"
 
 def request(url, method="GET", attempts=4):
@@ -81,8 +81,8 @@ def main():
                 else:
                     frame=frame[COLS]
         if frame.empty: raise RuntimeError(f"{fn}: empty CSV")
-        for c in ["open_time","close_time","trades"]: frame[c]=pd.to_numeric(frame[c],errors="raise").astype("int64")
-        for c in ["open","high","low","close","volume","quote_volume","taker_buy_base","taker_buy_quote"]:
+        for c in ["open_time","close_time","count"]: frame[c]=pd.to_numeric(frame[c],errors="raise").astype("int64")
+        for c in ["open","high","low","close","volume","quote_volume","taker_buy_volume","taker_buy_quote_volume"]:
             frame[c]=pd.to_numeric(frame[c],errors="raise")
         frame["open_dt"]=pd.to_datetime(frame.open_time,unit="ms",utc=True)
         expected_start=pd.Timestamp(d,tz="UTC")
@@ -114,7 +114,7 @@ def main():
         h=m.resample("1h",label="right",closed="left").agg(
             open=("open","first"),high=("high","max"),low=("low","min"),close=("close","last"),
             volume=("volume","sum"),quote_volume=("quote_volume","sum"),
-            trades=("trades","sum"),taker_buy_quote=("taker_buy_quote","sum"),
+            trades=("count","sum"),taker_buy_quote=("taker_buy_quote_volume","sum"),
             minute_rows=("close","count"))
         h=h.dropna(subset=["open","high","low","close"])
         h["symbol"]=sym
