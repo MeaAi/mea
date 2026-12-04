@@ -808,3 +808,16 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Karar: **PASS** veri indirme/kriptografik bütünlük/CSV şeması/timestamp/OHLCV yapısal QA için; **INCONCLUSIVE** tahmin başarısı için. Henüz özellik/model testi yok. Telegram duyurusu doğal pump başlangıcıyla aynı kabul edilmeyecek; bu olay-kümesi tek başına coin-gün başına yanlış alarm oranı vermez.
 - Sonraki kapı: önceden sabitlenmiş, yalnızca duyuru öncesi veriyi kullanan küçük bir olay çalışması; işlem olmayan dakikalar eksik gözlem kalacak, beş YOYOW ankrajı dışarıda, aynı sembolde yakın duyurular train/test sızıntısı yaratmayacak. Yanlış alarm ölçümü için ayrıca kontrol zaman pencereleri gerekir.
 - Önceki 9.51 kaydındaki “indirme henüz çalıştırılmadı” durumu, o kayıt anında doğruydu ancak sonrasında otomatik push tetiklemesiyle workflow başladı ve yukarıdaki şekilde tamamlandı. **MEAFLOW72 untouched; no raw data/artifact deleted.**
+
+
+### 9.53. PUMP-11 duyuru-öncesi olay penceresi çalışması ön kaydı (2026-12-05)
+
+- Sabit plan: [PUMP11_TELEGRAM_EVENT_STUDY_PLAN_2026-12-05.md](PUMP11_TELEGRAM_EVENT_STUDY_PLAN_2026-12-05.md), commit `e39689af42c4b91bc037c070122f180c2769d37b`.
+- Kod: `research/pump11_telegram_event_study.py`; workflow: `.github/workflows/pump11-telegram-event-study.yml`; workflow commit `e34bc148b89a06de04dc5e5b4fbbc2c38e980db7`.
+- Girdi olarak yalnızca doğrulanmış PUMP-11 artifact'i `15894582659` (run `47433843838`) kullanılır; yeni piyasa arşivi indirilmez.
+- Duyuru zamanı UTC kabul edilir. 6/12/24/48 saatlik pre-event pencereler `[event_time-horizon, event_time)`; duyuru dakikası ve sonrası sinyal girdisine girmez.
+- Önceden sabitlenen özellikler: quote volume, işlem sayısı, taker-buy quote share, fiyat getirisi, high/low range, yalnızca ardışık gözlenen dakika kapanışlarından realized volatility, gözlenen bar sayısı ve maksimum zaman aralığı; 6/12/24 saatlik aktivite hızlanması komşu önceki pencereyle kıyaslanır.
+- 1/6/24 saat post-event kapanış/yüksek getirileri yalnızca sonuç tanımlayıcılarıdır, sinyal özelliği değildir.
+- Eksik dakika barları fiyatla doldurulmaz; eksik arşivli beş YOYOW ankrajı dışlanır. Beklenen tam örneklem 333 duyuru / 314 sembol-olay tarihi.
+- Bu geçişte model, eşik optimizasyonu, train/test iddiası, precision/recall veya coin-gün başına yanlış alarm iddiası yoktur. Aynı sembolde yakın duyurular bağımsız örnek kabul edilmez.
+- Workflow run `47436831574` başlatıldı; artifact indirme ve özellik çıkarımı sonucu bekleniyor.
