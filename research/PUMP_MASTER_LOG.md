@@ -469,3 +469,13 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - By-kind monthly spot: 10 available archives, 10,122,632 known compressed bytes. No market ZIP downloaded; all checks were HEAD/checksum metadata only. Schema, timestamp semantics and candle completeness remain unverified.
 - Script follow-up commit: `020168f2e8d3a19fbd8a7fb79d5a262e76300c25`. Plan updated with results; MEAFLOW72 unchanged.
 - Next gate: determine whether a low-volume, separately approved sample download/extraction is worth the cost to inspect schema and validate the FUSDT monthly archive recovery plus missing ZEREBRO periods. Do not start download/extraction without explicit user approval.
+
+
+### 9.23. PUMP-09 public documentation timestamp/schema audit (2026-12-04)
+
+- Continued without downloading/extracting market data. Read Binance's official public-data README: https://github.com/binance/binance-public-data/blob/master/README.md
+- Confirmed official README statement: Spot timestamps from 2025-01-01 onward are microseconds. Its USD-M Futures kline example uses millisecond timestamps. This creates a concrete cross-market alignment hazard for 2025+ Spot/Futures features; pipeline must normalize timestamps by dataset/source and validate exact candle open/close boundaries before joining.
+- Official README also states daily archives are published the next day and monthly archives on the first Monday. Historical archive availability is not equivalent to real-time feature availability.
+- The README's documented examples do not specify the historical USD-M `metrics` archive's complete schema, OI units, time-window semantics or precise publication latency. Those remain unresolved and cannot be filled by assumptions or third-party field descriptions.
+- Decision: Stage 0 metadata audit is complete, but Stage 1 feature construction is blocked until either a separately approved minimal archive inspection verifies the schema/timestamp/availability rules, or an authoritative source fully resolves them. No ZIP downloaded; no test run; no prediction claim.
+- MEAFLOW72 untouched.
