@@ -549,3 +549,11 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
   - Historical OI/metrics, funding, premium/mark/index, spot/futures basis, and continuous cross-coin panel: not present in this artifact. Stage 0 HEAD metadata is not a substitute for actual feature rows.
 - QA confirms continuity inside the 16 extracted windows, but it does not establish coverage between anchors. Therefore the current existing data can support descriptive event-window diagnostics only; it cannot validate a general early-warning model or false alerts per coin-day.
 - Decision: reuse this artifact for coverage/diagnostic work; do not rerun failed P95/OFI/whale/imbalance hypotheses. No new market ZIP downloaded, no prediction test run. MEAFLOW72 untouched.
+
+
+### 9.30. PUMP-09 feature-by-feature existing-data coverage matrix (2026-12-04)
+
+- Created `research/PUMP09_EXISTING_DATA_COVERAGE_MATRIX_2026-12-04.md`, commit `0a48d27eb09d0cd19a896452325cabd65d5db609`.
+- Matrix maps retained PUMP-07/PUMP-08 outputs, PUMP-02 labels, Stage 0 inventory and tracked ETH 5m file to PUMP-09 H1–H5. It separates event-window descriptive coverage from continuous coin-day coverage and identifies exactly which feature families remain blocked.
+- Final reuse decision: current retained data is enough for limited event-window price/volume diagnostics and previously documented results, but not enough for a new broad early-warning predictor, historical OI/funding validation, or false alerts per coin-day. H4 medium/small trade-size distribution/inter-arrival features are not in the compact artifact.
+- No new market archive downloaded/extracted and no prediction test run. MEAFLOW72 untouched.
