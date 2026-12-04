@@ -175,12 +175,20 @@ No strategy promotion, no live alerting, and no change to MEAFLOW72 from explora
 
 ## Current decision
 
-**PUMP-09 remains a research design; no prediction test has run.** A zero-download Stage 0 HEAD inventory script and isolated workflow have now been added:
+**PUMP-09 remains a research design; no prediction test has run.** The first zero-download Stage 0 HEAD inventory completed and a spot-monthly fallback audit has been added:
 - Script: `research/pump09_stage0_archive_inventory.py`
 - Workflow: `.github/workflows/pump09-stage0-inventory.yml`
 - Feasibility sample: first pre-registered symbol in each of four PUMP-08 coverage strata (4 symbols, 16 event/control anchors). This is metadata feasibility only; it is not a new predictive sample or OOS validation.
 - Planned metadata checks: daily metrics ZIP + CHECKSUM over 33 dates per anchor; 1m futures/spot/mark/index/premium klines over the 48h lookback calendar dates; fundingRate monthly ZIP + CHECKSUM for current and prior month. HEAD fields include status, content length, Last-Modified and ETag.
 - The script explicitly never downloads market ZIPs. It also labels schema as unverified because schema inspection requires reading ZIP members.
+- First Stage 0 run: workflow run `47242662990`, artifact `15792465116` (45,300-byte ZIP; SHA-256 `eac11075db3f194738205f11486c06f8cdbd5beded0d686b8cd1f8aab954b6f3`). The JSON report was downloaded and parsed.
+- First inventory result: 724 unique archive/CHECKSUM pairs; 709 pairs HTTP 200/200; 15 pairs HTTP 404/404; zero market ZIP downloads. Known compressed size across existing archives: 12,170,682 bytes (~12.17 MB).
+- By type: metrics 461/461; futures klines 48/48; markPriceKlines 48/48; indexPriceKlines 48/48; premiumIndexKlines 48/48; fundingRate 23/23; spot daily klines 33/48.
+- All 15 missing pairs are spot daily archives: FUSDT (2025-10-08 to 2025-10-10) and ZEREBROUSDT (2025-06-07 to 2025-06-09, 2025-06-20 to 2025-06-22, 2026-07-17 to 2026-07-19, 2026-09-02 to 2026-09-04). This is not yet proof that spot data is absent; monthly spot archive fallback must be checked.
+- Follow-up code commit `020168f2e8d3a19fbd8a7fb79d5a262e76300c25` adds HEAD checks for the corresponding monthly spot klines. No result from that follow-up check is claimed yet.
+- Schema remains unverified: HEAD metadata does not reveal CSV columns, timestamp units or measurement semantics. No ZIP was downloaded or opened.
+- The Actions run's API status remained `in_progress` when checked even though the artifact had been created and parsed; preserve this as a workflow-status anomaly, not as an inventory failure.
+
 - Code commits: script `6bc59de8eaeedd9922db973aa53daf1f09367638`; workflow `87da8a5808e93e339582c870cddf4fbc9e6d8024`.
 - At the time of this update, no matching Actions run or artifact has been confirmed, so there is no inventory result yet.
 - Binance's README says daily archives become available the next day and monthly archives on the first Monday. Public issue #491 reports a 5-minute metrics timestamp/measurement convention change from 2026-06-25; issues #509 and #513 ask for unresolved historical unit, timestamp, population and availability definitions. These are data-quality blockers, not confirmed Binance corrections. Historical archive timestamps must not be treated as proof of real-time availability.
