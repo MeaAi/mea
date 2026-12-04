@@ -1,0 +1,25 @@
+name: PUMP-11 Telegram event daily archives download and SHA256 QA
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - research/pump11_telegram_event_daily_download.py
+      - .github/workflows/pump11-telegram-event-daily-download.yml
+  workflow_dispatch:
+jobs:
+  download-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download daily archives and verify SHA256 + ZIP CRC
+        run: python research/pump11_telegram_event_daily_download.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump11-daily-raw-sha256-verified
+          path: out/pump11_daily/
+          retention-days: 30
