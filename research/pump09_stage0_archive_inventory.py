@@ -39,6 +39,9 @@ def add_daily(kind, symbol, day, market="um", interval="1m"):
         path = f"futures/um/daily/premiumIndexKlines/{symbol}/1m/{symbol}-1m-{d}.zip"
     elif kind == "spotKlines":
         path = f"spot/daily/klines/{symbol}/1m/{symbol}-1m-{d}.zip"
+        month = day.strftime("%Y-%m")
+        monthly_path = f"spot/monthly/klines/{symbol}/1m/{symbol}-1m-{month}.zip"
+        targets.add(("spotKlinesMonthly", symbol, month, BASE + "/" + monthly_path))
     else:
         raise ValueError(kind)
     targets.add((kind, symbol, d, BASE + "/" + path))
