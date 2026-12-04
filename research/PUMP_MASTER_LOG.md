@@ -488,3 +488,16 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - The present OI endpoint returns current open interest and a transaction-time field; it is not a historical intraday series. Do not substitute current OI for past values or use current REST results to validate old archive rows.
 - Consequence: historical metrics archive is the only candidate among these public Binance sources for older 5-minute OI statistics, but the archive's field units, measurement interval, timestamp labeling and first-publication time remain unresolved. A delayed daily archive cannot be treated as point-in-time live data solely from its row timestamp.
 - Decision unchanged: no Stage 1 OI/funding feature test until archive schema and point-in-time availability are established. No market ZIP downloaded, no extraction, no prediction test. MEAFLOW72 untouched.
+
+
+### 9.25. PUMP-09 metrics timestamp discontinuity evidence review (2026-12-04)
+
+- Re-opened public Binance Public Data issue #491 and related questions #509/#513 after the API availability audit:
+  - #491: https://github.com/binance/binance-public-data/issues/491
+  - #509: https://github.com/binance/binance-public-data/issues/509
+  - #513: https://github.com/binance/binance-public-data/issues/513
+- Issue #491 presents a detailed community reproduction of a USD-M metrics labeling discontinuity at 2026-06-25: daily archive labels reportedly switch from end-of-period to start-of-period, causing duplicate 00:00 labels across adjacent files and a 5-minute shift. The report claims cross-symbol checks and comparison with public aggTrades/OI snapshots. This is substantive empirical evidence, but it remains an open community issue—not an official Binance correction or authoritative specification.
+- The official USD-M REST documentation describes historical openInterestHist timestamps as end-of-period, while the archive issue reports changed behavior after 2026-06-25. This disagreement means a single global timestamp offset is unsafe.
+- Conservative data rule: do not blindly shift or deduplicate metrics rows. Preserve raw timestamp and archive date; flag the 2026-06-25 boundary; if metrics are later inspected, compare the two same-labeled rows and align each column/window separately against independent records. Do not use an inferred correction as a live feature until point-in-time availability is established.
+- The related #509/#513 questions still leave native OI units, field-specific aggregation intervals, long/short population definitions, archive/API mapping, revision lineage and first-publication time unresolved in the reviewed public material.
+- Decision: metrics-based Stage 1 remains blocked. This evidence strengthens the reason to avoid treating metrics timestamps as reliable labels without validation. No market ZIP downloaded/extracted; no prediction test; MEAFLOW72 untouched.
