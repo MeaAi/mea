@@ -880,3 +880,15 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Karar: **PASS** yalnızca bu veri kümesinde betimleyici olay-kontrol ayrışması için; **INCONCLUSIVE** gerçek doğal pump erken uyarısı, lead-time, precision/recall, yanlış alarm oranı ve işlem kârlılığı için. Eşik optimizasyonu veya model eğitimi yapılmadı.
 - Sonraki kapı: fiyatın zaten yaptığı hareketi kontrol eden, geniş coin-zaman negatif tabanlı ve kronolojik OOS bölümlü doğal pump/forward-return veri seti tasarlamak. Bu örneklemde eşik ayarı yapılmayacak.
 - MEAFLOW72 untouched; ana strateji/ana dal değiştirilmedi, önceki ham veri veya artifact silinmedi.
+
+
+### 9.58. PUMP-12 ileriye dönük sabit-kural shadow doğrulama planı — ön kayıt (2026-12-05)
+
+- PUMP-10'un dört coinlik 2026 ölçümleri ve PUMP-11'in Telegram duyuru sınırlamaları birlikte değerlendirildi. Aynı tarihsel örneklemde yeniden eşik denemek yerine, iki PUMP-10 kuralı sabitlenerek ileriye dönük gölge doğrulama planı yazıldı.
+- Plan: [PUMP12_PROSPECTIVE_SHADOW_VALIDATION_PLAN_2026-12-05.md](PUMP12_PROSPECTIVE_SHADOW_VALIDATION_PLAN_2026-12-05.md), commit `85b33a35a831c183c3f66ebb7d3d8ce2b02af32b`.
+- Sabit cohort: FUSDT, ZEREBROUSDT, PORTALUSDT, LPTUSDT; 2026-12-06 00:00 UTC–2027-06-03 23:00 UTC (180 gün).
+- Sabit adaylar: `decline15_volume_p95` ve `decline15_recovery_volume`; PUMP-10 tanımları, geçmişe dönük 720 saatlik P95 hacim eşiği, saat kapanışı ve coin başına 24 saat cooldown değiştirilmeyecek.
+- Birincil hedef: sinyal saatinden sonraki 48 saatte +20% maksimum high; pozitif saatler ardışık olay bölümlerine birleştirilecek. Precision, episode recall, eşleşmeyen sinyal/coin-gün, lead-time ve coin bazında sonuçlar raporlanacak.
+- Önce yalnızca HEAD + CHECKSUM metadata denetimi yapılacak; gerçek ZIP indirme öncesinde kapsam ve kesin byte miktarı raporlanacak. Bu plan kapsamında henüz piyasa verisi indirilmedi, canlı alarm açılmadı.
+- Ön kayıt kararı: **NO VALIDATED SIGNAL**. Bu yalnızca dört coinlik prospektif shadow testtir; 20'den az bağımsız olay oluşursa sonuç INCONCLUSIVE sayılacak. Eşik ayarı, sembol değiştirme veya erken durdurma yapılmayacak.
+- MEAFLOW72 untouched; ana strateji/ana dal değiştirilmedi, ham veri veya artifact silinmedi.
