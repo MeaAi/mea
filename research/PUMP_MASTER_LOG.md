@@ -738,3 +738,12 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Added HEAD-only audit script `research/pump11_telegram_event_stage0_audit.py` and workflow `.github/workflows/pump11-telegram-event-stage0.yml`; script commit `e9f9112949c1f1b3068e9aac09c909ed946fc0d0`, workflow commit `fd50a1388d4d467a8aeb01719ba240f327987e88`.
 - Run [47424416743](https://github.com/MeaAi/mea/actions/runs/47424416743) started; at log time HEAD-only archive/checksum step was in progress. It checks 37 unique monthly Spot 1m kline archives for SYMBOLBTC; **no market ZIP body is downloaded**. Await exact available/missing pairs and measured Content-Length before any download decision.
 - Benchmark class is coordinated pump announcements, not natural spontaneous pumps; event-only windows cannot estimate false alerts per coin-day. Next stage requires separate approval after Stage 0 byte/coverage report. MEAFLOW72 untouched; no existing artifacts deleted.
+
+
+### 9.47. PUMP-11 public event-source CSV audit documented (2026-12-04)
+
+- Created [PUMP11_TELEGRAM_EVENT_SOURCE_AUDIT_2026-12-04.md](PUMP11_TELEGRAM_EVENT_SOURCE_AUDIT_2026-12-04.md), commit `ced9d8e2398869a532d41e4b7dfd5be28b69be52`.
+- The source CSV is 36,788 characters; 1,110 rows, 372 symbols, 2017-07-05–2021-01-18. Exchange counts: Binance 520, Yobit 276, Cryptopia 210, Bittrex 102, Kucoin 2. Deduped Binance anchors: 338, 182 duplicate group rows, 85 symbols, 37 unique monthly partitions.
+- The published paper's 902-operation figure is not directly comparable to raw CSV symbol/date/hour/exchange dedup counts; discrepancy retained for source QA.
+- Stage 0 workflow [47424416743](https://github.com/MeaAi/mea/actions/runs/47424416743) remains in progress at this update. It is HEAD-only; no market ZIP body downloaded. Exact archive availability/bytes are pending.
+- MEAFLOW72 untouched; no artifact deleted.
