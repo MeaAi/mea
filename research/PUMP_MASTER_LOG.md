@@ -778,3 +778,18 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Detailed report: [PUMP11_TELEGRAM_EVENT_DAILY_HEAD_RESULTS_2026-12-04.md](PUMP11_TELEGRAM_EVENT_DAILY_HEAD_RESULTS_2026-12-04.md), commit `d217583ee5521ffe55863714cd575d3d60ab57c4`.
 - Decision: daily archives are the efficient candidate, but download/extraction/features remain gated by explicit approval. Missing YOYOW windows excluded/incomplete, no replacement or imputation. Event dataset is coordinated Telegram announcements; no false-alert-per-coin-day estimate or natural-pump generalization.
 - MEAFLOW72 untouched; no existing data/artifacts deleted.
+
+
+## 9.51 PUMP-11 günlük arşiv indirme ve SHA256 doğrulama hattı — 2026-12-05
+
+- Kullanıcı, önceki aşamada hesaplanan yaklaşık 28.457 MB günlük Binance arşivlerinin indirilip doğrulanması yönündeki devam talebini verdi.
+- İndirme/doğrulama betiği eklendi: `research/pump11_telegram_event_daily_download.py`.
+  - 338 tekilleştirilmiş Binance duyuru ankrajından 1.267 pair/gün isteğini üretir.
+  - Önceki HEAD denetiminde 1.251 arşiv+checksum çifti erişilebilir, 16 YOYOWBTC günü 404 idi.
+  - Arşiv ZIP gövdelerini indirir; Binance `.CHECKSUM` SHA256 değerini doğrular; ZIP CRC ve CSV üyesini kontrol eder.
+  - Doğrulanan ham ZIP'leri `out/pump11_daily/raw/` altında korur; manifest ve özet üretir. Ham dosyalar Git deposuna commit edilmez, Actions artifact olarak 30 gün saklanır.
+- Workflow eklendi: `.github/workflows/pump11-telegram-event-daily-download.yml`.
+- Commitler: betik `c59618f52b53774d2cd42f59cd6f565b812304d2`; workflow `5a7d6d16a9b4de7cff8f6eaf922cc3c80200defa`.
+- **Durum: indirme henüz çalıştırılmadı.** Bağlı GitHub işlemleri workflow_dispatch başlatma eylemi sunmuyor; commit ile push tetiklenmesi de bu bağlantı üzerinden oluşmadı. Yerel çalışma ortamında dış ağ DNS erişimi bulunmadığından alternatif doğrudan indirme yapılamadı.
+- Sonuç olarak şu an indirilen ham ZIP sayısı 0; SHA256 doğrulaması yapılmış arşiv sayısı 0. Önceki 28.457 MB değeri HEAD Content-Length toplamıdır, gerçekleşmiş indirme değildir.
+- Sonraki işlem: GitHub Actions içinden bu workflow için **Run workflow** çalıştırılmalı. Çalışma tamamlandığında manifest, doğrulama sayısı, eksik/hatalı arşivler ve gerçek indirilen byte toplamı incelenmeden özellik/olay analizi başlatılmayacak.
