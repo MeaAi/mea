@@ -1,0 +1,30 @@
+name: PUMP-09 continuous coin-day panel HEAD audit
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - ".github/workflows/pump09-continuous-panel-head-audit.yml"
+      - "research/pump09_continuous_panel_head_audit.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  head-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: HEAD-only daily archive coverage and byte audit
+        run: python research/pump09_continuous_panel_head_audit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump09-continuous-panel-head-audit
+          path: pump09-continuous-panel-head-audit.json
+          retention-days: 30
+          compression-level: 9
