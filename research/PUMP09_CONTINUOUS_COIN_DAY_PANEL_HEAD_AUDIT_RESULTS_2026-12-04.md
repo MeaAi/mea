@@ -37,7 +37,7 @@ Missing dates:
 - ZEREBROUSDT: 2025-01-01.
 - PORTALUSDT and LPTUSDT: none.
 
-For each missing date, both the archive URL and its .CHECKSUM URL returned HTTP 404. The FUSDT gap may reflect the contract's listing/availability start, but this audit does not establish that. Do not label it pre-listing without independently verifying the historical listing date.
+For each missing date, both the archive URL and its .CHECKSUM URL returned HTTP 404. Binance's official announcement states that the FUSDT USDⓈ-M perpetual contract launched on 2025-06-18 at 12:45 UTC ([official announcement](https://www.binance.com/en/support/announcement/detail/9801625522154e098d73b8245ad70646)). Thus 2025-01-01 through 2025-06-17 are pre-listing dates, not missing historical trading data. The 2025-06-18 daily archive is present but contains only the post-launch portion of that UTC day; it is not a full 24-hour session.
 
 ## Interpretation and limits
 
