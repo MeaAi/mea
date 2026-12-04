@@ -1,46 +1,178 @@
-# PUMP-09: Trade-size distribution transition and jump clustering — research plan
+# PUMP-09 — Derivatives positioning, cross-market discovery and event propagation
 
 Date: 2026-12-04  
 Branch: `research/pump07-early-accumulation`  
-Status: **PROPOSED — no extraction or test started**  
-Main strategy: MEAFLOW72 remains untouched.
+Status: **RESEARCH DESIGN — no new data downloaded and no test run**  
+Main strategy: **MEAFLOW72 untouched**
 
-## Why this is not a PUMP-08 parameter retune
+## 1. Research objective
 
-PUMP-08 tested the share of quote notional in individual aggTrades above a rolling P95 trade-size threshold. Its paired result failed in both 2025 development and 2026 chronological OOS. PUMP-07 also found the P99 diagnostic and simple directional-flow features weak. These findings must not be rebranded as success.
+Build a defensible early-warning research program for large upward moves in Binance USD-M Futures symbols. The goal is not to find the best-looking parameter on known events. The goal is to determine whether public, point-in-time market data contains a repeatable signal before an event, beyond simple activity/volatility baselines, and whether it can operate with tolerable false alerts per coin-day.
 
-A literature review suggests a genuinely different question: information may be distributed across medium and smaller trade sizes, and crypto price jumps can cluster over time. Research on tick-by-tick crypto data reports stealth trading through medium/small trades; a 2024 multi-exchange study documents temporal clustering of jumps. Binance aggTrades are compressed observations: trades at the same price and taking side within about 100 ms are aggregated, so they are not individual investor/order identities.
+Keep two distinct prediction tasks:
+- **Near-event:** 15, 30 and 60 minutes before the first target threshold crossing.
+- **Early accumulation:** 6, 12, 24 and 48 hours before the first target threshold crossing.
 
-## Hypothesis to investigate
+A feature useful at 15–60 minutes must not be described as a 6–48h accumulation signal.
 
-Before a sharp upward move, the **composition and arrival rate of trade sizes across multiple relative-size bands** may shift, alongside the clustering/acceleration of short-horizon price jumps. This is distinct from PUMP-08's single P95-tail notional-share feature.
+## 2. Audit of prior experiments — hard exclusions
 
-Candidate features, frozen before calculation:
-- Per-symbol trade-size distribution bands, using thresholds estimated only from the prior 30 completed UTC days (e.g. quantile bands Q50–Q75, Q75–Q90, Q90–Q95, Q95–Q99, and >Q99).
-- For each band: trade count rate and quote-notional rate; compare each with that symbol's trailing baseline. Do not interpret an aggTrade as a unique participant.
-- Kline-based jump-cluster/acceleration diagnostic from completed 1-minute candles, with no future candles and no overlapping label leakage.
-- Activity controls: total quote notional, total aggTrade count, realized volatility, and symbol liquidity/regime.
+Do not repeat or rename:
+- PUMP-01 watch rule (failed against matched controls).
+- OBI, OFI, OBI+OFI agreement, simple taker imbalance and whale buy/sell imbalance.
+- Fixed $100k whale buckets/shares.
+- Maker absorption, maker trade-through, trade-based absorption proxies.
+- PUMP-03/05/06 trading simulations.
+- PUMP-07 P99 / directional-flow branches with weak results.
+- PUMP-08 single P95-tail notional-share hypothesis (formal FAIL).
+- A PUMP-08 threshold sweep on the same already-inspected 2026 sample.
 
-No single band or horizon may be selected after looking at the 2026 results and then reported as an untouched OOS discovery.
+PUMP-07's written plan mentioned spot/futures confirmation and OI/funding as possible sources, but the completed PUMP-07 pilots did not validate historical OI/funding as predictors. These are candidates only after archive QA, not proven signals.
 
-## Validation safeguards
+## 3. New finding: richer public historical data exists
 
-1. Keep PUMP-08 anchors, labels, controls, 2025 development and 2026 OOS fixed for a **diagnostic exploratory** replication only. The 2026 set has already been inspected and is no longer an untouched holdout for a new parameter search.
-2. Predeclare a small, interpretable feature set and primary horizon; report the full grid and multiplicity-aware uncertainty, not only the best cell.
-3. No alert, live use, or claim of universe-level precision/recall/PR-AUC/false-alert rate from this matched sample.
-4. Any promising result requires a genuinely future prospective holdout (e.g. 2027 coin-days) with continuous coverage and a frozen alert rule before confirmation.
-5. Do not change MEAFLOW72 or its main branch.
+The previous PUMP-09 draft over-focused on aggTrades. Binance Vision's USD-M Futures archive catalog includes:
+- `metrics` daily archives: 5-minute open interest and long/short statistics (verify exact fields and coverage from actual files).
+- `fundingRate` monthly archives.
+- `markPriceKlines`, `indexPriceKlines`, `premiumIndexKlines`.
+- `aggTrades`, `trades`, and standard klines.
+- `bookTicker` and `bookDepth` archives may exist for some periods, but coverage/continuity must be audited.
 
-## Data/cost gate
+Official data catalog and documentation:
+- https://github.com/binance/binance-public-data
+- https://developers.binance.info/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data
 
-The new band features require raw aggTrades; PUMP-08 retained only compact features and deleted raw ZIPs. The previously observed exact-window compressed aggTrades size was about 3.142 GB, but a fresh extraction/download would be another run and may differ. **Do not launch or download until the user explicitly approves a new data budget and run.** First inspect whether a smaller exact window or lower-cost public dataset can answer the frozen question without compromising feature definition.
+Important limitations:
+- REST historical OI statistics expose only the latest month; use verified Vision archives for historical analysis, never present-day API values backfilled into the past.
+- Binance aggTrades aggregate same-price/same-taking-side fills within about 100 ms; they do not identify unique traders. RPI trades are aggregated without a special tag.
+- Binance's public archive terms must be checked and respected; assume research/non-commercial use only unless terms explicitly permit otherwise.
+- Historical liquidation snapshot archives are not assumed available. Do not infer actual liquidations from price/volume and call them liquidation records.
+- Order-book imbalance/depth is excluded from the primary candidate set because OBI/OFI family tests were already negative. Book data may be used only for a separately justified diagnostic, not as a renamed OBI test.
 
-## Literature and source notes
+## 4. Research hypotheses, ranked by distinctness and feasibility
 
-- Informed trading and cryptocurrencies, tick-by-tick evidence: reports stealth trading via medium/small trade sizes (Finance Research Letters, 2024), https://doi.org/10.1016/j.frl.2023.104909
-- Understanding temporal dynamics of jumps in cryptocurrency markets (Digital Finance, 2024): documents jump clustering and intraday timing, https://doi.org/10.1007/s42521-024-00116-1
-- Binance USDⓈ-M aggTrades documentation: same-price, same-taking-side trades within 100 ms are aggregated; RPI orders are not separately tagged, https://developers.binance.info/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data
+### H1 — Position build-up versus price response (primary candidate)
+Question: Does open interest rise unusually while price remains relatively compressed, and does that state precede an upward expansion?
+
+Candidate inputs, each normalized to the symbol's own trailing history:
+- OI percentage change over 15m/1h/4h/12h/24h.
+- OI notional-value change and contract-quantity change separately, to distinguish new contracts from price-driven USD-value changes.
+- Price return and realized volatility over the same windows.
+- OI change per unit of absolute return / realized volatility (a positioning-build-up diagnostic, not proof of long accumulation).
+- Interaction with premium-index and funding state.
+
+Interpretation guardrail: OI is the sum of outstanding contracts; every contract has both a long and a short. Rising OI alone does **not** reveal whether net bullish money entered. It must not be labelled “whale long entry”.
+
+### H2 — Funding, premium and crowding state
+Question: Does an unusual funding/premium state, or a rapid change in it, distinguish sustainable pre-event positioning from crowded conditions that are vulnerable to squeeze/reversal?
+
+Candidate inputs:
+- Funding level, change, trailing percentile and distance from symbol-specific historical median.
+- Premium-index close/return/dispersion and mark-vs-index basis.
+- Funding interval and cap/floor changes must be read from contemporaneous metadata where relevant.
+- Interactions with H1 OI changes; no standalone assumption that positive funding is bullish.
+
+### H3 — Futures/spot price discovery and cross-coin propagation
+Question: Does the futures market or a leading liquid coin move first, followed by delayed repricing in a target altcoin?
+
+Candidate inputs:
+- Lagged BTC/ETH returns and volatility shocks at 1m/5m/15m/1h, calculated strictly before each target timestamp.
+- Target coin residual return after removing contemporaneous/lagged BTC and broad-market movement.
+- Spot-vs-perpetual lead/lag and basis changes, where both markets have complete timestamp coverage.
+- Cross-sectional propagation features: fraction of liquid universe already moving, breadth and dispersion.
+- Use asynchronous-event methods or carefully lagged bars; do not infer millisecond causality from 1m candles.
+
+Literature reports cross-cryptocurrency return predictability and spillovers, and spot/perpetual price leadership varies by sampling frequency and market conditions. This justifies testing, not assuming, a stable leader.
+
+### H4 — Trade-size distribution and event intensity (secondary diagnostic)
+Question: Does the rate/composition of medium and small trades change before events, rather than relying on one extreme-tail share?
+
+Candidate inputs:
+- Per-symbol trade-size quantile bands derived from prior 30 completed UTC days only.
+- Count rate and quote-notional rate by band; compare with trailing baseline.
+- Burstiness / inter-arrival-time dispersion as a descriptive event-intensity feature.
+- Do not call aggTrades individual investors or whale identities.
+- PUMP-08 P95 feature remains failed; PUMP-07 P99 and simple flow findings remain weak. H4 is lower priority and must not be used to rescue the failed P95 result.
+
+### H5 — Jump clustering
+Use completed 1m returns to measure jump arrival clustering/acceleration and cross-asset co-jump breadth. Keep this separate from trade-size features. Do not treat a jump that occurs inside the target event window as an early warning; only observations ending before the forecast timestamp are allowed.
+
+## 5. Data design and cost control
+
+### Stage 0 — zero-download archive inventory (required first)
+- Freeze a candidate universe using point-in-time exchange listings, not today's surviving symbols alone.
+- Start with a stratified feasibility sample: liquid majors, mid-liquidity alts, and high-volatility/newer listings; preserve event/control timestamps selected independently of candidate features.
+- HEAD/checksum audit exact required daily/monthly archive paths for metrics, fundingRate, mark/index/premium klines, spot/futures klines, and only then selected aggTrades.
+- Record per-file availability, byte size, date coverage, schema, timestamp unit, checksum, and missingness.
+- Check whether metrics columns are stable across schema versions. Do not assume field names or units from third-party mirrors.
+- Produce a total byte estimate and GitHub Actions runtime estimate before any download.
+- No download or extraction is authorized by this plan.
+
+### Stage 1 — low-cost broad panel
+Use 1m/5m klines plus metrics/funding/mark/index/premium archives where available. Build a continuous symbol-time panel to evaluate H1–H3. The panel must include non-event coin-days, not only hand-picked event windows.
+
+### Stage 2 — selective trade-level study
+Only if Stage 1 yields a predeclared incremental effect, add aggTrades for a smaller frozen subset to study H4/H5. Avoid repeating the 3.142 GB PUMP-08 download unless the byte audit shows it is necessary and user approves it.
+
+### Retention
+- Raw ZIPs ephemeral by default; verify SHA-256 then delete after extraction.
+- Keep compact feature tables, manifests, QA, source checksums, reports and code.
+- Do not upload another large raw-data artifact unless separately justified and approved.
+
+## 6. Labels, timing and leakage controls
+
+Use mechanical labels, never curated examples alone:
+- Primary upward target: first future crossing of +20% within 24h, with +50% within 24h and +20% within 48h as separately reported secondary targets.
+- Also report downside / negative-control outcomes and market-adjusted excess-return labels, so broad BTC rallies are not misclassified as coin-specific discovery.
+- Define event timestamp as the first threshold crossing, not the later local maximum.
+- Anchor feature windows strictly before the event timestamp at fixed 15m/30m/60m/6h/12h/24h/48h offsets.
+- Use point-in-time listing status and delisted symbols where archives exist; report coverage exclusions.
+- Purge overlapping event and control windows; prevent the same pump episode from creating multiple independent positives.
+- Match controls by symbol, calendar/regime, liquidity and volatility without looking at candidate features.
+- Fit all normalizers, quantile thresholds, feature selection and model parameters on past training data only.
+- Include realistic publication delay: monthly funding files and daily metrics must only be used after they would actually have been available in live operation. Do not pretend a daily file was available before its publication.
+- Timestamp alignment: explicitly normalize UTC, milliseconds vs microseconds, candle close times and funding settlement times.
+- Prevent target leakage from event-window returns, future high/low, post-event trade counts or post-event OI.
+
+## 7. Validation protocol
+
+The 2025/2026 PUMP-08 matched anchors are already inspected. They may be used only for exploratory diagnostics, not as an untouched confirmation set for parameter selection.
+
+Required validation:
+1. Development period: earlier chronological data; model and feature definitions frozen before validation.
+2. Historical diagnostics: use 2025/2026 only with explicit exploratory label where prior results have been seen.
+3. Confirmatory test: prospective, continuously collected coin-day panel after the rule is frozen (target 2027 or later, depending on actual coverage). No tuning during this period.
+4. Report event-level precision, recall, PR-AUC, false alerts per coin-day, lead-time distribution, calibration, and coverage. Also report performance by liquidity tier, listing age, market regime and symbol.
+5. Compare against prevalence, volume-only, volatility-only, return-momentum, BTC/ETH market factor and simple OI-change baselines.
+6. Use walk-forward evaluation, purging/embargo for overlapping labels, clustered uncertainty by symbol and time, and multiplicity correction across horizons/features.
+7. Ablation: market-only; positioning-only; funding/premium-only; cross-asset-only; combined. The combined model must beat simple baselines OOS.
+8. Require stability across more than one market regime and more than one liquidity tier. A high PR-AUC on a selected matched sample is not enough.
+9. Freeze alert threshold using a practical false-alert budget. No universe-level alert metrics unless the dataset covers the full eligible universe continuously.
+
+## 8. Model strategy
+
+Do not start with a large black-box model. First test predeclared univariate and interaction features with paired event/control summaries and simple regularized logistic / gradient-boosted baselines. Keep all transformations causal. Report confidence intervals and calibration, not only feature importance. Any feature-selection procedure belongs inside each training fold.
+
+## 9. Decision gates
+
+- **Gate A — Data validity:** complete and point-in-time-correct archive coverage; schemas and checksums pass.
+- **Gate B — Incremental information:** H1/H2/H3 must improve over volume, volatility, momentum and market-factor baselines in chronological validation.
+- **Gate C — Alert utility:** false alerts per coin-day and lead-time must be practically useful; performance must persist by regime/liquidity tier.
+- **Gate D — Prospective confirmation:** frozen rule passes a future continuous holdout.
+- Failure at any gate means reject that hypothesis; do not rename it and rerun the same evidence.
+
+No strategy promotion, no live alerting, and no change to MEAFLOW72 from exploratory findings.
+
+## 10. Literature and source notes
+
+- Cryptocurrency microstructure systematic review (2024): https://doi.org/10.1007/s10479-023-05627-5
+- Tick-by-tick evidence that informed trading can appear in medium/small trade sizes (Finance Research Letters, 2024): https://doi.org/10.1016/j.frl.2023.104909
+- Jump clustering in cryptocurrency tick data (Digital Finance, 2024): https://doi.org/10.1007/s42521-024-00116-1
+- Cross-cryptocurrency return predictability (Journal of Economic Dynamics and Control, 2024): https://doi.org/10.1016/j.jedc.2024.104863
+- Spot/futures price discovery varies with sampling frequency and market conditions: https://doi.org/10.1002/fut.22560
+- Binance official public data catalog: https://github.com/binance/binance-public-data
+- Binance USD-M Futures market data docs: https://developers.binance.info/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data
 
 ## Current decision
 
-**PUMP-09 is a proposed exploratory study, not a test result.** No code, extraction, or test has been started by this plan.
+**PUMP-09 is a revised research design only.** No new data has been downloaded, no extraction/test has run, and no result is claimed. Next action is Stage 0 archive inventory and byte/schema audit. Ask the user before any new download. MEAFLOW72 remains untouched.
