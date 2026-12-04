@@ -394,3 +394,15 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Final report: [PUMP-08 P95 final validation](PUMP08_P95_FINAL_VALIDATION_2026-12-04.md), commit `4352609d8ac9ee74adaded54bb6d9ee586d4be28`.
 - **Decision: FAIL for this registered P95 notional-share early-warning hypothesis in this sample.** Do not use as an alert, promote, or repackage this same feature under another name. Any genuinely new hypothesis requires separate preregistration and independent validation.
 - **MEAFLOW72 impact:** none; main strategy and main branch remain unchanged.
+
+
+### 9.18. PUMP-09 trade-size distribution transition — literature review and plan (2026-12-04)
+
+- PUMP-08 P95-tail share remains **FAIL**; no retuning/relabeling of that failed feature.
+- Literature review: tick-by-tick crypto research reports stealth trading may appear in medium/small trade sizes (Finance Research Letters, 2024, https://doi.org/10.1016/j.frl.2023.104909); a multi-exchange study documents temporal clustering and intraday timing of crypto jumps (Digital Finance, 2024, https://doi.org/10.1007/s42521-024-00116-1).
+- Binance USDⓈ-M aggTrades are compressed: same-price/same-taking-side trades within roughly 100 ms are aggregated; RPI orders are not separately tagged. Do not infer unique whale/participant identities from these records. Source: https://developers.binance.info/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data
+- Proposed distinct question: whether the composition and arrival rate of trade-size bands (medium through extreme, thresholds from prior 30 completed UTC days only), together with completed-1m jump clustering/acceleration, shifts before upward events beyond activity baselines. This is not a single P95 share.
+- PUMP-07 P99 and simple flow results remain weak and will not be repackaged. Candidate bands/features and safeguards are listed in [PUMP-09 plan](PUMP09_TRADE_SIZE_DISTRIBUTION_PLAN_2026-12-04.md), commit `8397c2af6fbb2fe7f8bb3a6d663a37ab2b163e0d`.
+- Critical validation limitation: 2026 PUMP-08 OOS was already inspected; any PUMP-09 analysis on those anchors is exploratory/diagnostic, not an untouched holdout. Confirmatory evaluation requires a frozen prospective holdout (e.g. future 2027 coin-days) with continuous coverage.
+- Raw aggTrades were not retained after PUMP-08; re-computing distribution bands would require another extraction/download. Exact-window prior compressed size was ~3.142 GB, but fresh cost may differ. **No extraction, download, code, or test started; wait for explicit user approval of new data budget.**
+- **MEAFLOW72 impact:** none; main strategy and main branch unchanged.
