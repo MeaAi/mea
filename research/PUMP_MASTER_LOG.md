@@ -666,3 +666,12 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Decision: **PASS for metadata availability/byte sizing only; INCONCLUSIVE for data validity and prediction.** ZIP bodies were not downloaded/opened, so schema, timestamp semantics, minute continuity and CSV integrity remain unverified. No feature/model/threshold test was run. Missing dates must not be zero-filled.
 - Next gate: independently verify FUSDT's historical listing date; retain the frozen cohort and do not select replacements based on outcome performance. A separate explicit approval is required before downloading any market ZIP bodies. If approved, verify checksums and minute-level QA before feature generation.
 - No market ZIP downloaded; no artifact/raw data deleted. **MEAFLOW72 untouched.**
+
+### 9.40. FUSDT initial coverage gap verified as pre-listing (2026-12-04)
+
+- Follow-up source check found Binance's official announcement for FUSDT USDⓈ-M perpetual launch: 2025-06-18 at 12:45 UTC ([Binance announcement](https://www.binance.com/en/support/announcement/detail/9801625522154e098d73b8245ad70646)).
+- Therefore the 168 unavailable daily archive/checksum pairs from 2025-01-01 through 2025-06-17 are **pre-listing**, not unexplained missing trading history. FUSDT's 2025-06-18 daily file is present but contains only the post-launch portion of that UTC day, so it is a partial first day.
+- Coverage interpretation: FUSDT's post-listing daily archive coverage is 534/534 available dates through 2026-12-03; its first date is partial. Do not count pre-listing dates as missing market observations, and do not treat the first date as a complete 24-hour coin-day.
+- Detailed result report amended to include this official listing-date verification; no data download or feature test performed.
+- Source: Binance Support announcement, published 2025-06-18; contract launch time 12:45 UTC.
+- No market ZIP downloaded; no artifact deleted. MEAFLOW72 untouched.
