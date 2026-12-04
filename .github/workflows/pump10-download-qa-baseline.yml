@@ -31,3 +31,5 @@ jobs:
           compression-level: 6
 
 # Re-trigger after parser fix.
+
+# Trigger after Binance schema normalization.
