@@ -479,3 +479,12 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - The README's documented examples do not specify the historical USD-M `metrics` archive's complete schema, OI units, time-window semantics or precise publication latency. Those remain unresolved and cannot be filled by assumptions or third-party field descriptions.
 - Decision: Stage 0 metadata audit is complete, but Stage 1 feature construction is blocked until either a separately approved minimal archive inspection verifies the schema/timestamp/availability rules, or an authoritative source fully resolves them. No ZIP downloaded; no test run; no prediction claim.
 - MEAFLOW72 untouched.
+
+
+### 9.24. PUMP-09 historical OI API availability audit (2026-12-04)
+
+- Checked current official Binance USDⓈ-M Futures Market Data documentation for `/futures/data/openInterestHist` and `/fapi/v1/openInterest`: https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data
+- Official `openInterestHist` endpoint exposes periods including 5m through 1d, but states that only the latest **one month** of data is available. It also states that intervals with no trades may be omitted and are not backfilled. Therefore this REST endpoint cannot serve as a historical validation/reconstruction source for the 2025–2026 event windows in PUMP-09.
+- The present OI endpoint returns current open interest and a transaction-time field; it is not a historical intraday series. Do not substitute current OI for past values or use current REST results to validate old archive rows.
+- Consequence: historical metrics archive is the only candidate among these public Binance sources for older 5-minute OI statistics, but the archive's field units, measurement interval, timestamp labeling and first-publication time remain unresolved. A delayed daily archive cannot be treated as point-in-time live data solely from its row timestamp.
+- Decision unchanged: no Stage 1 OI/funding feature test until archive schema and point-in-time availability are established. No market ZIP downloaded, no extraction, no prediction test. MEAFLOW72 untouched.
