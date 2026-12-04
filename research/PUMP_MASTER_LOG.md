@@ -406,3 +406,16 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Critical validation limitation: 2026 PUMP-08 OOS was already inspected; any PUMP-09 analysis on those anchors is exploratory/diagnostic, not an untouched holdout. Confirmatory evaluation requires a frozen prospective holdout (e.g. future 2027 coin-days) with continuous coverage.
 - Raw aggTrades were not retained after PUMP-08; re-computing distribution bands would require another extraction/download. Exact-window prior compressed size was ~3.142 GB, but fresh cost may differ. **No extraction, download, code, or test started; wait for explicit user approval of new data budget.**
 - **MEAFLOW72 impact:** none; main strategy and main branch unchanged.
+
+
+### 9.19. PUMP-09 kapsamlı plan revizyonu — derivatives + cross-market (2026-12-04)
+
+- Kullanıcı yeni veri indirme/test onayı vermedi; talep önce daha kapsamlı araştırma planı hazırlanması yönünde. Bu nedenle hiçbir yeni piyasa verisi indirilmedi ve test başlatılmadı.
+- Önceki PUMP-09 taslağının aggTrades boyut dağılımına fazla odaklandığı tespit edildi. Binance Vision USD-M Futures arşiv kataloğunda `metrics` (OI/long-short istatistikleri), `fundingRate`, `markPriceKlines`, `indexPriceKlines`, `premiumIndexKlines` ve standart piyasa verileri bulunduğu için plan genişletildi. Resmî kaynaklar: https://github.com/binance/binance-public-data ve https://developers.binance.info/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data
+- Yeni öncelik sırası: H1 OI artışı/fiyat tepkisi (OI tek başına yön göstermez); H2 funding/premium/crowding; H3 futures-spot ve coinler arası fiyat keşfi/yayılımı; H4 çoklu işlem-boyutu bantları (ikincil); H5 jump clustering (yalnızca tamamlanmış geçmiş barlar).
+- OBI/OFI, whale imbalance, maker absorption, PUMP-01, PUMP-03/05/06, PUMP-07 P99/directional flow ve PUMP-08 P95 aynı isimle veya farklı adla tekrar edilmeyecek. Order-book imbalance/depth primary test dışı bırakıldı.
+- Önemli sınırlamalar plana eklendi: REST OI history yalnızca son bir ay; tarihsel testte Vision metrics arşivleri ve gerçek dosya QA gerekli. aggTrades 100ms same-price/same-side agregasyonudur; yatırımcı kimliği/whale kimliği değildir. Tarihsel liquidation snapshot mevcut varsayılmayacak. Dosya yayın gecikmeleri, timestamp birimleri, delisted coin coverage ve non-commercial veri lisansı denetlenecek.
+- Validasyon düzeltmesi: 2025/2026 PUMP-08 anchor'ları görülmüş olduğundan yeni parametre araması için untouched OOS sayılamaz. Kesin doğrulama, kural dondurulduktan sonra sürekli coin-day kapsamlı ileriye dönük holdout ile yapılmalı.
+- Yeni plan: [PUMP-09 comprehensive research design](PUMP09_TRADE_SIZE_DISTRIBUTION_PLAN_2026-12-04.md), commit `4b3a499d6fbc0f965502ea16d3d77456ef128e77`.
+- Sonraki adım yalnızca Stage 0: sıfır indirme ile arşiv HEAD/checksum/şema/byte ve kapsam denetimi. Yeni indirme veya extraction için kullanıcıdan ayrıca onay alınacak.
+- **MEAFLOW72 etkisi:** yok; ana strateji ve ana dal değiştirilmedi.
