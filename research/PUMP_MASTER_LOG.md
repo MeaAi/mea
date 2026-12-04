@@ -535,3 +535,17 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - This is only an artifact-list/availability audit. It does not establish the artifact's internal schema, feature coverage, or whether every file needed for PUMP-09 is present. No market data ZIP was downloaded; no extraction or prediction test was run.
 - Next step: reuse the compact PUMP-07/PUMP-08 feature outputs and existing ETH 5m data to draft a **feature-by-feature coverage matrix** (source, symbols, date span, event/control/coin-day coverage, missingness, permitted exploratory use). Open only the minimum required existing artifact(s) to verify their internal contents. If that matrix shows a genuine gap, report the exact missing bytes and request approval before any new market archive download.
 - MEAFLOW72 untouched.
+
+
+### 9.29. PUMP-07 compact artifact content/coverage verification (2026-12-04)
+
+- Retrieved existing compact artifact `15772106813` (3,381,675 bytes) from Actions and inspected its ZIP directory plus `qa_report.json`; this reused a retained research artifact and did not download any new market archive.
+- Internal contents: 16 gzip CSV feature windows + QA JSON. Four symbols: USELESSUSDT, MUBARAKUSDT, CATIUSDT, THETAUSDT. QA confirms 16/16 expected anchors, 16/16 complete 48h windows, each exactly 2,880 one-minute rows; total 46,080 rows. The source extraction processed 36 symbol-month partitions.
+- Verified available columns: OHLC, base/quote volume, trade count, kline taker-buy fields, aggTrade buy/sell base/quote/count, p95/p99 tail count/notional and directional tail fields, plus previously tested OFI and fixed-whale fields. These are **event/control windows only**, not continuous coin-day coverage.
+- Coverage decision by feature family:
+  - Kline price/volume/realized-volatility diagnostics: present for 4 symbols × 16 anchors × 48h; exploratory only. No broad continuous universe or false-alert/coin-day denominator.
+  - AggTrade rate/side/tail descriptors: present in the same event/control windows; use only for QA/descriptive reuse. Prior simple imbalance/whale/OFI branches remain excluded; PUMP-08 P95 notional-share is FAIL and must not be rerun/relabelled.
+  - H4 medium/small size bands and inter-arrival/burstiness: not present as retained feature columns; the compact file contains only threshold-tail summaries. Raw trade records were not retained in this compact artifact.
+  - Historical OI/metrics, funding, premium/mark/index, spot/futures basis, and continuous cross-coin panel: not present in this artifact. Stage 0 HEAD metadata is not a substitute for actual feature rows.
+- QA confirms continuity inside the 16 extracted windows, but it does not establish coverage between anchors. Therefore the current existing data can support descriptive event-window diagnostics only; it cannot validate a general early-warning model or false alerts per coin-day.
+- Decision: reuse this artifact for coverage/diagnostic work; do not rerun failed P95/OFI/whale/imbalance hypotheses. No new market ZIP downloaded, no prediction test run. MEAFLOW72 untouched.
