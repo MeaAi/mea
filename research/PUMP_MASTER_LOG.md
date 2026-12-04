@@ -757,3 +757,12 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Count correction: 37 refers to distinct calendar months; correct unique symbol-month partitions are 289. Earlier PUMP-11 source-audit wording was corrected.
 - Result report: [PUMP11_TELEGRAM_EVENT_STAGE0_RESULTS_2026-12-04.md](PUMP11_TELEGRAM_EVENT_STAGE0_RESULTS_2026-12-04.md), commit `0abc6660a8067face7fa7ce8ea27a3afe49a6350`.
 - Decision: do not start download automatically. Request approval or narrow the archive scope first; compressed size is ~185.27 MB and extracted/intermediate space will be larger. This dataset is coordinated Telegram pump announcements, not natural pump ground truth and cannot alone estimate false alerts per coin-day. MEAFLOW72 untouched; no data/artifact deleted.
+
+
+### 9.49. PUMP-11 daily archive size audit started (2026-12-04)
+
+- Created `research/pump11_telegram_event_daily_head_audit.py`, commit `8c84126ce5ff32dbcbe6c8afba8b705343483ffa`, and workflow `.github/workflows/pump11-telegram-event-daily-head.yml`, commit `97918e8bcf8ffb141992d14aacd41d23573f6d90`.
+- Daily archive scope is fixed, not outcome-dependent: for each unique Binance `SYMBOLBTC` event-date, check UTC dates `event-2`, `event-1`, `event`, `event+1`. This covers up to 48h pre-announcement features and a 24h post-event response window.
+- HEAD only for daily 1m Spot archive ZIP and `.CHECKSUM`; no market ZIP body download.
+- Workflow run [47426036620](https://github.com/MeaAi/mea/actions/runs/47426036620) is running. Exact daily archive count, coverage, and byte total are pending.
+- PUMP-11 remains coordinated Telegram announcement research, not natural pump ground truth; no live signal conclusion. MEAFLOW72 untouched; no data deleted.
