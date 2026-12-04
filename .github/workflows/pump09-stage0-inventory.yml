@@ -1,0 +1,31 @@
+name: PUMP-09 Stage 0 archive inventory (HEAD-only)
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - ".github/workflows/pump09-stage0-inventory.yml"
+      - "research/pump09_stage0_archive_inventory.py"
+      - "research/PUMP08_SAMPLE_MANIFEST.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: HEAD-only inventory (market ZIPs are never downloaded)
+        run: python research/pump09_stage0_archive_inventory.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump09-stage0-archive-inventory
+          path: pump09-stage0-inventory.json
+          retention-days: 30
+          compression-level: 9
