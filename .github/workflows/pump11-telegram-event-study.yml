@@ -1,0 +1,41 @@
+name: PUMP-11 descriptive Telegram event-window extraction
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - research/pump11_telegram_event_study.py
+      - .github/workflows/pump11-telegram-event-study.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download verified raw-data artifact from prior run
+        uses: actions/download-artifact@v4
+        with:
+          name: pump11-daily-raw-sha256-verified
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 47433843838
+          path: out/pump11_daily
+      - name: Extract strictly pre-announcement features and post-event diagnostics
+        run: python research/pump11_telegram_event_study.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump11-event-window-features
+          path: out/pump11_daily/event_features.csv
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump11-event-window-summary
+          path: out/pump11_daily/event_study_summary.json
+          retention-days: 30
