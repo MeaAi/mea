@@ -439,3 +439,22 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Araştırma kuralı: ertesi gün yayımlanan arşiv satırı, kendi `create_time` etiketinde canlı olarak biliniyordu varsayılmayacak. Tarihsel OI/funding özelliği ancak gözlem zamanı, ölçüm penceresi, birim ve gerçek yayın gecikmesi doğrulanırsa canlı uyarı özelliği sayılabilir.
 - **Hiçbir piyasa ZIP'i indirilmedi; tahmin testi çalıştırılmadı.** Yeni indirme/extraction için ayrıca kullanıcı onayı gerekir.
 - **MEAFLOW72 etkisi:** yok; yalnızca PUMP araştırma dalı değişti.
+
+
+### 9.21. PUMP-09 Stage 0 first HEAD inventory results (2026-12-04)
+
+- First Stage 0 run: GitHub Actions run `47242662990`; artifact `15792465116`; artifact ZIP SHA-256 `eac11075db3f194738205f11486c06f8cdbd5beded0d686b8cd1f8aab954b6f3`.
+- JSON artifact downloaded and parsed. It reports 724 unique archive/CHECKSUM pairs across 4 pre-registered feasibility symbols and 16 event/control anchors:
+  - 709 pairs HTTP 200/200.
+  - 15 pairs HTTP 404/404.
+  - Zero market ZIP downloads; this was a HEAD-only metadata audit.
+  - Known compressed size for existing archives: 12,170,682 bytes (~12.17 MB).
+- By type: metrics 461/461; USD-M futures 1m klines 48/48; markPriceKlines 48/48; indexPriceKlines 48/48; premiumIndexKlines 48/48; monthly fundingRate 23/23; spot daily 1m klines 33/48.
+- All 15 missing pairs were spot daily archives:
+  - FUSDT: 2025-10-08, 2025-10-09, 2025-10-10.
+  - ZEREBROUSDT: 2025-06-07 to 2025-06-09; 2025-06-20 to 2025-06-22; 2026-07-17 to 2026-07-19; 2026-09-02 to 2026-09-04.
+- Do not yet classify these as missing spot history: monthly spot archives may exist. Follow-up script commit `020168f2e8d3a19fbd8a7fb79d5a262e76300c25` adds HEAD-only checks for corresponding monthly spot kline files. Its result is pending and must not be invented.
+- HEAD audit confirms archive availability and declared sizes only; it does not validate ZIP integrity against checksum contents, CSV schema, timestamp units or observation semantics. No archive bytes were downloaded or inspected.
+- Workflow API status remained `in_progress` after artifact creation; this is recorded as an Actions status anomaly. Artifact itself was successfully retrieved and parsed.
+- Plan results update commit: `258f2b8004b8e1561a96bc81a4f0c62d0d4f0e35`.
+- **No prediction test ran; MEAFLOW72 remains untouched.**
