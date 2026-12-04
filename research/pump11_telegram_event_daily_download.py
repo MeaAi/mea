@@ -23,6 +23,11 @@ def fetch_with_retry(url, attempts=4):
     for n in range(attempts):
         try:
             return get(url)
+        except HTTPError as exc:
+            if exc.code == 404:
+                raise
+            last = f"HTTP {exc.code}"
+            time.sleep(1.5 * (n + 1))
         except Exception as exc:
             last = str(exc)
             time.sleep(1.5 * (n + 1))
