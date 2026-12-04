@@ -557,3 +557,13 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Matrix maps retained PUMP-07/PUMP-08 outputs, PUMP-02 labels, Stage 0 inventory and tracked ETH 5m file to PUMP-09 H1–H5. It separates event-window descriptive coverage from continuous coin-day coverage and identifies exactly which feature families remain blocked.
 - Final reuse decision: current retained data is enough for limited event-window price/volume diagnostics and previously documented results, but not enough for a new broad early-warning predictor, historical OI/funding validation, or false alerts per coin-day. H4 medium/small trade-size distribution/inter-arrival features are not in the compact artifact.
 - No new market archive downloaded/extracted and no prediction test run. MEAFLOW72 untouched.
+
+
+### 9.31. PUMP-09 H5 jump-clustering diagnostic preregistered (2026-12-04)
+
+- Created `research/PUMP09_H5_JUMP_CLUSTERING_DIAGNOSTIC_PLAN_2026-12-04.md`, commit `bdcb6cffc2c170300b134ed4c1342992ade7cc10`.
+- Chosen next step reuses only the already-inspected PUMP-07 compact feature artifact `15772106813` (3.38 MB); no new market ZIP or raw+features artifact is authorized or needed for this diagnostic.
+- Frozen exploratory features: rolling robust-scale jump count/intensity, final-hour versus prior-five-hour acceleration, directional jump asymmetry, and absolute-return concentration. Primary descriptive comparison is 6h jump intensity; 1h/12h/24h and other features are secondary.
+- Design preserves the original 4-symbol / 8 matched event-control pair sample, requires strict pre-anchor candles, trailing-only robust scaling, and complete timestamp/label QA. No threshold sweep, model fitting, or use of excluded P95/OFI/whale/imbalance features.
+- Important limitation: this remains an event/control-window diagnostic only. It cannot estimate false alerts per coin-day or establish a deployable early-warning model. Positive findings would require independent continuous coin-day validation.
+- Execution status: **plan only; diagnostic has not yet been run**. No new market data downloaded/extracted. MEAFLOW72 untouched.
