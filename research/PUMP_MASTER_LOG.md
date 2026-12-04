@@ -524,3 +524,14 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Current PUMP-09 Stage 0 outputs are HEAD metadata inventories only. The repo tree does not show a retained continuous historical metrics/OI panel. Thus existing material is enough for label/anchor-level exploratory work and some kline diagnostics, but not yet enough to test historical OI/funding features broadly or estimate false alerts per coin-day.
 - Decision: reuse existing feature artifacts/labels and the tracked ETH 5m file where applicable; exclude missing coin-days feature-wise. For any new candidate that requires metrics, first inspect whether a previously generated Actions artifact already contains the needed raw/feature data; do not download a market ZIP until the user explicitly approves.
 - No market ZIP downloaded/extracted and no new prediction test run during this inventory. MEAFLOW72 untouched.
+
+
+### 9.28. GitHub Actions retained artifact availability check (2026-12-04)
+
+- Queried the repository Actions artifact inventory (metadata only; no artifact ZIP downloaded or extracted) to verify which existing research outputs remain available for reuse.
+- Current PUMP-09 Stage 0 combined archive inventory: artifact `15793415151`, 46,067 bytes, created 2026-12-04, expires 2027-01-03. The earlier first-run inventory artifact `15792465116` is also listed, 45,300 bytes, expires 2027-01-03.
+- PUMP-08 existing outputs remain available: `pump08-p95-features` artifact `15782616175` (125,226 bytes), `pump08-kline-baseline` artifact `15782808208` (7,927 bytes), plus archive/size audit artifacts. Their expiration is 2027-01-02. These are already-inspected data/results; P95 is formally failed and must not be rerun/rebranded.
+- PUMP-07 resource-bounded feature artifact `15772106813` (3,381,675 bytes) and retained raw+features artifact `15764460338` (856,434,148 bytes) remain listed; raw+features artifact expires 2027-03-03. The compact feature artifact expires 2027-01-02. These are candidates for reuse, subject to artifact contents and checksum verification when opened.
+- This is only an artifact-list/availability audit. It does not establish the artifact's internal schema, feature coverage, or whether every file needed for PUMP-09 is present. No market data ZIP was downloaded; no extraction or prediction test was run.
+- Next step: reuse the compact PUMP-07/PUMP-08 feature outputs and existing ETH 5m data to draft a **feature-by-feature coverage matrix** (source, symbols, date span, event/control/coin-day coverage, missingness, permitted exploratory use). Open only the minimum required existing artifact(s) to verify their internal contents. If that matrix shows a genuine gap, report the exact missing bytes and request approval before any new market archive download.
+- MEAFLOW72 untouched.
