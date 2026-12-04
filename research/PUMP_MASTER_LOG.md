@@ -906,3 +906,21 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - PUMP-12'nin ileriye dönük 180 günlük dönemi **2026-12-06 00:00 UTC'de başlayacak**; henüz başlamadığı için ileri dönem performansı ölçülemedi. Sabit kurallar ve ön kayıt değiştirilmedi.
 - Karar: **PASS** teknik replay; **NO PROMOTION** performans açısından. İki kural da pozitif episode'ların çoğunu kaçırıyor.
 - Yeni market ZIP indirme: 0; artifact silme: 0; canlı alarm: kapalı. MEAFLOW72 untouched.
+
+
+### 9.60. PUMP-12 kural bileşenleri ablation testi — tamamlandı (2026-12-05)
+
+- Mevcut PUMP-10 feature artifact'i `15884941676` yeniden kullanıldı (yaklaşık 9,5 MB indirilmiş artifact; 3.798.555 saatlik satır, FUSDT/ZEREBROUSDT/PORTALUSDT/LPTUSDT). Yeni piyasa ZIP'i indirilmedi.
+- PUMP-12'nin iki kuralı değiştirilmeden, yalnızca bileşen katkısını anlamak için iki sabit kontrol koşulu eklendi: yalnızca P95 hacim ve yalnızca %15 drawdown. Bu eşik araması değildir; geçmiş veri ablation tanısıdır.
+- 2026:
+  - Yalnız P95: 169 alarm, 147 episode, 36 hit; recall %24,49, precision %21,30, 133 eşleşmeyen alarm, 0,0992 eşleşmeyen alarm/coin-gün, medyan lead 14,5h.
+  - Yalnız drawdown15: 500 alarm, 69 hit; recall %46,94, precision %13,80, 431 eşleşmeyen alarm, 0,3216/coin-gün, medyan lead 11h.
+  - Rule 1 (drawdown15 + P95): 65 alarm, 17 hit; recall %11,56, precision %26,15, 48 eşleşmeyen alarm, 0,0358/coin-gün, medyan lead 20h.
+  - Rule 2 (Rule 1 + ret6h [-2%, +5%]): 38 alarm, 10 hit; recall %6,80, precision %26,32, 28 eşleşmeyen alarm, 0,0209/coin-gün, medyan lead 29h.
+- 2025 keşif döneminde de aynı yönlü trade-off görüldü: Rule 1 P95-only'ye göre precision'ı %31,51'den %36,00'ya yükseltirken recall'ı %22,33'ten %13,11'e düşürdü; Rule 2 recall'ı %5,83'e indirdi.
+- Yorum: %15 düşüş filtresi alarm yükünü belirgin azaltıp precision'ı sınırlı artırıyor, fakat pozitif episode'ların çoğunu kaçırıyor. Recovery filtresi daha da seçici, fakat recall daha düşük. P95-only ve drawdown-only yalnızca ablation referanslarıdır; yeni aday olarak terfi ettirilmedi.
+- Önceki PUMP-10 kayıtlı Rule 1/2 metrikleri bu replay'de yeniden üretildi. 2026 daha önce incelenmiş olduğundan untouched OOS değildir; sonuçlar ileriye dönük kanıt sayılmaz.
+- Ayrıntılı rapor: [PUMP12_HISTORICAL_ABLATION_RESULTS_2026-12-05.md](PUMP12_HISTORICAL_ABLATION_RESULTS_2026-12-05.md), commit `76418f7c96e819d1cf51e72d1ac6e47310f17b74`.
+- Tekrarlanabilir kod: `research/pump12_historical_ablation.py`, commit `9326ee25645010a2f7275190c254b293d035de06`.
+- Karar: **NO PROMOTION**. İki kayıtlı kural sabit kalıyor. Prospektif gözlem 2026-12-06 00:00 UTC'de başlayacak; bu ablation otomatik veri toplayıcı veya canlı alarm kurmadı. Prospektif testin operasyonel sayılması için ayrıca test edilmiş veri toplama hattı gerekiyor.
+- Yeni market ZIP indirme: 0; eşik/kural değişikliği: 0; artifact silme: 0; canlı alarm: kapalı. MEAFLOW72 untouched.
