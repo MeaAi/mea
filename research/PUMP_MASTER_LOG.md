@@ -684,3 +684,15 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - **Post-listing archive availability is 100% across all four symbols** through 2026-12-03: FUSDT 534/534 dates, ZEREBROUSDT 701/701, PORTALUSDT 702/702, LPTUSDT 702/702. The first UTC day for FUSDT and ZEREBROUSDT is partial, not a complete 24-hour coin-day.
 - Detailed results report amended; no data ZIP downloaded and no prediction/feature test run.
 - No market ZIP downloaded; no artifact deleted. MEAFLOW72 untouched.
+
+### 9.42. PUMP-10 continuous panel QA + first baseline rules pre-registered (2026-12-04)
+
+- New experiment branch: research/pump07-early-accumulation; script research/pump10_download_qa_baseline.py; workflow .github/workflows/pump10-download-qa-baseline.yml.
+- Scope fixed at 2,639 post-listing Binance USD-M Futures daily 1m ZIPs for FUSDT, ZEREBROUSDT, PORTALUSDT and LPTUSDT through 2026-12-03. HEAD measured compressed total: 127,939,362 bytes. ZIPs download only to ephemeral Actions runner; no raw ZIPs committed.
+- Each ZIP is checked against .CHECKSUM; minute timestamps must be unique, ordered and exactly 60 seconds apart within/across archives. First UTC listing day is partial and explicitly flagged.
+- First transparent diagnostic rules pre-registered: trailing 6h quote-volume vs prior 720h rolling p95; 7d drawdown >=15%; 30d drawdown >=30%; and combinations of drawdown with volume p95 / 6h recovery band [-2%,+5%]. Not a rerun of rejected OBI/OFI, whale imbalance, or PUMP-08 P95 notional-share hypothesis.
+- Labels: future maximum high >=20% from each hourly close over 6/12/24/48h; current bar excluded. Past-only rolling baselines; 24h per-symbol alert cooldown. 2025 exploratory, 2026 chronological holdout, but no claim of untouched confirmatory OOS because earlier 2026 anchors were examined.
+- Two early Actions attempts failed immediately on CSV header/schema assumptions; no valid test result is attributed to them. Parser/schema and forward-label alignment were corrected. Corrected run 47412547730 was in progress when logged.
+- Detailed preregistration: PUMP10_CONTINUOUS_PANEL_BASELINE_PLAN_2026-12-04.md, commit ac5018224cd1bd269e2f44e4a7464a06b35f410a.
+- QA failure stops all performance calculations. If QA passes, first results remain exploratory; overlapping positive hours are not independent pump events. Event-level clustering, lead-time and uncertainty estimates are required before any promotion.
+- No raw archive committed; no old artifact deleted; MEAFLOW72 untouched.
