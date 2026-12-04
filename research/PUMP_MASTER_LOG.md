@@ -708,3 +708,13 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Plain drawdown rules produced very high alert volume and false-alert rates. Combined decline+volume/recovery rules reduce alert burden, but ~74% of the best 2026 48h alerts are still false. This is hourly alert-level scoring; overlapping positive hours are not independent pump events. 2026 is temporal holdout but not untouched confirmatory OOS because earlier anchors were examined.
 - Detailed report: [PUMP10_CONTINUOUS_PANEL_BASELINE_RESULTS_2026-12-04.md](PUMP10_CONTINUOUS_PANEL_BASELINE_RESULTS_2026-12-04.md), commit `750211bac0414619d02c1bb7a8c8194301660c8a`.
 - Decision: **QA PASS; preliminary screening complete; no validated early-warning model / no live-signal promotion.** Next: fixed event-level clustering, alert-to-event coverage and lead-time distribution, uncertainty intervals, using existing artifact only; no new market download or threshold tuning. MEAFLOW72 untouched; no artifact deleted.
+
+
+### 9.44. PUMP-10 event-level evaluation pre-registered (2026-12-04)
+
+- Created [PUMP10_EVENT_LEVEL_EVALUATION_PLAN_2026-12-04.md](PUMP10_EVENT_LEVEL_EVALUATION_PLAN_2026-12-04.md), commit `c1be177bedb05d9abd01abbb334f9bc03d82b4d0`.
+- Reuse existing PUMP-10 artifact `15884941676`; no new market ZIP download. Frozen rules and 24h cooldown remain unchanged.
+- Event definition fixed as maximal contiguous runs of existing positive future-price labels. Alert qualifies as early hit only if strictly before episode onset and within the target horizon; one alert matches at most one episode.
+- Planned metrics: episode recall, matched-alert precision, unmatched alerts/coin-day, lead-time median/IQR, per-symbol counts and episode run lengths. No tuning or rule changes.
+- Important limitation: contiguous positive-label runs are mechanical, not curated ground-truth pump events; long runs may represent persistent regimes. 2026 is not untouched confirmatory OOS. If episode definition is dominated by long runs, mark INCONCLUSIVE rather than revise thresholds in this test.
+- MEAFLOW72 untouched; no artifact deleted.
