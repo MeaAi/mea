@@ -27,17 +27,19 @@
 
 | Symbol | Available days | Missing days | Coverage | Longest continuous available run | Run dates | ZIP bytes |
 |---|---:|---:|---:|---:|---|---:|
-| FUSDT | 534/702 | 168 | 76.068% | 534 days | 2025-06-18–2026-12-03 | 26,556,402 |
-| ZEREBROUSDT | 701/702 | 1 | 99.858% | 701 days | 2025-01-02–2026-12-03 | 35,739,102 |
+| FUSDT | 534/534 post-listing dates | 0 post-listing gaps | 100% | 534 days | 2025-06-18–2026-12-03 | 26,556,402 |
+| ZEREBROUSDT | 701/701 post-listing dates | 0 post-listing gaps | 100% | 701 days | 2025-01-02–2026-12-03 | 35,739,102 |
 | PORTALUSDT | 702/702 | 0 | 100.000% | 702 days | 2025-01-01–2026-12-03 | 35,413,458 |
 | LPTUSDT | 702/702 | 0 | 100.000% | 702 days | 2025-01-01–2026-12-03 | 30,230,400 |
 
-Missing dates:
-- FUSDT: every date from 2025-01-01 through 2025-06-17 (168 days).
-- ZEREBROUSDT: 2025-01-01.
-- PORTALUSDT and LPTUSDT: none.
+Pre-listing dates with no expected trading data:
+- FUSDT: 2025-01-01 through 2025-06-17 (168 days); Binance launch 2025-06-18 12:45 UTC.
+- ZEREBROUSDT: 2025-01-01 (1 day); Binance launch 2025-01-02 14:00 UTC.
+- PORTALUSDT and LPTUSDT: no missing dates in the requested 2025-01-01–2026-12-03 panel.
 
-For each missing date, both the archive URL and its .CHECKSUM URL returned HTTP 404. Binance's official announcement states that the FUSDT USDⓈ-M perpetual contract launched on 2025-06-18 at 12:45 UTC ([official announcement](https://www.binance.com/en/support/announcement/detail/9801625522154e098d73b8245ad70646)). Thus 2025-01-01 through 2025-06-17 are pre-listing dates, not missing historical trading data. The 2025-06-18 daily archive is present but contains only the post-launch portion of that UTC day; it is not a full 24-hour session.
+Post-listing archive availability is 100% for all four symbols: zero missing daily archive/checksum pairs after each contract's launch date.
+
+For each missing date, both the archive URL and its .CHECKSUM URL returned HTTP 404. Binance's official announcements verify that FUSDT launched on 2025-06-18 at 12:45 UTC ([FUSDT announcement](https://www.binance.com/en/support/announcement/detail/9801625522154e098d73b8245ad70646)) and ZEREBROUSDT launched on 2025-01-02 at 14:00 UTC ([ZEREBRO announcement](https://www.binance.com/en/support/announcement/detail/2e58ae9924344fbf878fcd559bfdec81)). Therefore, all 169 missing dates are pre-listing dates, not missing trading history. The first daily archives (FUSDT 2025-06-18 and ZEREBROUSDT 2025-01-02) are present but contain only the post-launch portion of their UTC days; neither is a full 24-hour session. After each contract's launch date, every expected daily archive through 2026-12-03 is available.
 
 ## Interpretation and limits
 
