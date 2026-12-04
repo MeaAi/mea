@@ -604,3 +604,13 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Kline-only analysis remains the lowest-risk candidate, but must use a continuous coin-day panel and source-specific timestamp normalization. Binance README documents Spot timestamps from 2025-01-01 in microseconds while USD-M futures examples use milliseconds.
 - Next step: HEAD-only byte audit for a tiny schema/timing sample bracketing 2026-06-24/25 and 2026-11-15/16 plus one earlier anomalous date. No ZIP download before exact bytes are reported and the smallest sample is justified. If timing cannot be established, exclude metrics from the historical predictor.
 - No market ZIP downloaded, no feature test run, no artifact deleted, MEAFLOW72 untouched.
+
+
+### 9.35. PUMP-09 minimal HEAD-only source inventory started (2026-12-04)
+
+- Triggered existing `.github/workflows/pump09-stage0-inventory.yml` on commit `41f761435f6ede0758b773913d474de3796973de`.
+- Workflow run: `47408268472` (https://github.com/MeaAi/mea/actions/runs/47408268472).
+- Scope is metadata-only HEAD requests for a small pre-registered sample across four PUMP-08 coverage strata, including daily metrics, 1m klines, mark/index/premium klines, spot klines, and monthly funding archive/checksum pairs. The script does not download ZIP bodies; it records Content-Length, status, Last-Modified and ETag.
+- At log time, checkout and Python setup completed; HEAD-only inventory step was still running. No results or byte totals claimed yet.
+- This sample is feasibility-only and does not validate metrics schema or temporal semantics. Any actual ZIP/schema inspection requires a separate byte estimate and explicit next-step approval.
+- No market ZIP downloaded; no artifact deleted; MEAFLOW72 untouched.
