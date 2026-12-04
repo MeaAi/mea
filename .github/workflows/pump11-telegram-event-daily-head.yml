@@ -1,0 +1,25 @@
+name: PUMP-11 Telegram event daily archive HEAD audit
+on:
+  push:
+    branches:
+      - research/pump07-early-accumulation
+    paths:
+      - research/pump11_telegram_event_daily_head_audit.py
+      - .github/workflows/pump11-telegram-event-daily-head.yml
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: HEAD-only daily archive/checksum audit
+        run: python research/pump11_telegram_event_daily_head_audit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump11-daily-head-audit
+          path: out/
+          retention-days: 30
