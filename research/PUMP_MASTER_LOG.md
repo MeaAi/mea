@@ -892,3 +892,17 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Önce yalnızca HEAD + CHECKSUM metadata denetimi yapılacak; gerçek ZIP indirme öncesinde kapsam ve kesin byte miktarı raporlanacak. Bu plan kapsamında henüz piyasa verisi indirilmedi, canlı alarm açılmadı.
 - Ön kayıt kararı: **NO VALIDATED SIGNAL**. Bu yalnızca dört coinlik prospektif shadow testtir; 20'den az bağımsız olay oluşursa sonuç INCONCLUSIVE sayılacak. Eşik ayarı, sembol değiştirme veya erken durdurma yapılmayacak.
 - MEAFLOW72 untouched; ana strateji/ana dal değiştirilmedi, ham veri veya artifact silinmedi.
+
+
+### 9.59. PUMP-12 sabit kurallar tarihsel regression replay — tamamlandı (2026-12-05)
+
+- Kullanıcı isteğiyle PUMP-12'nin iki sabit kuralı, mevcut PUMP-10 hourly feature artifact'i `15884941676` üzerinden bağımsız kodla tekrar hesaplandı. Yeni piyasa ZIP'i indirilmedi; eşikler veya kurallar değiştirilmedi.
+- Teknik replay **PASS**: 2025/2026 alert, episode, hit, precision, recall, unmatched alert/coin-day ve median lead-time metrikleri kayıtlı PUMP-10 event-level raporuyla eşleşti.
+- 2026 sonuçları:
+  - `decline15_volume_p95`: 65 alarm, 147 episode, 17 hit; episode recall **%11,56**, matched-alert precision **%26,15**, 48 eşleşmeyen alarm, **0,0358/coin-gün**, medyan lead **20 saat**.
+  - `decline15_recovery_volume`: 38 alarm, 147 episode, 10 hit; episode recall **%6,80**, matched-alert precision **%26,32**, 28 eşleşmeyen alarm, **0,0209/coin-gün**, medyan lead **29 saat**.
+- 2026 dönemi daha önce incelenmiş olduğundan untouched OOS değildir. Bu tekrar yeni predictive evidence sayılmaz; yalnızca uygulama/regression kontrolüdür.
+- Ayrıntılı rapor: [PUMP12_FROZEN_RULE_HISTORICAL_REGRESSION_2026-12-05.md](PUMP12_FROZEN_RULE_HISTORICAL_REGRESSION_2026-12-05.md), commit `53937e92cd74e273fd79b9fd6122ab1176c6a9cd`.
+- PUMP-12'nin ileriye dönük 180 günlük dönemi **2026-12-06 00:00 UTC'de başlayacak**; henüz başlamadığı için ileri dönem performansı ölçülemedi. Sabit kurallar ve ön kayıt değiştirilmedi.
+- Karar: **PASS** teknik replay; **NO PROMOTION** performans açısından. İki kural da pozitif episode'ların çoğunu kaçırıyor.
+- Yeni market ZIP indirme: 0; artifact silme: 0; canlı alarm: kapalı. MEAFLOW72 untouched.
