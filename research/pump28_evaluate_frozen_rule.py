@@ -16,8 +16,21 @@ def main():
     a = ap.parse_args()
     a.output.mkdir(parents=True, exist_ok=True)
 
-    d = pd.read_csv(a.diagnostics)
     v = pd.read_csv(a.validation)
+    try:
+        d = pd.read_csv(a.diagnostics)
+    except pd.errors.EmptyDataError:
+        d = pd.DataFrame()
+    if d.empty:
+        reasons = v.loc[~v["valid"].astype(str).str.lower().isin(["true", "1"]), "reason"].value_counts().to_dict()
+        summary = ["PUMP28 frozen rule evaluated at 360-minute lead",
+                   "valid_pairs=0", "event_count=0", "control_count=0",
+                   "decision=INCONCLUSIVE_INVALID_EVENT_LABEL",
+                   "invalid_reason_counts=" + str(reasons),
+                   "No signal metrics counted; replacement must follow frozen hash rank."]
+        (a.output / "pump28_rule_summary.txt").write_text("\\n".join(summary) + "\\n", encoding="utf-8")
+        print("\\n".join(summary))
+        return
     d = d[d["decision_lead_minutes"] == LEAD_MINUTES].copy()
     v = v[v["valid"].astype(str).str.lower().isin(["true", "1"])].copy()
     d = d.merge(v[["pair_id", "event_onset_utc", "control_label_open_utc",
