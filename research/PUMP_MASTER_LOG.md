@@ -1926,3 +1926,13 @@ Run 47559587341 / Artifact 15949765548:
 - Frozen B (6h lead, trailing-12h taker-buy imbalance >=-0.05): event value -0.0342, alert; three controls alert (3/5). Event recall 1/1; control false-alert rate 60%; matched-sample precision 25%.
 - A-OR-B also alerts event but 4/5 controls, false-alert rate 80%; balanced precision 20%.
 - This one episode supports B recall but shows a high false-alert rate. Thresholds remain unchanged. Next corrected stratum-2 event ALPINEUSDT.
+
+### 10.74. Corrected Sample-21 ALPINE holdout (2026-12-05)
+
+Run 47559728796 / Artifact 15949890923:
+- 25/25 archives HTTP 200; 10.007 MB; checksums verified.
+- ALPINE event and all five controls valid; onset +47 minutes.
+- Frozen A (12h baseline percentile >=0.8333): event percentile 1.00, alert; 2/5 controls alerted. Recall 1/1; control false-alert rate 40%; balanced precision 33.3%.
+- Frozen B (6h taker-buy imbalance >=-0.05): event value +0.0173, alert; 2/5 controls alerted. Recall 1/1; control false-alert rate 40%; balanced precision 33.3%.
+- A-OR-B: event alert; 3/5 controls alert. Recall 1/1; control false-alert rate 60%; balanced precision 25%.
+- Corrected Sample-21 so far: UAI + ALPINE = 2 valid event episodes. A: 1/2 event recall, 3/10 control false alerts. B: 2/2 event recall, 5/10 control false alerts. A-OR-B: 2/2 event recall, 7/10 control false alerts. Small interim sample only; continue unchanged thresholds with VINE and RLC.
