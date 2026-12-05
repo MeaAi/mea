@@ -1870,3 +1870,13 @@ Run 47558330901 / Artifact 15948209877:
 - Four selected episodes: SKRUSDT (2026-04-24 03:00, five controls), TUTUSDT (2026-03-23 05:00, five controls), POPCATUSDT (2026-01-02 14:00, five controls), ENJUSDT (2026-01-06 03:00, five controls). Exact anchors/control times in `PUMP14_SAMPLE21_FIXED_THRESHOLD_PLAN_2026-12-05.md`.
 - Discovery samples 19–20 used only to set candidate thresholds, now frozen: A = 72h-baseline percentile of 12h rush imbalance >=0.8333 at 12h lead; B = trailing-12h taker-buy imbalance >=-0.05 at 6h lead; A-OR-B secondary combined rule. These thresholds will not be changed on sample21.
 - Sample21 reports event-level recall and 5-controls-per-event false-alert rate; balanced precision is reported only for this deliberately matched sample, not natural market prevalence. No live alert or order.
+
+### 10.66. Sample-21 SKR fixed-threshold holdout (2026-12-05)
+
+Run 47558703062 / Artifact 15949145621:
+- 33/33 archives HTTP 200; 26.250.231 byte (26,250 MB); checksums verified; 47.143 minute rows.
+- SKR event and all five matched controls valid; event onset +10 minutes.
+- Frozen A threshold (12h lead baseline percentile >=0.8333): event percentile 0.6667, no alert; controls 2/5 alerted. Event recall 0/1; control false-alert rate 2/5.
+- Frozen B threshold (6h lead trailing-12h taker-buy imbalance >=-0.05): event value -0.0557, no alert; controls 3/5 alerted. Event recall 0/1; control false-alert rate 3/5.
+- A-OR-B also missed event; 2/5 controls alerted. This first unseen event fails both thresholds and is a direct warning against promoting the discovery result.
+- Continue unchanged thresholds on TUT, POPCAT and ENJ; no threshold adjustment based on SKR.
