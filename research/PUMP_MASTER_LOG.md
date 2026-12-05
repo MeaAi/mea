@@ -2294,3 +2294,11 @@ Source artifact 15701271584; filter h=24h, th=0.2, 2026 watch=true, >=5 linked c
 | Q4 | ZECUSDT | 24,840 | 2026-03-16 19:00 | 2026-03-30 00:00; 2026-01-30 18:00; 2026-01-25 19:00; 2026-01-21 14:00; 2026-01-30 01:00 |
 
 One symbol per run, offsets -1/0/+1, 50 MB gate. Aggregate only valid event episodes; replacements remain feature-blind within quartile.
+
+### 10.109. PUMP27 MAGMAUSDT holdout
+
+Run 47565400166 / Artifact 15950814995:
+- 8/8 archives HTTP 200; 24.932 MB; checksums verified.
+- MAGMA event and all five controls valid; onset +31 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +1.5619%, alert; 0/5 controls alert.
+- Event recall 1/1; control FPR 0%; matched precision 100% for this episode. Continue SENTUSDT.
