@@ -2208,3 +2208,11 @@ Run 47564623616 / Artifact 15951243206:
 - CFG event and all five controls valid; onset +16 minutes.
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return +2.8046%, alert; 0/5 controls alert.
 - Event recall 1/1; control FPR 0%; matched precision 100% for this one episode. PUMP26 interim 1/1 event and 0/5 controls; continue to SPORTFUNUSDT.
+
+### 10.101. PUMP26 SPORTFUNUSDT holdout
+
+Run 47564705539 / Artifact 15951890265:
+- 8/8 archives HTTP 200; 4.658 MB; checksums verified.
+- SPORTFUN event and all five controls valid; onset +7 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +0.1151%, below threshold; no alert. 0/5 controls alert.
+- Event recall 0/1; control FPR 0%. PUMP26 interim (CFG + SPORTFUN): 1/2 event recall; 0/10 control alerts. This is selective but misses one event; continue ZKC.
