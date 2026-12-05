@@ -1731,3 +1731,10 @@ Run 47556837822 / Artifact 15948700149:
 
 - BILL/ENSO/TAKE/PROMPT 4'lü audit: 24/24 HTTP 200; toplam 58.720.145 byte (58,720 MB). 50 MB sınırı aşıldığı için indirme yapılmadı.
 - Aynı ön kayıtlı dört eşleşme tek-coin batch'lerde çalıştırılacak; ilk BILLUSDT (2026-06-29 18:00 event; 2026-06-22 13:00 control UTC).
+
+### 10.51. Sample-18 BILL label doğrulama sonucu (2026-12-05)
+
+Run 47557161056 / Artifact 15947978397:
+- 6/6 arşiv HTTP 200; 9.817.524 byte (9,818 MB); download/checksum başarılı.
+- BILL event label öncesi saatte 17:30'da +20% eşiği zaten aşılmış; PUMP-02 prior-hour exclusion nedeniyle invalid. Control valid; feature hesaplanmadı.
+- Sample-18 ikinci batch ENSOUSDT (2026-09-20 12:00 event; 2026-09-01 04:00 control UTC).
