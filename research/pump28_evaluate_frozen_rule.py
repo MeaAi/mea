@@ -28,8 +28,8 @@ def main():
                    "decision=INCONCLUSIVE_INVALID_EVENT_LABEL",
                    "invalid_reason_counts=" + str(reasons),
                    "No signal metrics counted; replacement must follow frozen hash rank."]
-        (a.output / "pump28_rule_summary.txt").write_text("\\n".join(summary) + "\\n", encoding="utf-8")
-        print("\\n".join(summary))
+        (a.output / "pump28_rule_summary.txt").write_text("\n".join(summary) + "\n", encoding="utf-8")
+        print("\n".join(summary))
         return
     d = d[d["decision_lead_minutes"] == LEAD_MINUTES].copy()
     v = v[v["valid"].astype(str).str.lower().isin(["true", "1"])].copy()
