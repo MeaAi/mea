@@ -1765,3 +1765,12 @@ Sample-18 geçerli eşleşmeleri ENSO, TAKE, PROMPT = 3/4; BILL önceki saat cro
 - Aday B (trailing-12h taker-buy imbalance, 6h lead): ENSO +2,45 pp, TAKE +0,01 pp (nötr), PROMPT +16,96 pp; 2/3 pozitif.
 - Tüm 24 doğru hizalanmış 2026 OOS eşleşmesinde: A 18/24 pozitif, medyan fark +5,14 pp; B 18/24 pozitif, medyan +4,44 pp. Bu matched-pair win rate'dir; gerçek zamanlı alarm precision/recall değildir.
 - İki aday da yeni örneklemde destek buldu, ancak mutlak eşik ve false-alert oranı henüz ölçülmedi. Sonraki testte 12h rush imbalance'ı coin'in kendi önceki 72 saatlik baseline'ına göre normalize eden feature önceden tanımlanacak; event ve matched control karar noktalarında rolling baseline medyan/MAD ve percentile karşılaştırılacak. Bu, live-alert'a dönüştürülebilirlik için gereklidir.
+
+### 10.55. Sample-19 — 72h kişisel baseline normalizasyonu (ön kayıt, 2026-12-05)
+
+12h rush imbalance adayını canlı uyarıya dönüştürülebilirlik açısından test etmek için yeni feature eklendi:
+- Her karar anında trailing-12h rush imbalance hesaplanır.
+- Aynı coin için karar anından önceki 72 saatte, 12 saatlik ve birbiriyle çakışmayan altı pencerenin rush imbalance değerleri baseline olur.
+- Current 12h değer için baseline median, MAD tabanlı robust z-score ve empirical percentile hesaplanır. Baseline pencereleri karar anından önce biter; gelecek veri kullanılmaz.
+- Yeni event/control çiftleri: BDXNUSDT (2026-01-03 08:00 / 2026-02-16 12:00 UTC), METUSDT (2026-04-21 23:00 / 2026-05-03 11:00), AIOUSDT (2026-03-02 17:00 / 2026-03-24 16:00), SKYAIUSDT (2026-08-02 10:00 / 2026-09-30 18:00). PUMP-02 parent label evreninden yeni semboller; coverage quartile + SHA-256 deterministic seçim, feature-blind.
+- Ön kayıt: 12h lead'de event baseline z-score/percentile ile matched control z-score/percentile karşılaştırılacak. 6h lead'de aynı normalization ikincil. Aynı label semantics ve 50 MB audit. Tek coin batch'leri kullanılacak.
