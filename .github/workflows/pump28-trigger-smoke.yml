@@ -1,0 +1,17 @@
+name: PUMP28 trigger smoke test
+
+on:
+  push:
+    branches:
+      - research/pump14-microstructure-sample
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm workflow jobs can be scheduled
+        run: echo "PUMP28 workflow trigger smoke test passed"
