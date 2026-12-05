@@ -2,9 +2,6 @@ name: PUMP14 historical event-control microstructure test
 
 on:
   workflow_dispatch:
-  push:
-    branches: [research/pump14-microstructure-sample]
-    paths: [.github/workflows/pump14-event-control.yml]
 
 permissions:
   contents: read
@@ -131,53 +128,11 @@ jobs:
           data['imbalance']=(data.buy_quote-data.sell_quote)/data.quote_volume.replace(0,np.nan)
           data['rush_imbalance']=(data.rush_buy_quote-data.rush_sell_quote)/(data.rush_buy_quote+data.rush_sell_quote).replace(0,np.nan)
           data.to_csv(out/'minute_features_all.csv',index=False)
-          pairs=pd.read_csv('/tmp/pump14ec/pairs.csv',parse_dates=['event_time_utc','control_time_utc'])
-          valid_pairs=[]
-          for pair_idx,p in pairs.iterrows():
-            checks={}
-            event_onset=pd.NaT
-            for kind,col in [('event','event_time_utc'),('control','control_time_utc')]:
-              t=p[col]; sym=p.symbol
-              x=data[(data.symbol==sym)&(data.time>=t-pd.Timedelta(days=1))&(data.time<=t+pd.Timedelta(days=2))].copy().set_index('time').sort_index()
-              ref=x.loc[:t-pd.Timedelta(hours=24),'close'].dropna()
-              if ref.empty:
-                checks[kind]=False
-                continue
-              base=float(ref.iloc[-1])
-              future=x.loc[t:t+pd.Timedelta(hours=48)]
-              cross=future[future.high>=base*1.2]
-              onset=cross.index[0] if len(cross) else pd.NaT
-              if kind=='event':
-                event_onset=onset
-                checks[kind]=bool(pd.notna(onset))
-              else:
-                checks[kind]=bool(pd.isna(onset))
-            if checks.get('event',False) and checks.get('control',False):
-              valid_pairs.append((pair_idx,p,event_onset))
-            else:
-              print('EXCLUDED PAIR',p.symbol,str(p.event_time_utc),'event_valid=',checks.get('event',False),'control_valid=',checks.get('control',False))
-          summaries=[]
-          for pair_idx,p,event_onset in valid_pairs:
-            for kind,col in [('event','event_time_utc'),('control','control_time_utc')]:
-              t=p[col]; sym=p.symbol
-              x=data[(data.symbol==sym)&(data.time>=t-pd.Timedelta(days=1))&(data.time<=t+pd.Timedelta(days=2))].copy().set_index('time').sort_index()
-              anchor=event_onset if kind=='event' else t
-              for h in [1,3,6,12,24]:
-                w=x.loc[anchor-pd.Timedelta(hours=h):anchor-pd.Timedelta(minutes=1)]
-                q=float(w.quote_volume.sum()); b=float(w.buy_quote.sum()); s=float(w.sell_quote.sum())
-                rb=float(w.rush_buy_quote.sum()); rs=float(w.rush_sell_quote.sum())
-                summaries.append(dict(pair_id=int(pair_idx),symbol=sym,pair_time=str(p.event_time_utc),kind=kind,anchor_time=str(anchor),lead_window_hours=h,quote_volume=q,buy_imbalance=(b-s)/q if q else np.nan,trades=int(w.trades.sum()),max_minute_quote_share=float(w.quote_volume.max()/q) if q else np.nan,window_return=float(w.close.iloc[-1]/w.close.iloc[0]-1) if len(w)>1 else np.nan,rush_buy_quote=rb,rush_sell_quote=rs,rush_imbalance=(rb-rs)/(rb+rs) if rb+rs else np.nan,rush_clusters=int(w.rush_clusters.sum()),rush_quote_share=(rb+rs)/q if q else np.nan))
-          s=pd.DataFrame(summaries)
-          s.to_csv(out/'event_control_lead_features.csv',index=False)
-          if len(s):
-            piv=s.pivot_table(index=['pair_id','symbol','pair_time','lead_window_hours'],columns='kind',values=['quote_volume','buy_imbalance','trades','max_minute_quote_share','window_return','rush_imbalance','rush_clusters','rush_quote_share'],aggfunc='first')
-            piv.to_csv(out/'paired_event_control.csv')
-          else:
-            (out/'paired_event_control.csv').write_text('no_valid_pairs\n')
-          print('Valid matched pairs:',len(valid_pairs),'of',len(pairs))
-          print('Event/control feature rows:',len(s))
-          print(s.to_string(index=False))
           PY
+          python research/pump14_event_control_analyze.py \
+            --minute-features /tmp/pump14ec/results/minute_features_all.csv \
+            --pairs /tmp/pump14ec/pairs.csv \
+            --output /tmp/pump14ec/results/corrected
       - name: Upload size audit, raw archives and analysis
         if: always()
         uses: actions/upload-artifact@v4
