@@ -162,7 +162,7 @@ def main():
         "feature=trailing_3h_rush_quote_share_minus_trailing_12h_rush_quote_share",
         "rush cluster is a same-ms/same-aggressor proxy, not verified original-order flow",
         "no threshold tuning, live alerts, or orders"]
-    (a.output/"summary.txt").write_text("\\n".join(summary)+"\\n")
-    print("\\n".join(summary)); print(v.to_string(index=False)); print(r.to_string(index=False))
+    (a.output/"summary.txt").write_text("\n".join(summary)+"\n")
+    print("\n".join(summary)); print(v.to_string(index=False)); print(r.to_string(index=False))
 
 if __name__=="__main__": main()
