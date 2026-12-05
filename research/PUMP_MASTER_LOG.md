@@ -2649,3 +2649,17 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - PUMP31: run `47574940232`, artifact `15956126056`; 12 valid events / 60 controls, candidate 10/12 hits, 13/60 controls (21.7% FPR), and Q2 control FPR 70%; fails overall and quartile gates; closed, not live-approved.
 - PUMP32: frozen combined price-path validation run `47575576826` is still in progress at checkpoint. Do not interpret preliminary values or change its thresholds. When it completes, record its final validated event/control counts, metrics, invalid labels, data-size audit, and decision in this same registry.
 - No live alerts/orders; MEAFLOW main strategy remains untouched.
+
+
+
+### 10.145. PUMP32 final independent combined price-path validation (2026-12-06)
+
+- Frozen workflow run [47575576826](https://github.com/MeaAi/mea/actions/runs/47575576826) completed successfully; artifact `15955804299`. Frozen sample manifest: `research/PUMP32_SAMPLE_MANIFEST_2026-12-06.json`. No threshold or feature tuning was performed on this holdout.
+- HEAD archive gate: 167/167 requested archives accessible; exact compressed total 162,062,299 bytes (162.062 MB), below the preregistered 250 MB global cap and 50 MB per-symbol cap. Artifact includes the data QA/results and raw downloaded archives; repository raw-data files were not added.
+- Label validation: 16 frozen event anchors / 80 controls planned. Two event labels were invalid under the prior-crossing rule and excluded, along with their 10 paired control rows: VVVUSDT, event label 2025-03-11 18:00 UTC (prior crossing 17:37); TNSRUSDT, 2025-05-08 23:00 UTC (prior crossing 22:36). Final valid set: 14 events / 70 controls; feature missing 0 events and 0 controls.
+- Frozen candidate: base trailing-12h return >= +1.15% at 6h lead AND return_3h < 0.5 * return_12h AND recovery_18h_from_low >= 3.0%.
+- Final candidate: 8/14 event hits (57.1% recall); 11/70 control alerts (15.7% FPR); matched-sample precision 8/(8+11)=42.1%. Base alone: 10/14 event hits (71.4%), 23/70 controls (32.9% FPR). Candidate removed 12/23 base control alerts but lost 2/10 base event hits.
+- Quartiles (candidate event hits / valid events; control alerts / valid controls): Q1 1/4 and 1/20 (5.0%); Q2 2/3 and 1/15 (6.7%); Q3 4/4 and 5/20 (25.0%); Q4 1/3 and 4/15 (26.7%). Signal coverage and false-alert behavior are not robust across strata.
+- Auxiliary frozen price-path diagnostics: primary paired feature positive in 41/70 pairs, median paired difference +0.00830; secondary positive in 40/70, median +0.00779. These are paired descriptive differences, not evidence of deployment-ready prediction.
+- Decision: **FAIL / NOT LIVE-APPROVED.** Although aggregate control FPR is below 20%, candidate recall is below the preregistered 60% gate and Q3/Q4 control FPR exceeds 20%; it also loses 2 base event hits. PUMP32 is closed as a validation holdout. Do not tune this sample or use it as development data. No live alerts/orders.
+- Next research step must be a genuinely new, development-only hypothesis or an explicit decision to stop this price-path family; do not continue adjusting the 3% recovery threshold against PUMP32. MEAFLOW72 main strategy and default branch remain untouched.
