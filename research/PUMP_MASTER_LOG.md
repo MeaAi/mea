@@ -1300,3 +1300,17 @@ Bu tarama, PUMP14 mikro-yapı deneyinden ayrı iki olası veri yolunu değerlend
 
 - Dakika onset ve kontrol geçerliliği yeniden doğrulanacak. 32 arşiv için HEAD 200 ve toplam <=50.000.000 byte şartı; aşılırsa indirme yok.
 - Karar: ön kayıt tamamlandı; sonuç görülmeden eşik/özellik değiştirilmeyecek.
+
+
+### 10.10. Telegram veri kaynağı boyut/etiket ön denetimi — küçük Binance alt kümesi (2026-12-05)
+
+PumpSense public GitHub deposunun recursive Git tree metadata'sı indirilen veri olmadan sayıldı:
+- Tam repo tree: 25.432 dosya, 2.129.044.673 byte (~2,129 GB); bunun 25.416 dosyası chat_data altında ve toplam 2.128.566.821 byte. Bu nedenle tam repo klonlanmayacak.
+- 1 MB veya daha küçük 13 kanalın CSV'leri seçilerek yalnızca uzaktan okundu; toplam 3.849.267 byte (~3,85 MB), 19.713 mesaj satırı, 156 etiketli pump duyurusu.
+- Etiketli 156 olayın 112'si Binance, 18 PancakeSwap, 10 KuCoin, 8 Hotbit ve 8 Gate.io. Binance alt kümesi 8 kanala yayılıyor, 47 farklı hedef ticker içeriyor ve 2018-07-16 ile 2023-04-02 arasını kapsıyor.
+- 112 Binance olayı kanal bazında: BINANCE_DAY 5; Binance Pump Time CZ 10; Binance Profit Signal 27; WHALE BINANCE GROUP PUMP 38; Crypto SignalT 17; Fat Cat Crypto 2; Bitmex Binance Whales Signals 7; Big Pump Signal 6.
+- Aynı kanalda yalnızca geçmiş olayların hedef ticker frekansını kullanan basit walk-forward baseline (ilk olay/önceki geçmişi olmayanlar hariç, n=104): HR@1 3/104=2,88%; HR@3 12/104=11,54%; HR@5 22/104=21,15%; HR@10 32/104=30,77%. Bu basit baseline zayıf; model başarısı değildir.
+- Karşılaştırma bağlamı: Hu et al. README'si 709 pump olayı için kendi farklı veri kümesinde SNN HR@1=25,3%, HR@5=47,1%, HR@10=59,9% raporluyor. Bu metrikler bizim küçük alt küme baseline'ıyla doğrudan karşılaştırılamaz; farklı veri, split ve model kullanılmıştır.
+- PumpSense kod deposunun LICENSE dosyası MIT; ancak veri dosyalarının ayrıca lisans/yeniden kullanım koşulları netleştirilmeden ham mesajları MeaAi/mea içine kopyalamayacağız.
+
+Karar: Telegram hedef-coin tahmini ayrı PUMP15 araştırma adayı olarak tutulacak. Tam PumpSense 2,13 GB verisi indirilmez. Önce Hu 2023'ün 709 olaylık ön işlenmiş train/test arşivlerinin gerçek boyutu ve lisans/formatı doğrulanacak; mümkünse yalnızca bu küçük model veri kümesi kullanılacak. Veri boyutu ve canlı zaman sızıntısı denetimi tamamlanmadan indirme veya eğitim yok. PUMP14'ün 2025 mikro-yapı doğrulaması paralel olarak sabit kalır.
