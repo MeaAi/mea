@@ -1657,3 +1657,11 @@ Parent label artifact `pump02_event_controls.json` içindeki 2026 24h +20% event
 - EVAA/BLESS/TST/RSR 4'lü batch: 24/24 arşiv HTTP 200, toplam 98.368.730 byte (98,369 MB); 50 MB sınırı nedeniyle hiçbir arşiv indirilmedi, analyzer çalışmadı.
 - Dört eşleşme aynı feature-blind seçim olarak korunacak ve tek-coin batch'lerde audit/analiz edilecek. RSR muhtemelen yüksek veri hacimli olabilir; her sembol kendi 50 MB kapısından geçecek.
 - İlk batch EVAAUSDT (2026-07-30 19:00 event; 2026-09-09 03:00 control UTC).
+
+### 10.42. Sample-16 EVAA label doğrulama sonucu (2026-12-05)
+
+Run 47556185037 / Artifact 15947961867:
+- 6/6 arşiv HTTP 200; 10.423.255 byte (10,423 MB); download/checksum başarılı.
+- EVAA event label 2026-07-30 19:00 UTC için önceki saat içinde aynı +20% eşiği 18:19'da zaten aşılmış. PUMP-02 event-hour analyzer kuralı gereği event geçersiz; kontrol geçerli. 0 geçerli eşleşme, feature karşılaştırması yapılmadı.
+- Bu, parent label listesindeki event satırlarının tamamının PUMP14 minute-onset eşleşmesine uygun olmadığını gösterir. Yerine koyma yalnız label/onset geçerliliğiyle yapılacak; feature değerlerine bakılmayacak.
+- Sample-16 ikinci batch BLESSUSDT: event 2026-03-14 08:00; control 2026-01-10 12:00 UTC.
