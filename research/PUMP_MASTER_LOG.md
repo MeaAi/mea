@@ -1464,3 +1464,10 @@ Run 47553593044 / Artifact 15946777414:
 - 6/6 arşiv HTTP 200; toplam 5.786.376 byte (5,786 MB); indirme, dosya boyutu doğrulaması ve SHA-256 başarılı.
 - PIPPINUSDT event anchor sonrası 24h içinde +20% hedefini görmedi; kontrol geçerli olsa da event geçersiz. 1 aday eşleşmeden 0 geçerli; sinyal özelliği karşılaştırılamadı.
 - Şimdi 1000PEPEUSDT tek sembol olarak audit edilecek. Önceden kayıtlı event/control tarihleri ve analiz tanımı korunuyor.
+
+### 10.22. Yedinci örneklem son veri kapısı ve sekizinci örneklem ön kaydı (2026-12-05)
+
+- 1000PEPEUSDT tek sembol audit: 6/6 günlük arşiv HTTP 200, fakat 81.083.233 byte (81,083 MB); 50 MB sınırı nedeniyle indirme yapılmadı. Analyzer çalışmadı. Bu veri erişim sınırıdır, sinyal sonucu değildir.
+- Yedinci örneklemde şimdiye kadar yalnız PIXEL eşleşmesi geçerli kaldı; STX ve PIPPIN event hedefi 24h içinde gerçekleşmedi. Bir geçerli eşleşme, önceden belirlenen >=3 şartını karşılamıyor; örneklem henüz INCONCLUSIVE.
+- Yeni, bağımsız sekizinci örneklem önceden kaydedildi; seçim PUMP-08 manifestindeki feature-blind event/control seçimlerinden, önceki test coinleri dışarıda bırakılarak yapıldı: MITOUSDT (event 2025-12-26 16:00 UTC; control 2025-12-16 20:00 UTC), ZORAUSDT (event 2025-11-20 04:00 UTC; control 2025-12-17 10:00 UTC).
+- Aynı PUMP14 frozen analyzer, +20% / 24h label, 60m pre-event exclusion, anchor ve -60m kararları, 3h-minus-12h rush_quote_share feature ve >=3 valid-pair kararı korunacak. Önce HEAD audit ve 50 MB kapısı; feature değerlerine göre seçim/tuning yok.
