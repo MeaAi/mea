@@ -1019,3 +1019,14 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - 2026-12-04 gibi daha eski bir sembol-gün de eksikse o coin için 31 gün varmış gibi gösterilmeyecek; fiili kapsama raporlanacak. En az 240 geçerli 6h pencere koşulu korunur. Yeterli geçmişi olmayan coin geçici olarak sinyal dışı kalır; diğer coinler çalışır.
 - Eksik mumlar doldurulmaz; zaman boşluğunu aşan feature pencereleri üretilmez. PUMP-12'nin sabit sinyal tanımları, P95, coin listesi ve 180 günlük dönem değişmez.
 - MEAFLOW72 untouched; canlı emir yok.
+
+
+
+### 9.71. PUMP-12 31-day fallback Actions doğrulaması — PASS (2026-12-05)
+
+- Workflow run [47517094589](https://github.com/MeaAi/mea/actions/runs/47517094589) başarıyla tamamlandı (**SUCCESS**). Python compile, HEAD-only kaynak kontrolü, örnek Binance Vision arşiv parser/SHA256 kontrolü ve warm-up smoke adımlarının tamamı PASS.
+- Warm-up smoke sonucu: **31-day-fallback**; 128 beklenen arşivin **124/128** tanesi mevcut ve doğrulandı. Eksik olan dört dosyanın tamamı yalnızca son warm-up günü **2026-12-05** için (FUSDT, ZEREBROUSDT, PORTALUSDT, LPTUSDT). Daha eski sembol-gün eksiği yok.
+- Her sembolde 31 takvim günü (2026-11-04–2026-12-04), sembol başına 744 saat / toplam **2,976 hourly rows**; ZIP toplamı **166,736 bytes**. Her coin için **739** geçerli kesintisiz 6h penceresi; gerekli minimum **240**. Dört coin de P95 başlangıcı için yeterli.
+- Böylece kullanıcının istediği “son gün eksikse 31 günle devam et” kuralı gerçek Actions ortamında doğrulandı. Önceki mesajdaki ZEREBRO 2026-12-04 eksikliği artık geçerli değil; bu çalıştırmada o arşiv de mevcut.
+- Bu workflow bir validation/push koşusudur: prospective collection adımı **SKIPPED**, warm-up CSV/alert/observation yazılmadı. Prospektif test henüz başlamadı; başlangıç tarihi 2026-12-06 UTC olarak sabit. İlk gerçek gözlem, tamamlanmış günün arşivi yayımlandıktan ve kolektör tarafından commit edildikten sonra başlayacak.
+- MEAFLOW72 ve ana stratejiye dokunulmadı. Canlı alarm/emir yok.
