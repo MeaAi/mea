@@ -56,6 +56,7 @@ jobs:
           echo "symbol,date,http_status,content_length,url" > /tmp/pump14ec/results/head_audit.csv
           tail -n +2 /tmp/pump14ec/archive_manifest.csv | while IFS=, read -r symbol date url; do
             url=${url%$'\r'}
+            headers=$(curl -sSIL --retry 2 "$url" || true)
             status=$(printf '%s\n' "$headers" | awk '/^HTTP\//{s=$2} END{print s}')
             bytes=$(printf '%s\n' "$headers" | awk 'tolower($1)=="content-length:"{v=$2} END{gsub("\r","",v);print v}')
             echo "$symbol,$date,$status,$bytes,$url" >> /tmp/pump14ec/results/head_audit.csv
