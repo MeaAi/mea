@@ -78,3 +78,7 @@ Run:
 ```bash
 python research/pump13_recovery_momentum_ablation.py --features pump10_hourly_features.csv --output pump13_results.json
 ```
+
+
+## Data-source feasibility for the next microstructure test
+Binance's official public-data archive provides daily/monthly Spot and USD-M Futures `aggTrades` files, and kline intervals down to 1 minute; files include checksums. This supports a low-cost, targeted historical aggressive-trade-flow sample without downloading the full market. Binance's public WebSocket also exposes 100ms diff-depth updates and 1-second top-5/10/20 partial-book streams. The official archive README documents aggTrades and klines, while depth is documented as a live WebSocket stream; I did not find historical L2 depth files in that archive listing. Therefore: use archived aggTrades for historical event/control windows, and collect shallow-L2 prospectively in shadow mode. [Binance public data](https://github.com/binance/binance-public-data/blob/master/README.md) · [Binance depth streams](https://github.com/binance/binance-spot-api-docs/blob/master/web-socket-streams.md)
