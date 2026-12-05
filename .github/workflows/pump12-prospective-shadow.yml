@@ -32,6 +32,9 @@ jobs:
       - name: HEAD-only source validation on registration/manual run
         if: github.event_name != 'schedule'
         run: python research/pump12_daily_shadow_collector.py --dry-run
+      - name: Small checksum and CSV parser smoke test
+        if: github.event_name != 'schedule'
+        run: python research/pump12_daily_shadow_collector.py --source-smoke
       - name: Collect previous UTC day and calculate frozen-rule shadow alerts
         if: github.event_name == 'schedule'
         run: python research/pump12_daily_shadow_collector.py
