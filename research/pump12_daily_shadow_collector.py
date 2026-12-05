@@ -78,10 +78,15 @@ def main():
      rows,size,sha=getday(s,d);count+=1;total+=size;rowsum+=len(rows);by_symbol[s]+=rows
     except Exception as e:missing.append({"symbol":s,"date":d.isoformat(),"error":str(e)})
    d+=dt.timedelta(days=1)
-  usable={}
+  usable={};days_by_symbol={};latest_by_symbol={}
   for s,rs in by_symbol.items():
    _,q,_,_,_=feat(rs);usable[s]=sum(v is not None for v in q)
-  print(json.dumps({"mode":"warmup-archive-smoke","archive_count":count,"expected_archives":128,"minute_hour_rows":rowsum,"zip_bytes":total,"missing_or_failed":missing,"valid_contiguous_6h_windows_by_symbol":usable,"minimum_required_windows_per_symbol":240,"prospective_data_written":False},indent=2))
+   dates=sorted({dt.datetime.fromisoformat(r["open_time"]).date().isoformat() for r in rs})
+   days_by_symbol[s]=len(dates);latest_by_symbol[s]=dates[-1] if dates else None
+  last_warmup_day=(START-dt.timedelta(days=1)).isoformat()
+  last_day_missing=any(x["date"]==last_warmup_day for x in missing)
+  mode="31-day-fallback" if last_day_missing else "partial-32-day-warmup"
+  print(json.dumps({"mode":"warmup-archive-smoke","warmup_policy":mode,"last_warmup_day":last_warmup_day,"archive_count":count,"expected_archives":128,"minute_hour_rows":rowsum,"zip_bytes":total,"missing_or_failed":missing,"calendar_days_available_by_symbol":days_by_symbol,"latest_available_date_by_symbol":latest_by_symbol,"valid_contiguous_6h_windows_by_symbol":usable,"minimum_required_windows_per_symbol":240,"prospective_data_written":False},indent=2))
   insufficient=[s for s,n in usable.items() if n<240]
   if insufficient: raise SystemExit("insufficient usable warmup history for: "+",".join(insufficient))
   return
@@ -111,12 +116,18 @@ def main():
      rows,size,sha=getday(s,d);warm+=rows;total+=size;man.append({"symbol":s,"date":d.isoformat(),"bytes":size,"sha256":sha})
     except Exception as e:missing.append({"symbol":s,"date":d.isoformat(),"error":str(e)})
    d+=dt.timedelta(days=1)
-  usable={}
+  usable={};days_by_symbol={};latest_by_symbol={}
   for s in SYMS:
-   _,q,_,_,_=feat([r for r in warm if r["symbol"]==s]);usable[s]=sum(v is not None for v in q)
+   sr=[r for r in warm if r["symbol"]==s]
+   _,q,_,_,_=feat(sr);usable[s]=sum(v is not None for v in q)
+   dates=sorted({dt.datetime.fromisoformat(r["open_time"]).date().isoformat() for r in sr})
+   days_by_symbol[s]=len(dates);latest_by_symbol[s]=dates[-1] if dates else None
+  last_warmup_day=(START-dt.timedelta(days=1)).isoformat()
+  last_day_missing=any(x["date"]==last_warmup_day for x in missing)
+  mode="31-day-fallback" if last_day_missing else "partial-32-day-warmup"
   insufficient=[s for s,n in usable.items() if n<240]
   if insufficient: raise RuntimeError("insufficient usable warmup history for: "+",".join(insufficient))
-  write(warmp,BF,warm);(ROOT/"warmup_manifest.json").write_text(json.dumps({"archive_count":len(man),"expected_archives":128,"warmup_days":32,"zip_bytes":total,"missing_or_failed":missing,"valid_contiguous_6h_windows_by_symbol":usable,"partial_warmup_allowed":True,"files":man},indent=2)+"\\n")
+  write(warmp,BF,warm);(ROOT/"warmup_manifest.json").write_text(json.dumps({"archive_count":len(man),"expected_archives":128,"planned_warmup_days":32,"warmup_policy":mode,"last_warmup_day":last_warmup_day,"zip_bytes":total,"missing_or_failed":missing,"calendar_days_available_by_symbol":days_by_symbol,"latest_available_date_by_symbol":latest_by_symbol,"valid_contiguous_6h_windows_by_symbol":usable,"partial_warmup_allowed":True,"files":man},indent=2)+"\\n")
  daily=[];man=[];total=0
  for s in SYMS:
   rows,size,sha=getday(s,day);daily+=rows;total+=size;man.append({"symbol":s,"date":day.isoformat(),"bytes":size,"sha256":sha})
