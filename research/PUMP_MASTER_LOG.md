@@ -1738,3 +1738,12 @@ Run 47557161056 / Artifact 15947978397:
 - 6/6 arşiv HTTP 200; 9.817.524 byte (9,818 MB); download/checksum başarılı.
 - BILL event label öncesi saatte 17:30'da +20% eşiği zaten aşılmış; PUMP-02 prior-hour exclusion nedeniyle invalid. Control valid; feature hesaplanmadı.
 - Sample-18 ikinci batch ENSOUSDT (2026-09-20 12:00 event; 2026-09-01 04:00 control UTC).
+
+### 10.52. Sample-18 ENSO sonucu (2026-12-05)
+
+Run 47557259750 / Artifact 15948223012:
+- 6/6 arşiv HTTP 200; 8.303.092 byte (8,303 MB); download/checksum başarılı.
+- ENSO event/control 1/1 geçerli; onset +11 dk.
+- Aday A (12h rush imbalance, 12h lead): +8,20 pp, pozitif.
+- Aday B (12h taker-buy imbalance, 6h lead): +2,45 pp, pozitif.
+- Tek eşleşme; sadece destekleyici ara gözlem. Sample-18 sıradaki TAKEUSDT (2026-02-11 13:00 event; 2026-03-25 08:00 control UTC).
