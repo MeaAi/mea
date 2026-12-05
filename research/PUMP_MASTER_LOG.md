@@ -2429,3 +2429,12 @@ Tested secondary confirmation candidates against the base signal:
 - The previous Sample-22 rush-baseline AND taker-buy conjunction remains rejected (10.119).
 
 Interpretation: volume/trade-count acceleration is a **candidate non-directional activity confirmation**, not proof of large-wallet/capital flow. The >=1.0 threshold was compared within this PUMP27 subset, so treat the result as exploratory and threshold-selection biased. It is not selected for PUMP28 yet. Next retrieve the remaining PUMP24–PUMP26 artifact snapshots, run the same fixed calculation on all 24 episodes, and assess whether the 5/8 recall is maintained while control FPR improves. If not, discard it. No live alerts or orders.
+
+### 10.121. Full PUMP24–PUMP27 development-set activity-filter evaluation and PUMP28 preregistration (2026-12-05)
+
+Artifact-based evaluation combined 24 event episodes and 120 controls from PUMP24–PUMP27. At 6h lead:
+- Base return alert (trailing-12h return >=+1.15%): 17/24 events (70.8%); 34/120 controls (28.3%); matched precision 33.3%.
+- Base AND activity acceleration >=1.0, defined as 4 × quote_volume_3h / quote_volume_12h: 13/24 events (54.2%); 19/120 controls (15.8%); matched precision 40.6%.
+- Filtered alerts retain 13 of the 17 base-rule event hits; 4 event hits are lost. Control alerts fall by 15. This is a meaningful false-alert reduction but recall loss is material. The rule is frozen only for the PUMP28 holdout; not production-approved.
+- PUMP28 sample and exact thresholds are preregistered in `research/PUMP28_VOLUME_ACTIVITY_CONFIRMATION_PLAN_2026-12-05.md`. Eight feature-blind events, 40 matched controls, two events per coverage quartile; no threshold tuning on PUMP28.
+- PUMP28 has not yet been run. Next action is execute each symbol batch through the archive-size gate, beginning KITEUSDT; no live alerts/orders.
