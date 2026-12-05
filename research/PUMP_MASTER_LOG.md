@@ -1010,3 +1010,12 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Warm-up smoke artık 128/128 şartı koymaz; mevcut arşiv sayısını, eksik sembol-günleri ve sembol başına geçerli pencere sayısını raporlayan tanı kontrolüdür.
 - Workflow'daki 128/128 bloklayıcı kapı kaldırıldı. Sabit cohort, kurallar, P95, cooldown, 180 günlük gözlem penceresi ve outcome etiketleri değişmedi.
 - Bu commit henüz Actions üzerinde doğrulanmadı. Prospektif test, ilk gözlem gününün checksum doğrulanıp commit edilmesiyle başlayacak. MEAFLOW72 untouched; canlı emir yok.
+
+
+### 9.70. PUMP-12 son warm-up günü eksikse 31 günlük fallback (2026-12-05)
+
+- Kullanıcı netleştirdi: 32 günlük warm-up aralığının son günü (2026-12-05) yayımlanmamışsa test 31 günlük önceki dönemle devam etsin; yalnız bu nedenle test iptal edilmesin.
+- Collector smoke ve ilk bootstrap manifestine `31-day-fallback` modu eklendi. Son warm-up tarihi, sembol başına gerçekten mevcut takvim günü sayısı, son mevcut tarih ve geçerli kesintisiz 6h pencere sayısı raporlanacak.
+- 2026-12-04 gibi daha eski bir sembol-gün de eksikse o coin için 31 gün varmış gibi gösterilmeyecek; fiili kapsama raporlanacak. En az 240 geçerli 6h pencere koşulu korunur. Yeterli geçmişi olmayan coin geçici olarak sinyal dışı kalır; diğer coinler çalışır.
+- Eksik mumlar doldurulmaz; zaman boşluğunu aşan feature pencereleri üretilmez. PUMP-12'nin sabit sinyal tanımları, P95, coin listesi ve 180 günlük dönem değişmez.
+- MEAFLOW72 untouched; canlı emir yok.
