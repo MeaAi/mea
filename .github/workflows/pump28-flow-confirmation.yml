@@ -28,13 +28,13 @@ jobs:
           python-version: "3.11"
       - name: Install analyzer dependencies
         run: python -m pip install --quiet pandas numpy
-      - name: Audit, bounded download, verify, and analyze KITEUSDT
+      - name: Audit, bounded download, verify, and analyze frozen symbol batch
         run: python research/pump28_kite_batch.py
       - name: Upload audit and analysis
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pump28-kite-volume-activity
+          name: pump28-symbol-volume-activity
           path: pump28_results/
           retention-days: 90
           if-no-files-found: warn

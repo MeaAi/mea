@@ -2466,3 +2466,13 @@ Artifact-based evaluation combined 24 event episodes and 120 controls from PUMP2
 - Corrected run `47568797438` completed successfully. Valid sample: 1 event, 5 controls. Base: event hit 1/1; controls alerted 5/5; matched precision 1/6 = 16.7%. Combined: event hit 1/1; controls alerted 5/5; matched precision 1/6 = 16.7%. The activity confirmation did not reduce control alarms in KITE; this is a negative result for this first single-event batch, not a PUMP28 aggregate conclusion.
 - Batch decision: **INCONCLUSIVE/NEGATIVE FOR KITE**, no live alert/order, no production approval. Continue the preregistered holdout without changing thresholds; next event symbol remains GENIUSUSDT.
 - Cleanup: automatic push runs are now scoped to the PUMP28 workflow and its two runner/evaluator files; temporary smoke workflow removed. MEAFLOW strategy code remains untouched.
+
+
+### 10.125. PUMP28 GENIUS invalid; feature-blind Q1 replacement evaluated (2026-12-05)
+
+- GENIUSUSDT event label 2026-06-19 15:00 had a +20% crossing at 14:34, before the required label hour. Five controls were individually valid, but the event/control set is excluded under the frozen PUMP-02 label semantics; no signal metrics counted. Archive audit was 10/10, 15,350,002 bytes (~15.350 MB).
+- Replacement rule followed exactly: next SHA-256 rank within Q1 from the preregistered eligible pool, without inspecting signal features. Replacement event: `我踏马来了USDT`, 2026-03-29 07:00 UTC, key `PUMP28|symbol|event_ts` hash prefix `22e9ba96c0e7` (after KITE and GENIUS ranks). Controls selected by `PUMP28C|symbol|event_ts|control_ts`: 2026-03-05 16:00, 2026-03-18 03:00, 2026-03-18 11:00, 2026-03-12 09:00, 2026-03-18 10:00 UTC.
+- Replacement run `47569180125` completed successfully; 12/12 archives passed HEAD, exact compressed total 16,545,360 bytes (~16.545 MB), under the 50 MB cap; size and ZIP CRC checks passed; artifact `15953511889`.
+- Valid replacement sample: event onset 2026-03-29 07:06 UTC. At 6h lead, event trailing-12h return -1.876% (base threshold not met); activity acceleration 1.2066 (confirmation met). Base and combined each hit 0/1 events; each alerted 2/5 controls (40% FPR); matched precision 0/2 = 0%. This is a valid negative episode; not a production result.
+- Q1 has now supplied KITE (valid) and the hash-ranked replacement (valid); GENIUS is invalid and excluded. Next preregistered Q2 event is AINUSDT (2026-06-25 16:00 UTC) with its five controls from the frozen plan. Thresholds remain unchanged.
+- Runner/workflow labels are being made symbol-neutral; no MEAFLOW strategy edits, no live alerts/orders.

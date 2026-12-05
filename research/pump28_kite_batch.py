@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PUMP28 frozen KITEUSDT archive audit, bounded download, and analysis."""
+"""PUMP28 frozen symbol-batch archive audit, bounded download, and analysis."""
 import csv
 import hashlib
 import subprocess
@@ -16,15 +16,14 @@ ROOT = Path("pump28_results")
 RAW = ROOT / "raw"
 OUT = ROOT / "analysis"
 CAP = 50_000_000
-SYMBOL = "\u6211\u8e0f\u9a6c\u6765\u4e86USDT"
+SYMBOL = "AINUSDT"
 PAIRS = [
-    ("2026-03-29T07:00:00Z", "2026-03-05T16:00:00Z"),
-    ("2026-03-29T07:00:00Z", "2026-03-18T03:00:00Z"),
-    ("2026-03-29T07:00:00Z", "2026-03-18T11:00:00Z"),
-    ("2026-03-29T07:00:00Z", "2026-03-12T09:00:00Z"),
-    ("2026-03-29T07:00:00Z", "2026-03-18T10:00:00Z"),
+    ("2026-06-25T16:00:00Z", "2026-04-03T22:00:00Z"),
+    ("2026-06-25T16:00:00Z", "2026-05-28T04:00:00Z"),
+    ("2026-06-25T16:00:00Z", "2026-05-28T14:00:00Z"),
+    ("2026-06-25T16:00:00Z", "2026-05-28T12:00:00Z"),
+    ("2026-06-25T16:00:00Z", "2026-05-28T10:00:00Z"),
 ]
-
 def day_of(ts):
     return date.fromisoformat(ts[:10])
 
