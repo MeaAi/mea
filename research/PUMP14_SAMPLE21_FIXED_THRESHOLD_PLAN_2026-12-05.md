@@ -39,3 +39,18 @@ The original TUT, POPCAT and ENJ event labels failed minute-level validation. Re
 | 3 | PYTHUSDT | 2026-02-14 08:00 | 2026-01-27 16:00; 2026-01-28 12:00; 2026-01-27 13:00; 2026-01-27 15:00; 2026-01-29 15:00 |
 
 Next fallback candidates, if needed: UBUSUSDT? No — exact symbol is UBUSDT, event 2026-09-19 23:00; USUSDT event 2026-03-11 08:00; DEEPUSDT event 2026-08-21 09:00; GRASSUSDT event 2026-02-25 16:00; SKLUSDT event 2026-03-31 11:00. All controls are preselected by the same hash rule. Label validation alone determines acceptance.
+
+## Selection correction — authoritative PUMP-02 label filters
+
+The first selection pass omitted the parent event filters `h=24h` and `th=0.2`. Its SKR/TUT/POPCAT/ENJ/MUSDT/DEEP attempts are retained in the log as label-selection QA, but **none count toward Sample-21's pre-registered evaluation**. The SKR threshold miss is exploratory only. This corrected selection below supersedes the original table and replacement queue.
+
+Correct filters: event and control rows must both have `h=24h`, `th=0.2`; event rows must be 2026 `watch=true`; at least five linked controls; exclude all previously used PUMP14 symbols. Sort eligible symbols by hourly coverage rows, split into four equal-count strata, choose one event per stratum by SHA-256 `PUMP14S21FIX`, then choose five linked controls by `PUMP14S21FIXC`. No feature values used.
+
+| Stratum | Symbol | Coverage rows | Event anchor UTC | Five control anchors UTC |
+|---:|---|---:|---|---|
+| 1 | UAIUSDT | 8,629 | 2026-05-21 07:00 | 2026-06-01 01:00; 2026-06-03 02:00; 2026-06-01 03:00; 2026-06-01 00:00; 2026-06-01 04:00 |
+| 2 | ALPINEUSDT | 13,047 | 2026-03-12 10:00 | 2026-03-26 11:00; 2026-03-25 17:00; 2026-01-31 14:00; 2026-02-26 18:00; 2026-03-26 15:00 |
+| 3 | VINEUSDT | 15,494 | 2026-02-14 13:00 | 2026-03-12 13:00; 2026-03-13 16:00; 2026-03-13 14:00; 2026-03-12 19:00; 2026-01-31 14:00 |
+| 4 | RLCUSDT | 24,840 | 2026-07-31 01:00 | 2026-07-10 16:00; 2026-07-10 18:00; 2026-07-11 00:00; 2026-07-10 19:00; 2026-07-10 21:00 |
+
+Thresholds remain frozen: A = baseline percentile >=0.8333 at 12h; B = trailing-12h taker-buy imbalance >=-0.05 at 6h; A-OR-B is secondary. One symbol per run, 50 MB HEAD gate, no feature-based replacement.
