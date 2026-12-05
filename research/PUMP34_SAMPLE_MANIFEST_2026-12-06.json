@@ -204,7 +204,7 @@
       "symbol": "POLYXUSDT",
       "event_ts": 1773738000000,
       "coverage_rows": 24840,
-      "selection_sha256": "3a6c2c1120642de5d3d0f0d2d7c4c0f5",
+      "selection_sha256": "3a6c2c1120647aee8012c072279edaac0f21409dfa7033cff0f4ead0ac4a01b5",
       "coverage_quartile": 4,
       "controls": [
         1774353600000,
