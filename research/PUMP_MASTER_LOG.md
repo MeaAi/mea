@@ -1413,3 +1413,27 @@ Seçilen yeni semboller ve PUMP-08 manifestindeki 2025 olay/kontrol çiftleri:
 - Hata düzeltildi: manifest CSV writer ve audit shell/awk satır sonu kaçışları tek ters eğik çizgiye indirildi. Main workflow commit: dc8fe93a5c35e81fa88c0b99add056dadaa55fdb. Workflow değişikliği push olayıyla Run 47552145450 (run #2) tetiklendi.
 - Run #2'de kurulum ve 32 arşivlik HEAD audit adımı tamamlandı; indirme/checksum adımı şu anda çalışıyor. Analiz sonucu henüz yok. Run tamamlanınca audit toplamı, 32/32 HTTP durumu, arşiv checksum doğrulaması ve frozen analyzer çıktısı ayrı ayrı kontrol edilecek.
 - Bu düzeltme yalnızca workflow otomasyonundadır; event/control eşleşmeleri, feature, zaman pencereleri ve hedef kuralları değiştirilmedi. İlk hatalı run ve ara artifact sonuç olarak kullanılmayacak.
+
+### 10.16. Altıncı örneklem — düzeltilmiş kodla geçerli çalışma sonucu (2026-12-05)
+
+Run 47552145450 / Artifact 15946546006; analyzer commit c55da85808b0eb79c69a7fd65b33aeddb9b1e99.
+
+- 32/32 günlük Binance USD-M aggTrades arşivi HTTP 200; HEAD toplamı 33.371.559 byte (33,372 MB), 50 MB sınırının altında.
+- 32 arşivin tamamı indirildi; her dosyanın gerçek boyutu HEAD Content-Length ile eşleşti; SHA-256 manifesti üretildi. Artifact 33.379.833 byte.
+- Dondurulmuş analyzer gerçekten çalıştı; 45.975 dakikalık sembol satırı üretildi.
+- Eşleşme geçerliliği: ZKJUSDT ve ALICEUSDT geçerli; GPSUSDT ve HIVEUSDT event tarafında anchor sonrası 24h içinde +20% high geçişi olmadığı için geçersiz. 2/4 geçerli çift kaldı; önceden belirlenmiş >=3 geçerli çift şartı sağlanmadı. Örneklem kararı: INCONCLUSIVE.
+- İki geçerli çiftte primary (3h rush_quote_share - 12h rush_quote_share) event-control farkı ZKJ +22,2766 yüzde puan, ALICE +1,0255 yüzde puan; 2/2 pozitif, medyan +11,6510 yüzde puan. Secondary 60m öncesi 1/2 pozitif; medyan +8,8850 yüzde puan.
+- Bu küçük ve geçerlilik eşiğini karşılamayan örneklemde 2/2 pozitif sonucu sinyal kanıtı değildir; precision/recall/false-alert oranı olarak yorumlanamaz. Eşik seçimi veya feature tuning yapılmadı.
+
+### 10.17. Yedinci örneklem — yeni semboller, PUMP-08 önceden seçilmiş eşleşmeler (ön kayıt, 2026-12-05)
+
+Altıncı örneklemdeki dört sembolden bağımsız yeni semboller seçildi. Kaynak PUMP-08 PUMP08_SAMPLE_MANIFEST.json; bu manifestte örneklem sembol/event/control seçimi feature değerlerine bakılmadan yapılmıştır. PUMP14 feature değerleri bu yeni seçimde kullanılmadı.
+
+| Coin | Event anchor UTC | Matched control UTC |
+|---|---|---|
+| PIPPINUSDT | 2025-07-18 06:00 | 2025-08-01 22:00 |
+| 1000PEPEUSDT | 2025-04-23 00:00 | 2025-04-30 13:00 |
+| PIXELUSDT | 2025-09-11 07:00 | 2025-09-29 01:00 |
+| STXUSDT | 2025-05-07 21:00 | 2025-05-21 04:00 |
+
+Kurallar altıncı örneklemle aynıdır: last close strictly before anchor referansı; anchor sonrası 24h içinde ilk 1m high >= +20%; event için anchor öncesi 60m'de crossing yok; control için anchor öncesi 60m ve anchor sonrası 24h boyunca crossing yok; primary karar anchor, secondary anchor-60m; feature trailing 3h rush_quote_share - trailing 12h rush_quote_share. En az 3 geçerli eşleşme gereklidir. Feature/eşik değiştirilmeyecek. 32 arşiv HEAD audit toplamı <=50 MB ve tamamı HTTP 200 ise indirilecek; aksi halde veri indirmeden durulacak.
