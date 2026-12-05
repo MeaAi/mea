@@ -1994,3 +1994,13 @@ Run 47560354538 / Artifact 15949847304:
 - B (6h taker-buy imbalance >=-0.05): event value +0.0524, alert; 4/5 controls alert.
 - Primary A-AND-B missed event; 2/5 controls alerted. B standalone recall 1/1, FPR 80%, matched precision 20%.
 - Sample-22 interim (TRIA+DOLO): A 0/2 event recall, 2/10 control alerts; B 2/2 recall, 6/10 control alerts; AND 0/2 recall, 3/10 control alerts. Conjunction is not replicating its Sample-21 discovery yet. Continue GRASS and NMR without changes.
+
+### 10.80. Sample-22 GRASS conjunction holdout (2026-12-05)
+
+Run 47560518548 / Artifact 15949697135:
+- 15/15 archives HTTP 200; 6.355 MB; checksums verified.
+- GRASS event and all five controls valid; event onset +37 minutes.
+- A (12h baseline percentile >=0.8333): event percentile 0.3333, no alert; 0/5 controls alert.
+- B (6h taker-buy imbalance >=-0.05): event value -0.0457, alert; 2/5 controls alert.
+- A-AND-B missed event and alerted on 0/5 controls. B standalone recall 1/1, FPR 40%, matched precision 33.3%.
+- Sample-22 interim (TRIA, DOLO, GRASS): A 0/3 event recall, 3/15 controls; B 3/3 recall, 8/15 controls (53.3% FPR); AND 0/3 recall, 3/15 controls. Conjunction discovery has failed to replicate so far; one final NMR episode remains.
