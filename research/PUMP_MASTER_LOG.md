@@ -1827,3 +1827,12 @@ Run 47557081944 / Artifact 15947164894:
 - 24/24 archive HTTP 200; total 58.720.145 byte (58,720 MB), 50 MB cap aşılmış; download ve analysis atlandı.
 - Sembol bazlı boyutlar: BILL 9.818 MB; ENSO 8.303 MB; PROMPT 11.101 MB; TAKE 29.498 MB.
 - İlk üçlü BILL+ENSO+PROMPT = 29.222 MB; bu batch analiz edilecek. TAKE ayrı 29.498 MB batch olarak analiz edilecek. Eşleşmeler ve kurallar değişmiyor.
+
+### 10.61. Sample-20 KAT sonucu (2026-12-05)
+
+Run 47558068148 / Artifact 15948742346:
+- 12/12 arşiv HTTP 200; 9.049.375 byte (9,049 MB); checksum başarılı.
+- KAT event/control 1/1 geçerli; onset +19 dk.
+- Aday A 12h lead baseline percentile event 33,3%, control 0% (fark +33,3 pp); robust z farkı +1,72. Raw 12h rush imbalance farkı +11,14 pp.
+- Aday B 6h lead trailing-12h taker-buy imbalance farkı +4,75 pp. İki aday da pozitif.
+- Tek eşleşme; sample-20 ikinci batch HANAUSDT (2026-07-20 08:00 event; 2026-07-06 03:00 control UTC).
