@@ -1699,3 +1699,10 @@ Run 47556584981 / Artifact 15948525098:
 - Aday B (12h taker-buy imbalance, 6h lead): -4,15 pp; negatif.
 - Sample-16 şu ana kadar BLESS/BSB/BIRB: A 1/3 pozitif, B 2/3 pozitif. Aday A'nın sample-15'teki yüksek oranı bu küçük bağımsız batch'te tekrarlanmadı; B adayı biraz daha tutarlı fakat henüz kanıt değil.
 - Sıradaki BARDUSDT: event 2026-01-15 18:00; control 2026-01-03 13:00 UTC.
+
+### 10.47. Sample-16 BARD label sonucu (2026-12-05)
+
+Run 47556660444 / Artifact 15947737898:
+- 6/6 arşiv HTTP 200; 18.926.203 byte (18,926 MB); download/checksum başarılı.
+- BARD event label 2026-01-15 18:00 UTC'den hemen önceki saat içinde eşik 17:00'da zaten aşılmış; PUMP-02 prior-hour exclusion nedeniyle event invalid. Control valid. Feature karşılaştırması yapılmadı.
+- Sample-16 geçerli çiftleri şu ana kadar BLESS, BSB, BIRB = 3; EVAA/BARD invalid, TST/RSR 50 MB kapısını aştı. Son ön kayıtlı TACUSDT eşleşmesi test edilecek.
