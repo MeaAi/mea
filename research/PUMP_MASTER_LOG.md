@@ -2113,3 +2113,13 @@ Run 47563878609 / Artifact 15951318299:
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return +8.4764%, alert; 0/5 controls alert.
 - Event recall 1/1; control FPR 0%; matched precision 100% for this single episode.
 - PUMP24 interim (BEAT, PUFFER, PENGU): 3/3 event recall; 4/15 controls alert (26.7% FPR); matched precision 42.9%. Positive but small; final Q4 ARKM remains.
+
+### 10.92. PUMP24 ARKMUSDT holdout and final summary (2026-12-05)
+
+Run 47563976016 / Artifact 15950939280:
+- 12/12 archives HTTP 200; 3.331 MB; checksums verified.
+- ARKM event and all five controls valid; onset +24 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +6.7327%, alert; 1/5 controls alert.
+- Event recall 1/1; control FPR 20%; matched precision 50%.
+
+PUMP24 final: valid events BEAT, PUFFER, PENGU, ARKM = 4/4 alerts (100% event recall); controls alerted 5/20 (25% control FPR); matched-sample precision 4/(4+5)=44.4%. CRWD was invalid due prior-hour threshold crossing and excluded. This independent sample is encouraging compared with PUMP23, but n=4 and matched-control precision is not natural-market precision; no production/live alert claim. Rule remains frozen for another independent sample.
