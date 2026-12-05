@@ -1,0 +1,160 @@
+name: PUMP14 historical event-control microstructure test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths: [.github/workflows/pump14-event-control.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  event-control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      proceed: ${{ steps.audit.outputs.proceed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - name: Create event/control anchor manifest and HEAD size audit
+        id: audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pump14ec/raw /tmp/pump14ec/results
+          cat > /tmp/pump14ec/pairs.csv <<'EOF'
+          symbol,event_time_utc,control_time_utc
+          FUSDT,2026-02-01T09:00:00Z,2026-02-12T01:00:00Z
+          FUSDT,2026-09-18T16:00:00Z,2026-08-22T06:00:00Z
+          LPTUSDT,2026-04-10T15:00:00Z,2026-04-26T12:00:00Z
+          LPTUSDT,2026-10-10T07:00:00Z,2026-10-06T10:00:00Z
+          PORTALUSDT,2026-04-18T06:00:00Z,2026-05-07T08:00:00Z
+          PORTALUSDT,2026-11-27T10:00:00Z,2026-11-04T01:00:00Z
+          ZEREBROUSDT,2026-04-16T07:00:00Z,2026-04-10T20:00:00Z
+          ZEREBROUSDT,2026-10-21T02:00:00Z,2026-11-01T14:00:00Z
+          EOF
+          sed -i 's/^          //' /tmp/pump14ec/pairs.csv
+          python - <<'PY'
+          import pandas as pd
+          from pathlib import Path
+          pairs=pd.read_csv('/tmp/pump14ec/pairs.csv')
+          rows=set()
+          for _,r in pairs.iterrows():
+            for typ,col in [('event','event_time_utc'),('control','control_time_utc')]:
+              d=pd.Timestamp(r[col]).date()
+              for off in [-1,0,1,2]:
+                rows.add((r.symbol,(d+pd.Timedelta(days=off)).isoformat()))
+          m=pd.DataFrame(sorted(rows),columns=['symbol','date'])
+          m['url']=m.apply(lambda r:f"https://data.binance.vision/data/futures/um/daily/aggTrades/{r.symbol}/{r.symbol}-aggTrades-{r.date}.zip",axis=1)
+          m.to_csv('/tmp/pump14ec/archive_manifest.csv',index=False)
+          print('Unique archive count:',len(m))
+          PY
+          total=0; bad=0
+          echo "symbol,date,http_status,content_length,url" > /tmp/pump14ec/results/head_audit.csv
+          tail -n +2 /tmp/pump14ec/archive_manifest.csv | while IFS=, read -r symbol date url; do
+            headers=$(curl -sSIL --retry 2 "$url" || true)
+            status=$(printf '%s\n' "$headers" | awk '/^HTTP\//{s=$2} END{print s}')
+            bytes=$(printf '%s\n' "$headers" | awk 'tolower($1)=="content-length:"{v=$2} END{gsub("\r","",v);print v}')
+            echo "$symbol,$date,$status,$bytes,$url" >> /tmp/pump14ec/results/head_audit.csv
+          done
+          python - <<'PY'
+          import pandas as pd
+          p='/tmp/pump14ec/results/head_audit.csv'; d=pd.read_csv(p)
+          ok=(d.http_status.astype(str)=='200') & d.content_length.notna() & (d.content_length.astype(str).str.fullmatch(r'\d+'))
+          total=pd.to_numeric(d.loc[ok,'content_length']).sum()
+          proceed=bool(ok.all() and total<=50_000_000)
+          with open('/tmp/pump14ec/results/audit_summary.txt','w') as f:
+            f.write(f"archive_count={len(d)}\nall_head_200={bool(ok.all())}\ntotal_bytes={int(total)}\ntotal_MB={total/1e6:.3f}\nunder_50MB={total<=50_000_000}\n")
+          with open('/tmp/pump14ec/audit_output.txt','w') as f: f.write('proceed='+str(proceed).lower()+'\n')
+          print(open('/tmp/pump14ec/results/audit_summary.txt').read())
+          PY
+          cat /tmp/pump14ec/audit_output.txt >> "$GITHUB_OUTPUT"
+      - name: Download archives and verify sizes
+        if: steps.audit.outputs.proceed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tail -n +2 /tmp/pump14ec/archive_manifest.csv | while IFS=, read -r symbol date url; do
+            bytes=$(awk -F, -v s="$symbol" -v d="$date" '$1==s && $2==d {print $4}' /tmp/pump14ec/results/head_audit.csv)
+            file="/tmp/pump14ec/raw/$symbol-aggTrades-$date.zip"
+            curl --fail --location --retry 3 --silent --show-error "$url" -o "$file"
+            actual=$(stat -c%s "$file")
+            [[ "$actual" == "$bytes" ]] || { echo "Size mismatch $symbol $date expected=$bytes actual=$actual"; exit 1; }
+          done
+          sha256sum /tmp/pump14ec/raw/*.zip > /tmp/pump14ec/results/SHA256SUMS.txt
+      - name: Compute 1m flow features and event/control lead-time comparison
+        if: steps.audit.outputs.proceed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet pandas numpy
+          python - <<'PY'
+          import zipfile,glob,hashlib
+          from pathlib import Path
+          import pandas as pd, numpy as np
+          raw=Path('/tmp/pump14ec/raw'); out=Path('/tmp/pump14ec/results')
+          frames=[]
+          for zp in sorted(raw.glob('*.zip')):
+            sym,date=zp.stem.split('-aggTrades-')
+            with zipfile.ZipFile(zp) as z:
+              member=next(n for n in z.namelist() if n.lower().endswith('.csv'))
+              with z.open(member) as f: x=pd.read_csv(f,header=0)
+            # Official aggregate-trade CSV header names vary by archive, but column order is stable.
+            x=x.iloc[:,:7]; x.columns=['agg_id','price','qty','first_id','last_id','timestamp','buyer_is_maker']
+            x['timestamp']=pd.to_numeric(x.timestamp,errors='raise')
+            if x.timestamp.max()<10**11: x.timestamp*=1000
+            x['time']=pd.to_datetime(x.timestamp,unit='ms',utc=True).dt.floor('min')
+            x['price']=pd.to_numeric(x.price); x['qty']=pd.to_numeric(x.qty)
+            x['quote']=x.price*x.qty
+            maker=x.buyer_is_maker.astype(str).str.lower().isin(['true','1'])
+            x['buy_quote']=np.where(~maker,x.quote,0.); x['sell_quote']=np.where(maker,x.quote,0.)
+            x['trades']=1
+            m=x.groupby('time').agg(open=('price','first'),high=('price','max'),low=('price','min'),close=('price','last'),quote_volume=('quote','sum'),buy_quote=('buy_quote','sum'),sell_quote=('sell_quote','sum'),trades=('trades','sum'))
+            m['symbol']=sym; frames.append(m)
+          data=pd.concat(frames).reset_index().sort_values(['symbol','time'])
+          data['imbalance']=(data.buy_quote-data.sell_quote)/data.quote_volume.replace(0,np.nan)
+          # Save per-minute features; no daily quantile or future information used.
+          data.to_csv(out/'minute_features_all.csv',index=False)
+          pairs=pd.read_csv('/tmp/pump14ec/pairs.csv',parse_dates=['event_time_utc','control_time_utc'])
+          summaries=[]
+          for _,p in pairs.iterrows():
+            for kind,col in [('event','event_time_utc'),('control','control_time_utc')]:
+              t=p[col]; sym=p.symbol
+              x=data[(data.symbol==sym)&(data.time>=t-pd.Timedelta(days=1))&(data.time<=t+pd.Timedelta(days=2))].copy().set_index('time').sort_index()
+              # reference close at t-24h; identify minute-level +20% threshold crossing within the 48h forward window.
+              ref=x.loc[:t-pd.Timedelta(hours=24),'close'].dropna()
+              if ref.empty: continue
+              base=float(ref.iloc[-1]); future=x.loc[t:t+pd.Timedelta(hours=48)]
+              cross=future[future.high>=base*1.2]
+              onset=cross.index[0] if len(cross) else pd.NaT
+              anchor=onset if kind=='event' and pd.notna(onset) else t
+              if kind=='control' and pd.notna(onset):
+                # A control that actually pumps in the outcome horizon is invalidated.
+                valid=False
+              else: valid=True
+              for h in [1,3,6,12,24]:
+                w=x.loc[anchor-pd.Timedelta(hours=h):anchor-pd.Timedelta(minutes=1)]
+                q=float(w.quote_volume.sum()); b=float(w.buy_quote.sum()); s=float(w.sell_quote.sum())
+                summaries.append(dict(symbol=sym,pair_time=str(p.event_time_utc),kind=kind,anchor_time=str(t),minute_onset=str(onset),control_valid=valid,lead_window_hours=h,quote_volume=q,buy_imbalance=(b-s)/q if q else np.nan,trades=int(w.trades.sum()),max_minute_quote_share=float(w.quote_volume.max()/q) if q else np.nan,window_return=float(w.close.iloc[-1]/w.close.iloc[0]-1) if len(w)>1 else np.nan))
+          s=pd.DataFrame(summaries); s.to_csv(out/'event_control_lead_features.csv',index=False)
+          print(s.to_string(index=False))
+          # Matched pair summary at 6h and 24h lookback, preserving event/control pairing.
+          piv=s[s.lead_window_hours.isin([6,24])].pivot_table(index=['symbol','pair_time','lead_window_hours'],columns='kind',values=['quote_volume','buy_imbalance','trades','max_minute_quote_share','window_return'],aggfunc='first')
+          piv.to_csv(out/'paired_event_control.csv')
+          print('Event/control lead-time rows:',len(s))
+          PY
+      - name: Upload audit, raw data and analysis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump14-event-control-aggtrades
+          path: |
+            /tmp/pump14ec/results/*
+            /tmp/pump14ec/raw/*.zip
+            /tmp/pump14ec/pairs.csv
+            /tmp/pump14ec/archive_manifest.csv
+          retention-days: 90
+          if-no-files-found: warn
