@@ -1845,3 +1845,10 @@ Run 47558158474 / Artifact 15948890866:
 - Aday A 12h lead baseline percentile event 100%, control 33,3% (fark +66,7 pp); robust z farkı +1,96.
 - Aday B 6h lead trailing-12h taker-buy imbalance farkı +14,07 pp.
 - Tek eşleşme; iki aday da pozitif. Sample-20 sıradaki CROSSUSDT (2026-07-26 13:00 event; 2026-08-29 08:00 control UTC).
+
+### 10.63. Sample-20 CROSS label doğrulama sonucu (2026-12-05)
+
+Run 47558242569 / Artifact 15948014192:
+- 12/12 arşiv HTTP 200; 9.643.484 byte (9,643 MB); checksum başarılı.
+- CROSS event label'dan önceki saat içinde 12:43'te +20% eşiğini aşmış; event-hour onset 13:08 olsa da PUMP-02 prior-hour exclusion nedeniyle invalid. Control valid; feature sonucu kullanılmadı.
+- Sample-20 sıradaki SXTUSDT (2026-07-02 07:00 event; 2026-07-25 08:00 control UTC).
