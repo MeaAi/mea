@@ -2861,3 +2861,9 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - PUMP36 çoklu-varlık medyan benchmark runner research/pump36_market_basket_dev_runner.py eklendi; commit 06b84a358327f2e68a047f2efbb7e27303eac5f2; kullanılmayan BTC-only ara alanı temizlendi commit 1810d8e49e3f36892b109209a234f3b808b07eee. Workflow .github/workflows/pump36-market-basket-dev.yml commit efc3a750a5131442c3b0ab76c59da96952022f7c.
 - PUMP36 run 47585202517 queued. BTCUSDT 5m arşivleri PUMP35 run 47584738504 artifact'inden tekrar kullanılacak; yalnız ETH/BNB/SOL/XRP/DOGE 5m daily klines için 140 gün HEAD denetimi yapılacak. Yeni veri kapısı 25 MB; aşılırsa indirme yok. Tek kural PUMP32 dev rule AND (alt_return_12h > altı-coin piyasa medyanı).
 - Henüz PUMP36 HEAD sonucu, yeni coin indirmesi veya sinyal metriği yok. PUMP32/PUMP33/PUMP34 holdout'ları kapalı; canlı alarm/emir yok; MEAFLOW72 değişmedi.
+
+
+### 10.166. PUMP35 son raporlama QA'sı tamamlandı (2026-12-06)
+
+- Doğru subgroup filtresiyle son run 47585149736 / job 145878333793 / artifact 15960715339 başarılı. 24/24 olay,120/120 kontrol BTC feature coverage; overall PUMP32 baseline ve BTC-excess>0 sonuçları değişmedi: 15/24 olay,20/120 kontrol.
+- Düzeltilmiş PUMP24–PUMP27 alt grupları: PUMP24 4/4 olay,3/20 kontrol; PUMP25 3/4,5/20; PUMP26 5/8,6/40; PUMP27 3/8,6/40. Önceki raporlama bug'ı tamamen giderildi. PUMP35 BTC-only filtresi reddedilmiş durumda; holdout yok.
