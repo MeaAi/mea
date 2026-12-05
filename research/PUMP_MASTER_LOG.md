@@ -2104,3 +2104,12 @@ Run 47563783842 / Artifact 15950629525:
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return +6.2312%, alert; 2/5 controls alert.
 - Event recall 1/1; control FPR 40%; matched precision 33.3%.
 - PUMP24 interim (BEAT + PUFFER): 2/2 event recall; 4/10 controls alert (40% FPR); matched precision 33.3%. Continue unchanged to Q3 PENGUUSDT.
+
+### 10.91. PUMP24 PENGUUSDT holdout
+
+Run 47563878609 / Artifact 15951318299:
+- 13/13 archives HTTP 200; 28.456 MB; checksums verified.
+- PENGU event and all five controls valid; onset +36 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +8.4764%, alert; 0/5 controls alert.
+- Event recall 1/1; control FPR 0%; matched precision 100% for this single episode.
+- PUMP24 interim (BEAT, PUFFER, PENGU): 3/3 event recall; 4/15 controls alert (26.7% FPR); matched precision 42.9%. Positive but small; final Q4 ARKM remains.
