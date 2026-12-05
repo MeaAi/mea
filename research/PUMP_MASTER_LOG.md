@@ -1507,3 +1507,11 @@ Run 47553858593 / Artifact 15946524132:
 - Analyzer 5e1764e9b8bfa192382d9d705d6163f96b6600d9 commit'inde düzeltilmiştir. Workflow archive offsetleri (-2,-1,0,1,2) olarak genişletilmiştir; çünkü gerçek onset'in 24h label penceresi, onset öncesi 12h feature ve kontrol sonrası 48h negatiflik kontrolü daha geniş günlük kapsam gerektirir.
 - Yeniden çalıştırma Run 47554162299 ile başlamıştır; önce 50 MB HEAD kapısı, ardından checksum ve düzeltilmiş analyzer çalışacaktır. Bu koşu tamamlanmadan yeni sonuç ilan edilmeyecek.
 - Bu düzeltme hedefi veya feature'ı değiştirmez; yalnızca label/onset zaman hizalamasını PUMP14'ün önceden düzeltilmiş tanımıyla tutarlı hale getirir.
+
+### 10.27. PUMP-02 gerçek event label semantiği doğrulandı; analiz ikinci kez düzeltildi (2026-12-05)
+
+- `research/pump14_pump02_event_hour_analyze.py` kaynağı doğrudan incelendi. Doğru etiket: `event_time_utc` saatlik mumun OPEN zamanı; referans, 24 saat önce açılan saatlik mumun kapanışı (anchor-23h); önceki saat [anchor-1h,anchor) içinde eşik geçişi olmamalı; olay saati [anchor,anchor+1h) içinde ilk 1m high >=1.20*reference aranmalı.
+- Kontrol aynı referans ve eşik kuralıyla önceki saat + mevcut saat boyunca crossing olmamasını gerektirir. Kontrol karar zamanı, olayın saatlik açılışından gerçek dakika onset'ine kadar olan offset kadar ileri kaydırılır (control_time + offset).
+- 10.26'daki "hourly label close / previous 60m onset" düzeltmesi de PUMP-02 için doğru değildir; Run 47554162299 ve önceki 10.14–10.25 yeni sample analizleri geçersizdir. Hiçbiri sinyal kanıtı olarak kullanılmayacak.
+- Analyzer şimdi PUMP-02 kaynağıyla birebir aynı label semantics'i kullanacak şekilde 89db3645f9d4104295c0cff95ff5dbc002ea1688 commit'inde güncellendi. Gerekli günlük veri penceresi (-1,0,1) offsetleridir; workflow yeniden buna ayarlandı.
+- Yeniden test mevcut CYBER/WLD eşleşmelerinde aynı event/control timestamp'leri ve aynı feature ile çalıştırılacak. Sadece zaman etiketinin doğru yorumlanması düzeltildi; eşik/feature/örneklem seçimi değiştirilmedi.
