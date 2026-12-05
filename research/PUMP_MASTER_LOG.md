@@ -946,3 +946,13 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - İlk observation günü 2026-12-06 arşivi 2026-12-07 04:17 UTC'de işlenecek. O zamana kadar 2026-12-04 ve 2026-12-05 arşivleri yayınlanmış olmalı; ilk gerçek collector çalışması warm-up bootstrap'ını tekrar yapıp START öncesi 32 tam günü checksum doğrulamalı. Başlangıç P95 eşiği için 720 geçmiş saatlik qv6 dağılımı yeterli olmalıdır.
 - Bu smoke testte warm-up CSV'si yazılmadı ve ileri dönem verisi kaydedilmedi. Prospektif test henüz başlamadı. İlk günlük collector başarısız olursa 6 Aralık gözlemi missing/unavailable olarak kaydedilecek, sıfırla doldurulmayacak.
 - MEAFLOW72 untouched; raw ZIP'ler repoya commit edilmedi; live alert/order yok.
+
+
+### 9.63. PUMP-12 outcome tail, backfill ve final evaluator — plan/kod güncellemesi (2026-12-05)
+
+- Birincil hedef 48h future-high olduğu için 180 günlük sinyal dönemi 2027-06-03 23:00 UTC'de bitse de son sinyallerin etiketini çözmek için **2027-06-04 ve 2027-06-05** saatlik barları ayrıca toplayacağız. Bu iki günde sinyal üretimi yok; yalnız outcome tail.
+- Collector, günlük workflow gecikmesi/hatası durumunda en erken eksik observation gününü seçerek kronolojik backfill yapacak. Eksik gün sıfır mumla doldurulmayacak.
+- Final evaluator eklendi: research/pump12_shadow_evaluate.py. 24h secondary ve 48h primary label, episode eşleştirme, alert precision, episode recall, unmatched alert/coin-day, lead-time median/IQR, coin bazında coverage raporlayacak. Tail saatleri sinyal denominator'ına dahil edilmeyecek.
+- Plan güncellendi: [PUMP12_PROSPECTIVE_SHADOW_VALIDATION_PLAN_2026-12-05.md](PUMP12_PROSPECTIVE_SHADOW_VALIDATION_PLAN_2026-12-05.md), commit 8ffb28b0a96a953109857ba460f31e6313df22d1 (warm-up correction) ve eb7061e83481ef6de87d68dc0ab9e010a7e4edbb (outcome tail/backfill).
+- Bu kod değişiklikleri henüz ilk prospective daily collection ile çalıştırılmadı. İlk veri günü 2026-12-06; 6 Aralık arşivi 7 Aralık'ta işlenecek. Prospektif test sonuçları yok.
+- MEAFLOW72 untouched; no live alerts/orders; no raw ZIPs committed.
