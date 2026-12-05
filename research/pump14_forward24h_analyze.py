@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PUMP14 forward-24h matched event/control analysis with true minute-onset alignment."""
+"""PUMP14 matched event/control analysis using the exact PUMP-02 hourly-label semantics."""
 from __future__ import annotations
 import argparse, zipfile
 from pathlib import Path
@@ -12,8 +12,7 @@ def load_minutes(archives: Path) -> pd.DataFrame:
         symbol=zp.name.split("-")[0]
         with zipfile.ZipFile(zp) as z:
             member=next(n for n in z.namelist() if n.lower().endswith(".csv"))
-            with z.open(member) as f:
-                x=pd.read_csv(f,header=0)
+            with z.open(member) as f: x=pd.read_csv(f,header=0)
         x=x.iloc[:,:7].copy()
         x.columns=["agg_id","price","qty","first_id","last_id","timestamp","buyer_is_maker"]
         ts=pd.to_numeric(x.timestamp,errors="raise")
@@ -47,14 +46,21 @@ def load_minutes(archives: Path) -> pd.DataFrame:
     if not frames: raise RuntimeError("No aggTrades ZIP archives found")
     return pd.concat(frames,ignore_index=True).sort_values(["symbol","time"])
 
-def last_close_at_or_before(x,t):
-    q=x.loc[x.index<=t,"close"].dropna()
-    return float(q.iloc[-1]) if len(q) else np.nan
-
-def first_cross(x,start,end,threshold):
-    w=x.loc[(x.index>=start)&(x.index<=end)]
-    h=w[w.high>=threshold]
-    return h.index[0] if len(h) else pd.NaT
+def inspect_anchor(x, anchor):
+    # PUMP-02 event timestamp is the 1h kline OPEN time. The threshold
+    # compares this hour's high with the close of the 1h candle 24 rows earlier.
+    ref_time=anchor-pd.Timedelta(hours=23)
+    ref=x.loc[x.index<=ref_time-pd.Timedelta(minutes=1),"close"].dropna()
+    if ref.empty: return None
+    base=float(ref.iloc[-1]); threshold=base*1.20
+    prior=x.loc[(x.index>=anchor-pd.Timedelta(hours=1))&(x.index<anchor)]
+    prior_cross=prior[prior.high>=threshold]
+    event_hour=x.loc[(x.index>=anchor)&(x.index<anchor+pd.Timedelta(hours=1))]
+    event_cross=event_hour[event_hour.high>=threshold]
+    onset=event_cross.index[0] if len(event_cross) else pd.NaT
+    return dict(reference_close=base,threshold=threshold,
+        prior_cross=(prior_cross.index[0] if len(prior_cross) else pd.NaT),
+        onset=onset,prior_ok=len(prior_cross)==0)
 
 def snapshot(x,decision,hours):
     w=x.loc[(x.index>=decision-pd.Timedelta(hours=hours))&(x.index<decision)]
@@ -80,37 +86,30 @@ def main():
     validations=[]; snapshots=[]
     for pid,p in pairs.iterrows():
         sym=p.symbol; et=p.event_anchor_utc; ct=p.control_anchor_utc; x=by.get(sym)
-        if x is None:
+        if x is None or x.empty:
             validations.append(dict(pair_id=pid,symbol=sym,valid=False,reason="symbol_missing")); continue
-        # Manifest timestamps are hourly event-label CLOSE times, not pump onset.
-        # Reconstruct the true 1m onset in the preceding 24h; it must lie in the
-        # final hour before the label, matching the corrected PUMP14 convention.
-        eb=last_close_at_or_before(x,et-pd.Timedelta(hours=24))
-        cb=last_close_at_or_before(x,ct-pd.Timedelta(hours=24))
-        if not np.isfinite(eb) or not np.isfinite(cb):
-            validations.append(dict(pair_id=pid,symbol=sym,valid=False,reason="reference_close_missing")); continue
-        eth=eb*1.20; cth=cb*1.20
-        ecross=first_cross(x,et-pd.Timedelta(hours=24),et,eth)
-        eok=pd.notna(ecross) and ecross>=et-pd.Timedelta(hours=1)
-        ccheck=x.loc[(x.index>=ct-pd.Timedelta(hours=24))&(x.index<=ct+pd.Timedelta(hours=48))]
-        ccross=ccheck[ccheck.high>=cth]
-        cok=len(ccross)==0
-        offset=(et-ecross) if eok else pd.NaT
-        ca=(ct-offset) if eok else pd.NaT
+        em=inspect_anchor(x,et); cm=inspect_anchor(x,ct)
+        if em is None or cm is None:
+            validations.append(dict(pair_id=pid,symbol=sym,valid=False,reason="reference_price_missing")); continue
+        event_valid=bool(em["prior_ok"] and pd.notna(em["onset"]))
+        control_valid=bool(cm["prior_ok"] and pd.isna(cm["onset"]))
+        offset=((em["onset"]-et).total_seconds()/60 if pd.notna(em["onset"]) else np.nan)
+        control_decision=(ct+pd.Timedelta(minutes=offset) if event_valid else pd.NaT)
         reasons=[]
-        if not eok:
-            reasons.append("event_no_cross_in_preceding_hour" if pd.notna(ecross) else "event_no_24h_cross")
-        if not cok: reasons.append("control_crossed_in_exclusion_window")
-        valid=bool(eok and cok)
-        validations.append(dict(pair_id=pid,symbol=sym,event_label_utc=et,
-            event_reference_close=eb,event_threshold=eth,event_first_cross_utc=ecross,
-            event_lead_minutes=(offset.total_seconds()/60 if pd.notna(offset) else np.nan),
-            event_valid=eok,control_label_utc=ct,control_reference_close=cb,
-            control_threshold=cth,control_first_cross_utc=(ccross.index[0] if len(ccross) else pd.NaT),
-            control_valid=cok,aligned_control_decision_utc=ca,valid=valid,
+        if not event_valid: reasons.append("event_hour_no_first_crossing_or_prior_cross")
+        if not control_valid: reasons.append("control_hour_not_negative")
+        valid=bool(event_valid and control_valid)
+        validations.append(dict(pair_id=pid,symbol=sym,event_label_open_utc=et,
+            event_reference_close=em["reference_close"],event_threshold=em["threshold"],
+            event_prior_cross_utc=em["prior_cross"],event_onset_utc=em["onset"],
+            event_onset_offset_minutes=offset,event_valid=event_valid,
+            control_label_open_utc=ct,control_reference_close=cm["reference_close"],
+            control_threshold=cm["threshold"],control_prior_cross_utc=cm["prior_cross"],
+            control_hour_cross_utc=cm["onset"],control_valid=control_valid,
+            aligned_control_decision_utc=control_decision,valid=valid,
             reason="valid" if valid else ";".join(reasons)))
         if not valid: continue
-        for kind,anchor in (("event",ecross),("control",ca)):
+        for kind,anchor in (("event",em["onset"]),("control",control_decision)):
             for lead in (0,60):
                 decision=anchor-pd.Timedelta(minutes=lead)
                 vals={}
@@ -122,7 +121,7 @@ def main():
                 accel=vals[3]["rush_quote_share"]-vals[12]["rush_quote_share"]
                 snapshots.append(dict(pair_id=pid,symbol=sym,kind=kind,
                     decision_lead_minutes=lead,decision_time_utc=decision,
-                    actual_onset_lead_minutes=((ecross-decision).total_seconds()/60 if kind=="event" else np.nan),
+                    actual_onset_lead_minutes=((em["onset"]-decision).total_seconds()/60 if kind=="event" else np.nan),
                     burstiness_acceleration=accel,
                     rush_quote_share_3h=vals[3]["rush_quote_share"],
                     rush_quote_share_12h=vals[12]["rush_quote_share"],
@@ -155,10 +154,9 @@ def main():
         f"primary_median_paired_difference={primary.paired_difference.median() if len(primary) else np.nan}",
         f"secondary_positive_pairs={(secondary.paired_difference>0).sum() if len(secondary) else 0}/{len(secondary)}",
         f"secondary_median_paired_difference={secondary.paired_difference.median() if len(secondary) else np.nan}",
-        "target=first 1m high >= 1.20 * close at or before label_time-24h within [label_time-24h,label_time]",
-        "event onset must be in the final 60 minutes before the hourly label close",
-        "control exclusion=no same +20% crossing in [control_label-24h,control_label+48h)",
-        "control decision time shifted by event label-to-onset offset",
+        "label=PUMP-02 1h candle OPEN; reference=close of 1h candle 24 rows earlier",
+        "event=first 1m high >= +20% during [label_open,label_open+1h), with no prior-hour crossing",
+        "control=no prior-hour or current-hour crossing; control decision shifted by event onset offset",
         "feature=trailing_3h_rush_quote_share_minus_trailing_12h_rush_quote_share",
         "rush cluster is a same-ms/same-aggressor proxy, not verified original-order flow",
         "no threshold tuning, live alerts, or orders"]
