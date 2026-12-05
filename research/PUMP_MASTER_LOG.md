@@ -2606,3 +2606,20 @@ Final counts:
 - Exploratory comparison: base AND return3h>=0 gave 11/24 events, 26/120 controls; base AND return3h<0 gave 6/24, 8/120. Both rejected for low recall. No threshold or feature tuning will occur on PUMP30.
 - Candidate shows batch heterogeneity: PUMP24 4/4 events, 3/20 controls; PUMP25 3/4, 6/20; PUMP26 5/8, 8/40; PUMP27 3/8, 6/40. PUMP30 will be the independent validation.
 - No live alerts/orders; MEAFLOW unchanged.
+
+
+## Final PUMP30 result (2026-12-06)
+
+Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,595,336 compressed bytes (104.595 MB), all per-symbol/global caps passed; downloaded data verified. Two invalid event labels (龙虾USDT prior crossing 21:55 before 22:00; SPKUSDT prior crossing 16:04 before 17:00) were excluded. Final valid sample: 10 events / 50 controls.
+
+- Base: 7/10 event hits (70.0%), 16/50 controls (32.0% FPR).
+- Frozen relative-momentum candidate: 7/10 (70.0%), 11/50 (22.0% FPR), matched precision 38.9%. It removed 5/16 base control alerts without losing a base event hit, but missed the <=20% FPR gate by 2 percentage points. Quartiles: Q1 1/2 events, 1/10 controls; Q2 2/2, 4/10 (40%); Q3 2/3, 5/15 (33.3%); Q4 2/3, 1/15 (6.7%). Candidate not approved for live use; PUMP30 is closed and no threshold was changed.
+- Duplicate run `47574118733` used the initial base-only evaluator before the candidate code update; it is not the candidate result. Correct candidate run is `47574140831`. Minor reporting defect: gate_summary still printed PUMP29's 16/80 sample labels, but manifest/pairs and final valid counts were 12/60 selected, 10/50 valid; signal metrics above use the actual validated rows.
+
+
+### 10.141. PUMP31 18h recovery-from-low candidate preregistered (2026-12-06)
+
+- Development-only price-path reconstruction from PUMP24–PUMP27 raw aggTrades artifacts: 144 decision windows (24 events + 120 controls), trailing 18h high/low and last trade <= decision. No PUMP29/PUMP30 recovery feature values were used.
+- New candidate selected on PUMP24–PUMP27: BASE `return_12h>=+1.15%` AND `recovery_18h_from_low>=4.0%`. Development: 16/24 event hits (66.7%), 20/120 controls (16.7% FPR), matched precision 44.4%; base 17/24 and 34/120. Threshold 4.0% fixed before PUMP31.
+- PUMP31 is a separate 2025 event population: 16 event symbols / 80 controls, four per coverage quartile, SHA-256 feature-blind selection; excludes previously used PUMP14/PUMP23–PUMP30 symbols. Manifest `research/PUMP31_SAMPLE_MANIFEST_2026-12-06.json`; exact anchors frozen.
+- Runner/workflow added: `research/pump31_runner.py`, `.github/workflows/pump31-18h-recovery.yml`. Workflow run `47574940232` is in progress. Data gate 50 MB per symbol / 250 MB total; 18h recovery calculated from raw trades with <=10m first/last gap, no forward fill. No live alerts/orders; MEAFLOW untouched.
