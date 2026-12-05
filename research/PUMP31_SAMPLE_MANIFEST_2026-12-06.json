@@ -1,0 +1,204 @@
+{
+  "protocol": "PUMP31 18h low-recovery confirmation validation",
+  "source_artifact_id": 15701271584,
+  "selected_by": "2025 event population; coverage quartiles + deterministic SHA-256; feature-blind",
+  "event_count": 16,
+  "control_count": 80,
+  "lead_minutes": 360,
+  "base_return_threshold": 0.0115,
+  "confirmation": "recovery_18h_from_low >= 0.04",
+  "events": [
+    {
+      "symbol": "ZBTUSDT",
+      "event_ts": 1766545200000,
+      "selection_sha256": "17078950970e8908a8f840afdfc3c1c92f7eb14df06a793e106adbc4b266b637",
+      "controls": [
+        1764993600000,
+        1765551600000,
+        1765152000000,
+        1765810800000,
+        1765807200000
+      ]
+    },
+    {
+      "symbol": "FHEUSDT",
+      "event_ts": 1748736000000,
+      "selection_sha256": "4828c8202798e7787802433f4472b1e8876c40bac178b1b7197269b370b4c37e",
+      "controls": [
+        1750507200000,
+        1750024800000,
+        1749358800000,
+        1749830400000,
+        1750028400000
+      ]
+    },
+    {
+      "symbol": "DOODUSDT",
+      "event_ts": 1752188400000,
+      "selection_sha256": "4b90a044a6a90b77db04157ee156656d5b57815eafee09519b56325596388ff3",
+      "controls": [
+        1756760400000,
+        1756152000000,
+        1756569600000,
+        1755864000000,
+        1756450800000
+      ]
+    },
+    {
+      "symbol": "DMCUSDT",
+      "event_ts": 1763704800000,
+      "selection_sha256": "5192edd16404501c95a40982735de17f64a2da4f1dbec7f8c7e19d8fffe9fb27",
+      "controls": [
+        1765202400000,
+        1765638000000,
+        1766001600000,
+        1765220400000,
+        1766368800000
+      ]
+    },
+    {
+      "symbol": "REDUSDT",
+      "event_ts": 1747191600000,
+      "selection_sha256": "1ce3f1c4ffd764e48ba7488eba265ce2bf69c38a5e4604aa7c70b741a965f1a6",
+      "controls": [
+        1749819600000,
+        1749762000000,
+        1749751200000,
+        1749776400000,
+        1749794400000
+      ]
+    },
+    {
+      "symbol": "BIOUSDT",
+      "event_ts": 1759330800000,
+      "selection_sha256": "37fce40b0abf071a4eeb0a755d3489cfa526615a39e7d1e383c6d0ecba14434a",
+      "controls": [
+        1766764800000,
+        1766728800000,
+        1766732400000,
+        1766761200000,
+        1766498400000
+      ]
+    },
+    {
+      "symbol": "COOKIEUSDT",
+      "event_ts": 1740128400000,
+      "selection_sha256": "3a82fc9c7aa59d7575679015faa6e02f7824d238e727ef760928fc0822c17c1b",
+      "controls": [
+        1742817600000,
+        1742403600000,
+        1742810400000,
+        1742814000000,
+        1742407200000
+      ]
+    },
+    {
+      "symbol": "SHELLUSDT",
+      "event_ts": 1756004400000,
+      "selection_sha256": "4dedbc101796864347c15d45ccf85119a9f2efbdc651f87144757e1ce00b67b6",
+      "controls": [
+        1758384000000,
+        1758445200000,
+        1758448800000,
+        1758387600000,
+        1758434400000
+      ]
+    },
+    {
+      "symbol": "BANUSDT",
+      "event_ts": 1735927200000,
+      "selection_sha256": "04070070600eabd5acfc9c1cd29196a3adea49006ce4fdeb597630e8fb5a1c8f",
+      "controls": [
+        1743210000000,
+        1741968000000,
+        1742734800000,
+        1743040800000,
+        1743422400000
+      ]
+    },
+    {
+      "symbol": "GRIFFAINUSDT",
+      "event_ts": 1750064400000,
+      "selection_sha256": "0a405caee6459d65790fe0702615a0a42acc7851f00a6429848570c8058c63e0",
+      "controls": [
+        1743606000000,
+        1749297600000,
+        1749153600000,
+        1749150000000,
+        1743580800000
+      ]
+    },
+    {
+      "symbol": "DFUSDT",
+      "event_ts": 1748732400000,
+      "selection_sha256": "2f7603666640d600a0d6b04d6386d932e4326edfd0de11dfc43b662d14918da7",
+      "controls": [
+        1750561200000,
+        1750352400000,
+        1750788000000,
+        1750708800000,
+        1750705200000
+      ]
+    },
+    {
+      "symbol": "SPXUSDT",
+      "event_ts": 1755889200000,
+      "selection_sha256": "48e08395481f0e82de4afdc78f2594b715a89ea3f01f101c91363f9e37fd1aef",
+      "controls": [
+        1758085200000,
+        1758254400000,
+        1758297600000,
+        1758146400000,
+        1758150000000
+      ]
+    },
+    {
+      "symbol": "NEIROUSDT",
+      "event_ts": 1751472000000,
+      "selection_sha256": "0ae49b609888378e87e994c20f965a794fd7618fb54ad5d838609b03946d6791",
+      "controls": [
+        1755871200000,
+        1758520800000,
+        1758499200000,
+        1758524400000,
+        1756062000000
+      ]
+    },
+    {
+      "symbol": "GOATUSDT",
+      "event_ts": 1751482800000,
+      "selection_sha256": "157196a52e6aff58c95f50673dfc0e2016a000da265538f2e1a5ac2cea2770b5",
+      "controls": [
+        1756155600000,
+        1756476000000,
+        1756152000000,
+        1756209600000,
+        1755867600000
+      ]
+    },
+    {
+      "symbol": "ARUSDT",
+      "event_ts": 1745388000000,
+      "selection_sha256": "449342fe7fa10c935e74ded130c46c498493a9035eefcfdef39766ecd6837591",
+      "controls": [
+        1750176000000,
+        1750546800000,
+        1750428000000,
+        1750233600000,
+        1750341600000
+      ]
+    },
+    {
+      "symbol": "MYROUSDT",
+      "event_ts": 1740268800000,
+      "selection_sha256": "45a89afb8d34cc8ebfa1e94272273adb156fddae2b74d94417221e386acba3c6",
+      "controls": [
+        1737331200000,
+        1737356400000,
+        1736355600000,
+        1737277200000,
+        1737392400000
+      ]
+    }
+  ]
+}
