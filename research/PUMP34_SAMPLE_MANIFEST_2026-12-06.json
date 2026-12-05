@@ -1,7 +1,7 @@
 {
   "protocol": "PUMP34 independent validation of BASE AND (RELATIVE OR RECOVERY>=3%) AND 18h RANGE>=6%",
   "source_artifact_id": 15701271584,
-  "selected_by": "2026 event population; unseen symbols only; eligible unseen unique symbols stratified by hourly coverage rows; 4 per quartile; deterministic SHA-256 event selection and control ranking; feature-blind",
+  "selected_by": "2026 event population; unseen symbols only; eligible unseen unique symbols stratified by hourly coverage rows; 4 per quartile; deterministic SHA-256 event selection and control ranking; feature-blind; DOGEUSDT exceeded 50MB HEAD cap and was replaced feature-blind by next SHA-256-ranked Q4 candidate",
   "event_count": 16,
   "control_count": 80,
   "lead_minutes": 360,
@@ -11,25 +11,236 @@
   "range_condition": "(max_trade_price/min_trade_price)-1 >= 0.06 over prior 18h",
   "control_population": "all five linked matched non-event controls regardless of each control watch flag; report all/watch-true/watch-false FPR separately",
   "minimum_valid_events": 12,
-  "archive_caps": {"per_symbol_bytes": 50000000, "global_bytes": 250000000},
-  "excluded_symbol_count": 183,
-  "excluded_symbols_sha256": "768a6b36f3d0c3cbffd62bce68234385437b27e2832d96f6f421563b3c28b6d5",
+  "archive_caps": {
+    "per_symbol_bytes": 50000000,
+    "global_bytes": 250000000
+  },
+  "excluded_symbol_count": 184,
+  "excluded_symbols_sha256": "a952e79b8ea3884750681a1ec473ae3398de75c6194f254a99161f81cec5425a",
   "events": [
-    {"symbol":"APRUSDT","event_ts":1790730000000,"coverage_rows":8966,"selection_sha256":"03eec01d4e1b8b4f520b5b922cd8ba4ae8137aebc05dcf0f9f07475d2ec4166c","coverage_quartile":1,"controls":[1789819200000,1790071200000,1790002800000,1789160400000,1789747200000]},
-    {"symbol":"BLUAIUSDT","event_ts":1788872400000,"coverage_rows":9013,"selection_sha256":"05913b4aeed542c3d90a2c7bec6370f1d52d13a939ef944b2ad54ea3b988557e","coverage_quartile":1,"controls":[1787936400000,1787436000000,1787932800000,1787760000000,1787929200000]},
-    {"symbol":"FOLKSUSDT","event_ts":1786780800000,"coverage_rows":8628,"selection_sha256":"05fbe4b5f3abc8072ac1b6fe27ab327b613f2ef64919f04802eb4cc8a59bc381","coverage_quartile":1,"controls":[1787389200000,1785574800000,1789142400000,1787392800000,1789146000000]},
-    {"symbol":"ROBOUSDT","event_ts":1785416400000,"coverage_rows":5920,"selection_sha256":"17718ab3453617865a7afeaaebb779f00454ec809ef21a2f2096147b07d954fd","coverage_quartile":1,"controls":[1788130800000,1788361200000,1782885600000,1788008400000,1788573600000]},
-    {"symbol":"OGUSDT","event_ts":1776182400000,"coverage_rows":12903,"selection_sha256":"04794f20112cc0e2df528e289a367028790c78f9a1b2d0ad392f60202ea538f7","coverage_quartile":2,"controls":[1781870400000,1781794800000,1780538400000,1780736400000,1779940800000]},
-    {"symbol":"HOLOUSDT","event_ts":1771981200000,"coverage_rows":9972,"selection_sha256":"0a2a140a441025e4e66dc2b69e41ceb774c203641550473f7d341267e862e793","coverage_quartile":2,"controls":[1773756000000,1768453200000,1772701200000,1772708400000,1768449600000]},
-    {"symbol":"STBLUSDT","event_ts":1770386400000,"coverage_rows":9835,"selection_sha256":"126a7f4a8031fd407e87f203f54b49fc7c74823b16495453bf8b6ee519977263","coverage_quartile":2,"controls":[1768780800000,1767970800000,1773525600000,1773720000000,1769000400000]},
-    {"symbol":"TAUSDT","event_ts":1776585600000,"coverage_rows":11225,"selection_sha256":"252741261841192cd6dacfb0fb4e8daba79b9e16a97db32dae3353d9a15a794d","coverage_quartile":2,"controls":[1777820400000,1777910400000,1777536000000,1777816800000,1777309200000]},
-    {"symbol":"MBOXUSDT","event_ts":1767650400000,"coverage_rows":19071,"selection_sha256":"086c12442da2ad85c9ae31619c92c2626473d77b260d29e522631029fe318ff2","coverage_quartile":3,"controls":[1768734000000,1768651200000,1768780800000,1768662000000,1768694400000]},
-    {"symbol":"HEIUSDT","event_ts":1768993200000,"coverage_rows":15015,"selection_sha256":"0fed46367bc954b839ace722be27fc67c8113b5850c52fc08e4de733e5e7c4d1","coverage_quartile":3,"controls":[1770303600000,1770336000000,1771668000000,1771268400000,1774371600000]},
-    {"symbol":"VICUSDT","event_ts":1767272400000,"coverage_rows":14359,"selection_sha256":"223a6f2c42e41688a9435e05761ab23bdfa9ff977d2983f893fdb269ef0feaf2","coverage_quartile":3,"controls":[1769698800000,1769684400000,1769587200000,1769828400000,1769763600000]},
-    {"symbol":"RAREUSDT","event_ts":1783695600000,"coverage_rows":19379,"selection_sha256":"23223b929f83bd977e3fb6942b13c671ad8a95ed693a570cc73fc378d3d3963c","coverage_quartile":3,"controls":[1788850800000,1788843600000,1788847200000,1788130800000,1788991200000]},
-    {"symbol":"AXLUSDT","event_ts":1776315600000,"coverage_rows":23385,"selection_sha256":"0940ca5d54bda388937bdeecaff5861b235c7a3b62761e5d51fbf9e9ee7a7cea","coverage_quartile":4,"controls":[1775473200000,1775502000000,1775476800000,1779379200000,1775487600000]},
-    {"symbol":"DOGEUSDT","event_ts":1771128000000,"coverage_rows":24840,"selection_sha256":"0aa3b291820d49d87b1896d0f50e33c5f6bdb112e057ccae839821d36ec110f5","coverage_quartile":4,"controls":[1769738400000,1774972800000,1774418400000,1769090400000,1769752800000]},
-    {"symbol":"STGUSDT","event_ts":1780092000000,"coverage_rows":24840,"selection_sha256":"0bf0bc37cb4ab96e9ac9a59bad28340625a2cfae70725f921db1e85bc51e1068","coverage_quartile":4,"controls":[1779188400000,1779184800000,1779274800000,1779217200000,1779336000000]},
-    {"symbol":"RVNUSDT","event_ts":1773705600000,"coverage_rows":24840,"selection_sha256":"29bc80330d63df6a4c2db38fe095e7bd4cf084069f02de2f04b9216e98028ee8","coverage_quartile":4,"controls":[1771506000000,1769493600000,1771772400000,1771164000000,1768780800000]}
+    {
+      "symbol": "APRUSDT",
+      "event_ts": 1790730000000,
+      "coverage_rows": 8966,
+      "selection_sha256": "03eec01d4e1b8b4f520b5b922cd8ba4ae8137aebc05dcf0f9f07475d2ec4166c",
+      "coverage_quartile": 1,
+      "controls": [
+        1789819200000,
+        1790071200000,
+        1790002800000,
+        1789160400000,
+        1789747200000
+      ]
+    },
+    {
+      "symbol": "BLUAIUSDT",
+      "event_ts": 1788872400000,
+      "coverage_rows": 9013,
+      "selection_sha256": "05913b4aeed542c3d90a2c7bec6370f1d52d13a939ef944b2ad54ea3b988557e",
+      "coverage_quartile": 1,
+      "controls": [
+        1787936400000,
+        1787436000000,
+        1787932800000,
+        1787760000000,
+        1787929200000
+      ]
+    },
+    {
+      "symbol": "FOLKSUSDT",
+      "event_ts": 1786780800000,
+      "coverage_rows": 8628,
+      "selection_sha256": "05fbe4b5f3abc8072ac1b6fe27ab327b613f2ef64919f04802eb4cc8a59bc381",
+      "coverage_quartile": 1,
+      "controls": [
+        1787389200000,
+        1785574800000,
+        1789142400000,
+        1787392800000,
+        1789146000000
+      ]
+    },
+    {
+      "symbol": "ROBOUSDT",
+      "event_ts": 1785416400000,
+      "coverage_rows": 5920,
+      "selection_sha256": "17718ab3453617865a7afeaaebb779f00454ec809ef21a2f2096147b07d954fd",
+      "coverage_quartile": 1,
+      "controls": [
+        1788130800000,
+        1788361200000,
+        1782885600000,
+        1788008400000,
+        1788573600000
+      ]
+    },
+    {
+      "symbol": "OGUSDT",
+      "event_ts": 1776182400000,
+      "coverage_rows": 12903,
+      "selection_sha256": "04794f20112cc0e2df528e289a367028790c78f9a1b2d0ad392f60202ea538f7",
+      "coverage_quartile": 2,
+      "controls": [
+        1781870400000,
+        1781794800000,
+        1780538400000,
+        1780736400000,
+        1779940800000
+      ]
+    },
+    {
+      "symbol": "HOLOUSDT",
+      "event_ts": 1771981200000,
+      "coverage_rows": 9972,
+      "selection_sha256": "0a2a140a441025e4e66dc2b69e41ceb774c203641550473f7d341267e862e793",
+      "coverage_quartile": 2,
+      "controls": [
+        1773756000000,
+        1768453200000,
+        1772701200000,
+        1772708400000,
+        1768449600000
+      ]
+    },
+    {
+      "symbol": "STBLUSDT",
+      "event_ts": 1770386400000,
+      "coverage_rows": 9835,
+      "selection_sha256": "126a7f4a8031fd407e87f203f54b49fc7c74823b16495453bf8b6ee519977263",
+      "coverage_quartile": 2,
+      "controls": [
+        1768780800000,
+        1767970800000,
+        1773525600000,
+        1773720000000,
+        1769000400000
+      ]
+    },
+    {
+      "symbol": "TAUSDT",
+      "event_ts": 1776585600000,
+      "coverage_rows": 11225,
+      "selection_sha256": "252741261841192cd6dacfb0fb4e8daba79b9e16a97db32dae3353d9a15a794d",
+      "coverage_quartile": 2,
+      "controls": [
+        1777820400000,
+        1777910400000,
+        1777536000000,
+        1777816800000,
+        1777309200000
+      ]
+    },
+    {
+      "symbol": "MBOXUSDT",
+      "event_ts": 1767650400000,
+      "coverage_rows": 19071,
+      "selection_sha256": "086c12442da2ad85c9ae31619c92c2626473d77b260d29e522631029fe318ff2",
+      "coverage_quartile": 3,
+      "controls": [
+        1768734000000,
+        1768651200000,
+        1768780800000,
+        1768662000000,
+        1768694400000
+      ]
+    },
+    {
+      "symbol": "HEIUSDT",
+      "event_ts": 1768993200000,
+      "coverage_rows": 15015,
+      "selection_sha256": "0fed46367bc954b839ace722be27fc67c8113b5850c52fc08e4de733e5e7c4d1",
+      "coverage_quartile": 3,
+      "controls": [
+        1770303600000,
+        1770336000000,
+        1771668000000,
+        1771268400000,
+        1774371600000
+      ]
+    },
+    {
+      "symbol": "VICUSDT",
+      "event_ts": 1767272400000,
+      "coverage_rows": 14359,
+      "selection_sha256": "223a6f2c42e41688a9435e05761ab23bdfa9ff977d2983f893fdb269ef0feaf2",
+      "coverage_quartile": 3,
+      "controls": [
+        1769698800000,
+        1769684400000,
+        1769587200000,
+        1769828400000,
+        1769763600000
+      ]
+    },
+    {
+      "symbol": "RAREUSDT",
+      "event_ts": 1783695600000,
+      "coverage_rows": 19379,
+      "selection_sha256": "23223b929f83bd977e3fb6942b13c671ad8a95ed693a570cc73fc378d3d3963c",
+      "coverage_quartile": 3,
+      "controls": [
+        1788850800000,
+        1788843600000,
+        1788847200000,
+        1788130800000,
+        1788991200000
+      ]
+    },
+    {
+      "symbol": "AXLUSDT",
+      "event_ts": 1776315600000,
+      "coverage_rows": 23385,
+      "selection_sha256": "0940ca5d54bda388937bdeecaff5861b235c7a3b62761e5d51fbf9e9ee7a7cea",
+      "coverage_quartile": 4,
+      "controls": [
+        1775473200000,
+        1775502000000,
+        1775476800000,
+        1779379200000,
+        1775487600000
+      ]
+    },
+    {
+      "symbol": "POLYXUSDT",
+      "event_ts": 1773738000000,
+      "coverage_rows": 24840,
+      "selection_sha256": "3a6c2c1120642de5d3d0f0d2d7c4c0f5",
+      "coverage_quartile": 4,
+      "controls": [
+        1774353600000,
+        1769868000000,
+        1769950800000,
+        1769475600000,
+        1770076800000
+      ]
+    },
+    {
+      "symbol": "STGUSDT",
+      "event_ts": 1780092000000,
+      "coverage_rows": 24840,
+      "selection_sha256": "0bf0bc37cb4ab96e9ac9a59bad28340625a2cfae70725f921db1e85bc51e1068",
+      "coverage_quartile": 4,
+      "controls": [
+        1779188400000,
+        1779184800000,
+        1779274800000,
+        1779217200000,
+        1779336000000
+      ]
+    },
+    {
+      "symbol": "RVNUSDT",
+      "event_ts": 1773705600000,
+      "coverage_rows": 24840,
+      "selection_sha256": "29bc80330d63df6a4c2db38fe095e7bd4cf084069f02de2f04b9216e98028ee8",
+      "coverage_quartile": 4,
+      "controls": [
+        1771506000000,
+        1769493600000,
+        1771772400000,
+        1771164000000,
+        1768780800000
+      ]
+    }
   ]
 }
