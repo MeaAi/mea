@@ -1916,3 +1916,13 @@ Run 47559294741 / Artifact 15948759724:
 ### 10.72. Sample-21 selection-protocol correction
 
 Audit found the first Sample-21 selector omitted mandatory parent label filters `h=24h` and `th=0.2`. SKR/TUT/POPCAT/ENJ/MUSDT/DEEP runs are retained as QA only and excluded from official Sample-21 statistics; SKR's threshold miss is exploratory, not counted. Corrected selection now filters both events and controls to `h=24h, th=0.2`, event year 2026, `watch=true`, >=5 linked controls, excludes all previously used symbols, and selects one event from each coverage quartile using `PUMP14S21FIX` and five controls via `PUMP14S21FIXC`, feature-blind. Corrected symbols: UAIUSDT, ALPINEUSDT, VINEUSDT, RLCUSDT. Exact anchors are in `PUMP14_SAMPLE21_FIXED_THRESHOLD_PLAN_2026-12-05.md`. Fixed alert thresholds unchanged (A>=0.8333 at 12h; B>=-0.05 at 6h).
+
+### 10.73. Corrected Sample-21 UAI holdout (2026-12-05)
+
+Run 47559587341 / Artifact 15949765548:
+- 14/14 archives HTTP 200; 6.920 MB; SHA-256 verified; 20.079 minute rows.
+- UAI event and all five controls valid; event onset +53 minutes.
+- Frozen A (12h lead, baseline percentile >=0.8333): event percentile 0.50, no alert; one control alert (1/5). Event recall 0/1; control false-alert rate 20%.
+- Frozen B (6h lead, trailing-12h taker-buy imbalance >=-0.05): event value -0.0342, alert; three controls alert (3/5). Event recall 1/1; control false-alert rate 60%; matched-sample precision 25%.
+- A-OR-B also alerts event but 4/5 controls, false-alert rate 80%; balanced precision 20%.
+- This one episode supports B recall but shows a high false-alert rate. Thresholds remain unchanged. Next corrected stratum-2 event ALPINEUSDT.
