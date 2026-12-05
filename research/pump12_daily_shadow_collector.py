@@ -2,7 +2,7 @@
 """PUMP-12 frozen-rule shadow replay using checksum-verified Binance Vision 1h archives.
 Archives are available after UTC day close; this is delayed chronological shadowing, not live alerts.
 """
-import argparse,csv,datetime as dt,hashlib,io,json,pathlib,re,urllib.request,zipfile
+import argparse,csv,datetime as dt,hashlib,io,json,pathlib,re,time,urllib.error,urllib.request,zipfile
 UTC=dt.timezone.utc; START=dt.date(2026,12,6); END=dt.date(2027,6,4); DATA_END=END+dt.timedelta(days=2)
 SYMS=["FUSDT","ZEREBROUSDT","PORTALUSDT","LPTUSDT"]
 BASE="https://data.binance.vision/data/futures/um/daily/klines"
@@ -10,8 +10,17 @@ ROOT=pathlib.Path("research/data/pump12")
 BF=["symbol","open_time","open","high","low","close","quote_volume","trades","taker_buy_quote"]
 AF=["symbol","rule","signal_time","close","drawdown_7d","ret_6h","qv_6h","qv_6h_p95","cooldown_hours"]
 def request(url,method="GET"):
- r=urllib.request.urlopen(urllib.request.Request(url,method=method,headers={"User-Agent":"PUMP12-shadow/1.0"}),timeout=40)
- return r.status,r.headers,r.read()
+ for attempt in range(4):
+  try:
+   r=urllib.request.urlopen(urllib.request.Request(url,method=method,headers={"User-Agent":"PUMP12-shadow/1.0"}),timeout=40)
+   return r.status,r.headers,r.read()
+  except urllib.error.HTTPError as e:
+   if e.code==404 or attempt==3:raise
+   time.sleep(2**attempt)
+  except Exception:
+   if attempt==3:raise
+   time.sleep(2**attempt)
+ raise RuntimeError("request retries exhausted")
 def url_for(s,d):
  name=f"{s}-1h-{d.isoformat()}.zip"; return f"{BASE}/{s}/1h/{name}"
 def getday(s,d):
