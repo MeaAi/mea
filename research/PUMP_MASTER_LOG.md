@@ -2761,3 +2761,10 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Manifest commit: 765baaa3cc10c2c6dd3c79a28408629902dac5c2.
 - İzole evaluator research/pump34_runner.py eklendi; commit 58b2ec0fbef673d368ab6842a37b0a72d73adb27. PUMP33'ün 18h ham trade range hesaplaması korundu; recovery-from-low aynı pencereden eklendi; frozen OR+RANGE mantığı kodlandı. Kontrol doğrulaması watch bayrağına göre dışlamıyor; genel, watch=true ve watch=false FPR ayrı hesaplanıyor. 50 MB/sembol ve 250 MB toplam HEAD-before-GET kapısı, ZIP CRC ve SHA-256 kontrolleri korunuyor.
 - Bu aşamada henüz PUMP34 archive HEAD kapısı çalışmadı; hiçbir yeni piyasa arşivi indirilmedi ve sinyal metrikleri hesaplanmadı. Workflow dosyası bir sonraki committe eklenecek. PUMP32/PUMP33 holdout'ları kapalı; canlı alarm/emir yok; MEAFLOW72 değişmedi.
+
+
+### 10.155. PUMP34 bağımsız doğrulama workflow'u başlatıldı (2026-12-06)
+
+- İzole workflow .github/workflows/pump34-or-range-validation.yml eklendi; commit 17982287a0da590ff425f79a3a2b459a4568c27a. Run 47583613212, job 145873473348.
+- Başlangıç QA: branch checkout, Python 3.11, PUMP02 parent artifact indirme ve pandas/numpy kurulumu başarılı. Şu an frozen sample doğrulama ve HEAD-before-GET archive gate adımı çalışıyor. Henüz HEAD toplamı, indirme veya sinyal sonucu yok.
+- Manifest ve kural donduruldu; sample/threshold değişikliği yapılmayacak. PUMP32/PUMP33 holdout'ları kapalı; canlı alarm/emir yok; MEAFLOW72 değişmedi.
