@@ -1082,3 +1082,14 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Expanded workflow run [47536960721](https://github.com/MeaAi/mea/actions/runs/47536960721) failed before HEAD audit because pandas was unavailable in the audit step. The audit was fixed to use Python standard library in commit `b946e98b7b0f632d03ce037bafa574cf49a7f502`; it has **not yet run**. Current GitHub connection can commit/read/rerun existing jobs but does not expose workflow dispatch, and app-generated commits do not trigger push workflows. No expanded-sample data has been downloaded.
 - Follow-up report: [PUMP-14 event/control follow-up](PUMP14_EVENT_CONTROL_FOLLOWUP_2026-12-05.md). Expanded workflow: [event/control aggTrades workflow](../.github/workflows/pump14-event-control.yml).
 - Decision: the observed high-volume burst is not yet a successful early-warning signal. Continue with the expanded event/control sample when the workflow can be run; do not optimize toward a positive conclusion or promote the signal. PUMP-12 and MEAFLOW72 unchanged; no live alerts/orders.
+
+
+### 9.76. PUMP-14 same-millisecond rush-trade proxy — directional event, control false positive (2026-12-05)
+
+- Reopened raw nested aggTrades for PORTALUSDT 2026-12-04 event and controls Nov 25, Dec 2, Dec 3. Since Binance aggTrades omit original order IDs, same-millisecond/same-aggressor clusters (>=2 rows) are explicitly a **rush-trade proxy**, not exact order reconstruction.
+- In the 1h before Dec 4 06:45 UTC +20% crossing: total quote volume 3.571M, overall buyer imbalance -3.3%; rush-proxy buy quote 0.850M vs sell 0.645M, rush imbalance +13.7%.
+- Controls: Nov 25 1h rush imbalance +29.0% despite no +20% target; Dec 2 -21.9%; Dec 3 -57.1%. Thus positive rush-buy imbalance alone false-alarms in a non-event control. Dec 2 also had very large quote volume without +20% from signal close within 48h.
+- Interpretation: combined volume acceleration + burst concentration + short-term price momentum may detect **onset**, but the current case is already up ~9.5% over 1h by 06:30 and has a -3.1% aggressive buyer imbalance at that 15m burst. Not yet an early accumulation signal or profitable +20% entry.
+- Updated report: [PUMP-14 event/control follow-up](PUMP14_EVENT_CONTROL_FOLLOWUP_2026-12-05.md).
+- Expanded 8-event/8-control archive workflow is prepared and the audit code corrected, but it has not been executed due the connected GitHub action interface lacking workflow dispatch. Do not report its data/results as completed. Continue when execution is possible.
+- No changes to PUMP-12, main strategy, or MEAFLOW72; no live alerts/orders.
