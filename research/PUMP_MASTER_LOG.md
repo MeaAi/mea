@@ -1801,3 +1801,10 @@ Run 47557836632 / Artifact 15948771827:
 - 12h lead'de raw 12h rush imbalance farkı +20,03 pp; baseline percentile event 66,7%, control 16,7% (fark +50 pp); robust z farkı +1,41. Aday A desteklendi.
 - 6h lead'de baseline percentile event 0%, control 50% (negatif); ancak 12h taker-buy imbalance farkı +3,91 pp. Aday B desteklendi.
 - Tek eşleşme; kesin sonuç yok. Sıradaki SKYAIUSDT (2026-08-02 10:00 event; 2026-09-30 18:00 control UTC).
+
+### 10.59. Sample-19 tamamlandı: 72h baseline ve 6h taker-buy adayları (2026-12-05)
+
+Sample-19 dört eşleşmenin tamamı geçerli: BDXN, MET, AIO, SKYAI.
+- Aday A: 12h rush imbalance'ın önceki 72h altı non-overlapping 12h pencereye göre baseline percentile/z-score farkı, karar 12h önce. Percentile farkları BDXN +66,7 pp; MET -16,7 pp; AIO +50 pp; SKYAI +33,3 pp. Pozitif 3/4, medyan +41,7 pp. Robust z farkları sırasıyla +1,67; -0,53; +1,41; +6,09 (3/4 pozitif).
+- Aday B: trailing-12h taker-buy imbalance event-control farkı, karar 6h önce. BDXN +6,78 pp; MET +6,73 pp; AIO +3,91 pp; SKYAI +13,86 pp. 4/4 pozitif, medyan +6,76 pp.
+- Bu sample'da B adayı daha tutarlı; A'nın coin-specific baseline normalizasyonu 3/4 pozitif. Yalnızca 4 yeni coin; henüz alarm precision/recall değil. Sample-20 ile bağımsız doğrulama sürecek.
