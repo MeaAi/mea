@@ -1221,3 +1221,10 @@ Kontroller aynı coinde 7–21 gün aralığında, saatlik quote hacmi yakın ve
 - İlk dördüncü örneklem HEAD denetimi Run 47544051470 / Artifact 15941914112: 32/32 HTTP 200 fakat toplam 118.926.651 byte (118,927 MB). 50 MB kapısı nedeniyle **hiçbir arşiv indirilmedi**.
 - FUS 2025-09-11 / 2025-09-18 çifti, yüksek arşiv boyutu nedeniyle çıkarıldı. Aynı seçim ölçütlerini sağlayan ve saatlik quote hacmi yakın alternatif FUS 2025-10-10 22:00 / 2025-10-26 23:00 seçildi; saatlik panelde olay ilk crossing'i aynı kapanış saatinde, kontrol 24h öncesi +48h sonrası crossing içermiyor.
 - Aktif örneklem artık FUS 2025-10-10 / 2025-10-26; LPT 2025-06-24 / 2025-06-07; PORTAL 2025-06-24 / 2025-06-12; ZEREBRO 2025-04-10 / 2025-04-02. Yeni HEAD denetimi zorunlu; 50 MB aşılırsa indirme yok.
+
+
+### 10.7.2. Dördüncü örneklem ikinci maliyet düzeltmesi (2026-12-05)
+
+- FUS 2025-10-10 / 2025-10-26 alternatifiyle ikinci HEAD denetimi Run 47544188082 / Artifact 15943340315 toplam 99.301.364 byte çıktı; indirme yapılmadı.
+- Bu FUS çiftinin 8 arşivinden 71.667.808 byte tek başına FUS'a aitti; yüksek arşivli kontrol günleri nedeniyle çıkarıldı.
+- Yeni FUS adayı: 2025-09-21 13:00 / 2025-09-29 15:00. Saatlik panelde olay ilk crossing'i saatlik etikette, kontrol 24h önce +48h sonra crossing olmadan; 7–21 gün ve benzer aktivite seçim şartlarını karşılıyor. Yeni HEAD denetimi bekleniyor.
