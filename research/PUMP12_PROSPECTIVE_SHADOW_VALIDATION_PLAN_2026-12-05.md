@@ -88,3 +88,10 @@ Important consequence: the hourly signals are reconstructed only after the UTC d
 - The workflow definition is on `main` only because GitHub scheduled workflows execute from the default branch. It checks out and writes data only to `research/pump07-early-accumulation`; no MEAFLOW72 strategy code or configuration was changed.
 
 The prospective test is **not marked started** until the first complete observation day (2026-12-06 UTC) is successfully downloaded, checksum-verified, feature-calculated and committed. If daily archive publication or a workflow run fails, that day is recorded as unavailable; it is not imputed.
+
+
+## 9. Outcome-label tail and gap recovery (2026-12-05)
+
+The registered signal observation window remains 2026-12-06 through 2027-06-03 inclusive. To resolve the primary 48-hour future-high label for alerts in the final observation hours, the collector will also download hourly bars for **2027-06-04 and 2027-06-05**. No alerts are generated after 2027-06-03 23:00 UTC; the two extra days are outcome-only and excluded from the signal/coin-day denominator.
+
+The collector now selects the earliest missing observation date up to the latest completed UTC day, so a missed workflow run can be backfilled chronologically instead of permanently skipping that date. The final evaluator is saved as `research/pump12_shadow_evaluate.py`; it reports 24h secondary and 48h primary outcomes, per-symbol and aggregate metrics, coverage, unmatched alerts/coin-day, and lead-time median/IQR. Final analysis is only valid after the 48-hour outcome tail has been collected and checksum verified.
