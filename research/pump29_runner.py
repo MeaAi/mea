@@ -23,7 +23,21 @@ def request(url,method):
 
 def main():
     ROOT.mkdir(exist_ok=True); RAW.mkdir(parents=True,exist_ok=True); OUT.mkdir(parents=True,exist_ok=True)
+    source_path=Path("source_artifact/pump02_event_controls.json")
+    if not source_path.exists(): raise RuntimeError("Parent PUMP02 artifact JSON missing")
+    source=json.load(open(source_path,encoding="utf-8"))
+    if not isinstance(source.get("events"),list) or not isinstance(source.get("controls_data"),list):
+        raise RuntimeError("Parent artifact schema mismatch")
     m=json.load(open("research/PUMP29_SAMPLE_MANIFEST_2026-12-06.json",encoding="utf-8"))
+    if len(m.get("events",[]))!=16 or sum(len(e.get("controls",[])) for e in m["events"])!=80:
+        raise RuntimeError("Frozen manifest count mismatch")
+    known={(e["symbol"],e["ts"]) for e in source["events"] if e.get("h")=="24h" and e.get("th")==0.2 and e.get("watch") is True}
+    control_keys={(c["symbol"],c["event_ts"],c["ts"]) for c in source["controls_data"] if c.get("h")=="24h" and c.get("th")==0.2 and c.get("watch") is True}
+    for e in m["events"]:
+        if (e["symbol"],e["event_ts"]) not in known: raise RuntimeError("Manifest event not in parent artifact")
+        if len(set(e["controls"]))!=5: raise RuntimeError("Control duplication in manifest")
+        for cts in e["controls"]:
+            if (e["symbol"],e["event_ts"],cts) not in control_keys: raise RuntimeError("Manifest control not in parent artifact")
     pairs=[]; days=set(); per_symbol_days={}
     for e in m["events"]:
         ev=dt(e["event_ts"]).isoformat().replace("+00:00","Z")
