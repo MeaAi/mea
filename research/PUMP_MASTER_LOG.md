@@ -990,3 +990,12 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Corrected 32-day smoke result: **121/128 archives**, 2,904 hourly rows, 162,562 ZIP bytes. Seven unavailable archives were: ZEREBROUSDT/PORTALUSDT/LPTUSDT for 2026-12-04 and all four symbols for 2026-12-05; each returned HTTP 404. No prospective observations were written. This is an expected archive-publication gate, not a signal result.
 - The failure confirms the gate prevents collection with incomplete warm-up. Retry at the next scheduled run after daily archives publish; require 128/128. The 2026-12-06 prospective day remains not started as of this log entry.
 - MEAFLOW72 untouched; no raw archive data retained in repo; live alerts/orders off.
+
+
+### 9.68. PUMP-12 warm-up gate rerun — still blocked by archive publication (2026-12-05)
+
+- Rerun job [145642602969](https://github.com/MeaAi/mea/actions/runs/47506921680) completed **FAIL** at step 6, warm-up archive coverage. Syntax, HEAD-only source validation, and 2026-12-03 sample checksum/parser checks passed.
+- Updated 32-day smoke: **123/128** archive files, **2,952 hourly rows**, **165,319 ZIP bytes**. Five missing/unavailable files: ZEREBROUSDT 2026-12-04, and FUSDT/ZEREBROUSDT/PORTALUSDT/LPTUSDT 2026-12-05; all returned HTTP 404. Compared with the earlier attempt, two additional archives became available; five remain unpublished.
+- The collection/bootstrap steps were skipped; no warm-up CSV or prospective observations were written. This is a correct fail-closed gate, not a model/signal failure.
+- Do not repeatedly rerun on the same day; next meaningful check is the next scheduled workflow after daily archives publish. Require **128/128** before proceeding. First prospective day 2026-12-06 remains unprocessed/not started.
+- MEAFLOW72 untouched; no raw ZIPs committed; live alerts/orders off.
