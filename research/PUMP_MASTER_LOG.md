@@ -2597,3 +2597,12 @@ Final counts:
 - Decision: recall gate >=60% passed, but preregistered control FPR <=20% failed decisively. PUMP23 return-only candidate is NOT approved for live use. Do not tune on PUMP29 or use its holdout to choose a filter. PUMP29 is closed and must remain validation-only.
 - Next development step: retrieve only existing PUMP24–PUMP27 feature snapshots/artifacts (not raw archives where avoidable), develop a distinct predeclared drawdown/recovery or price-path feature on that development set, and freeze a new rule before an independent PUMP30 holdout. Already tested activity acceleration, trade-count acceleration, taker-buy/rush imbalance, and Sample-22 conjunction must not be repeated as new discoveries.
 - No live alerts/orders; MEAFLOW untouched.
+
+
+### 10.140. PUMP24–PUMP27 development-only relative momentum feature test (2026-12-06)
+
+- Reused 24 existing per-episode Actions artifacts (PUMP24–PUMP27); total artifact ZIPs downloaded 211,745,067 bytes (~211.745 MB). Extracted only snapshot and pair-validation CSVs; no raw market archives were added to the repo. Combined 24 valid events / 120 controls, 6h decision rows, events deduplicated.
+- Base return rule: 17/24 event hits (70.8%), 34/120 controls (28.3%). New relative momentum candidate `return_3h < 0.5 * return_12h` AND base: 15/24 (62.5%) events, 23/120 (19.2%) controls, matched precision 39.5%. Retains 15/17 base hits, removes 11/34 base control alerts. Feature selected on development data only; PUMP29 return3h values were not inspected or used.
+- Exploratory comparison: base AND return3h>=0 gave 11/24 events, 26/120 controls; base AND return3h<0 gave 6/24, 8/120. Both rejected for low recall. No threshold or feature tuning will occur on PUMP30.
+- Candidate shows batch heterogeneity: PUMP24 4/4 events, 3/20 controls; PUMP25 3/4, 6/20; PUMP26 5/8, 8/40; PUMP27 3/8, 6/40. PUMP30 will be the independent validation.
+- No live alerts/orders; MEAFLOW unchanged.
