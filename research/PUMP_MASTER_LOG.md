@@ -1125,3 +1125,13 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Analiz kodu olay ve kontrolü ayrı ayrı etiketleyip tek taraflı geçerli eşleşmeleri tutmayacak şekilde düzeltildi: olayın 48h içinde +20% crossing yapması ve kontrolün aynı koşulda crossing yapmaması birlikte zorunlu. Eşlerden biri başarısızsa çiftin tamamı çıkarılır.
 - Özellik karşılaştırması yalnızca geçerli çiftler üzerinde 1/3/6/12/24h pencerelerinde yapılır.
 - Son workflow commit'i: 0c6c6cbe330ed0dfc7148fae5c833aa1a657c2da. Bu kodun Actions koşusu henüz yok; HEAD denetimi ve veri indirme durumu hâlâ beklemede.
+
+
+### 10.2. Arşiv boyutuna göre maliyet-kısıtlı örneklem — ön kayıt (2026-12-05)
+
+- Run 47541793534 / Artifact 15941641949: CRLF düzeltmesi sonrası 64/64 günlük aggTrades arşivi HTTP 200 ve Content-Length ile doğrulandı.
+- Tam 8 olay + 8 kontrol örnekleminin 64 benzersiz arşiv boyutu 143.676.998 byte (143,677 MB); 50 MB indirme kapısı nedeniyle **hiçbir arşiv indirilmedi**.
+- Özellik/flow değerlerine bakılmadan, yalnızca arşiv boyutu minimizasyonuyla her sembolden en düşük maliyetli bir çift seçildi: FUS 2026-09-18 / 2026-08-22; LPT 2026-10-10 / 2026-10-06; PORTAL 2026-04-18 / 2026-05-07; ZEREBRO 2026-04-16 / 2026-04-10.
+- Yeni aktif örneklem 4 olay + 4 kontrol = 8 anchor; 32 benzersiz günlük arşiv; audit dosyasından hesaplanan toplam 49.621.858 byte (49,622 MB). Bu alt örneklem keşif amaçlıdır; güç/genellenebilirlik sınırlıdır.
+- Workflow pairs.csv dört çifte daraltıldı. Yeni HEAD-only doğrulaması henüz tamamlanmadı; indirme ancak 32/32 HTTP 200 ve toplam <=50.000.000 byte doğrulanırsa başlar.
+- Karar: **INCONCLUSIVE / indirme beklemede**. Bu seçim, performans ölçütlerine bakılarak yapılmadı. MEAFLOW72 etkisi yok.
