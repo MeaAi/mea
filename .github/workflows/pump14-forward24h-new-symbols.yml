@@ -27,11 +27,11 @@ jobs:
           mkdir -p /tmp/pump14f/raw /tmp/pump14f/results
           cat > /tmp/pump14f/pairs.csv <<'EOF'
           symbol,event_anchor_utc,control_anchor_utc
-          SKLUSDT,2026-03-31T11:00:00Z,2026-01-18T19:00:00Z
-          SKLUSDT,2026-03-31T11:00:00Z,2026-01-18T16:00:00Z
-          SKLUSDT,2026-03-31T11:00:00Z,2026-01-18T20:00:00Z
-          SKLUSDT,2026-03-31T11:00:00Z,2026-01-18T17:00:00Z
-          SKLUSDT,2026-03-31T11:00:00Z,2026-01-18T18:00:00Z
+          CRWDUSDT,2026-08-27T15:00:00Z,2026-08-17T10:00:00Z
+          CRWDUSDT,2026-08-27T15:00:00Z,2026-07-28T13:00:00Z
+          CRWDUSDT,2026-08-27T15:00:00Z,2026-08-17T15:00:00Z
+          CRWDUSDT,2026-08-27T15:00:00Z,2026-07-24T13:00:00Z
+          CRWDUSDT,2026-08-27T15:00:00Z,2026-08-13T13:00:00Z
           EOF
           sed -i 's/^          //' /tmp/pump14f/pairs.csv
           python - <<'PY'
@@ -43,7 +43,7 @@ jobs:
           for p in pairs:
             for col in ('event_anchor_utc','control_anchor_utc'):
               d=pd.Timestamp(p[col]).date()
-              for offset in (-4,-3,-2,-1,0,1):
+              for offset in (-1,0,1):
                 days.add((p['symbol'],(d+timedelta(days=offset)).isoformat()))
           with open('/tmp/pump14f/manifest.csv','w',newline='') as f:
             w=csv.writer(f,lineterminator='\n'); w.writerow(['symbol','date','url'])
