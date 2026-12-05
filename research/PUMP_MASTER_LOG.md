@@ -2138,3 +2138,11 @@ Parent source artifact 15701271584; same filters `h=24h, th=0.2`, 2026 watch=tru
 | Q4 | OGNUSDT | 24,840 | 2026-03-11 18:00 | 2026-01-19 00:00; 2026-01-13 14:00; 2026-03-30 06:00; 2026-01-18 23:00; 2026-03-26 13:00 |
 
 One symbol per run; offsets -1,0,+1; 50 MB archive cap; require >=3 valid event episodes for aggregate conclusion.
+
+### 10.94. PUMP25 JCTUSDT holdout
+
+Run 47564128844 / Artifact 15951229033:
+- 10/10 archives HTTP 200; 5.192 MB; checksums verified.
+- JCT event and all five controls valid; onset +47 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event +2.6731%, alert; 2/5 controls alert.
+- Event recall 1/1; control FPR 40%; matched precision 33.3%. PUMP25 continues unchanged to AVNTUSDT.
