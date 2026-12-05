@@ -2275,3 +2275,22 @@ PUMP26 final (8 valid events, 40 controls):
 - Control alerts 9/40 = 22.5% control FPR.
 - Matched-sample precision 5/(5+9)=35.7%.
 - Compared with PUMP24 (4/4, 25% FPR) and PUMP25 (3/4, 40% FPR), the rule is variable: recall moderate and false alarms still material. Not production-ready. PUMP27 will be another independent sample with same rule and feature-blind selection.
+
+### 10.108. PUMP27 independent replication preregistration (2026-12-05)
+
+PUMP26 final (8 valid events, 40 controls): 5/8 event recall (62.5%), 9/40 control FPR (22.5%), matched precision 35.7%. PUMP27 repeats the same frozen rule `trailing_12h_return >= +1.15%` at 6h lead on eight new event episodes and 40 controls. No threshold tuning.
+
+Source artifact 15701271584; filter h=24h, th=0.2, 2026 watch=true, >=5 linked controls; exclude every symbol already used in the master log, including GUSDT from PUMP26. Feature-blind SHA-256 selection key `PUMP27|symbol|event_ts`; controls ordered by `PUMP27C|symbol|event_ts|control_ts`.
+
+| Quartile | Symbol | Coverage rows | Event anchor UTC | Five control anchors UTC |
+|---|---|---:|---|---|
+| Q1 | MAGMAUSDT | 7,307 | 2026-08-19 19:00 | 2026-08-09 17:00; 2026-08-09 08:00; 2026-08-10 16:00; 2026-08-09 14:00; 2026-08-11 09:00 |
+| Q1 | SENTUSDT | 8,436 | 2026-04-23 21:00 | 2026-05-18 20:00; 2026-05-26 07:00; 2026-05-18 19:00; 2026-05-26 12:00; 2026-05-26 09:00 |
+| Q2 | SAHARAUSDT | 11,820 | 2026-04-25 12:00 | 2026-04-04 14:00; 2026-04-04 16:00; 2026-04-04 13:00; 2026-04-05 00:00; 2026-04-04 15:00 |
+| Q2 | LAUSDT | 12,327 | 2026-01-01 00:00 | 2026-01-15 02:00; 2026-03-21 12:00; 2026-01-15 04:00; 2026-01-11 00:00; 2026-03-28 00:00 |
+| Q3 | COSUSDT | 18,275 | 2026-02-28 22:00 | 2026-01-19 14:00; 2026-01-31 16:00; 2026-01-19 13:00; 2026-02-13 21:00; 2026-02-06 17:00 |
+| Q3 | AEROUSDT | 16,714 | 2026-01-02 21:00 | 2026-01-31 17:00; 2026-02-14 12:00; 2026-02-12 13:00; 2026-01-31 19:00; 2026-01-31 18:00 |
+| Q4 | CHRUSDT | 24,840 | 2026-04-03 00:00 | 2026-06-04 01:00; 2026-06-17 18:00; 2026-06-14 20:00; 2026-06-04 02:00; 2026-06-14 21:00 |
+| Q4 | ZECUSDT | 24,840 | 2026-03-16 19:00 | 2026-03-30 00:00; 2026-01-30 18:00; 2026-01-25 19:00; 2026-01-21 14:00; 2026-01-30 01:00 |
+
+One symbol per run, offsets -1/0/+1, 50 MB gate. Aggregate only valid event episodes; replacements remain feature-blind within quartile.
