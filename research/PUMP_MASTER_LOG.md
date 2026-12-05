@@ -2498,3 +2498,10 @@ Artifact-based evaluation combined 24 event episodes and 120 controls from PUMP2
 - Valid event onset 2026-03-19 01:04 UTC. At 6h lead, trailing-12h return = -2.8094% (base false), activity acceleration = 1.1438 (confirmation true). Base-only: 0/1 event hits, 1/5 control alerts. Combined: 0/1 event hits, 0/5 control alerts. No combined alerts, so matched precision is undefined; the filter removed the one control alarm but also missed the event. Negative/selective episode, not production evidence.
 - Next frozen Q2 event is ICNTUSDT (2026-08-01 03:00 UTC); five controls remain exactly as in PUMP28 plan: 2026-07-06 15:00, 2026-09-30 08:00, 2026-07-07 11:00, 2026-08-22 05:00, 2026-07-07 13:00 UTC.
 - No threshold or sample tuning; continue label validation and per-symbol 50 MB gate. No live alerts/orders; MEAFLOW unchanged.
+
+
+### 10.129. PUMP28 ICNT valid episode; advance to Q3 DUS (2026-12-05)
+
+- ICNTUSDT event 2026-08-01 03:00 UTC was label-valid (event onset 03:07; controls valid). Run `47569610333` completed successfully. Archive audit 13/13; exact compressed total 6,992,328 bytes (~6.992 MB), all size/CRC checks passed.
+- At 6h lead: event trailing-12h return +0.2722% (< +1.15% base threshold); activity acceleration 1.3386 (confirmation true). Base and combined both missed event (0/1); one control alerted (1/5) under both rules. Matched precision 0/(0+1)=0%. Valid negative episode.
+- Next preregistered Q3 event DUSUSDT, 2026-02-19 19:00 UTC; five controls are retained exactly from the frozen plan. No threshold changes or feature tuning.
