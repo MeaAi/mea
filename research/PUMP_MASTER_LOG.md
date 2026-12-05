@@ -2171,3 +2171,13 @@ Run 47564408911 / Artifact 15951501052:
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return +1.9918%, alert; 2/5 controls alert.
 - Event recall 1/1; control FPR 40%; matched precision 33.3%.
 - PUMP25 interim (JCT, UBUS, VANA): 3/3 event recall; 5/15 controls alert (33.3% FPR); matched precision 37.5%. Continue unchanged to Q4 OGNUSDT.
+
+### 10.98. PUMP25 OGNUSDT holdout and final summary (2026-12-05)
+
+Run 47564494636 / Artifact 15951575574:
+- 16/16 archives HTTP 200; 6.611 MB; checksums verified.
+- OGN event and all five controls valid; onset +50 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +0.5263%, no alert; 3/5 controls alert.
+- Event recall 0/1; control FPR 60%; matched precision 0%.
+
+PUMP25 final (JCT, UBUS, VANA, OGN; 4 valid events, 20 controls): event hits 3/4 (75% recall); control alerts 8/20 (40% FPR); matched-sample precision 3/(3+8)=27.3%. This does not reproduce PUMP24's 4/4 recall and 25% control FPR; rule remains unvalidated and will not be tuned on PUMP25. Proceed to a larger, independently selected PUMP26 sample to estimate stability.
