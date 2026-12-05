@@ -1,0 +1,150 @@
+name: PUMP14 fifth pre-registered burstiness acceleration sample
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths: [.github/workflows/pump14-fifth-batch.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  event-control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      proceed: ${{ steps.audit.outputs.proceed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - name: Create anchor manifest and audit archive sizes
+        id: audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pump14ec/raw /tmp/pump14ec/results
+          cat > /tmp/pump14ec/pairs.csv <<'EOF'
+          symbol,event_time_utc,control_time_utc
+          FUSDT,2025-10-02T11:00:00Z,2025-09-25T10:00:00Z
+          LPTUSDT,2026-04-10T15:00:00Z,2026-04-26T12:00:00Z
+          PORTALUSDT,2026-06-20T02:00:00Z,2026-06-08T04:00:00Z
+          ZEREBROUSDT,2026-04-08T04:00:00Z,2026-04-27T04:00:00Z
+          EOF
+          sed -i 's/^          //' /tmp/pump14ec/pairs.csv
+          python - <<'PY'
+          import csv
+          from datetime import date,timedelta
+          pairs=list(csv.DictReader(open('/tmp/pump14ec/pairs.csv')))
+          days=set()
+          for row in pairs:
+            for col in ('event_time_utc','control_time_utc'):
+              d=date.fromisoformat(row[col][:10])
+              for offset in (-1,0,1,2):
+                days.add((row['symbol'],(d+timedelta(days=offset)).isoformat()))
+          with open('/tmp/pump14ec/archive_manifest.csv','w') as f:
+            w=csv.writer(f,lineterminator='\n'); w.writerow(['symbol','date','url'])
+            for sym,day in sorted(days):
+              w.writerow([sym,day,f'https://data.binance.vision/data/futures/um/daily/aggTrades/{sym}/{sym}-aggTrades-{day}.zip'])
+          print('Unique archive count:',len(days))
+          PY
+          echo "symbol,date,http_status,content_length,url" > /tmp/pump14ec/results/head_audit.csv
+          tail -n +2 /tmp/pump14ec/archive_manifest.csv | while IFS=, read -r symbol date url; do
+            url=${url%$'\r'}
+            headers=$(curl -sSIL --retry 2 "$url" || true)
+            status=$(printf '%s\n' "$headers" | awk '/^HTTP\//{s=$2} END{print s}')
+            bytes=$(printf '%s\n' "$headers" | awk 'tolower($1)=="content-length:"{v=$2} END{gsub("\r","",v);print v}')
+            echo "$symbol,$date,$status,$bytes,$url" >> /tmp/pump14ec/results/head_audit.csv
+          done
+          python - <<'PY'
+          import csv
+          rows=list(csv.DictReader(open('/tmp/pump14ec/results/head_audit.csv')))
+          ok=[r['http_status']=='200' and r['content_length'].isdigit() for r in rows]
+          total=sum(int(r['content_length']) for r,good in zip(rows,ok) if good)
+          proceed=bool(all(ok) and total<=50_000_000)
+          summary=f"archive_count={len(rows)}\nall_head_200={all(ok)}\ntotal_bytes={total}\ntotal_MB={total/1e6:.3f}\nunder_50MB={total<=50_000_000}\n"
+          open('/tmp/pump14ec/results/audit_summary.txt','w').write(summary)
+          open('/tmp/pump14ec/audit_output.txt','w').write('proceed='+str(proceed).lower()+'\n')
+          print(summary)
+          PY
+          cat /tmp/pump14ec/audit_output.txt >> "$GITHUB_OUTPUT"
+      - name: Download archives and verify actual sizes
+        if: steps.audit.outputs.proceed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tail -n +2 /tmp/pump14ec/archive_manifest.csv | while IFS=, read -r symbol date url; do
+            bytes=$(awk -F, -v s="$symbol" -v d="$date" '$1==s && $2==d {print $4}' /tmp/pump14ec/results/head_audit.csv | tr -d '\r')
+            url=${url%$'\r'}
+            file="/tmp/pump14ec/raw/$symbol-aggTrades-$date.zip"
+            curl --fail --location --retry 3 --silent --show-error "$url" -o "$file"
+            actual=$(stat -c%s "$file")
+            [[ "$actual" == "$bytes" ]] || { echo "Size mismatch $symbol $date expected=$bytes actual=$actual"; exit 1; }
+          done
+          sha256sum /tmp/pump14ec/raw/*.zip > /tmp/pump14ec/results/SHA256SUMS.txt
+      - name: Compute minute flow, rush-trade proxy and event/control lead times
+        if: steps.audit.outputs.proceed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet pandas numpy
+          python - <<'PY'
+          import zipfile,glob,csv
+          from pathlib import Path
+          import pandas as pd, numpy as np
+          raw=Path('/tmp/pump14ec/raw'); out=Path('/tmp/pump14ec/results')
+          frames=[]
+          for zp in sorted(raw.glob('*.zip')):
+            sym,date=zp.stem.split('-aggTrades-')
+            with zipfile.ZipFile(zp) as z:
+              member=next(n for n in z.namelist() if n.lower().endswith('.csv'))
+              with z.open(member) as f: x=pd.read_csv(f,header=0)
+            x=x.iloc[:,:7].copy()
+            x.columns=['agg_id','price','qty','first_id','last_id','timestamp','buyer_is_maker']
+            x['timestamp']=pd.to_numeric(x.timestamp,errors='raise')
+            if x.timestamp.max()<10**11: x.timestamp*=1000
+            x['time']=pd.to_datetime(x.timestamp,unit='ms',utc=True).dt.floor('min')
+            x['ms_time']=pd.to_datetime(x.timestamp,unit='ms',utc=True).dt.floor('ms')
+            x['price']=pd.to_numeric(x.price); x['qty']=pd.to_numeric(x.qty)
+            x['quote']=x.price*x.qty
+            maker=x.buyer_is_maker.astype(str).str.lower().isin(['true','1'])
+            x['side']=np.where(~maker,'buy','sell')
+            x['buy_quote']=np.where(x.side=='buy',x.quote,0.)
+            x['sell_quote']=np.where(x.side=='sell',x.quote,0.)
+            x['trades']=1
+            # Same-ms/same-aggressor cluster proxy; aggTrades do not expose original order IDs.
+            rush=x.groupby(['ms_time','side']).agg(n=('quote','size'),q=('quote','sum')).reset_index()
+            rush=rush[rush.n>=2].copy()
+            rush['minute']=rush.ms_time.dt.floor('min')
+            rush_p=rush.pivot_table(index='minute',columns='side',values='q',aggfunc='sum').fillna(0)
+            rush_p.columns=['rush_'+str(c)+'_quote' for c in rush_p.columns]
+            for col in ('rush_buy_quote','rush_sell_quote'):
+              if col not in rush_p: rush_p[col]=0.
+            rush_count=rush.groupby('minute').size().rename('rush_clusters')
+            rush_p=rush_p.join(rush_count).rename_axis('time')
+            m=x.groupby('time').agg(open=('price','first'),high=('price','max'),low=('price','min'),close=('price','last'),quote_volume=('quote','sum'),buy_quote=('buy_quote','sum'),sell_quote=('sell_quote','sum'),trades=('trades','sum'))
+            m=m.join(rush_p,how='left')
+            for col in ('rush_buy_quote','rush_sell_quote','rush_clusters'): m[col]=m[col].fillna(0)
+            m['symbol']=sym; frames.append(m.reset_index())
+          data=pd.concat(frames,ignore_index=True).sort_values(['symbol','time'])
+          data['imbalance']=(data.buy_quote-data.sell_quote)/data.quote_volume.replace(0,np.nan)
+          data['rush_imbalance']=(data.rush_buy_quote-data.rush_sell_quote)/(data.rush_buy_quote+data.rush_sell_quote).replace(0,np.nan)
+          data.to_csv(out/'minute_features_all.csv',index=False)
+          PY
+          python research/pump14_event_control_analyze.py \
+            --minute-features /tmp/pump14ec/results/minute_features_all.csv \
+            --pairs /tmp/pump14ec/pairs.csv \
+            --output /tmp/pump14ec/results/corrected
+      - name: Upload size audit, raw archives and analysis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump14-event-control-batch5
+          path: |
+            /tmp/pump14ec/results/*
+            /tmp/pump14ec/raw/*.zip
+            /tmp/pump14ec/pairs.csv
+            /tmp/pump14ec/archive_manifest.csv
+          retention-days: 90
+          if-no-files-found: warn
