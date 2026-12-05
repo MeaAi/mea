@@ -40,7 +40,7 @@ jobs:
           for p in pairs:
             for col in ('event_anchor_utc','control_anchor_utc'):
               d=pd.Timestamp(p[col]).date()
-              for offset in (-1,0,1):
+              for offset in (-2,-1,0,1,2):
                 days.add((p['symbol'],(d+timedelta(days=offset)).isoformat()))
           with open('/tmp/pump14f/manifest.csv','w',newline='') as f:
             w=csv.writer(f,lineterminator='\n'); w.writerow(['symbol','date','url'])
