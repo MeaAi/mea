@@ -2438,3 +2438,10 @@ Artifact-based evaluation combined 24 event episodes and 120 controls from PUMP2
 - Filtered alerts retain 13 of the 17 base-rule event hits; 4 event hits are lost. Control alerts fall by 15. This is a meaningful false-alert reduction but recall loss is material. The rule is frozen only for the PUMP28 holdout; not production-approved.
 - PUMP28 sample and exact thresholds are preregistered in `research/PUMP28_VOLUME_ACTIVITY_CONFIRMATION_PLAN_2026-12-05.md`. Eight feature-blind events, 40 matched controls, two events per coverage quartile; no threshold tuning on PUMP28.
 - PUMP28 has not yet been run. Next action is execute each symbol batch through the archive-size gate, beginning KITEUSDT; no live alerts/orders.
+
+### 10.122. PUMP28 KITE batch launch failure (2026-12-05)
+
+- PUMP28 frozen plan created: `research/PUMP28_VOLUME_ACTIVITY_CONFIRMATION_PLAN_2026-12-05.md`, commit `5a93b5ba831b4a54f2076ae597ffae1fda4b7226`.
+- New isolated research workflow added: `.github/workflows/pump28-flow-confirmation.yml`; it contains only PUMP28 archive audit/download/analyzer steps and does not modify MEAFLOW strategy code.
+- Push attempts: runs `47567003233` and `47567058495` both failed before creating any job (GitHub API reports empty job list; workflow name displayed as file path). No archive audit, download, or KITE analysis ran. Treat as infrastructure/workflow syntax-registration failure, not a signal outcome.
+- The workflow trigger was corrected to branch-scoped push + workflow_dispatch, but GitHub still produced no job. Further diagnose workflow registration/validation before changing the frozen sample. KITE remains first batch; no replacements or feature tuning.
