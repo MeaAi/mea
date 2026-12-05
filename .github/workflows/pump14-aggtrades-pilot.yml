@@ -1,0 +1,116 @@
+name: PUMP14 aggTrades sample download and feature extraction
+
+on:
+  push:
+    branches:
+      - research/pump14-microstructure-sample
+    paths:
+      - .github/workflows/pump14-aggtrades-pilot.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - name: Download selected archives and hash raw files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pump14/raw /tmp/pump14/extracted /tmp/pump14/results
+          while IFS=, read -r symbol date status bytes url error; do
+            [[ "$symbol" == "symbol" ]] && continue
+            [[ "$status" == "200" && "$bytes" =~ ^[0-9]+$ ]] || { echo "HEAD audit failed for $symbol $date"; exit 1; }
+            file="/tmp/pump14/raw/${symbol}-aggTrades-${date}.zip"
+            curl --fail --location --retry 3 --silent --show-error "$url" -o "$file"
+            actual=$(stat -c%s "$file")
+            [[ "$actual" -eq "$bytes" ]] || { echo "Size mismatch: $symbol $date expected=$bytes got=$actual"; exit 1; }
+          done < /tmp/pump14-size.csv
+          sha256sum /tmp/pump14/raw/*.zip > /tmp/pump14/results/SHA256SUMS.txt
+          unzip -q '/tmp/pump14/raw/*.zip' -d /tmp/pump14/extracted || true
+          find /tmp/pump14/extracted -type f -maxdepth 2 -print
+      - name: Prepare audit CSV and compute minute features
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet pandas numpy
+          python - <<'PY'
+          import glob, os, zipfile, hashlib
+          import pandas as pd
+          import numpy as np
+          from pathlib import Path
+          raw=Path('/tmp/pump14/raw'); out=Path('/tmp/pump14/results')
+          rows=[]
+          for zpath in sorted(raw.glob('*.zip')):
+              name=zpath.stem
+              symbol=name.split('-aggTrades-')[0]
+              date=name.split('-aggTrades-')[1]
+              with zipfile.ZipFile(zpath) as z:
+                  member=[x for x in z.namelist() if x.lower().endswith('.csv')][0]
+                  with z.open(member) as f:
+                      df=pd.read_csv(f,header=None)
+              if df.shape[1] < 7: raise ValueError(f'Unexpected aggTrades schema {symbol} {date}: {df.shape}')
+              df=df.iloc[:,:7]
+              df.columns=['agg_id','price','qty','first_id','last_id','timestamp','buyer_is_maker']
+              df['timestamp']=pd.to_numeric(df.timestamp,errors='raise')
+              # Binance timestamps are milliseconds in these daily UM files.
+              if df.timestamp.max() < 10**11: df.timestamp*=1000
+              df['dt']=pd.to_datetime(df.timestamp,unit='ms',utc=True)
+              df['price']=pd.to_numeric(df.price); df['qty']=pd.to_numeric(df.qty)
+              df['quote']=df.price*df.qty
+              maker=df.buyer_is_maker.astype(str).str.lower().isin(['true','1'])
+              df['buy_quote']=np.where(~maker,df.quote,0.0)
+              df['sell_quote']=np.where(maker,df.quote,0.0)
+              df['trade_count']=1
+              # Concentration proxy: top 1% quote trades by daily size.
+              cutoff=df.quote.quantile(.99)
+              df['large_quote']=np.where(df.quote>=cutoff,df.quote,0.0)
+              df=df.set_index('dt').sort_index()
+              for freq in ['1min','5min']:
+                  g=df.resample(freq).agg(
+                    buy_quote=('buy_quote','sum'),sell_quote=('sell_quote','sum'),
+                    total_quote=('quote','sum'),trade_count=('trade_count','sum'),
+                    large_quote=('large_quote','sum'),close=('price','last'),
+                    high=('price','max'),low=('price','min'))
+                  g['imbalance']=np.where(g.total_quote>0,(g.buy_quote-g.sell_quote)/g.total_quote,np.nan)
+                  g['large_trade_share']=np.where(g.total_quote>0,g.large_quote/g.total_quote,np.nan)
+                  g['return_pct']=g.close.pct_change()*100
+                  g['realized_abs_return_pct']=g.return_pct.abs()
+                  g['symbol']=symbol; g['date']=date; g['interval']=freq
+                  g.reset_index(names='time').to_csv(out/f'{symbol}_{date}_{freq}.csv',index=False)
+              daily={
+                'symbol':symbol,'date':date,'trade_count':int(len(df)),
+                'quote_volume':float(df.quote.sum()),
+                'buy_quote':float(df.buy_quote.sum()),'sell_quote':float(df.sell_quote.sum()),
+                'buy_imbalance':float((df.buy_quote.sum()-df.sell_quote.sum())/df.quote.sum()) if df.quote.sum() else np.nan,
+                'large_trade_share':float(df.loc[df.quote>=cutoff,'quote'].sum()/df.quote.sum()) if df.quote.sum() else np.nan,
+                'first_trade_utc':str(df.index.min()),'last_trade_utc':str(df.index.max()),
+                'archive_bytes':zpath.stat().st_size,
+                'sha256':hashlib.sha256(zpath.read_bytes()).hexdigest()
+              }
+              rows.append(daily)
+          pd.DataFrame(rows).sort_values(['symbol','date']).to_csv(out/'daily_summary.csv',index=False)
+          # Event-window daily summaries: candidate date is a sample anchor, not verified pump onset.
+          anchors={'FUSDT':'2026-09-09','ZEREBROUSDT':'2026-10-12','PORTALUSDT':'2026-11-25'}
+          d=pd.DataFrame(rows)
+          d['anchor_date']=d.symbol.map(anchors)
+          d['days_from_anchor']=(pd.to_datetime(d.date)-pd.to_datetime(d.anchor_date)).dt.days
+          d.to_csv(out/'daily_with_anchor_distance.csv',index=False)
+          print('archives=',len(rows),'daily rows=',len(d))
+          print(d[['symbol','date','trade_count','quote_volume','buy_imbalance','large_trade_share','days_from_anchor']].to_string(index=False))
+          PY
+      - name: Upload raw archives and computed features (retain raw)
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump14-raw-aggtrades-and-features
+          path: |
+            /tmp/pump14/raw/*.zip
+            /tmp/pump14/results/*
+          retention-days: 90
+          if-no-files-found: error
