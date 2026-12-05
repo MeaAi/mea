@@ -1269,3 +1269,14 @@ Bu tarama, PUMP14 mikro-yapı deneyinden ayrı iki olası veri yolunu değerlend
 **Veri/etiket uyarısı:** PumpSense mesaj pencereleri 11 mesajı, merkez mesajın 5 öncesi + 5 sonrası olarak kuruyor. Bu nedenle yayımlanan pencere örneklerini canlı erken uyarı için doğrudan kullanmak gelecek mesaj sızıntısı yaratır. Canlıya uygun testte her karar anında yalnızca o ana kadar yazılmış mesajlar kullanılmalı; zaman bazlı bölme korunmalı. Makaledeki %1 civarı pozitif sınıf oranı da gerçek sınıf dengesizliğini vurguluyor.
 
 **Karar:** Telegram veri yolu yüksek potansiyelli ayrı araştırma kolu olarak kaydedildi; henüz indirme veya model eğitimi yapılmadı. Öncelik sırası: (a) PUMP14 dördüncü bağımsız örneklemi değişmeden tamamlamak; (b) PumpSense ve Hu veri setlerinin lisans/indirilebilir boyut/mesaj zaman damgası ve hedef coin kapsamını doğrulamak; (c) yalnızca geçmiş mesajlarla planlı hedef coin tahmini için ayrı PUMP15 ön kaydı hazırlamak. Hawkes modeli, 2025–2026 mikro-yapı örneklemi üzerinde sonraki aday olarak saklanacak. PUMP12/PUMP13 ve MEAFLOW72 değişmedi.
+
+
+### 10.8. Dördüncü örneklem — burstiness adayının ilk bağımsız doğrulaması (2026-12-05)
+
+- İlk FUS 2025-09-11 / 2025-09-18 denemesi 118,927 MB; ikinci FUS 2025-10-10 / 2025-10-26 denemesi 99,301 MB çıktı ve ikisinde de indirme kapısı doğru biçimde durdurdu.
+- Son FUS 2025-09-21 / 2025-09-29 alternatifiyle Run 47544306215 / Artifact 15943315675: 32/32 arşiv HTTP 200, toplam 45.678.301 byte (45,678 MB); indirme ve analiz başarılı.
+- Dört çiftin tamamı dakika verisinde geçerli: FUS onset 12:32 (etiket 13:00; 28 dk), LPT 13:16 (etiket 14:00; 44 dk), PORTAL 05:39 (etiket 06:00; 21 dk), ZEREBRO 01:46 (etiket 02:00; 14 dk).
+- Ön kayıtlı 3h rush_quote_share birincil ölçüsü 60 dk ufkunda 4/4 eşleşmede olay-kontrol farkı pozitif; medyan fark +9,62 yüzde puan. 30 dk ufkunda 3/4, medyan +8,78 puan; 15 dk ufkunda 3/4, medyan +9,21 puan. 60 dk birincil keşif kriteri (>=3/4 ve median>0) karşılandı.
+- Dört örneklem toplamında 14 geçerli çiftin 3h rush_quote_share olay-kontrol farkı 60 dk ufkunda 12/14, 30 dk ve 15 dk ufuklarında 11/14 pozitif. Bu toplam, post-hoc özellik taramasından sonra oluştuğundan doğrulayıcı p-değeri gibi yorumlanmayacak.
+- Aynı veri üzerinde normalizasyon fikri: 3h rush_quote_share - 12h rush_quote_share. Olay-kontrol farkı 60 dk ufkunda 11/14, 30 dk ufkunda 10/14 pozitif. Bu türetilmiş özellik de post-hoc; beşinci örneklemde sabit test edilecek.
+- Beşinci örneklem ön kaydı: primary = (trailing 3h rush_quote_share - trailing 12h rush_quote_share), karar anı onset'ten 60 dk önce; secondary = 30 dk. En az 3/4 geçerli çiftte event-control farkı pozitif ve medyan >0 ise keşif devam edecek. Mutlak eşik optimize edilmeyecek. 50 MB indirme kapısı korunacak.
