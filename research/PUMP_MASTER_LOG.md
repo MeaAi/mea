@@ -1808,3 +1808,15 @@ Sample-19 dört eşleşmenin tamamı geçerli: BDXN, MET, AIO, SKYAI.
 - Aday A: 12h rush imbalance'ın önceki 72h altı non-overlapping 12h pencereye göre baseline percentile/z-score farkı, karar 12h önce. Percentile farkları BDXN +66,7 pp; MET -16,7 pp; AIO +50 pp; SKYAI +33,3 pp. Pozitif 3/4, medyan +41,7 pp. Robust z farkları sırasıyla +1,67; -0,53; +1,41; +6,09 (3/4 pozitif).
 - Aday B: trailing-12h taker-buy imbalance event-control farkı, karar 6h önce. BDXN +6,78 pp; MET +6,73 pp; AIO +3,91 pp; SKYAI +13,86 pp. 4/4 pozitif, medyan +6,76 pp.
 - Bu sample'da B adayı daha tutarlı; A'nın coin-specific baseline normalizasyonu 3/4 pozitif. Yalnızca 4 yeni coin; henüz alarm precision/recall değil. Sample-20 ile bağımsız doğrulama sürecek.
+
+### 10.60. Sample-20 — yeni coinlerde 72h baseline ve 6h taker-buy doğrulaması (ön kayıt, 2026-12-05)
+
+Parent label evreninden daha önce kullanılmamış 2026 event/control çiftleri, coverage quartile + `PUMP14S20` SHA-256 deterministik seçimiyle feature-blind belirlendi:
+| Coin | Event label UTC | Control label UTC | Coverage rows |
+|---|---|---|---:|
+| KATUSDT | 2026-10-24 03:00 | 2026-10-15 02:00 | 5.851 |
+| HANAUSDT | 2026-07-20 08:00 | 2026-07-06 03:00 | 9.613 |
+| CROSSUSDT | 2026-07-26 13:00 | 2026-08-29 08:00 | 11.486 |
+| SXTUSDT | 2026-07-02 07:00 | 2026-07-25 08:00 | 13.144 |
+
+Ön kayıtlı adaylar: A = 12h rush imbalance için önceki 72h altı non-overlapping 12h pencereden baseline percentile/z-score, karar 12h önce; B = trailing-12h taker-buy imbalance, karar 6h önce. Aynı PUMP-02 event-hour label, control alignment, 0/15/30/60/180/360/720 lead grid; her sembol ayrı batch, 50 MB kapısı.
