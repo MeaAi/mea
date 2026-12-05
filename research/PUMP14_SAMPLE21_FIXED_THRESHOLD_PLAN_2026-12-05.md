@@ -27,3 +27,15 @@ Use the existing PUMP-02 first +20% high-crossing label semantics, prior-hour ex
 
 ## Reporting
 For each event and each of its five controls, report A, B and A-OR-B alert flags; event recall; control false-alert rate; balanced precision; valid/invalid windows; actual onset lead. No production promotion based on this single sample.
+
+## Label-only replacement queue for invalid event-hour episodes
+
+The original TUT, POPCAT and ENJ event labels failed minute-level validation. Replacements are selected from the next SHA-256-ranked eligible symbol/event in the same coverage stratum, excluding every previously used symbol. The frozen thresholds remain unchanged.
+
+| Stratum | Replacement symbol | Event anchor | Five control anchors |
+|---:|---|---|---|
+| 1 | MUSDT | 2026-01-01 13:00 | 2026-01-12 10:00; 2026-01-10 15:00; 2026-01-10 13:00; 2026-01-10 14:00; 2026-01-12 11:00 |
+| 2 | ZKUSDT | 2026-02-01 02:00 | 2026-01-19 00:00; 2026-01-13 12:00; 2026-03-23 11:00; 2026-01-13 13:00; 2026-03-17 11:00 |
+| 3 | PYTHUSDT | 2026-02-14 08:00 | 2026-01-27 16:00; 2026-01-28 12:00; 2026-01-27 13:00; 2026-01-27 15:00; 2026-01-29 15:00 |
+
+Next fallback candidates, if needed: UBUSUSDT? No — exact symbol is UBUSDT, event 2026-09-19 23:00; USUSDT event 2026-03-11 08:00; DEEPUSDT event 2026-08-21 09:00; GRASSUSDT event 2026-02-25 16:00; SKLUSDT event 2026-03-31 11:00. All controls are preselected by the same hash rule. Label validation alone determines acceptance.
