@@ -2311,3 +2311,12 @@ Run 47565490618 / Artifact 15952320038:
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return +8.7515%, alert; 3/5 controls alert.
 - Event recall 1/1; control FPR 60%; matched precision 25%.
 - PUMP27 interim (MAGMA, SENT): 2/2 event recall; 3/10 controls alert (30% FPR); matched precision 40%. Continue SAHARA.
+
+### 10.111. PUMP27 SAHARAUSDT holdout
+
+Run 47565569806 / Artifact 15951911671:
+- 7/7 archives HTTP 200; 9.773 MB; checksums verified.
+- SAHARA event and all five controls valid; onset +36 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +3.4991%, alert; 5/5 controls alert.
+- Event recall 1/1; control FPR 100%; matched precision 16.7%.
+- PUMP27 interim (MAGMA, SENT, SAHARA): 3/3 event recall; 8/15 controls alert (53.3% FPR); matched precision 27.3%. High false alarm rate; continue LAUSDT.
