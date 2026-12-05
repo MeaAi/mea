@@ -53,8 +53,17 @@ def feat(rows):
    prev.sort();v=.95*(len(prev)-1);lo=int(v);hi=min(lo+1,len(prev)-1);p[i]=prev[lo]+(prev[hi]-prev[lo])*(v-lo)
  return rows,q,p,d,r6
 def main():
- ap=argparse.ArgumentParser();ap.add_argument("--dry-run",action="store_true");ap.add_argument("--source-smoke",action="store_true");args=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument("--dry-run",action="store_true");ap.add_argument("--source-smoke",action="store_true");ap.add_argument("--warmup-smoke",action="store_true");args=ap.parse_args()
  today=dt.datetime.now(UTC).date()
+ if args.warmup_smoke:
+  d=START-dt.timedelta(days=32);stop=START-dt.timedelta(days=1);count=0;total=0;rowsum=0;missing=[]
+  while d<stop:
+   for s in SYMS:
+    try:
+     rows,size,sha=getday(s,d);count+=1;total+=size;rowsum+=len(rows)
+    except Exception as e:missing.append({"symbol":s,"date":d.isoformat(),"error":str(e)})
+   d+=dt.timedelta(days=1)
+  print(json.dumps({"mode":"warmup-archive-smoke","archive_count":count,"minute_hour_rows":rowsum,"zip_bytes":total,"missing_or_failed":missing,"prospective_data_written":False},indent=2));return
  if args.source_smoke:
   day=dt.date(2026,12,3);res={};total=0
   for s in SYMS:
@@ -78,7 +87,7 @@ def main():
    for s in SYMS:
     rows,size,sha=getday(s,d);warm+=rows;total+=size;man.append({"symbol":s,"date":d.isoformat(),"bytes":size,"sha256":sha})
    d+=dt.timedelta(days=1)
-  write(warmp,BF,warm);(ROOT/"warmup_manifest.json").write_text(json.dumps({"archive_count":len(man),"zip_bytes":total,"files":man},indent=2)+"\\n")
+  write(warmp,BF,warm);(ROOT/"warmup_manifest.json").write_text(json.dumps({"archive_count":len(man),"warmup_days":31,"zip_bytes":total,"files":man},indent=2)+"\\n")
  daily=[];man=[];total=0
  for s in SYMS:
   rows,size,sha=getday(s,day);daily+=rows;total+=size;man.append({"symbol":s,"date":day.isoformat(),"bytes":size,"sha256":sha})
