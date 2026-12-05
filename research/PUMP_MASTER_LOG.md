@@ -2572,3 +2572,10 @@ Final counts:
 - Added PUMP29 runner and isolated GitHub Actions workflow. The workflow retrieves parent artifact run `47056813203`, validates the frozen manifest against parent records, performs HEAD-first archive sizing with -1/0/+1 day offsets, and enforces 50 MB per-symbol plus 250 MB global cap before download. If allowed, it downloads and verifies byte sizes, ZIP CRC and SHA-256, then runs the existing label validator and evaluates the unchanged 6h / +1.15% return rule.
 - Run `47572677459` scheduled with a valid job. At log time the archive gate/evaluation was still running; no PUMP29 signal result is claimed until its output artifact is inspected.
 - MEAFLOW untouched; no live alerts/orders.
+
+
+### 10.137. PUMP29 first HEAD gate and feature-blind archive-cap replacement (2026-12-06)
+
+- Run `47572677459` created a valid job and completed successfully. Artifact `15954866775` contains the manifest, pairs, and HEAD audit only. Audit: 176/176 archives returned HTTP 200; total compressed size 219,527,729 bytes (219.528 MB). No archives were downloaded because NOMUSDT alone exceeded the preregistered 50 MB per-symbol cap (62,306,474 bytes). This is a data-size stop, not a signal result.
+- Before any signal values were evaluated, selected the next SHA-256-ranked unused candidate in Q2 using only the archive cap: TRUTHUSDT, 2026-02-09 12:00 UTC, rank hash prefix `a3ffbff5b233`; its five controls are in the updated manifest. The size-cap replacement rule was explicitly added to the PUMP29 plan. Sample remains 16 events / 80 controls.
+- Updated frozen manifest commit `d3583d3e242e6b867e08f70d25792a574b3cc0e5`. New workflow run `47572828464` is queued to HEAD-audit the replacement manifest. No PUMP29 signal result yet; no live alerts/orders; MEAFLOW untouched.
