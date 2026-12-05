@@ -1,0 +1,99 @@
+name: PUMP28 volume-activity confirmation holdout
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  forward-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - name: Install dependencies
+        run: python -m pip install --quiet pandas numpy
+      - name: Audit exact archive sizes before download
+        id: audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pump28/raw /tmp/pump28/results
+          cat > /tmp/pump28/pairs.csv <<'EOF'
+          symbol,event_anchor_utc,control_anchor_utc
+          KITEUSDT,2026-07-13T07:00:00Z,2026-08-05T21:00:00Z
+          KITEUSDT,2026-07-13T07:00:00Z,2026-08-05T20:00:00Z
+          KITEUSDT,2026-07-13T07:00:00Z,2026-07-23T06:00:00Z
+          KITEUSDT,2026-07-13T07:00:00Z,2026-07-23T08:00:00Z
+          KITEUSDT,2026-07-13T07:00:00Z,2026-07-23T07:00:00Z
+          EOF
+          sed -i 's/^          //' /tmp/pump28/pairs.csv
+          python - <<'PY'
+          import csv
+          from datetime import timedelta
+          import pandas as pd
+          pairs=list(csv.DictReader(open('/tmp/pump28/pairs.csv')))
+          days=set()
+          for p in pairs:
+            for col in ('event_anchor_utc','control_anchor_utc'):
+              d=pd.Timestamp(p[col]).date()
+              for offset in (-1,0,1):
+                days.add((p['symbol'],(d+timedelta(days=offset)).isoformat()))
+          with open('/tmp/pump28/manifest.csv','w',newline='') as f:
+            w=csv.writer(f,lineterminator='\\n'); w.writerow(['symbol','date','url'])
+            for sym,day in sorted(days):
+              w.writerow([sym,day,f'https://data.binance.vision/data/futures/um/daily/aggTrades/{sym}/{sym}-aggTrades-{day}.zip'])
+          print('unique_archives',len(days))
+          PY
+          echo "symbol,date,status,bytes,url" > /tmp/pump28/results/head_audit.csv
+          tail -n +2 /tmp/pump28/manifest.csv | while IFS=, read -r symbol day url; do
+            headers=$(curl -sSIL --retry 2 "$url" || true)
+            status=$(printf '%s\\n' "$headers" | awk '/^HTTP\\//{s=$2} END{print s}')
+            bytes=$(printf '%s\\n' "$headers" | awk 'tolower($1)=="content-length:"{v=$2} END{gsub("\\r","",v);print v}')
+            echo "$symbol,$day,$status,$bytes,$url" >> /tmp/pump28/results/head_audit.csv
+          done
+          python - <<'PY'
+          import csv
+          rows=list(csv.DictReader(open('/tmp/pump28/results/head_audit.csv')))
+          valid=[r['status']=='200' and r['bytes'].isdigit() for r in rows]
+          total=sum(int(r['bytes']) for r,ok in zip(rows,valid) if ok)
+          proceed=bool(rows) and all(valid) and total<=50_000_000
+          summary=f"archives={len(rows)}\\nall_http_200={all(valid)}\\ncompressed_bytes={total}\\ncompressed_MB={total/1e6:.3f}\\nunder_50MB={total<=50_000_000}\\n"
+          open('/tmp/pump28/results/audit_summary.txt','w').write(summary)
+          print(summary)
+          print('proceed='+str(proceed).lower())
+          with open('/tmp/pump28/audit_output.txt','w') as f: f.write('proceed='+str(proceed).lower()+'\\n')
+          PY
+          cat /tmp/pump28/audit_output.txt >> "$GITHUB_OUTPUT"
+      - name: Download, verify and checksum archives
+        if: steps.audit.outputs.proceed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tail -n +2 /tmp/pump28/manifest.csv | while IFS=, read -r symbol day url; do
+            expected=$(awk -F, -v s="$symbol" -v d="$day" '$1==s && $2==d {print $4}' /tmp/pump28/results/head_audit.csv | tr -d '\\r')
+            file="/tmp/pump28/raw/$symbol-$day.zip"
+            curl --fail --location --retry 3 --silent --show-error "$url" -o "$file"
+            actual=$(stat -c%s "$file")
+            [[ "$actual" == "$expected" ]] || { echo "SIZE_MISMATCH $symbol $day expected=$expected actual=$actual"; exit 1; }
+          done
+          sha256sum /tmp/pump28/raw/*.zip > /tmp/pump28/results/SHA256SUMS.txt
+      - name: Build minute bars and run frozen event-control analysis
+        if: steps.audit.outputs.proceed == 'true'
+        run: |
+          python research/pump14_forward24h_analyze.py --pairs /tmp/pump28/pairs.csv --archives /tmp/pump28/raw --output /tmp/pump28/results/analysis
+      - name: Upload audit and analysis artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump28-volume-activity-confirmation
+          path: |
+            /tmp/pump28/results/*
+            /tmp/pump28/raw/*.zip
+            /tmp/pump28/pairs.csv
+            /tmp/pump28/manifest.csv
+          retention-days: 90
+          if-no-files-found: warn
