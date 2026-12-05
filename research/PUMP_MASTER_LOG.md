@@ -2004,3 +2004,23 @@ Run 47560518548 / Artifact 15949697135:
 - B (6h taker-buy imbalance >=-0.05): event value -0.0457, alert; 2/5 controls alert.
 - A-AND-B missed event and alerted on 0/5 controls. B standalone recall 1/1, FPR 40%, matched precision 33.3%.
 - Sample-22 interim (TRIA, DOLO, GRASS): A 0/3 event recall, 3/15 controls; B 3/3 recall, 8/15 controls (53.3% FPR); AND 0/3 recall, 3/15 controls. Conjunction discovery has failed to replicate so far; one final NMR episode remains.
+
+### 10.81. Sample-22 final conjunction failure
+
+Run 47560650834 / Artifact 15949667448:
+- 20/20 archives HTTP 200; 9.870 MB; checksums verified.
+- NMR event and all five controls valid; onset +15m.
+- A: event baseline percentile 0.50, no alert; 0/5 controls.
+- B: event 6h taker-buy imbalance -0.0095, alert; 3/5 controls.
+- A-AND-B missed event; 0/5 controls.
+- Sample-22 final (TRIA, DOLO, GRASS, NMR; 4 events/20 controls): A 0/4 recall, 3/20 control FPR (15%); B 4/4 recall, 11/20 FPR (55%); A-AND-B 0/4 recall, 3/20 FPR (15%); A-OR-B 4/4 recall, 11/20 FPR (55%). The conjunction discovery did not replicate and is rejected as a signal candidate.
+
+### 10.82. New candidate discovery: trailing-12h return at 6h lead
+
+A feature audit of 15 prior valid event episodes (Samples 19–22; 7 discovery events + 8 independent holdout events) compared event snapshots against all matched controls. Candidate chosen on Sample-19/20 only:
+- Feature: trailing-12h price return measured 6h before minute-level event onset.
+- Frozen threshold selected on discovery to maximize recall while holding discovery control FPR <=30%: `return_12h >= +1.15%`.
+- Discovery (7 events, 7 controls): 6/7 event recall (85.7%), 2/7 control FPR (28.6%), matched precision 75%; AUC 0.755.
+- Independent Sample-21/22 holdout (8 events, 40 controls): 7/8 event recall (87.5%), 8/40 control FPR (20%), matched precision 46.7%; AUC 0.897.
+- Same threshold at 12h lead yielded 60% holdout control FPR; at 3h lead 37.5%. The 6h horizon was best among tested.
+- This is a price-momentum candidate, not a validated production signal. Matched precision is not natural-market precision; sample size is small. New independent Sample-23 is preregistered with no threshold changes.
