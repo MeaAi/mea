@@ -69,3 +69,22 @@ These are reference values only. They are not expected returns or a promise of f
 **NO VALIDATED PUMP SIGNAL.** PUMP-10 rules are retained only as frozen shadow candidates. PUMP-08 P95 individual-trade notional-share remains failed and excluded. PUMP-11 remains descriptive only. No new market data has been downloaded, no live alert has been enabled, and no artifacts have been deleted.
 
 MEAFLOW72 remains untouched.
+
+
+## 8. Operational amendment — archive-delayed chronological shadow (2026-12-05)
+
+The original plan's intended Binance USD-M 1m source could not be queried from the GitHub-hosted runner: the Binance Futures REST API returned HTTP 451 (regional restriction) during workflow run [47498273788](https://github.com/MeaAi/mea/actions/runs/47498273788). No prospective observations were written in that failed run.
+
+To keep the fixed symbols, feature definitions, thresholds, cooldown and outcome labels unchanged, the collector was switched to Binance Vision USD-M Futures **daily 1h kline ZIPs**, with Binance SHA256 checksum verification. These are native hourly OHLCV bars from the same venue/instrument family; they are not a new signal feature. The data source and delivery latency are an operational amendment, not a rule change.
+
+Important consequence: the hourly signals are reconstructed only after the UTC daily archive is published. This is a **delayed chronological shadow replay**, not a real-time alert service. Each signal still uses only its own and earlier hourly bars; future data is used only for the registered outcome labels. No order is placed.
+
+- Schedule: GitHub Actions daily at 04:17 UTC, processing the previous completed UTC day.
+- Window remains 2026-12-06 through 2027-06-03 inclusive; 2027-06-04 00:00 UTC is exclusive end.
+- Warm-up: 31 completed UTC days immediately before the start (2026-11-05 through 2026-12-05?); archive warm-up is stored separately from prospective observations. Warm-up is not counted in outcome metrics.
+- The collector writes daily compact hourly-bar CSVs, alert CSVs, SHA256 manifests and status to the isolated research branch. No raw ZIPs are retained in the repository.
+- On 2026-12-05, HEAD audit and checksum/CSV parser smoke test passed on the 2026-12-03 partition: all 4 archives available, 24 hourly rows per symbol, 5,508 total ZIP bytes, all SHA256 verified. No prospective data was written.
+- A 31-day warm-up archive coverage/byte smoke test is running separately before the start; its final result will be recorded before collection is considered operational.
+- The workflow definition is on `main` only because GitHub scheduled workflows execute from the default branch. It checks out and writes data only to `research/pump07-early-accumulation`; no MEAFLOW72 strategy code or configuration was changed.
+
+The prospective test is **not marked started** until the first complete observation day (2026-12-06 UTC) is successfully downloaded, checksum-verified, feature-calculated and committed. If daily archive publication or a workflow run fails, that day is recorded as unavailable; it is not imputed.
