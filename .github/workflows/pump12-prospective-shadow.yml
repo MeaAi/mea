@@ -36,6 +36,14 @@ jobs:
       - name: Verify warmup archive coverage before start
         if: github.event_name != 'schedule'
         run: python research/pump12_daily_shadow_collector.py --warmup-smoke
+      - name: Scheduled warmup coverage check before first bootstrap
+        if: github.event_name == 'schedule'
+        run: |
+          if [ ! -f research/data/pump12/warmup.csv ]; then
+            python research/pump12_daily_shadow_collector.py --warmup-smoke
+          else
+            echo "32-day warmup already bootstrapped; skipping repeated archive smoke."
+          fi
       - name: Collect earliest missing completed UTC day and calculate frozen-rule alerts
         if: github.event_name == 'schedule'
         run: python research/pump12_daily_shadow_collector.py
