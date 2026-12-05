@@ -53,8 +53,13 @@ def feat(rows):
    prev.sort();v=.95*(len(prev)-1);lo=int(v);hi=min(lo+1,len(prev)-1);p[i]=prev[lo]+(prev[hi]-prev[lo])*(v-lo)
  return rows,q,p,d,r6
 def main():
- ap=argparse.ArgumentParser();ap.add_argument("--dry-run",action="store_true");args=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument("--dry-run",action="store_true");ap.add_argument("--source-smoke",action="store_true");args=ap.parse_args()
  today=dt.datetime.now(UTC).date()
+ if args.source_smoke:
+  day=dt.date(2026,12,3);res={};total=0
+  for s in SYMS:
+   rows,size,sha=getday(s,day);total+=size;res[s]={"rows":len(rows),"zip_bytes":size,"sha256":sha}
+  print(json.dumps({"mode":"archive-parser-smoke","date":day.isoformat(),"symbols":res,"total_zip_bytes":total,"prospective_data_written":False},indent=2));return
  if args.dry_run:
   day=today-dt.timedelta(days=2);res={}
   for s in SYMS:
