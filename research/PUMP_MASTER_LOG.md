@@ -1336,3 +1336,16 @@ Kaynak: https://github.com/Bayi-Hu/Pump-and-Dump-Detection-on-Cryptocurrency ; �
 - Negatif örnekler, her pump zamanında borsada işlem gören diğer aday coinlerden kuruluyor; dolayısıyla HR@K, coin sıralama başarısıdır. Bu metrik tek başına 24h +20% event precision/recall veya işlem getirisi değildir.
 
 Karar: PUMP15 için yüksek öncelikli araştırma adayı. İlk aşama yalnızca küçük 75 KB event log + 13,77 MB targetcoin kod/özellik metadata'sını incelemek; train/test arşivlerinin Google Drive boyutu ve erişimi henüz doğrulanmadı. Ham Telegram arşivleri (~884,5 MB) ve tam repo (~1,036 GB) indirilmeyecek. Eğer train/test arşivleri makul boyutta ve lisansı uygunsa, normalizasyon yalnızca train üzerinde fit edilerek kronolojik purge/walk-forward yeniden kurulum yapılacak. PUMP14 dördüncü örneklem kuralı değiştirilmedi.
+
+
+### 10.12. Hu 2023 tam olay günlüğü üzerinde tarihsel hedef-coin frekans baseline'ı (2026-12-05)
+
+Yalnızca 75.476 byte PD_logs_cleaned.txt uzaktan okundu; büyük Telegram ham mesaj arşivleri ve Binance 1m veri arşivleri indirilmedi.
+
+- Dosyada 1.335 satır; Binance satırları 1.003; 96 Binance kanal; 144 farklı hedef coin; zaman aralığı 2019-01-01–2022-01-18 UTC.
+- Her kanalda yalnızca daha önceki Binance pump hedeflerinin frekansına göre coin sıralayan basit walk-forward baseline hesaplandı. Aynı kanal+timestamp içindeki satırlar tek karar anı sayıldı; her kanalın geçmişi olmayan ilk kararı değerlendirme dışı. Değerlendirilen karar sayısı n=907.
+- Sonuçlar: HR@1 21/907=2,32%; HR@3 57/907=6,28%; HR@5 79/907=8,71%; HR@10 119/907=13,12%; HR@20 168/907=18,52%.
+- Bu baseline, hedef coin'in yalnızca geçmiş kanal sıklığıyla tahmin edilmesinin zayıf olduğunu gösteriyor. Hu SNN'nin README'de raporlanan HR@K sonuçları daha yüksek olsa da farklı aday evreni/örnekleme ve model kullanıldığı için doğrudan karşılaştırma yapılmaz.
+- Bu testte hiçbir piyasa özelliği veya ML modeli eğitilmedi; sonuç, PUMP15'in basit karşılaştırma çizgisidir.
+
+Karar: PUMP15 için gerçek bir baseline elde edildi. Sonraki adım, Hu'nun hazır train/test arşivleri makul boyutta ve kullanılabilir ise modelin zaman sızıntısı giderilmiş şekilde yeniden değerlendirilmesi; aksi durumda 1.003 Binance olay satırı için yalnızca 30 dk öncesinde biten, 1–72h fiyat/hacim özelliklerinden küçük bir bağımsız model kurulması. Negatif aday coinler ve veri kapsamı belirlenmeden büyük klines indirmesi yok. PUMP14 ön kayıtlı 2025 örneklemi değişmedi.
