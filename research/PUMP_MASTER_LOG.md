@@ -1404,3 +1404,12 @@ Seçilen yeni semboller ve PUMP-08 manifestindeki 2025 olay/kontrol çiftleri:
 - Düzeltme: `main` dalındaki yalnızca workflow launcher dosyası, araştırma dalındaki ön kayıtlı workflow ile eşitlendi; böylece yeniden çalıştırma, checkout edilen araştırma dalındaki `pump14_forward24h_analyze.py` dosyasını `--pairs / --archives / --output` argümanlarıyla çağıracak. Main commit: `f886e639157985dab5c6593ea0437332d53184db`.
 - Örneklem, feature, karar zamanı, hedef ve 50 MB kapısı değiştirilmedi. Eski run'ın ham arşivleri aynı tarihler için tekrar kullanılabilir; yeniden çalıştırmada tekrar indirme maliyeti/alanı oluşabilir. Sonraki run tamamlanmadan altıncı örneklem sonucu ilan edilmeyecek.
 - MEAFLOW72, PUMP12 ve PUMP13 stratejilerine dokunulmadı.
+
+
+### 10.15. Altıncı örneklem workflow otomasyonu düzeltmesi ve yeniden çalıştırma (2026-12-05)
+
+- Düzeltilmiş workflow'un ilk tetiklenmesi Run 47552088440 ile gerçekleşti; doğru araştırma dalı checkout edildi ve ön kayıtlı analyzer çağrısı workflow içinde mevcut.
+- Ancak audit adımı 0 satır okudu: manifest üretiminde CSV satır sonu ve shell/awk kaçışları çift kaçırıldığı için manifest tek satır kaldı; bu nedenle indirme ve analiz adımları güvenlik kapısı gereği atlandı. Bu koşudan hiçbir veri/sonuç çıkarılmadı.
+- Hata düzeltildi: manifest CSV writer ve audit shell/awk satır sonu kaçışları tek ters eğik çizgiye indirildi. Main workflow commit: dc8fe93a5c35e81fa88c0b99add056dadaa55fdb. Workflow değişikliği push olayıyla Run 47552145450 (run #2) tetiklendi.
+- Run #2'de kurulum ve 32 arşivlik HEAD audit adımı tamamlandı; indirme/checksum adımı şu anda çalışıyor. Analiz sonucu henüz yok. Run tamamlanınca audit toplamı, 32/32 HTTP durumu, arşiv checksum doğrulaması ve frozen analyzer çıktısı ayrı ayrı kontrol edilecek.
+- Bu düzeltme yalnızca workflow otomasyonundadır; event/control eşleşmeleri, feature, zaman pencereleri ve hedef kuralları değiştirilmedi. İlk hatalı run ve ara artifact sonuç olarak kullanılmayacak.
