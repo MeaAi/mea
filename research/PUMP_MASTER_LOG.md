@@ -2555,3 +2555,11 @@ Final counts:
 - Acceptance gate preregistered: recall >=60%, control FPR <=20%, and no single symbol/stratum domination; require >=12 valid events, otherwise inconclusive. Matched precision must not be represented as natural-market deployment precision.
 - Status: plan only. No PUMP29 sample manifest, download, or signal result exists yet. Implementation must generate/freeze manifest from parent artifact before archive requests. The GitHub connector can commit files but cannot dispatch Actions directly; a dedicated workflow must be implemented and triggered for execution.
 - MEAFLOW strategy unchanged.
+
+
+### 10.135. PUMP29 source artifact availability checked (2026-12-06)
+
+- GitHub Actions artifact listing confirms parent artifact `15701271584`, `pump02-event-controls`, remains present and unexpired; reported compressed artifact size is 668,510 bytes.
+- Artifact is not a repository file and the current GitHub connector cannot download/decompress binary Actions artifacts directly. Therefore the PUMP29 sample manifest has not yet been generated; no event/control selection or signal test was run.
+- Implementation path: dedicated PUMP29 Actions job should retrieve this artifact with the workflow's read-scoped `GITHUB_TOKEN`, parse the event/control JSON, apply the preregistered feature-blind filters/hash ranking, freeze the manifest, then execute bounded HEAD/download/evaluation. Do not manually choose events or reuse PUMP28.
+- This is a tooling dependency, not a negative/positive signal result. No live alerts/orders; MEAFLOW unchanged.
