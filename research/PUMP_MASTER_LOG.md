@@ -1598,3 +1598,11 @@ Run 47555312224 / Artifact 15946544910; aynı 11 valid eşleşmenin raw artifact
 - 1 saat önce (60m): 12h rush imbalance 5/9 pozitif, medyan +1,35 pp; 3h rush imbalance 3/9 pozitif. Yani aday akış farkı 6–12h ufukta daha iyi, onset'e yaklaştıkça bozuluyor.
 - Keşif adayları (henüz kural değil): (A) 6h lead'de trailing-12h taker-buy imbalance; (B) 12h lead'de trailing-12h rush imbalance; (C) 12h lead'de trailing-3h buy imbalance. Eşik yok, sinyal/precision/recall iddiası yok. Bu adaylar 2026 OOS içinde çoklu özellik/horizon taramasından çıktığı için post-hoc discovery'dir; yalnız önceden seçilmiş sample-14 ve yeni sample-15 bağımsız doğrulaması geçerse ilerletilecek.
 - Sample-14'te PORTALUSDT ve WLDUSDT henüz test edilmedi; CYBERUSDT batch'i çalıştı. Bu iki yeni 2026 event/control çifti, aynı panel ve aynı lead grid ile adayları doğrulamak için kullanılacak.
+
+### 10.36. On dördüncü örneklem PORTAL ara sonucu (2026-12-05)
+
+Run 47555448572 / Artifact 15947522671:
+- 6/6 arşiv HTTP 200; 26.589.205 byte (26,589 MB); download, Content-Length ve SHA-256 başarılı.
+- PORTALUSDT 2026-05-30 07:00 event label ve 2026-05-21 04:00 control label geçerli; gerçek onset +16 dakika.
+- Aday 12h rush imbalance farkı 12h lead'de +8,39 pp ile pozitif olsa da 6h lead'de -40,83 pp, 3h lead'de -14,09 pp, 60m lead'de -17,39 pp; 6h/3h/1h karar ufuklarında 12h taker-buy imbalance de negatif. Tek eşleşme nedeniyle kesin karar yok; fakat adayın zaman boyunca istikrarlı olmadığına dair olumsuz ara bulgu.
+- Sample-14'ün son WLDUSDT eşleşmesi aynı analizle çalıştırılacak.
