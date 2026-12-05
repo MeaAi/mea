@@ -96,14 +96,27 @@ def main():
     d=d[d["decision_lead_minutes"]==LEAD].copy()
     valid=v[v["valid"].astype(str).str.lower().isin(["true","1"])].copy()
     d=d.merge(valid[["pair_id","event_onset_utc","control_label_open_utc","aligned_control_decision_utc"]],on="pair_id",how="inner")
-    d["event_alert"]=d["event_return_12h"]>=THRESHOLD
-    d["control_alert"]=d["control_return_12h"]>=THRESHOLD
+    d["event_base_signal"]=d["event_return_12h"]>=THRESHOLD
+    d["control_base_signal"]=d["control_return_12h"]>=THRESHOLD
+    d["event_candidate_signal"]=d["event_base_signal"] & (d["event_return_3h"] < 0.5*d["event_return_12h"])
+    d["control_candidate_signal"]=d["control_base_signal"] & (d["control_return_3h"] < 0.5*d["control_return_12h"])
+    qmap={e["symbol"]:i//3+1 for i,e in enumerate(m["events"])}
+    d["coverage_quartile"]=d["symbol"].map(qmap)
     ev=d.drop_duplicates(["symbol","event_onset_utc"])
-    n=len(ev); nh=int(ev.event_alert.sum()); nc=len(d); ch=int(d.control_alert.sum())
-    summary=[f"valid_events={n}",f"valid_controls={nc}",f"event_hits={nh}/{n}",f"event_recall={(nh/n if n else float('nan')):.4f}",
-             f"control_alerts={ch}/{nc}",f"control_FPR={(ch/nc if nc else float('nan')):.4f}",
-             f"matched_precision={(nh/(nh+ch) if nh+ch else float('nan')):.4f}",
-             "rule=trailing_12h_return>=0.0115 at 360min lead","no live alerts/orders"]
+    n=len(ev); nc=len(d)
+    base_hits=int(ev.event_base_signal.sum()); base_alerts=int(d.control_base_signal.sum())
+    cand_hits=int(ev.event_candidate_signal.sum()); cand_alerts=int(d.control_candidate_signal.sum())
+    summary=[f"valid_events={n}",f"valid_controls={nc}",
+             f"base_event_hits={base_hits}/{n}",f"base_event_recall={(base_hits/n if n else float('nan')):.4f}",
+             f"base_control_alerts={base_alerts}/{nc}",f"base_control_FPR={(base_alerts/nc if nc else float('nan')):.4f}",
+             f"candidate_event_hits={cand_hits}/{n}",f"candidate_event_recall={(cand_hits/n if n else float('nan')):.4f}",
+             f"candidate_control_alerts={cand_alerts}/{nc}",f"candidate_control_FPR={(cand_alerts/nc if nc else float('nan')):.4f}",
+             f"candidate_matched_precision={(cand_hits/(cand_hits+cand_alerts) if cand_hits+cand_alerts else float('nan')):.4f}",
+             "candidate=return_12h>=0.0115 AND return_3h<0.5*return_12h at 360min lead",
+             "no live alerts/orders"]
+    for q in range(1,5):
+        qe=ev[ev.coverage_quartile==q]; qc=d[d.coverage_quartile==q]
+        summary.append(f"Q{q}: events={int(qe.event_candidate_signal.sum())}/{len(qe)}, controls={int(qc.control_candidate_signal.sum())}/{len(qc)}")
     (OUT/"pump30_summary.txt").write_text("\n".join(summary)+"\n",encoding="utf-8")
     ev.to_csv(OUT/"event_decisions.csv",index=False); d.to_csv(OUT/"pair_decisions.csv",index=False)
     print("\n".join(summary))
