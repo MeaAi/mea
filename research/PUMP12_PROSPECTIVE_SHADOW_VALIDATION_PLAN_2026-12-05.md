@@ -100,3 +100,6 @@ The collector now selects the earliest missing observation date up to the latest
 ## 10. Warm-up date-boundary correction (2026-12-05)
 
 A code audit found an off-by-one error in both the warm-up smoke loop and first-run bootstrap: the exclusive end date stopped at 2026-12-04, yielding 31 days (2026-11-04 through 2026-12-04) despite the intended 32-day range. The collector was corrected to use the exclusive end `START` (2026-12-06), including 2026-12-05. The warm-up manifest now reports 32 days. The earlier 120/124 archive smoke result is retained as a 31-day partial check and is not accepted as the required 32-day pre-start validation. Before prospective data is accepted, rerun the 128-archive smoke check and verify the 32-day bootstrap is complete and checksum-valid. No prospective observations were written by this correction.
+
+
+Operational gate: the default-branch workflow now runs the 32-day archive smoke on scheduled runs while `research/data/pump12/warmup.csv` is absent. The smoke exits nonzero unless all 128 symbol-day archives are present and checksum/parser-valid, so the scheduled collector step cannot proceed on incomplete warm-up coverage. After bootstrap is committed, repeated smoke downloads are skipped. A workflow push validation also runs the smoke because the workflow file changed on `main`.
