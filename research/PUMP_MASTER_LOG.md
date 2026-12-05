@@ -1757,3 +1757,11 @@ Run 47557343130 / Artifact 15948760840:
 - Aday B (12h taker-buy imbalance, 6h lead): yaklaşık +0,01 pp, pratikte nötr.
 - Sample-18 geçerli çiftler ENSO + TAKE = 2; A 2/2 pozitif, B 1/2 pozitif. Bu ara örneklem A'yı destekliyor ama n=2.
 - Son sample-18 batch PROMPTUSDT (2026-02-23 00:00 event; 2026-03-17 13:00 control UTC).
+
+### 10.54. Sample-18 tamamlandı; 24-pair OOS aday özeti (2026-12-05)
+
+Sample-18 geçerli eşleşmeleri ENSO, TAKE, PROMPT = 3/4; BILL önceki saat crossing nedeniyle invalid.
+- Aday A (trailing-12h rush imbalance, 12h lead): 3/3 event-control farkı pozitif; ENSO +8,20 pp, TAKE +17,70 pp, PROMPT +16,87 pp.
+- Aday B (trailing-12h taker-buy imbalance, 6h lead): ENSO +2,45 pp, TAKE +0,01 pp (nötr), PROMPT +16,96 pp; 2/3 pozitif.
+- Tüm 24 doğru hizalanmış 2026 OOS eşleşmesinde: A 18/24 pozitif, medyan fark +5,14 pp; B 18/24 pozitif, medyan +4,44 pp. Bu matched-pair win rate'dir; gerçek zamanlı alarm precision/recall değildir.
+- İki aday da yeni örneklemde destek buldu, ancak mutlak eşik ve false-alert oranı henüz ölçülmedi. Sonraki testte 12h rush imbalance'ı coin'in kendi önceki 72 saatlik baseline'ına göre normalize eden feature önceden tanımlanacak; event ve matched control karar noktalarında rolling baseline medyan/MAD ve percentile karşılaştırılacak. Bu, live-alert'a dönüştürülebilirlik için gereklidir.
