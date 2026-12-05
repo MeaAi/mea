@@ -1437,3 +1437,10 @@ Altıncı örneklemdeki dört sembolden bağımsız yeni semboller seçildi. Kay
 | STXUSDT | 2025-05-07 21:00 | 2025-05-21 04:00 |
 
 Kurallar altıncı örneklemle aynıdır: last close strictly before anchor referansı; anchor sonrası 24h içinde ilk 1m high >= +20%; event için anchor öncesi 60m'de crossing yok; control için anchor öncesi 60m ve anchor sonrası 24h boyunca crossing yok; primary karar anchor, secondary anchor-60m; feature trailing 3h rush_quote_share - trailing 12h rush_quote_share. En az 3 geçerli eşleşme gereklidir. Feature/eşik değiştirilmeyecek. 32 arşiv HEAD audit toplamı <=50 MB ve tamamı HTTP 200 ise indirilecek; aksi halde veri indirmeden durulacak.
+
+### 10.18. Yedinci örneklem veri boyutu kapısı ve batch düzeltmesi (2026-12-05)
+
+- Dört yeni sembollü ilk audit: 32/32 HTTP 200, toplam 132.798.812 byte (132,799 MB). 50 MB indirme sınırı aşıldığı için hiçbir arşiv indirilmedi; analyzer çalışmadı. Bu bir sinyal sonucu değildir.
+- Aynı ön kayıtlı eşleşmeler korunarak örneklem iki coinlik batch'lere ayrıldı. İlk batch PIXELUSDT + STXUSDT; event/control pencerelerini kapsayan gerekli günlük arşivler için offset -1,0,1 kullanılıyor. Pencereler 12h lookback + 24h forward olduğundan +2 günü gerekmiyor.
+- Run 47553351880 ilk batch için başladı. Audit tamamlandı; indirme ve checksum adımı çalışıyor. Sonuç henüz yok. PIPPINUSDT + 1000PEPEUSDT ikinci batch olarak sonraki çalıştırmada değerlendirilecek.
+- Özellik, eşleşme zamanları, +20% hedefi ve geçerlilik koşulları değiştirilmedi. İki batch çıktısı birleştirilmeden yedinci örneklem hakkında karar verilmeyecek.
