@@ -8,7 +8,6 @@ on:
       - .github/workflows/pump29-fixed-return.yml
       - research/pump29_runner.py
       - research/PUMP29_SAMPLE_MANIFEST_2026-12-06.json
-      - research/PUMP_MASTER_LOG.md
   workflow_dispatch:
 
 permissions:
