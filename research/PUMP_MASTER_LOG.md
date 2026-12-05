@@ -2065,3 +2065,10 @@ Run 47563041539 / Artifact 15951197022:
 - Batch-2 secondary feature: TAKE -1,60 pp, PROMPT -8,57 pp; 0/2 pozitif; medyan -5,085 pp.
 - Sample-18 toplamında valid eşleşmeler ENSO, TAKE, PROMPT = 3; BILL prior-hour threshold crossing nedeniyle invalid. Primary feature 1/3 pozitif, medyan -2,759 pp; secondary feature 0/3 pozitif, medyan yaklaşık -1,602 pp (matched event-control farkı). İki aday feature da bu sample'da eventleri kontrollerden istikrarlı biçimde ayırmadı.
 - Sample-18, exploratory feature A/B için olumlu doğrulama değildir. PUMP-wide kural yok; bu adaylar geçici olarak düşük önceliğe alınır. Sonraki testte yeni feature family'leri ve farklı zaman lead'leri test edilebilir, fakat ayrı OOS sample ve feature-blind seçim korunmalı.
+
+### 10.53. PUMP23 continuation after timeout (2026-12-05)
+
+PUMP23 is the current active independent test of the frozen price-momentum rule; the earlier Sample-18 microstructure experiment is a separate side track and does not replace PUMP23. Continue the preregistered sequence after LIGHT and PTB:
+- SYSUSDT event 2026-04-06 08:00 UTC; controls 2026-05-02 02:00, 2026-04-27 10:00, 2026-04-26 19:00, 2026-04-19 02:00, 2026-04-27 06:00 UTC.
+- Rule remains trailing-12h return >= +1.15% at 6h before minute-level event onset. Apply to the already-generated `event_return_12h` and control return values at decision_lead_minutes=360; no threshold changes.
+- Report event alert and number of 5 controls alert. One episode at a time; no natural-market precision claim.
