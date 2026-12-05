@@ -2445,3 +2445,12 @@ Artifact-based evaluation combined 24 event episodes and 120 controls from PUMP2
 - New isolated research workflow added: `.github/workflows/pump28-flow-confirmation.yml`; it contains only PUMP28 archive audit/download/analyzer steps and does not modify MEAFLOW strategy code.
 - Push attempts: runs `47567003233` and `47567058495` both failed before creating any job (GitHub API reports empty job list; workflow name displayed as file path). No archive audit, download, or KITE analysis ran. Treat as infrastructure/workflow syntax-registration failure, not a signal outcome.
 - The workflow trigger was corrected to branch-scoped push + workflow_dispatch, but GitHub still produced no job. Further diagnose workflow registration/validation before changing the frozen sample. KITE remains first batch; no replacements or feature tuning.
+
+
+### 10.123. PUMP28 workflow trigger diagnosis and retry (2026-12-05)
+
+- Verified run IDs `47567003233` and `47567058495`: both completed with failure and GitHub Actions jobs API returned `total_count=0`; no audit/download/analyzer step ran. KITE has no PUMP28 result.
+- Verified workflow `.github/workflows/pump28-flow-confirmation.yml` is active in GitHub Actions and contains the `forward-validation` job. The workflow run metadata displayed the file path as its name, indicating a workflow-registration/trigger parsing issue rather than a failed analysis job.
+- Found PUMP28 plan and master log are on branch `research/pump14-microstructure-sample`; the default `main` branch does not contain this research log. MEAFLOW strategy files were not changed.
+- Diagnostic fix committed as `004c7c8c8037e7005326ebd1d36f16b88773af8e`: removed the push `paths` filter while keeping the branch-scoped push trigger and `workflow_dispatch`. Frozen sample, thresholds, 50,000,000-byte gate, and PUMP28 plan were unchanged.
+- Next verification: inspect the run created by this commit. If GitHub again creates zero jobs, add a minimal independent workflow validation job and/or move the workflow registration to the default branch without merging PUMP research results; do not interpret any trigger failure as PUMP signal evidence.
