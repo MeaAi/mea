@@ -7,6 +7,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import quote
 import zipfile
 from datetime import date, timedelta
 from pathlib import Path
@@ -15,20 +16,20 @@ ROOT = Path("pump28_results")
 RAW = ROOT / "raw"
 OUT = ROOT / "analysis"
 CAP = 50_000_000
-SYMBOL = "GENIUSUSDT"
+SYMBOL = "\u6211\u8e0f\u9a6c\u6765\u4e86USDT"
 PAIRS = [
-    ("2026-06-19T15:00:00Z", "2026-06-30T05:00:00Z"),
-    ("2026-06-19T15:00:00Z", "2026-06-10T10:00:00Z"),
-    ("2026-06-19T15:00:00Z", "2026-06-30T04:00:00Z"),
-    ("2026-06-19T15:00:00Z", "2026-06-11T12:00:00Z"),
-    ("2026-06-19T15:00:00Z", "2026-06-30T13:00:00Z"),
-]
-def day_of(ts):
+    ("2026-03-29T07:00:00Z", "2026-03-05T16:00:00Z"),
+    ("2026-03-29T07:00:00Z", "2026-03-18T03:00:00Z"),
+    ("2026-03-29T07:00:00Z", "2026-03-18T11:00:00Z"),
+    ("2026-03-29T07:00:00Z", "2026-03-12T09:00:00Z"),
+    ("2026-03-29T07:00:00Z", "2026-03-18T10:00:00Z"),
+]def day_of(ts):
     return date.fromisoformat(ts[:10])
 
 def archive_url(symbol, day):
+    symbol_path = quote(symbol, safe="")
     return ("https://data.binance.vision/data/futures/um/daily/aggTrades/"
-            + symbol + "/" + symbol + "-aggTrades-" + day + ".zip")
+            + symbol_path + "/" + symbol_path + "-aggTrades-" + day + ".zip")
 
 def request(url, method):
     req = urllib.request.Request(url, method=method, headers={"User-Agent": "PUMP28-research"})
