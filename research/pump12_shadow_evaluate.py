@@ -14,7 +14,7 @@ def pct(vals,p):
  if not vals:return None
  a=sorted(vals);x=(len(a)-1)*p;lo=int(x);hi=min(lo+1,len(a)-1)
  return a[lo]+(a[hi]-a[lo])*(x-lo)
-def main():
+def main():\n global ROOT\n
  ap=argparse.ArgumentParser();ap.add_argument("--root",type=pathlib.Path,default=ROOT);args=ap.parse_args()
  ROOT=args.root
  bars=readall("hourly");alerts=readall("alerts")
