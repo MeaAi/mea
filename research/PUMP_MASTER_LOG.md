@@ -2519,3 +2519,10 @@ Artifact-based evaluation combined 24 event episodes and 120 controls from PUMP2
 - RPLUSUSDT event 2026-01-01 17:00 UTC was label-valid; onset 17:55. Run `47569850634` completed successfully. Archive audit 16/16; exact compressed total 4,176,290 bytes (~4.176 MB), all size/CRC checks passed.
 - At 6h lead: trailing-12h return +3.2933% (base true); activity acceleration 0.3586 (confirmation false). Base: 1/1 event hit, 1/5 control alerts, matched precision 50%. Combined: 0/1 event hits, 1/5 control alerts, matched precision 0%. The confirmation filter rejected a real event and did not remove the base control alert.
 - Next preregistered Q4 event FETUSDT, 2026-03-13 04:00 UTC, five controls as frozen in the plan. Thresholds remain unchanged.
+
+
+### 10.132. PUMP28 FET positive episode; final Q4 SUPER batch (2026-12-05)
+
+- FETUSDT event 2026-03-13 04:00 UTC was label-valid; onset 04:05. Run `47569966269` completed successfully. Archive audit 12/12; exact compressed total 10,618,067 bytes (~10.618 MB), all size/CRC checks passed.
+- At 6h lead: trailing-12h return +7.1608% (base true); activity acceleration 1.7992 (confirmation true). Base and combined: 1/1 event hit, 0/5 control alerts; matched precision 100% for this single event/5-control batch. This is a positive episode, not evidence of general deployment precision.
+- Final preregistered Q4 event SUPERUSDT, 2026-04-06 11:00 UTC, with five controls from the frozen plan. After this batch, compute the full valid PUMP28 aggregate without threshold tuning.
