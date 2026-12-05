@@ -1912,3 +1912,7 @@ Run 47559294741 / Artifact 15948759724:
 - 14/14 archives HTTP 200; 12.068 MB; checksums successful.
 - MUSDT event anchor 2026-01-01 13:00 had no +20% 1m high crossing in the required event hour; five controls valid. Event/control set excluded; no signal result.
 - Same-stratum fallback: DEEPUSDT (2026-08-21 09:00 event; five preselected controls). Thresholds remain fixed.
+
+### 10.72. Sample-21 selection-protocol correction
+
+Audit found the first Sample-21 selector omitted mandatory parent label filters `h=24h` and `th=0.2`. SKR/TUT/POPCAT/ENJ/MUSDT/DEEP runs are retained as QA only and excluded from official Sample-21 statistics; SKR's threshold miss is exploratory, not counted. Corrected selection now filters both events and controls to `h=24h, th=0.2`, event year 2026, `watch=true`, >=5 linked controls, excludes all previously used symbols, and selects one event from each coverage quartile using `PUMP14S21FIX` and five controls via `PUMP14S21FIXC`, feature-blind. Corrected symbols: UAIUSDT, ALPINEUSDT, VINEUSDT, RLCUSDT. Exact anchors are in `PUMP14_SAMPLE21_FIXED_THRESHOLD_PLAN_2026-12-05.md`. Fixed alert thresholds unchanged (A>=0.8333 at 12h; B>=-0.05 at 6h).
