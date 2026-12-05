@@ -47,3 +47,8 @@ Binance USD-M Futures daily aggTrades; HEAD before GET; 50 MB per-symbol and 250
 - No coverage quartile control FPR >40% when >=2 valid events remain.
 - Report base comparator, candidate, per-symbol/quartile, label and feature exclusions, archive sizes, and matched precision caveat.
 No live alerts/orders. MEAFLOW unchanged.
+
+
+## Final PUMP31 result
+
+Run `47574940232`, artifact `15956126056`: 12 valid events / 60 controls after four prior-crossing event labels were excluded. Base: 10/12 event hits, 18/60 control alerts (30.0% FPR). Candidate `BASE AND recovery_18h_from_low>=4.0%`: 10/12 event hits (83.3%), 13/60 controls (21.7% FPR), matched precision 43.5%. FPR gate <=20% missed by 1.7 pp; not live-approved. Q2 control FPR was 70%, violating quartile robustness. PUMP31 closed; no threshold tuning.
