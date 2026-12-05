@@ -1665,3 +1665,12 @@ Run 47556185037 / Artifact 15947961867:
 - EVAA event label 2026-07-30 19:00 UTC için önceki saat içinde aynı +20% eşiği 18:19'da zaten aşılmış. PUMP-02 event-hour analyzer kuralı gereği event geçersiz; kontrol geçerli. 0 geçerli eşleşme, feature karşılaştırması yapılmadı.
 - Bu, parent label listesindeki event satırlarının tamamının PUMP14 minute-onset eşleşmesine uygun olmadığını gösterir. Yerine koyma yalnız label/onset geçerliliğiyle yapılacak; feature değerlerine bakılmayacak.
 - Sample-16 ikinci batch BLESSUSDT: event 2026-03-14 08:00; control 2026-01-10 12:00 UTC.
+
+### 10.43. Sample-16 BLESS sonucu (2026-12-05)
+
+Run 47556283070 / Artifact 15947484541:
+- 6/6 arşiv HTTP 200; 7.964.952 byte (7,965 MB); download/checksum başarılı.
+- BLESS event/control 1/1 geçerli; onset +18 dk.
+- Aday A (12h rush imbalance, 12h lead) farkı -8,44 pp: negatif.
+- Aday B (12h taker-buy imbalance, 6h lead) farkı +4,67 pp: pozitif.
+- Tek eşleşme nedeniyle karar yok; A adayı için çelişkili, B adayı için destekleyici ara gözlem. Sample-16 TSTUSDT sırada.
