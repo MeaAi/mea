@@ -1628,3 +1628,26 @@ Kaynak: PUMP-08 parent artifact `pump02_event_controls.json` (911 sembol, 2024-0
 | MAGICUSDT | 2026-04-03 10:00 | 2026-04-10 18:00 | 24.840 |
 
 Ön kayıtlı doğrulama özellikleri: (A) trailing-12h rush imbalance, karar 12h önce; (B) trailing-12h taker-buy imbalance, karar 6h önce; (C) trailing-3h taker-buy imbalance, karar 12h önce. Lead grid 0/15/30/60/180/360/720m ve aynı matched control hizalaması korunur. Sadece eşleştirilmiş farklar raporlanacak; eşik veya işlem kuralı seçilmeyecek. En az 3 geçerli çift hedeflenir. 50 MB HEAD audit uygulanır.
+
+### 10.39. Sample-15 sonuçları: aday akış farkı kısmen tekrarlandı; sample-16 ön kayıt (2026-12-05)
+
+Run 47555862892 / Artifact 15947237985:
+- 24/24 arşiv HTTP 200; 32.477.704 byte (32,478 MB); indirme, Content-Length ve SHA-256 başarılı.
+- NBIS, SAPIEN, 1000000MOG, MAGIC: 4/4 event/control çifti geçerli.
+- Aday A, trailing-12h rush imbalance, 12h lead: 3/4 pozitif; medyan +1,95 pp.
+- Aday B, trailing-12h taker-buy imbalance, 6h lead: 3/4 pozitif; medyan +3,61 pp.
+- Sample-14 holdout PORTAL/WLD ile birlikte yeni sembol doğrulamasında A 5/6 pozitif (PORTAL/WLD 2/2; sample-15 3/4); B sample-15 3/4, PORTAL/WLD 6h'de 0/2. A adayı daha iyi görünüyor, ancak n küçük ve eşik yok.
+- 15 bağımsız 2026 OOS eşleşmesinde A 13/15 pozitif, medyan +5,27 pp. Bu keşif bulgusu umut verici; ancak alarm precision/recall değildir ve 15 olaydan genellenebilir üretim sistemi iddiası çıkarılamaz.
+
+### 10.40. Sample-16 — tam evrenden yeni 2026 coinler (ön kayıt, 2026-12-05)
+
+Parent label artifact `pump02_event_controls.json` içindeki 2026 24h +20% event/control çiftleri kullanıldı; önceki 20 sembol dışarıda bırakıldı. Saatlik coverage satır sayısı quartile'larından birer sembol seçildi; event ve kontrol seçimleri `PUMP14S16|symbol|event_ts/control_ts` SHA-256 sıralamasıyla deterministik yapıldı; feature değerleri kullanılmadı.
+
+| Coin | Event label UTC | Control label UTC | Coverage rows |
+|---|---|---|---:|
+| EVAAUSDT | 2026-07-30 19:00 | 2026-09-09 03:00 | 9.446 |
+| BLESSUSDT | 2026-03-14 08:00 | 2026-01-10 12:00 | 9.687 |
+| TSTUSDT | 2026-05-03 08:00 | 2026-04-06 06:00 | 15.107 |
+| RSRUSDT | 2026-08-21 20:00 | 2026-09-10 00:00 | 24.840 |
+
+Ön kayıtlı aday A: trailing-12h rush imbalance, 12h lead; aday B: trailing-12h taker-buy imbalance, 6h lead. Aynı 0/15/30/60/180/360/720m lead grid, PUMP-02 hourly-open event/control label ve matched-control hizalaması kullanılacak. Eşik/işlem kuralı optimize edilmeyecek. 50 MB HEAD kapısı uygulanacak.
