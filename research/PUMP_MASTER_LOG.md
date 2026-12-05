@@ -2454,3 +2454,15 @@ Artifact-based evaluation combined 24 event episodes and 120 controls from PUMP2
 - Found PUMP28 plan and master log are on branch `research/pump14-microstructure-sample`; the default `main` branch does not contain this research log. MEAFLOW strategy files were not changed.
 - Diagnostic fix committed as `004c7c8c8037e7005326ebd1d36f16b88773af8e`: removed the push `paths` filter while keeping the branch-scoped push trigger and `workflow_dispatch`. Frozen sample, thresholds, 50,000,000-byte gate, and PUMP28 plan were unchanged.
 - Next verification: inspect the run created by this commit. If GitHub again creates zero jobs, add a minimal independent workflow validation job and/or move the workflow registration to the default branch without merging PUMP research results; do not interpret any trigger failure as PUMP signal evidence.
+
+
+### 10.124. PUMP28 KITE first frozen batch — correct rule evaluation (2026-12-05)
+
+- Workflow diagnosis: runs `47567003233`, `47567058495`, `47567113044`, `47568531152`, `47568542065`, and `47568560450` had no jobs. A minimal temporary smoke workflow succeeded (`47568561746`, job `145825882019`), proving the branch push trigger itself worked. The original large inline YAML was not being converted into jobs.
+- Replaced the inline workflow with a minimal job and a separate bounded Python runner. Workflow job creation and full execution succeeded: run `47568618588`, job `145826058650`.
+- QA: 9/9 Binance Vision daily aggTrades archives returned HTTP 200 with Content-Length; exact total `19,419,056 bytes` (~19.419 MB), below the 50,000,000-byte cap. All downloads matched HEAD byte counts, ZIP CRC checks passed, SHA-256 manifest generated. Artifact `15953247802` (90-day retention).
+- Important invalid intermediate: first successful workflow run called the PUMP14 rush-quote-share analyzer only. That run is infrastructure-successful but **not a valid PUMP28 rule result**; its rush-feature metrics are excluded from PUMP28 decisions.
+- Added `research/pump28_evaluate_frozen_rule.py` and wired it into `research/pump28_kite_batch.py`. Correct evaluation uses the preregistered 360-minute lead, base trailing-12h return >= 1.15%, activity acceleration `4 * quote_volume_3h / quote_volume_12h >= 1.0`, and combined BASE AND CONFIRMATION. No thresholds or sample changed.
+- Corrected run `47568797438` completed successfully. Valid sample: 1 event, 5 controls. Base: event hit 1/1; controls alerted 5/5; matched precision 1/6 = 16.7%. Combined: event hit 1/1; controls alerted 5/5; matched precision 1/6 = 16.7%. The activity confirmation did not reduce control alarms in KITE; this is a negative result for this first single-event batch, not a PUMP28 aggregate conclusion.
+- Batch decision: **INCONCLUSIVE/NEGATIVE FOR KITE**, no live alert/order, no production approval. Continue the preregistered holdout without changing thresholds; next event symbol remains GENIUSUSDT.
+- Cleanup: automatic push runs are now scoped to the PUMP28 workflow and its two runner/evaluator files; temporary smoke workflow removed. MEAFLOW strategy code remains untouched.
