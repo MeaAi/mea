@@ -27,8 +27,8 @@ jobs:
           mkdir -p /tmp/pump14f/raw /tmp/pump14f/results
           cat > /tmp/pump14f/pairs.csv <<'EOF'
           symbol,event_anchor_utc,control_anchor_utc
-          FUSDT,2026-04-07T00:00:00Z,2026-05-23T08:00:00Z
-          ZEREBROUSDT,2026-07-19T12:00:00Z,2026-09-04T12:00:00Z
+          LPTUSDT,2026-01-24T10:00:00Z,2026-03-31T14:00:00Z
+          STXUSDT,2026-02-03T04:00:00Z,2026-03-21T23:00:00Z
           EOF
           sed -i 's/^          //' /tmp/pump14f/pairs.csv
           python - <<'PY'
