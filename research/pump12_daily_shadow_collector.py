@@ -52,12 +52,18 @@ def feat(rows):
  rows=sorted(rows,key=lambda x:x["open_time"])
  for r in rows:
   for k in ("high","close","quote_volume"):r[k]=float(r[k])
+ ts=[dt.datetime.fromisoformat(r["open_time"]) for r in rows]
  n=len(rows);q=[None]*n;p=[None]*n;d=[None]*n;r6=[None]*n
  for i in range(n):
-  if i>=5:q[i]=sum(x["quote_volume"] for x in rows[i-5:i+1])
-  if i>=6:r6[i]=rows[i]["close"]/rows[i-6]["close"]-1
-  if i>=167:d[i]=rows[i]["close"]/max(x["high"] for x in rows[i-167:i+1])-1
-  prev=[x for x in q[max(0,i-720):i] if x is not None]
+  # Never bridge a missing hourly bar: all short/long features require contiguous timestamps.
+  if i>=5 and all(ts[j]-ts[j-1]==dt.timedelta(hours=1) for j in range(i-4,i+1)):
+   q[i]=sum(x["quote_volume"] for x in rows[i-5:i+1])
+  if i>=6 and all(ts[j]-ts[j-1]==dt.timedelta(hours=1) for j in range(i-5,i+1)):
+   r6[i]=rows[i]["close"]/rows[i-6]["close"]-1
+  if i>=167 and all(ts[j]-ts[j-1]==dt.timedelta(hours=1) for j in range(i-166,i+1)):
+   d[i]=rows[i]["close"]/max(x["high"] for x in rows[i-167:i+1])-1
+  cutoff=ts[i]-dt.timedelta(hours=720)
+  prev=[q[j] for j in range(i) if q[j] is not None and cutoff<=ts[j]<ts[i]]
   if len(prev)>=240:
    prev.sort();v=.95*(len(prev)-1);lo=int(v);hi=min(lo+1,len(prev)-1);p[i]=prev[lo]+(prev[hi]-prev[lo])*(v-lo)
  return rows,q,p,d,r6
@@ -65,16 +71,19 @@ def main():
  ap=argparse.ArgumentParser();ap.add_argument("--dry-run",action="store_true");ap.add_argument("--source-smoke",action="store_true");ap.add_argument("--warmup-smoke",action="store_true");args=ap.parse_args()
  today=dt.datetime.now(UTC).date()
  if args.warmup_smoke:
-  d=START-dt.timedelta(days=32);stop=START;count=0;total=0;rowsum=0;missing=[]
+  d=START-dt.timedelta(days=32);stop=START;count=0;total=0;rowsum=0;missing=[];by_symbol={s:[] for s in SYMS}
   while d<stop:
    for s in SYMS:
     try:
-     rows,size,sha=getday(s,d);count+=1;total+=size;rowsum+=len(rows)
+     rows,size,sha=getday(s,d);count+=1;total+=size;rowsum+=len(rows);by_symbol[s]+=rows
     except Exception as e:missing.append({"symbol":s,"date":d.isoformat(),"error":str(e)})
    d+=dt.timedelta(days=1)
-  print(json.dumps({"mode":"warmup-archive-smoke","archive_count":count,"minute_hour_rows":rowsum,"zip_bytes":total,"missing_or_failed":missing,"prospective_data_written":False},indent=2));
-  if missing: raise SystemExit(2)
-  if count!=128: raise SystemExit(f"expected 128 warmup archives, got {count}")
+  usable={}
+  for s,rs in by_symbol.items():
+   _,q,_,_,_=feat(rs);usable[s]=sum(v is not None for v in q)
+  print(json.dumps({"mode":"warmup-archive-smoke","archive_count":count,"expected_archives":128,"minute_hour_rows":rowsum,"zip_bytes":total,"missing_or_failed":missing,"valid_contiguous_6h_windows_by_symbol":usable,"minimum_required_windows_per_symbol":240,"prospective_data_written":False},indent=2))
+  insufficient=[s for s,n in usable.items() if n<240]
+  if insufficient: raise SystemExit("insufficient usable warmup history for: "+",".join(insufficient))
   return
  if args.source_smoke:
   day=dt.date(2026,12,3);res={};total=0
@@ -95,12 +104,19 @@ def main():
  dp=ROOT/"hourly"/(day.isoformat()+".csv")
  warmp=ROOT/"warmup.csv";warm=read(warmp,BF)
  if not warm:
-  d=START-dt.timedelta(days=32);warm=[];man=[];total=0
+  d=START-dt.timedelta(days=32);warm=[];man=[];missing=[];total=0
   while d<START:
    for s in SYMS:
-    rows,size,sha=getday(s,d);warm+=rows;total+=size;man.append({"symbol":s,"date":d.isoformat(),"bytes":size,"sha256":sha})
+    try:
+     rows,size,sha=getday(s,d);warm+=rows;total+=size;man.append({"symbol":s,"date":d.isoformat(),"bytes":size,"sha256":sha})
+    except Exception as e:missing.append({"symbol":s,"date":d.isoformat(),"error":str(e)})
    d+=dt.timedelta(days=1)
-  write(warmp,BF,warm);(ROOT/"warmup_manifest.json").write_text(json.dumps({"archive_count":len(man),"warmup_days":32,"zip_bytes":total,"files":man},indent=2)+"\\n")
+  usable={}
+  for s in SYMS:
+   _,q,_,_,_=feat([r for r in warm if r["symbol"]==s]);usable[s]=sum(v is not None for v in q)
+  insufficient=[s for s,n in usable.items() if n<240]
+  if insufficient: raise RuntimeError("insufficient usable warmup history for: "+",".join(insufficient))
+  write(warmp,BF,warm);(ROOT/"warmup_manifest.json").write_text(json.dumps({"archive_count":len(man),"expected_archives":128,"warmup_days":32,"zip_bytes":total,"missing_or_failed":missing,"valid_contiguous_6h_windows_by_symbol":usable,"partial_warmup_allowed":True,"files":man},indent=2)+"\\n")
  daily=[];man=[];total=0
  for s in SYMS:
   rows,size,sha=getday(s,day);daily+=rows;total+=size;man.append({"symbol":s,"date":day.isoformat(),"bytes":size,"sha256":sha})
