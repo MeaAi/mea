@@ -11,15 +11,13 @@ on:
 
 permissions:
   contents: write
-
 concurrency:
   group: pump12-shadow-daily
   cancel-in-progress: false
-
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout isolated PUMP research branch
         uses: actions/checkout@v4
@@ -29,12 +27,15 @@ jobs:
           fetch-depth: 0
       - name: Validate collector syntax
         run: python -m py_compile research/pump12_daily_shadow_collector.py
-      - name: HEAD-only source validation on registration/manual run
+      - name: HEAD-only source validation
         if: github.event_name != 'schedule'
         run: python research/pump12_daily_shadow_collector.py --dry-run
-      - name: Small checksum and CSV parser smoke test
+      - name: Check archive parser and SHA256 on a small sample
         if: github.event_name != 'schedule'
         run: python research/pump12_daily_shadow_collector.py --source-smoke
+      - name: Verify all 31 complete warmup days without writing prospective data
+        if: github.event_name != 'schedule'
+        run: python research/pump12_daily_shadow_collector.py --warmup-smoke
       - name: Collect previous UTC day and calculate frozen-rule shadow alerts
         if: github.event_name == 'schedule'
         run: python research/pump12_daily_shadow_collector.py
