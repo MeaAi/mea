@@ -30,7 +30,7 @@ def main():
  coverage={}
  for sym in ["FUSDT","ZEREBROUSDT","PORTALUSDT","LPTUSDT"]:
   g=sorted(bysym.get(sym,[]),key=lambda r:r["t"]);lookup={r["t"]:i for i,r in enumerate(g)}
-  coverage[sym]={"hourly_rows":len(g),"unique_hours":len(lookup),"missing_hour_slots":max(0,4320-len(lookup))}
+  window_rows=sum(START<=r["t"]<END for r in g);tail_rows=sum(END<=r["t"]<END+dt.timedelta(days=2) for r in g)\n  coverage[sym]={"hourly_rows":len(g),"window_hourly_rows":window_rows,"outcome_tail_rows":tail_rows,"unique_hours":len(lookup),"missing_hour_slots":max(0,4320-window_rows)}
   for horizon in (24,48):
    labels=[None]*len(g)
    for i,r in enumerate(g):
@@ -80,7 +80,7 @@ def main():
    aggregate.append({"horizon_hours":horizon,"rule":rule,"alerts":alerts_n,"episodes":eps,"episodes_hit":hits,
     "episode_recall":hits/eps if eps else None,"matched_alert_precision":hits/alerts_n if alerts_n else None,
     "unmatched_alerts":unmatched,"unmatched_per_coin_day":unmatched/days if days else None,
-    "eligible_coin_days":days,"decision":"INCONCLUSIVE" if eps<20 else "DESCRIPTIVE_ONLY"})
+    "eligible_coin_days":days,"lead_median_hours":statistics.median([v for x in m for v in x["lead_hours"]]) if any(x["lead_hours"] for x in m) else None,"lead_p25_hours":pct([v for x in m for v in x["lead_hours"]],.25),"lead_p75_hours":pct([v for x in m for v in x["lead_hours"]],.75),"decision":"INCONCLUSIVE" if eps<20 else "DESCRIPTIVE_ONLY"})
  out={"window_start_utc":START.isoformat(),"window_end_exclusive_utc":END.isoformat(),
   "generated_utc":dt.datetime.now(dt.timezone.utc).isoformat(),"coverage":coverage,
   "total_hourly_rows":len(bars),"metrics_by_symbol":metrics,"aggregate":aggregate,
