@@ -2579,3 +2579,11 @@ Final counts:
 - Run `47572677459` created a valid job and completed successfully. Artifact `15954866775` contains the manifest, pairs, and HEAD audit only. Audit: 176/176 archives returned HTTP 200; total compressed size 219,527,729 bytes (219.528 MB). No archives were downloaded because NOMUSDT alone exceeded the preregistered 50 MB per-symbol cap (62,306,474 bytes). This is a data-size stop, not a signal result.
 - Before any signal values were evaluated, selected the next SHA-256-ranked unused candidate in Q2 using only the archive cap: TRUTHUSDT, 2026-02-09 12:00 UTC, rank hash prefix `a3ffbff5b233`; its five controls are in the updated manifest. The size-cap replacement rule was explicitly added to the PUMP29 plan. Sample remains 16 events / 80 controls.
 - Updated frozen manifest commit `d3583d3e242e6b867e08f70d25792a574b3cc0e5`. New workflow run `47572828464` is queued to HEAD-audit the replacement manifest. No PUMP29 signal result yet; no live alerts/orders; MEAFLOW untouched.
+
+
+### 10.138. PUMP29 first signal batch; two invalid event labels replaced (2026-12-06)
+
+- Run `47572828464` completed successfully; artifact `15954892355`. Parent source was validated, 173/173 archives HEAD-verified, compressed total 164,997,871 bytes (164.998 MB), all symbols under 50 MB and total under 250 MB. Downloads passed size, ZIP CRC and SHA-256 checks; 186 files in artifact (173 daily archives plus outputs/manifest).
+- First signal evaluation: 14 valid events / 70 controls; fixed 6h trailing-12h return >=+1.15% hit 13/14 (92.9% recall), control alerts 32/70 (45.7% FPR), matched precision 13/(13+32)=28.9%. Recall is high but false-alert rate exceeds preregistered <=20% acceptance; do not tune threshold. This is an interim result because two event labels were invalid, not a final 16-event sample.
+- Invalid labels: USUSDT had a prior crossing at 07:35 before 08:00 label; ESPORTSUSDT crossed at 16:22 before 17:00 label. Per the frozen rule, excluded without counting their signals. Feature-blind same-stratum next-hash replacements frozen: Q1 ALLOUSDT (2026-09-19 17:00), Q2 XPLUSDT (2026-05-29 04:00), with five hash-ranked controls each. Updated manifest commit `6d89ab880054f47d9375b729a7f2bc528459ea35`; new run will validate labels and evaluate replacements.
+- No live alerts/orders; MEAFLOW unchanged.
