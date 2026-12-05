@@ -1880,3 +1880,10 @@ Run 47558703062 / Artifact 15949145621:
 - Frozen B threshold (6h lead trailing-12h taker-buy imbalance >=-0.05): event value -0.0557, no alert; controls 3/5 alerted. Event recall 0/1; control false-alert rate 3/5.
 - A-OR-B also missed event; 2/5 controls alerted. This first unseen event fails both thresholds and is a direct warning against promoting the discovery result.
 - Continue unchanged thresholds on TUT, POPCAT and ENJ; no threshold adjustment based on SKR.
+
+### 10.67. Sample-21 TUT label validation (2026-12-05)
+
+Run 47558878431 / Artifact 15949171644:
+- 20/20 archives HTTP 200; 4.999 MB; checksums successful.
+- TUT event label invalid: +20% threshold had already crossed at 04:29, before the 05:00 event label open. All five controls individually valid, but the matched event/control set is excluded; no feature or alert result counted.
+- Fixed thresholds remain unchanged. Continue with POPCATUSDT.
