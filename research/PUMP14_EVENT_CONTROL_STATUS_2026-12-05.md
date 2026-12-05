@@ -8,16 +8,12 @@ Bu örneklemde "olay", doğrulanmış manipülasyon veya duyurulu pump değildir
 ## Olay ve kontrol örneklemi
 | Sembol | Olay zamanı (UTC) | Kontrol zamanı (UTC) |
 |---|---|---|
-| FUSUSDT | 2026-02-01 09:00 | 2026-02-12 01:00 |
 | FUSUSDT | 2026-09-18 16:00 | 2026-08-22 06:00 |
-| LPTUSDT | 2026-04-10 15:00 | 2026-04-26 12:00 |
 | LPTUSDT | 2026-10-10 07:00 | 2026-10-06 10:00 |
 | PORTALUSDT | 2026-04-18 06:00 | 2026-05-07 08:00 |
-| PORTALUSDT | 2026-11-27 10:00 | 2026-11-04 01:00 |
 | ZEREBROUSDT | 2026-04-16 07:00 | 2026-04-10 20:00 |
-| ZEREBROUSDT | 2026-10-21 02:00 | 2026-11-01 14:00 |
 
-Bu zamanlar saatlik panelden ilk seçimdir. Nihai analizden önce 1 dakikalık ham veride olayın gerçekten oluştuğu ve kontrolün takip eden 48 saatte +20% eşiğini aşmadığı tekrar doğrulanmalıdır. Geçersiz eşleşmeler çift olarak çıkarılmalıdır.
+Bu, ilk 8+8 aday listesinden arşiv boyutu en düşük olacak şekilde her sembolden bir olay-kontrol çifti seçilmiş kaynak-kısıtlı alt örneklemdir. Seçim fiyat/flow özelliklerine bakılmadan yalnızca HEAD Content-Length toplamına göre yapıldı. İlk 8+8 adayın toplamı 143.676.998 byte (143,677 MB) idi. Aktif dört çift için 32 benzersiz günlük arşiv 49.621.858 byte (49,622 MB) tutuyor; 50 MB kapısının altında. Nihai analizden önce 1 dakikalık ham veride olayın gerçekten oluştuğu ve kontrolün takip eden 48 saatte +20% eşiğini aşmadığı tekrar doğrulanmalıdır. Geçersiz eşleşmeler çift olarak çıkarılmalıdır.
 
 ## Önceki olay etiketleme düzeltmesi
 İlk mikro yapı pilotunda kullanılan üç anchor, 48 saatlik pencerede +20% eşiği oluşturmuyordu:
@@ -44,7 +40,7 @@ Dal: research/pump14-microstructure-sample
 - Denetim sırasında 64 URL'nin tamamı satır sonu CR karakteri nedeniyle curl: (3) URL rejected: Malformed input to a URL function hatası verdi. Bu yüzden all_head_200=False, ölçülen toplam 0 byte çıktı. Bu değer gerçek indirme boyutu değildir; geçersiz URL işleme hatasıdır.
 - Bu run'da hiçbir yeni piyasa arşivi indirilmedi ve olay-kontrol sonuçları üretilmedi.
 - CSV üretimi LF satır sonuna sabitlendi; Bash tarafında URL sonundaki CR temizlenecek şekilde düzeltmeler yapıldı. Son düzeltme commit'i cceee253a1dcfdbb1dacc78c2dbeae420be34460.
-- Güncel dosyanın gerçek denetim ve analiz koşusu henüz doğrulanmadı. GitHub Actions workflow_dispatch sayfası: https://github.com/MeaAi/mea/actions/workflows/pump14-event-control.yml
+- İlk 8+8 HEAD denetimi 64/64 HTTP 200 ile tamamlandı ancak 143,677 MB nedeniyle indirme yapılmadı. Aktif örneklem şimdi 4 olay + 4 kontrol (32 arşiv) olarak küçültüldü; yeni workflow koşusu ve bu alt örneklemin HEAD doğrulaması bekleniyor. GitHub Actions workflow_dispatch sayfası: https://github.com/MeaAi/mea/actions/workflows/pump14-event-control.yml
 - Planlanan güvenlik kapısı: 64 arşivin tümü HTTP 200 ve Content-Length taşımalı; toplam sıkıştırılmış indirme 50.000.000 byte altında olmalı. Bu koşul sağlanmazsa indirme yapılmayacak.
 
 ## Sonraki değerlendirme protokolü
