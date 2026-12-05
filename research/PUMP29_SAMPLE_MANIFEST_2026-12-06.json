@@ -1,0 +1,203 @@
+{
+  "protocol": "PUMP29 fixed return robustness validation",
+  "source_artifact_id": 15701271584,
+  "selected_by": "coverage quartiles + deterministic SHA-256; feature-blind",
+  "event_count": 16,
+  "control_count": 80,
+  "lead_minutes": 360,
+  "base_return_threshold": 0.0115,
+  "events": [
+    {
+      "symbol": "USUSDT",
+      "event_ts": 1790150400000,
+      "selection_sha256": "072e2da8ae19051f323d41007aa192bf5285347e1b20fd919615b19d99b6ed66",
+      "controls": [
+        1789048800000,
+        1789052400000,
+        1789063200000,
+        1789092000000,
+        1789074000000
+      ]
+    },
+    {
+      "symbol": "STARUSDT",
+      "event_ts": 1791158400000,
+      "selection_sha256": "180892e8e3634be57f1cd6439218f580b5bf66cfd56b49f5aaa0aa64027fa826",
+      "controls": [
+        1792508400000,
+        1792476000000,
+        1792040400000,
+        1791903600000,
+        1792029600000
+      ]
+    },
+    {
+      "symbol": "POWERUSDT",
+      "event_ts": 1775433600000,
+      "selection_sha256": "2605ab1c27fdad195a1056e76a17ea47bc1be6cf33046810c013acbebc9f71e5",
+      "controls": [
+        1777107600000,
+        1777471200000,
+        1777474800000,
+        1777104000000,
+        1777219200000
+      ]
+    },
+    {
+      "symbol": "4USDT",
+      "event_ts": 1777820400000,
+      "selection_sha256": "391a29fc0f7d505cafddfcc2dbac861ad636827462ae8072497eed9438a84977",
+      "controls": [
+        1782392400000,
+        1782396000000,
+        1779058800000,
+        1779033600000,
+        1779476400000
+      ]
+    },
+    {
+      "symbol": "XNYUSDT",
+      "event_ts": 1768870800000,
+      "selection_sha256": "0db95f18eef29a40eaa41988247addccff61b18a195544a1a9c481cfdf6832d4",
+      "controls": [
+        1767434400000,
+        1767441600000,
+        1767258000000,
+        1767459600000,
+        1767348000000
+      ]
+    },
+    {
+      "symbol": "ESPORTSUSDT",
+      "event_ts": 1774458000000,
+      "selection_sha256": "11f648b712a7e87eba7f8a0cc2af3c72a3df347158daa96928f3f2473e965d46",
+      "controls": [
+        1772524800000,
+        1771642800000,
+        1773061200000,
+        1771639200000,
+        1771588800000
+      ]
+    },
+    {
+      "symbol": "BASUSDT",
+      "event_ts": 1767243600000,
+      "selection_sha256": "2a5ef7896b638017eb1a7c2e2622620eb7703d58a62b03f241a6864433875db9",
+      "controls": [
+        1769605200000,
+        1768780800000,
+        1769583600000,
+        1769529600000,
+        1769533200000
+      ]
+    },
+    {
+      "symbol": "NOMUSDT",
+      "event_ts": 1769259600000,
+      "selection_sha256": "6c4462c46cc1c5c45ee079ab25f1a4a199c4b3784477fc804e811da1dd7af86c",
+      "controls": [
+        1768107600000,
+        1768420800000,
+        1767700800000,
+        1767445200000,
+        1767438000000
+      ]
+    },
+    {
+      "symbol": "GUNUSDT",
+      "event_ts": 1783159200000,
+      "selection_sha256": "36f2126788a98cc3bd1a5ac4c9ce62005e012ee974788143a39867c658bed9fb",
+      "controls": [
+        1785160800000,
+        1784739600000,
+        1784743200000,
+        1784736000000,
+        1784746800000
+      ]
+    },
+    {
+      "symbol": "JELLYJELLYUSDT",
+      "event_ts": 1771297200000,
+      "selection_sha256": "42f0c7ab3260c71326b50baf680ec4d4892c042f8ee7cdbcefe76d9b3e408a3f",
+      "controls": [
+        1769418000000,
+        1774609200000,
+        1769389200000,
+        1774612800000,
+        1774915200000
+      ]
+    },
+    {
+      "symbol": "ALCHUSDT",
+      "event_ts": 1770159600000,
+      "selection_sha256": "5b1fb5459077e97f8132191e7d626f272734a8d812bb9058f3ae21f5490d6ea4",
+      "controls": [
+        1773021600000,
+        1771988400000,
+        1772197200000,
+        1772503200000,
+        1771984800000
+      ]
+    },
+    {
+      "symbol": "AVAAIUSDT",
+      "event_ts": 1769943600000,
+      "selection_sha256": "7644609eb025f0d3da8ac440fba3b4d3a47fbbf177364276eae8c79d4154addb",
+      "controls": [
+        1773820800000,
+        1774256400000,
+        1771808400000,
+        1772204400000,
+        1773824400000
+      ]
+    },
+    {
+      "symbol": "RONINUSDT",
+      "event_ts": 1768348800000,
+      "selection_sha256": "25ac4c214a177148839da5efb6983424974c8f5bc5a5256febec8db8c0003521",
+      "controls": [
+        1774627200000,
+        1774623600000,
+        1771704000000,
+        1774936800000,
+        1774620000000
+      ]
+    },
+    {
+      "symbol": "ONEUSDT",
+      "event_ts": 1767312000000,
+      "selection_sha256": "4136f813d0d688b3c02aa296da9565de15afe3eb46f3f4bf60011a7ba9b40b43",
+      "controls": [
+        1769882400000,
+        1769878800000,
+        1769868000000,
+        1773777600000,
+        1772035200000
+      ]
+    },
+    {
+      "symbol": "XAIUSDT",
+      "event_ts": 1768575600000,
+      "selection_sha256": "46b01381386f85cb67d6501b1898f4c9372a576643b858a7ed55ab668b96d57f",
+      "controls": [
+        1774076400000,
+        1774087200000,
+        1767261600000,
+        1767265200000,
+        1767276000000
+      ]
+    },
+    {
+      "symbol": "THEUSDT",
+      "event_ts": 1776492000000,
+      "selection_sha256": "7982a03b8ef96a8c3b337169f49b275f551c3cd271c3c94ad85095ac97643682",
+      "controls": [
+        1778612400000,
+        1778605200000,
+        1778594400000,
+        1778630400000,
+        1778641200000
+      ]
+    }
+  ]
+}
