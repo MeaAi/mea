@@ -1,0 +1,29 @@
+# PUMP14 Sample-21 — fixed-threshold event/control test
+
+## Objective
+Convert the 72h-normalized rush-flow and 6h taker-buy features into explicit candidate alerts, then measure event recall and matched-control false-alert rate on unseen symbols. This is a shadow research test only; no live alerts or orders.
+
+## Source and selection
+Parent dataset: PUMP-02 event/control artifact 15701271584, `pump02_event_controls.json` (911-symbol coverage; 2026 labels). Eligible events are 2026 `watch=true` events with at least five linked matched controls. Previously used PUMP14 symbols were excluded. Eligible symbols were sorted by hourly coverage rows and split into four equal-count coverage strata. One symbol/event was selected per stratum using SHA-256 ordering with seed label `PUMP14S21`; five linked controls were selected per event using `PUMP14S21C`. Feature values were not used.
+
+## Frozen sample
+All timestamps UTC; each event is repeated against five independent matched control windows.
+
+| Symbol | Coverage rows | Event anchor | Control anchors |
+|---|---:|---|---|
+| SKRUSDT | 6,782 | 2026-04-24 03:00 | 2026-06-04 00:00; 2026-04-10 18:00; 2026-05-19 00:00; 2026-04-07 05:00; 2026-05-13 00:00 |
+| TUTUSDT | 14,175 | 2026-03-23 05:00 | 2026-01-31 14:00; 2026-01-30 18:00; 2026-01-31 17:00; 2026-01-29 15:00; 2026-02-14 14:00 |
+| POPCATUSDT | 19,211 | 2026-01-02 14:00 | 2026-01-31 18:00; 2026-01-31 17:00; 2026-01-31 14:00; 2026-01-31 19:00; 2026-03-15 15:00 |
+| ENJUSDT | 24,840 | 2026-01-06 03:00 | 2026-02-03 13:00; 2026-02-12 07:00; 2026-02-12 10:00; 2026-02-10 18:00; 2026-02-21 09:00 |
+
+## Frozen candidate alert thresholds (selected on discovery samples 19–20 only)
+- **A / 12h lead:** 72h baseline percentile of trailing-12h rush imbalance >= 0.8333 (top two of six non-overlapping baseline windows).
+- **B / 6h lead:** trailing-12h taker-buy imbalance >= -0.05.
+- **A OR B:** secondary combined alert, both thresholds unchanged.
+- No further tuning on sample 21. Primary evaluation is event-level recall and control-window false-alert rate. Report precision only for the deliberately 1:5 matched sample and clearly label it as sample-balanced, not natural-market deployment precision.
+
+## Label and validation
+Use the existing PUMP-02 first +20% high-crossing label semantics, prior-hour exclusion, exact minute onset, control alignment to event onset offset, no forward fill, and 72h baseline computed strictly before each decision. Invalid event/control windows are excluded with reasons. At least three valid event episodes required for any aggregate decision. Archive HEAD audit and 50 MB cap remain mandatory; one symbol per workflow run.
+
+## Reporting
+For each event and each of its five controls, report A, B and A-OR-B alert flags; event recall; control false-alert rate; balanced precision; valid/invalid windows; actual onset lead. No production promotion based on this single sample.
