@@ -2302,3 +2302,12 @@ Run 47565400166 / Artifact 15950814995:
 - MAGMA event and all five controls valid; onset +31 minutes.
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return +1.5619%, alert; 0/5 controls alert.
 - Event recall 1/1; control FPR 0%; matched precision 100% for this episode. Continue SENTUSDT.
+
+### 10.110. PUMP27 SENTUSDT holdout
+
+Run 47565490618 / Artifact 15952320038:
+- 9/9 archives HTTP 200; 3.973 MB; checksums verified.
+- SENT event and all five controls valid; onset +44 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +8.7515%, alert; 3/5 controls alert.
+- Event recall 1/1; control FPR 60%; matched precision 25%.
+- PUMP27 interim (MAGMA, SENT): 2/2 event recall; 3/10 controls alert (30% FPR); matched precision 40%. Continue SAHARA.
