@@ -1,6 +1,11 @@
 name: PUMP28 volume-activity confirmation holdout\n# Push-triggered run: PUMP28 KITEUSDT frozen event/control batch.
 
 on:
+  push:
+    branches:
+      - research/pump14-microstructure-sample
+    paths:
+      - .github/workflows/pump28-flow-confirmation.yml
   workflow_dispatch:
 
 permissions:
