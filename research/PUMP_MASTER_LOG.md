@@ -1783,3 +1783,12 @@ Run 47557671528 / Artifact 15948875754:
 - 12h lead'de current 12h rush imbalance baseline percentile: event 100.0%, control 33.3%; paired percentile difference +66,7 pp. Robust z-score: event +1,28, control -0,39; paired z difference +1,67.
 - 6h lead'de baseline percentile event 66,7%, control 66,7% (fark 0); z difference -0,13. Dolayısıyla baseline adayı yalnız 12h ufkunda desteklendi.
 - Tek eşleşme; kesin sonuç yok. Sıradaki METUSDT (2026-04-21 23:00 event; 2026-05-03 11:00 control UTC).
+
+### 10.57. Sample-19 MET baseline sonucu (2026-12-05)
+
+Run 47557751826 / Artifact 15948243815:
+- 12/12 arşiv HTTP 200; 9.187.289 byte (9,187 MB); checksum başarılı.
+- MET event/control 1/1 geçerli; onset +38 dk.
+- 12h lead'de baseline-normalized rush imbalance event z=+0,63 / percentile 66,7%; control z=+1,16 / percentile 83,3%; paired percentile difference -16,7 pp. Aday A bu ufukta başarısız.
+- 6h lead'de event z=+1,48 / percentile 100%; control z=-1,29 / percentile 16,7%; paired percentile difference +83,3 pp. Aday B (12h taker-buy imbalance, 6h lead) +6,73 pp; destekleyici.
+- Tek eşleşme nedeniyle karar yok. Sıradaki AIOUSDT (2026-03-02 17:00 event; 2026-03-24 16:00 control UTC).
