@@ -1,4 +1,4 @@
-name: PUMP28 volume-activity confirmation holdout
+name: PUMP28 volume-activity confirmation holdout\n# Push-triggered run: PUMP28 KITEUSDT frozen event/control batch.
 
 on:
   workflow_dispatch:
