@@ -42,3 +42,16 @@ Binance USD-M Futures daily aggTrades, offsets -1/0/+1; HEAD before GET; 50 MB p
 - No coverage quartile control FPR >40% (where at least two valid events remain in that quartile).
 - Report base comparator and candidate separately, per-symbol/quartile results, invalid labels, archive sizes, and matched precision caveat.
 No live alerts or orders. MEAFLOW unchanged.
+
+
+## PUMP24–PUMP27 feature development (completed before PUMP30 freeze)
+
+Existing Actions artifacts were reused: 24 per-episode archives, total download size 211,745,067 bytes (211.745 MB); only `snapshots.csv` and `pair_validation.csv` were extracted for analysis. 24 valid events / 120 matched controls; only 360-minute decision rows; invalid labels excluded; events deduplicated once per episode.
+
+Exploratory price-path comparisons (development data only):
+- Base 12h return >= +1.15%: 17/24 event hits, 34/120 control alerts.
+- Base AND `return_3h >= 0`: 11/24 events, 26/120 controls; rejected (recall too low).
+- Base AND `return_3h < 0`: 6/24 events, 8/120 controls; rejected (recall too low).
+- Base AND `return_3h < 0.5 * return_12h`: 15/24 events, 23/120 controls; selected for PUMP30. This retained 15/17 base event hits and removed 11/34 base control alerts. Matched precision 39.5% versus 33.3% base.
+
+Batch heterogeneity: PUMP24 4/4 events, 3/20 controls; PUMP25 3/4, 6/20; PUMP26 5/8, 8/40; PUMP27 3/8, 6/40. PUMP27 event recall is lower, so PUMP30 must report per-quartile and per-symbol results; development performance alone is not acceptance.
