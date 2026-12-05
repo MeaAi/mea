@@ -1715,3 +1715,14 @@ Sample-16 geçerli eşleşmeler BLESS, BSB, BIRB = 3/7 aday:
 - EVAA/BARD/TAC önceki saat exclusion nedeniyle invalid; TST tek sembol 77,90 MB, 50 MB kapısında indirilmedi; RSR dört-coin auditinde veri boyutu nedeniyle indirilmedi. Invalid ve data-cap gözlemleri sinyal sonucu sayılmaz.
 - Sample-16, sample-15'teki 3/4 aday A/B tekrarını sağlamadı. Şu an iki aday da yeterli değil; B biraz daha tutarlı ama n=3.
 - Sample-17 yeni, kullanılmamış 2026 coinlerden feature-blind deterministik seçim: SKUUUSDT (2026-10-28 13:00 / 2026-10-14 00:00 UTC), LITEUSDT (2026-10-28 21:00 / 2026-10-12 13:00), ELSAUSDT (2026-10-15 17:00 / 2026-10-06 11:00), XPINUSDT (2026-05-14 21:00 / 2026-06-26 13:00). Aynı aday A/B, 12h/6h lead, label doğrulama ve 50 MB kapısı korunur.
+
+### 10.49. Sample-17 sonuçları ve sample-18 yeni evren ön kaydı (2026-12-05)
+
+Run 47556837822 / Artifact 15948700149:
+- 24/24 arşiv HTTP 200; 32.867.057 byte (32,867 MB); checksum doğrulandı.
+- 4 adaydan 3 geçerli: SKUU, LITE, XPIN. ELSA, event label öncesi son saatte 16:58'de +20% eşiğini aşmış olduğundan prior-hour exclusion ile invalid.
+- Aday A (12h rush imbalance, 12h lead): 2/3 pozitif; medyan +1,19 pp.
+- Aday B (12h taker-buy imbalance, 6h lead): 2/3 pozitif; medyan +3,63 pp.
+- Sample-16 + sample-17 toplam 6 valid: A 3/6, B 4/6. Bu küçük holdout ikisi için de karışık sonuç verdi.
+- Tüm doğru hizalanmış 2026 OOS sample'ları (21 bağımsız coin/event eşleşmesi): A 15/21 pozitif, medyan +4,11 pp; B 15/21 pozitif, medyan +4,50 pp. Bunlar matched-pair yönsel ayrım oranlarıdır; precision/recall veya gerçek alarm başarı oranı değildir. Çoklu feature/horizon keşfi post-hoc olduğu için istatistiksel doğrulama sayılmaz.
+- Sample-18, 2026 full-universe label evreninden daha önce kullanılmamış 4 coin: BILLUSDT (2026-06-29 18:00 / 2026-06-22 13:00 UTC), ENSOUSDT (2026-09-20 12:00 / 2026-09-01 04:00), TAKEUSDT (2026-02-11 13:00 / 2026-03-25 08:00), PROMPTUSDT (2026-02-23 00:00 / 2026-03-17 13:00). Seçim coverage quartile + SHA-256 deterministik, feature-blind. A ve B adayları, aynı label kuralları ve 0/15/30/60/180/360/720 lead grid ile test edilecek.
