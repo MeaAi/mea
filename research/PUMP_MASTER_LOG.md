@@ -1905,3 +1905,10 @@ Run 47559091581 / Artifact 15948992026:
 ### 10.70. Sample-21 label-only replacement queue
 
 Original sample21 had only one valid event episode (SKR). For failed strata, replacements were selected without inspecting feature values: next SHA-256-ranked unused 2026 watch=true event with >=5 linked controls in the same coverage quartile. Replacements: MUSDT (Q1, 2026-01-01 13:00), ZKUSDT (Q2, 2026-02-01 02:00), PYTHUSDT (Q3, 2026-02-14 08:00), each with five preselected controls. Full anchors in `PUMP14_SAMPLE21_FIXED_THRESHOLD_PLAN_2026-12-05.md`. Fixed thresholds A>=0.8333 at 12h and B>=-0.05 at 6h unchanged.
+
+### 10.71. Sample-21 MUSDT label validation (2026-12-05)
+
+Run 47559294741 / Artifact 15948759724:
+- 14/14 archives HTTP 200; 12.068 MB; checksums successful.
+- MUSDT event anchor 2026-01-01 13:00 had no +20% 1m high crossing in the required event hour; five controls valid. Event/control set excluded; no signal result.
+- Same-stratum fallback: DEEPUSDT (2026-08-21 09:00 event; five preselected controls). Thresholds remain fixed.
