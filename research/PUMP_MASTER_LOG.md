@@ -1321,3 +1321,18 @@ Karar: Telegram hedef-coin tahmini ayrı PUMP15 araştırma adayı olarak tutula
 - İlk HEAD denetimi Run 47544763316 / Artifact 15941989934: 32/32 HTTP 200, 52.439.786 byte (52,440 MB); 50 MB sınırını 2,44 MB aştığı için indirme yapılmadı.
 - ZEREBRO 2026-04-08 / 2026-04-27 çifti 19,344 MB arşiv maliyeti nedeniyle çıkarıldı.
 - Yerine ZEREBRO 2026-06-28 04:00 / 2026-07-07 06:00 seçildi. Saatlik panelde olay ilk crossing'i etiket saatinde; kontrol 24h önce +48h sonra crossing içermiyor. Yeni HEAD denetimi yapılacak.
+
+
+### 10.11. Hu et al. (SIGMOD 2023) hedef-coin veri/kod denetimi — PUMP15 adayı (2026-12-05)
+
+Kaynak: https://github.com/Bayi-Hu/Pump-and-Dump-Detection-on-Cryptocurrency ; çalışma: https://doi.org/10.1145/3588686 .
+
+- Repo README: 2019-01-01–2022-01-15 döneminde Telegram'da gözlenen 709 P&D olayı ve 1.335 log örneği. PD_logs_cleaned.txt yalnızca 75.476 byte; TSV alanları kanal, oturum, coin, borsa, işlem çifti ve UTC zamanını içeriyor. Bu küçük log dosyası ayrı indirilebilir.
+- Recursive repo metadata: tüm repo ~1.036 GB; TargetCoinPrediction/ kod + özellik kaynakları ~13,77 MB; Data/Telegram/Labeled/ ~137,04 MB; Data/Telegram/raw/ ~884,52 MB. Tam repo/raw mesaj arşivi indirilmeyecek.
+- Modelin hedefi, belirli bir Telegram kanalında planlanan pump oturumu için hedef coin'i, duyuru anından önceki geçmişten sıralamak. Bu, PUMP hedefimize fiyat-only detection'dan farklı ve potansiyel olarak daha erken bir yol sunar; fakat yalnızca Telegram koordinasyonlu/planlı olaylara uygulanır.
+- Özellik kodu, hedef coin ve negatif aday coinler için 1/3/6/12/24/36/48/60/72 saatlik Binance spot 1m fiyat/return/hacim/taker-buy quote özellikleri ile 3 gün öncesi market cap, sosyal metrikleri kullanıyor. Kanal geçmişindeki önceki pump coinleri ve özellikleri de sequence olarak ekleniyor. Özellikler event zamanından 30 dakika önce bitiriliyor; bu nedenle kağıttaki problem formülasyonu, pump başlamadan hedef coin sıralamasına uygundur.
+- README'deki kendi veri/test tanımında SNN için HR@1=0,253; HR@5=0,471; HR@10=0,599 raporlanıyor. Bu, 709 olaylık farklı test düzeninin sonucu; bizim küçük PumpSense alt küme frekans baseline'ı ile kıyaslanamaz.
+- Kod denetiminde önemli metodolojik risk: gen_feature.py zaman bazlı split uyguluyor (split timestamp 2021-05-09 civarı) fakat mean/std normalizasyonunu split'ten önce tüm pozitif+negatif veri üzerinde hesaplıyor. Bu, test dönemi dağılım bilgisini eğitim ön işleme aşamasına sızdırıyor. Ayrıca bu kodun güncel bağımlılıkları eski TensorFlow 1.x uyumluluğuna dayanıyor. Bu nedenle makaledeki HR skorlarını doğrulanmış ve sızıntısız OOS performans olarak doğrudan kabul etmeyeceğiz.
+- Negatif örnekler, her pump zamanında borsada işlem gören diğer aday coinlerden kuruluyor; dolayısıyla HR@K, coin sıralama başarısıdır. Bu metrik tek başına 24h +20% event precision/recall veya işlem getirisi değildir.
+
+Karar: PUMP15 için yüksek öncelikli araştırma adayı. İlk aşama yalnızca küçük 75 KB event log + 13,77 MB targetcoin kod/özellik metadata'sını incelemek; train/test arşivlerinin Google Drive boyutu ve erişimi henüz doğrulanmadı. Ham Telegram arşivleri (~884,5 MB) ve tam repo (~1,036 GB) indirilmeyecek. Eğer train/test arşivleri makul boyutta ve lisansı uygunsa, normalizasyon yalnızca train üzerinde fit edilerek kronolojik purge/walk-forward yeniden kurulum yapılacak. PUMP14 dördüncü örneklem kuralı değiştirilmedi.
