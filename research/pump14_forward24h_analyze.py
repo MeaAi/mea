@@ -74,6 +74,23 @@ def snapshot(x,decision,hours):
         max_minute_quote_share=(float(w.quote_volume.max())/q if q and len(w) else np.nan),
         window_return=(float(w.close.iloc[-1]/w.close.iloc[0]-1) if len(w)>1 and w.close.iloc[0] else np.nan))
 
+def baseline_rush_imbalance_12h(x, decision):
+    # Six non-overlapping trailing-12h windows over the prior 72h.
+    # Current window ends at decision; baseline windows end 12h,24h,...72h earlier.
+    values=[]
+    for k in range(1,7):
+        t=decision-pd.Timedelta(hours=12*k)
+        w=x.loc[(x.index>=t-pd.Timedelta(hours=12))&(x.index<t)]
+        rb=float(w.rush_buy_quote.sum()); rs=float(w.rush_sell_quote.sum())
+        values.append((rb-rs)/(rb+rs) if rb+rs else np.nan)
+    vals=np.asarray([v for v in values if np.isfinite(v)],dtype=float)
+    if len(vals)<4: return dict(n=len(vals),median=np.nan,mad=np.nan,z=np.nan,percentile=np.nan)
+    med=float(np.median(vals)); mad=float(np.median(np.abs(vals-med)))
+    current=snapshot(x,decision,12)["rush_imbalance"]
+    z=((current-med)/(1.4826*mad)) if mad>0 and np.isfinite(current) else np.nan
+    pct=float((np.sum(vals<current)+0.5*np.sum(vals==current))/len(vals)) if np.isfinite(current) else np.nan
+    return dict(n=len(vals),median=med,mad=mad,z=z,percentile=pct)
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--pairs",type=Path,required=True)
@@ -121,6 +138,7 @@ def main():
                     vals[h]=snapshot(x,decision,h)
                 if not vals: continue
                 accel=vals[3]["rush_quote_share"]-vals[12]["rush_quote_share"]
+                baseline=baseline_rush_imbalance_12h(x,decision)
                 snapshots.append(dict(pair_id=pid,symbol=sym,kind=kind,
                     decision_lead_minutes=lead,decision_time_utc=decision,
                     actual_onset_lead_minutes=((em["onset"]-decision).total_seconds()/60 if kind=="event" else np.nan),
@@ -129,6 +147,11 @@ def main():
                     rush_quote_share_12h=vals[12]["rush_quote_share"],
                     rush_imbalance_3h=vals[3]["rush_imbalance"],
                     rush_imbalance_12h=vals[12]["rush_imbalance"],
+                    baseline_rush_imbalance_12h_n=baseline["n"],
+                    baseline_rush_imbalance_12h_median=baseline["median"],
+                    baseline_rush_imbalance_12h_mad=baseline["mad"],
+                    baseline_rush_imbalance_12h_z=baseline["z"],
+                    baseline_rush_imbalance_12h_percentile=baseline["percentile"],
                     buy_imbalance_3h=vals[3]["buy_imbalance"],
                     buy_imbalance_12h=vals[12]["buy_imbalance"],
                     quote_volume_3h=vals[3]["quote_volume"],
@@ -162,7 +185,9 @@ def main():
             if len(ev)!=1 or len(co)!=1: continue
             ev=ev.iloc[0]; co=co.iloc[0]
             fields=["burstiness_acceleration","rush_imbalance_3h","rush_imbalance_12h",
-                    "buy_imbalance_3h","buy_imbalance_12h","quote_volume_acceleration",
+                    "buy_imbalance_3h","buy_imbalance_12h",
+                    "baseline_rush_imbalance_12h_n","baseline_rush_imbalance_12h_z",
+                    "baseline_rush_imbalance_12h_percentile","quote_volume_acceleration",
                     "trade_count_acceleration","return_3h","return_12h",
                     "max_minute_quote_share_3h","max_minute_quote_share_12h"]
             row={"pair_id":pid,"symbol":sym,"decision_lead_minutes":lead}
