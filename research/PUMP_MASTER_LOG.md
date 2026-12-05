@@ -2752,3 +2752,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - PUMP02 parent artifact 15701271584 zaten mevcut; yalnızca bu küçük artefakt yeniden kullanılacak. Önce 50 MB/sembol ve 250 MB toplam HEAD boyut kapısı çalışacak; kapı aşılırsa veri indirme yapılmayacak. Label doğrulaması geçersiz olay ve onun beş kontrolünü birlikte çıkaracak; feature-based replacement yok. En az 12 geçerli olay şartı.
 - Kabul kapıları: recall >=60%, genel kontrol FPR <=20%; ayrıca watch-positive ve watch-negative kontrol FPR ayrı raporlanacak; coverage quartile FPR <=40% ve tek bir sembol/stratum dominasyonu olmamalı. Matched precision doğal piyasa precision'ı olarak sunulmayacak.
 - PUMP32/PUMP33 holdout'ları kapalı kalacak; geliştirme veya eşik seçimi için kullanılmayacak. Bu kayıt anında PUMP34 manifesti henüz oluşturulmadı, sinyal özelliği hesaplanmadı ve yeni piyasa arşivi indirilmedi. Canlı alarm/emir yok; MEAFLOW72 değişmedi.
+
+
+### 10.154. PUMP34 örneklemi donduruldu ve izole runner eklendi (2026-12-06)
+
+- Feature-blind manifest oluşturuldu: research/PUMP34_SAMPLE_MANIFEST_2026-12-06.json; 16 olay / 80 eşleştirilmiş non-event kontrol, dört coverage quartile'de 4'er olay. Seçilen semboller: APR, BLUAI, FOLKS, ROBO; OG, HOLO, STBL, TA; MBOX, HEI, VIC, RARE; AXL, DOGE, STG, RVN (tam ticker ve timestamp manifestte).
+- Manifest, PUMP02 parent artifact 15701271584 ile doğrulandı; olaylar h=24h, th=0.2, watch=true; her olay için beş kontrol kaydı mevcut. Kontrollerin watch bayrağı true/false ayrımı korunarak raporlanacak. Master defterde geçen ticker'larla 0 örtüşme bulundu; önceki PUMP24–PUMP33 manifestleri ve PUMP24–PUMP27 geliştirme sembolleri de exclusion listesine alındı (183 sembol; SHA-256 manifestte).
+- Manifest commit: 765baaa3cc10c2c6dd3c79a28408629902dac5c2.
+- İzole evaluator research/pump34_runner.py eklendi; commit 58b2ec0fbef673d368ab6842a37b0a72d73adb27. PUMP33'ün 18h ham trade range hesaplaması korundu; recovery-from-low aynı pencereden eklendi; frozen OR+RANGE mantığı kodlandı. Kontrol doğrulaması watch bayrağına göre dışlamıyor; genel, watch=true ve watch=false FPR ayrı hesaplanıyor. 50 MB/sembol ve 250 MB toplam HEAD-before-GET kapısı, ZIP CRC ve SHA-256 kontrolleri korunuyor.
+- Bu aşamada henüz PUMP34 archive HEAD kapısı çalışmadı; hiçbir yeni piyasa arşivi indirilmedi ve sinyal metrikleri hesaplanmadı. Workflow dosyası bir sonraki committe eklenecek. PUMP32/PUMP33 holdout'ları kapalı; canlı alarm/emir yok; MEAFLOW72 değişmedi.
