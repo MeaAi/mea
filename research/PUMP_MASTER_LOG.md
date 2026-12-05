@@ -2244,7 +2244,7 @@ Run 47564978764 / Artifact 15950419293:
 - Event recall 1/1; control FPR 60%; matched precision 25%.
 - PUMP26 interim (CFG, SPORTFUN, ZKC, ORDER, SCRT): 3/5 event recall (60%); 4/25 controls alert (16% FPR); matched precision 42.9%. Continue GUS.
 
-### 10.105. PUMP26 GUSUSDT holdout
+### 10.105. PUMP26 GUSDT holdout
 
 Run 47565067895 / Artifact 15951861350:
 - 16/16 archives HTTP 200; 10.042 MB; checksums verified.
@@ -2363,3 +2363,22 @@ Run 47566024372:
 - 15/15 archives HTTP 200; compressed total 124,947,836 bytes (124.948 MB), above the 50 MB cap.
 - No download and no analysis. ZEC is not a signal outcome.
 - Feature-blind Q4 replacement: next SHA-256-ranked unused event METISUSDT, event 2026-01-14 19:00 UTC; controls 2026-02-18 02:00, 2026-02-18 01:00, 2026-03-31 11:00, 2026-03-04 21:00, 2026-03-23 11:00 UTC. Frozen rule unchanged.
+
+### 10.117. PUMP27 METISUSDT holdout and final summary (2026-12-05)
+
+Run 47566139386 / Artifact 15952530467:
+- 15/15 archives HTTP 200; 6.078 MB; checksums verified.
+- METIS event and all five controls valid; onset +35 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +0.4267%, below threshold; no alert; 1/5 controls alert.
+- Event recall 0/1; control FPR 20%.
+
+PUMP27 final (8 valid events, 40 controls; ZEC was size-capped and replaced by METIS):
+- Event hits 5/8 = 62.5% recall.
+- Control alerts 12/40 = 30.0% FPR.
+- Matched-sample precision 5/(5+12)=29.4%.
+
+Across PUMP24–PUMP27 (24 valid independent event episodes, 120 matched controls):
+- Event hits 17/24 = 70.8% recall.
+- Control alerts 34/120 = 28.3% FPR.
+- Matched-sample precision 17/(17+34)=33.3%.
+- Rule variability is material: PUMP24 4/4 with 25% control FPR; PUMP25 3/4 with 40%; PUMP26 5/8 with 22.5%; PUMP27 5/8 with 30%. This is not a validated live alert system. Next, use the 24 completed episodes as a development set to test a predeclared flow-confirmation filter, then validate the frozen combined rule on a new PUMP28 sample.
