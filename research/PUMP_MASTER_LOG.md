@@ -2394,3 +2394,19 @@ Recovered after message timeout:
 - Sample-18 was not completed because the archive group exceeded the cap. If revisited, run one or two matched pairs per batch and aggregate pair-level results under the same frozen rules; do not alter labels or select replacements by feature values.
 
 Current project direction is newer than this PUMP14 sample: PUMP27 has been completed and logged in 10.117. Latest aggregate PUMP24–PUMP27: 24 valid event episodes + 120 matched controls; recall 17/24=70.8%, control FPR 34/120=28.3%, matched-sample precision 33.3%. This remains development-only, not live-validated. Next work must follow the latest PUMP27 closing note: develop a flow-confirmation filter on the 24 completed episodes, predeclare its exact rule, then test the frozen combined rule on a fresh PUMP28 sample. Do not resume old PUMP14 candidate features unless explicitly requested.
+
+
+### 10.119. PUMP28 filter gate — previous flow conjunction already failed; do not reuse as candidate (2026-12-05)
+
+Review of Sections 10.77–10.81 confirms the PUMP14 Sample-22 pre-registered A-AND-B flow conjunction has already failed independently:
+- 4 valid event episodes / 20 matched controls.
+- A-AND-B event recall 0/4; control alert rate 3/20=15%.
+- A standalone B had 4/4 event recall but 11/20=55% control alerts; standalone A 0/4 recall.
+Therefore the previously proposed A-AND-B is not a valid PUMP28 flow-confirmation filter and must not be retested as if untested.
+
+PUMP24–PUMP27's 24 episodes remain the development set for a genuinely new flow-confirmation feature. Before PUMP28:
+1. Retrieve/reconstruct event and control snapshots from the completed daily aggTrades runs/artifacts; retain only data strictly available at each 6h decision time.
+2. Evaluate flow features against the frozen PUMP23 return alert on those 24 episodes, but do not choose a threshold from the PUMP28 holdout.
+3. If no filter reduces 28.3% control FPR without materially lowering 70.8% recall, proceed with the return rule alone as a fresh frozen replication, or reject it after PUMP28. No live alert/order.
+
+Status: Sample-18 timeout audit has been recorded in 10.118. PUMP28 has not yet been launched; no false claim of a new test run.
