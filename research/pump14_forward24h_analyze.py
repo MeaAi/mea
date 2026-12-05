@@ -70,7 +70,9 @@ def snapshot(x,decision,hours):
     return dict(observed_trade_minutes=len(w),quote_volume=q,
         rush_quote_share=(rb+rs)/q if q else np.nan,
         rush_imbalance=(rb-rs)/(rb+rs) if rb+rs else np.nan,
-        buy_imbalance=(b-s)/q if q else np.nan,trades=int(w.trades.sum()))
+        buy_imbalance=(b-s)/q if q else np.nan,trades=int(w.trades.sum()),
+        max_minute_quote_share=(float(w.quote_volume.max())/q if q and len(w) else np.nan),
+        window_return=(float(w.close.iloc[-1]/w.close.iloc[0]-1) if len(w)>1 and w.close.iloc[0] else np.nan))
 
 def main():
     ap=argparse.ArgumentParser()
@@ -126,9 +128,17 @@ def main():
                     rush_quote_share_3h=vals[3]["rush_quote_share"],
                     rush_quote_share_12h=vals[12]["rush_quote_share"],
                     rush_imbalance_3h=vals[3]["rush_imbalance"],
+                    rush_imbalance_12h=vals[12]["rush_imbalance"],
                     buy_imbalance_3h=vals[3]["buy_imbalance"],
+                    buy_imbalance_12h=vals[12]["buy_imbalance"],
                     quote_volume_3h=vals[3]["quote_volume"],
                     quote_volume_12h=vals[12]["quote_volume"],
+                    quote_volume_acceleration=(4*vals[3]["quote_volume"]/vals[12]["quote_volume"] if vals[12]["quote_volume"] else np.nan),
+                    trades_3h=vals[3]["trades"],trades_12h=vals[12]["trades"],
+                    trade_count_acceleration=(4*vals[3]["trades"]/vals[12]["trades"] if vals[12]["trades"] else np.nan),
+                    return_3h=vals[3]["window_return"],return_12h=vals[12]["window_return"],
+                    max_minute_quote_share_3h=vals[3]["max_minute_quote_share"],
+                    max_minute_quote_share_12h=vals[12]["max_minute_quote_share"],
                     observed_trade_minutes_3h=vals[3]["observed_trade_minutes"],
                     observed_trade_minutes_12h=vals[12]["observed_trade_minutes"]))
     v=pd.DataFrame(validations); s=pd.DataFrame(snapshots)
@@ -145,6 +155,23 @@ def main():
                     paired_difference=ev.iloc[0].burstiness_acceleration-co.iloc[0].burstiness_acceleration,
                     event_onset_lead_from_decision_minutes=ev.iloc[0].actual_onset_lead_minutes))
     r=pd.DataFrame(out); r.to_csv(a.output/"paired_burstiness_results.csv",index=False)
+    diagnostic_rows=[]
+    if len(s):
+        for (pid,sym,lead),g in s.groupby(["pair_id","symbol","decision_lead_minutes"]):
+            ev=g[g.kind=="event"]; co=g[g.kind=="control"]
+            if len(ev)!=1 or len(co)!=1: continue
+            ev=ev.iloc[0]; co=co.iloc[0]
+            fields=["burstiness_acceleration","rush_imbalance_3h","rush_imbalance_12h",
+                    "buy_imbalance_3h","buy_imbalance_12h","quote_volume_acceleration",
+                    "trade_count_acceleration","return_3h","return_12h",
+                    "max_minute_quote_share_3h","max_minute_quote_share_12h"]
+            row={"pair_id":pid,"symbol":sym,"decision_lead_minutes":lead}
+            for field in fields:
+                row[f"event_{field}"]=ev[field]
+                row[f"control_{field}"]=co[field]
+                row[f"paired_diff_{field}"]=ev[field]-co[field] if pd.notna(ev[field]) and pd.notna(co[field]) else np.nan
+            diagnostic_rows.append(row)
+    pd.DataFrame(diagnostic_rows).to_csv(a.output/"paired_diagnostics.csv",index=False)
     primary=r[r.decision_lead_minutes==0] if len(r) else r
     secondary=r[r.decision_lead_minutes==60] if len(r) else r
     summary=[
