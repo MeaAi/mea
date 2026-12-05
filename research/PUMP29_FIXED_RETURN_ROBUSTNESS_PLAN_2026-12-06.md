@@ -52,3 +52,10 @@ Selected events by coverage stratum:
 Implementation: added `research/pump29_runner.py` and `.github/workflows/pump29-fixed-return.yml`. Workflow retrieves parent artifact from run `47056813203`, validates manifest against the parent event/control records, HEAD-audits daily archives with -1/0/+1 day offsets, then obeys 50 MB per-symbol and 250 MB total caps before GET. If caps pass, it downloads, verifies byte size/ZIP CRC/SHA-256, runs the existing event-label validator, and evaluates only the frozen return rule. It does not use PUMP28 or any new confirmation filter. No live alerts/orders.
 
 Initial workflow run `47572677459` was created and successfully scheduled a job; its archive gate/evaluation was still running at the time of this log update. Treat only the resulting verified artifact as a signal result.
+
+
+## Archive-size replacement rule and first HEAD gate
+
+Before any signal feature was evaluated, PUMP29 HEAD audit run `47572677459` checked 176/176 daily archives (219,527,729 bytes total; 219.528 MB). All HEAD requests succeeded. The 50 MB per-symbol gate failed only for NOMUSDT: 62,306,474 bytes. No GET/download or signal analysis occurred. The run artifact is `15954866775`.
+
+Preregistered replacement action: remove the over-cap symbol and select the next SHA-256-ranked unused candidate in the same coverage stratum, using only the fixed archive-size criterion and no signal features. Q2 NOMUSDT was rank 4; the next eligible Q2 candidate is TRUTHUSDT (2026-02-09 12:00 UTC; event key hash begins `a3ffbff5b233`). Its five controls were selected by the existing PUMP29 control hash key. Updated frozen manifest retains 16 events / 80 controls; no feature results have been inspected.
