@@ -1214,3 +1214,10 @@ Birincil aday: trailing 3h rush_quote_share. Birincil karar zamanı gerçek daki
 | ZEREBROUSDT | 2025-04-10 02:00 | 2025-04-02 03:00 |
 
 Kontroller aynı coinde 7–21 gün aralığında, saatlik quote hacmi yakın ve saatlik panelde 24h önce +48h sonra +20% crossing içermeyen zamanlardan seçildi. Dakika onset ve kontrol geçerliliği tekrar doğrulanacak. 32 arşiv için 50.000.000 byte HEAD kapısı korunur. Bu örneklem 2025 dönemindendir; 2026 testlerinden ayrı tutulacaktır.
+
+
+### 10.7.1. Dördüncü örneklem maliyet düzeltmesi (2026-12-05)
+
+- İlk dördüncü örneklem HEAD denetimi Run 47544051470 / Artifact 15941914112: 32/32 HTTP 200 fakat toplam 118.926.651 byte (118,927 MB). 50 MB kapısı nedeniyle **hiçbir arşiv indirilmedi**.
+- FUS 2025-09-11 / 2025-09-18 çifti, yüksek arşiv boyutu nedeniyle çıkarıldı. Aynı seçim ölçütlerini sağlayan ve saatlik quote hacmi yakın alternatif FUS 2025-10-10 22:00 / 2025-10-26 23:00 seçildi; saatlik panelde olay ilk crossing'i aynı kapanış saatinde, kontrol 24h öncesi +48h sonrası crossing içermiyor.
+- Aktif örneklem artık FUS 2025-10-10 / 2025-10-26; LPT 2025-06-24 / 2025-06-07; PORTAL 2025-06-24 / 2025-06-12; ZEREBRO 2025-04-10 / 2025-04-02. Yeni HEAD denetimi zorunlu; 50 MB aşılırsa indirme yok.
