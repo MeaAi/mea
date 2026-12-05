@@ -1135,3 +1135,17 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Yeni aktif örneklem 4 olay + 4 kontrol = 8 anchor; 32 benzersiz günlük arşiv; audit dosyasından hesaplanan toplam 49.621.858 byte (49,622 MB). Bu alt örneklem keşif amaçlıdır; güç/genellenebilirlik sınırlıdır.
 - Workflow pairs.csv dört çifte daraltıldı. Yeni HEAD-only doğrulaması henüz tamamlanmadı; indirme ancak 32/32 HTTP 200 ve toplam <=50.000.000 byte doğrulanırsa başlar.
 - Karar: **INCONCLUSIVE / indirme beklemede**. Bu seçim, performans ölçütlerine bakılarak yapılmadı. MEAFLOW72 etkisi yok.
+
+
+### 10.3. Dakika-onset hizalama düzeltmesi ve ilk geçerli karşılaştırma (2026-12-05)
+
+- Run 47541951755 / Artifact 15941269218: 4 coin, 4 olay + 4 kontrol, 32 günlük aggTrades arşivi; toplam gerçek sıkıştırılmış veri 49.621.858 byte. Tüm indirmeler HEAD Content-Length ile eşleşti; SHA-256 üretildi.
+- İlk analizde kritik hizalama hatası bulundu: saatlik panelin zaman etiketi mum kapanış zamanı olmasına rağmen dakika crossing etiketten sonra aranmıştı. Bu, gerçek ilk geçişi kaçırıp sonraki crossing'i yakalıyor ve olay sonrasındaki fiyatı yanlışlıkla olay öncesi pencerelere sokuyordu. İlk PUMP14 analiz tablosu geçersiz sayıldı.
+- Düzeltme: olay ilk crossing'i saatlik etiket zamanından önceki 24h içinde bulur ve crossing'in önceki 60 dakika içinde olmasını şart koşar. Kontrol kendi referansından önceki 24h + sonraki 48h boyunca +20% crossing içermemelidir. Kontrol karar zamanı olayın etiket-onset farkı kadar geriye hizalanır.
+- Düzeltilmiş analiz Run 47542747681 / Artifact 15942485824; yeni Binance arşivi indirmeden önceki ham veri artifact'i tekrar kullanıldı. Analiz betiği: research/pump14_event_control_analyze.py; reprocess workflow: .github/workflows/pump14-reprocess-existing.yml.
+- Dakika onset doğrulaması: FUS 15:08 UTC (etiket 16:00; 52 dk fark), LPT 06:22 (etiket 07:00; 38 dk), PORTAL 05:38 (etiket 06:00; 22 dk). ZEREBRO olay onset'i 06:42 (etiket 07:00; 18 dk) olsa da eşleşmiş kontrol 2026-04-10 08:01 UTC'de kendi +20% eşiğini aştığı için kontrol geçersiz; çift çıkarıldı. 4 çiftten 3'ü geçerli.
+- 3h lookback rush imbalance >=8% keşif eşiği, gerçek onset'ten 15/30/60 dk önce 2/3 olayda ve 0/3 kontrolde görüldü. 180 dk öncesi 1/3 vs 0/3; 360 dk 0/3 vs 1/3; 720 dk 2/3 vs 1/3. Fisher exact tek yönlü p=0,20; örneklem n=3 ve eşik post-hoc olduğundan istatistiksel kanıt değil.
+- Onset öncesi 6h rush imbalance olay/kontrol: FUS +11,80% / -7,48%; LPT +17,94% / +4,10%; PORTAL -3,07% / -3,85%. PORTAL ters yönlü olduğu için coinler arası tutarlılık henüz yok.
+- Karar: **INCONCLUSIVE — 15–60 dk ufkunda test edilmeye değer keşif adayı var; üretim sinyali veya 6–12h erken uyarı iddiası yok.** Bir sonraki adım aynı kuralı değiştirmeden bağımsız ve daha büyük örneklemde rolling karar anlarıyla doğrulamak.
+- Ayrıntılı rapor: [PUMP14 düzeltilmiş olay-kontrol sonuçları](PUMP14_CORRECTED_EVENT_CONTROL_RESULTS_2026-12-05.md).
+- MEAFLOW72 / PUMP12 / PUMP13 etkisi: yok.
