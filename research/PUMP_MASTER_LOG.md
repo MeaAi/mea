@@ -1680,3 +1680,12 @@ Run 47556283070 / Artifact 15947484541:
 - TSTUSDT tek sembol audit: 6/6 HTTP 200 fakat 77.902.339 byte (77,902 MB); 50 MB kapısı nedeniyle indirme/analiz yapılmadı.
 - RSRUSDT de ilk 4'lü auditte 98,369 MB toplamın büyük kısmını oluşturabilecek yüksek hacimli semboldür; ayrı audit yapılmadan indirme yok.
 - Sample-16'da BLESS geçerli ve korunuyor. EVAA label invalid; TST/RSR veri sınırını aşıyor. Yerlerine, parent label evreninden önce kullanılmamış ve coverage 5k–12k aralığında olan semboller, coverage bantları ve `PUMP14S16C` SHA-256 seçim sırasıyla feature-blind seçildi: BSBUSDT (2026-07-14 11:00 / 2026-07-04 08:00), BIRBUSDT (2026-07-31 10:00 / 2026-08-31 09:00), BARDUSDT (2026-01-15 18:00 / 2026-01-03 13:00), TACUSDT (2026-08-24 22:00 / 2026-09-23 14:00 UTC). Bunlar tek-coin batch'lerde çalıştırılacak.
+
+### 10.45. Sample-16 BSB sonucu (2026-12-05)
+
+Run 47556507683 / Artifact 15948241745:
+- 6/6 arşiv HTTP 200; 41.688.541 byte (41,689 MB); download/checksum başarılı.
+- BSB event/control 1/1 geçerli; onset +33 dk.
+- Aday A (12h rush imbalance, 12h lead): +1,77 pp, pozitif.
+- Aday B (12h taker-buy imbalance, 6h lead): +9,57 pp, pozitif.
+- Tek eşleşme nedeniyle karar yok; BLESS ile birlikte sample-16'da aday B şu ana kadar 2/2 pozitif, A 1/2. Sıradaki BIRBUSDT.
