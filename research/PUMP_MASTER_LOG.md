@@ -2086,3 +2086,12 @@ Run 47563600160 / Artifact 15951296811:
 - 15/15 archives HTTP 200; 2.592 MB; checksums verified.
 - CRWD event label 2026-08-27 15:00 UTC is invalid: +20% threshold was already crossed at 14:13, before the event anchor; all five controls valid. No alert result counted.
 - Feature-blind Q1 replacement: next SHA-256-ranked unused eligible event BEATUSDT, event 2026-02-14 19:00 UTC; five controls 2026-01-28 18:00, 2026-01-30 02:00, 2026-01-26 12:00, 2026-01-29 15:00, 2026-01-26 18:00 UTC. Rule remains unchanged.
+
+### 10.89. PUMP24 BEAT replacement holdout
+
+Run 47563692170 / Artifact 15950279306:
+- 10/10 archives HTTP 200; 16.361 MB; checksums verified.
+- BEAT event and all five controls valid; event onset +36 minutes.
+- Frozen rule trailing-12h return >=+1.15% at 6h lead: event return +5.2756%, alert; 2/5 controls alert.
+- Event recall 1/1; control FPR 40%; matched precision 33.3%.
+- PUMP24 currently one valid event. Next pre-registered Q2 symbol PUFFERUSDT (2026-03-09 04:00 event; five controls unchanged).
