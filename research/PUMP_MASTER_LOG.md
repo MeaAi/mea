@@ -2347,3 +2347,12 @@ Run 47565832880 / Artifact 15951633185:
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return +4.5070%, alert; 1/5 controls alert.
 - Event recall 1/1; control FPR 20%; matched precision 50%.
 - PUMP27 interim after six episodes: 4/6 event recall (66.7%); 11/30 controls alert (36.7% FPR); matched precision 26.7%. Continue CHR.
+
+### 10.115. PUMP27 CHRUSDT holdout
+
+Run 47565924213 / Artifact 15951279890:
+- 12/12 archives HTTP 200; 4.996 MB; checksums verified.
+- CHR event and all five controls valid; onset +37 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +3.1847%, alert; 0/5 controls alert.
+- Event recall 1/1; control FPR 0%; matched precision 100% for this episode.
+- PUMP27 interim after seven episodes: 5/7 event recall (71.4%); 11/35 controls alert (31.4% FPR); matched precision 31.25%. Continue final Q4 ZECUSDT.
