@@ -55,3 +55,8 @@ Exploratory price-path comparisons (development data only):
 - Base AND `return_3h < 0.5 * return_12h`: 15/24 events, 23/120 controls; selected for PUMP30. This retained 15/17 base event hits and removed 11/34 base control alerts. Matched precision 39.5% versus 33.3% base.
 
 Batch heterogeneity: PUMP24 4/4 events, 3/20 controls; PUMP25 3/4, 6/20; PUMP26 5/8, 8/40; PUMP27 3/8, 6/40. PUMP27 event recall is lower, so PUMP30 must report per-quartile and per-symbol results; development performance alone is not acceptance.
+
+
+## Final PUMP30 result
+
+Run `47574140831`, artifact `15955990634`: 10 valid events / 50 controls after two prior-hour-invalid event labels were excluded. Base: 7/10 events, 16/50 controls (32.0% FPR). Candidate BASE AND `return_3h < 0.5*return_12h`: 7/10 events (70.0%), 11/50 controls (22.0% FPR), matched precision 38.9%. FPR acceptance <=20% missed by 2 pp; not live-approved. Quartile candidate controls: Q1 1/10, Q2 4/10, Q3 5/15, Q4 1/15. PUMP30 closed; no threshold tuning.
