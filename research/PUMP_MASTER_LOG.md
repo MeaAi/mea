@@ -1228,3 +1228,27 @@ Kontroller aynı coinde 7–21 gün aralığında, saatlik quote hacmi yakın ve
 - FUS 2025-10-10 / 2025-10-26 alternatifiyle ikinci HEAD denetimi Run 47544188082 / Artifact 15943340315 toplam 99.301.364 byte çıktı; indirme yapılmadı.
 - Bu FUS çiftinin 8 arşivinden 71.667.808 byte tek başına FUS'a aitti; yüksek arşivli kontrol günleri nedeniyle çıkarıldı.
 - Yeni FUS adayı: 2025-09-21 13:00 / 2025-09-29 15:00. Saatlik panelde olay ilk crossing'i saatlik etikette, kontrol 24h önce +48h sonra crossing olmadan; 7–21 gün ve benzer aktivite seçim şartlarını karşılıyor. Yeni HEAD denetimi bekleniyor.
+
+
+### 10.8. Dördüncü bağımsız örneklem — 3h rush_quote_share ön kaydı (2026-12-05)
+
+Amaç: İlk üç örneklemde keşfedilen trailing 3h rush_quote_share özelliğini, daha önce kullanılmamış 2025 olay/kontrol tarihleri üzerinde değiştirmeden sınamak. Bu, PUMP14'ün dördüncü bağımsız eşleştirilmiş örneklemidir.
+
+Önceden sabitlenen değerlendirme:
+- Birincil özellik: karar anından önceki 3 saatte (aynı milisaniye + aynı agresör yönü, en az iki aggTrade satırı) rush cluster quote toplamı / toplam quote hacmi.
+- Birincil karar ufku: gerçek 1m +20% onset'inden 60 dakika önce; ikincil ufuklar 30 ve 15 dakika.
+- Keşif devamı için geçici eşik: 60 dk ufkunda en az 3/4 eşleşmede olay rush_quote_share > kontrol ve medyan eşleşmiş fark >0. Bu eşik üretim kabulü değildir.
+- Olay onset'i saatlik etiket kapanışından önceki 60 dakikada, 24h önceki kapanışın +20% high eşiğini ilk kez geçtiği dakika olarak doğrulanacak. Kontrol, kendi 24h referansına göre -24h ile +48h aralığında aynı eşiği geçmemeli. Geçersiz eşleşmenin iki tarafı da çıkarılacak.
+- Rush proxy emir ID'si değildir; aynı-ms/same-side aggTrade küme vekilidir. Olay etiketleri de manipülasyon teyidi değil mekanik fiyat eşikleridir.
+- 32 günlük arşiv için HEAD denetimi yapılacak; tüm URL'ler 200 olmalı ve toplam sıkıştırılmış boyut <=50.000.000 byte olmalı. Kapı geçilmezse indirme yapılmayacak.
+
+| Coin | Olay etiketi UTC | Kontrol etiketi UTC |
+|---|---|---|
+| FUSDT | 2025-09-21 13:00 | 2025-09-29 15:00 |
+| LPTUSDT | 2025-06-24 14:00 | 2025-06-07 16:00 |
+| PORTALUSDT | 2025-06-24 06:00 | 2025-06-12 08:00 |
+| ZEREBROUSDT | 2025-04-10 02:00 | 2025-04-02 03:00 |
+
+Durum: Örneklem ve sabit kural workflow'a yazıldı; workflow henüz çalıştırılmadı. GitHub bağlantısında workflow_dispatch eylemi bulunmadığından Actions sayfasından elle başlatma gerekiyor: https://github.com/MeaAi/mea/actions/workflows/pump14-event-control.yml. Yeni arşiv indirilmiş veya sonuç elde edilmiş gibi raporlanmayacak.
+
+Ana PUMP12/PUMP13 kuralları, MEAFLOW72 ve ana strateji değişmedi. Canlı alarm/emir yok.
