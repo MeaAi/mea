@@ -2041,43 +2041,26 @@ Run 47561208628 / Artifact 15949229116:
 - Frozen trailing-12h return >=+1.15% at 6h lead: event +4.48%, alert; 1/5 controls alert. Recall 1/1; control FPR 20%; matched precision 50%.
 - PUMP23 interim (LIGHT + PTB): 2/2 events alerted; 4/10 controls alerted (40% FPR); matched precision 33.3%. Threshold unchanged; SYS and SKL remain.
 
-### 10.50. Sample-18 4-pair size audit and split (2026-12-05)
 
-Run 47557081944:
-- 24/24 archives HTTP 200; total 58,720,145 bytes (58.720 MB), above the 50 MB guard.
-- No archives downloaded; analysis skipped. This is a size-only audit, not a signal result.
-- Split the preregistered four pairs into two 2-pair batches to preserve all pairs while staying under the download cap. Batch 1 BILL + ENSO; batch 2 TAKE + PROMPT. Keep the original event/control timestamps and feature-blind selection unchanged.
-
-### 10.51. Sample-18 batch 1 sonucu (2026-12-05)
-
-Run 47562943555 / Artifact 15951311565:
-- 24/24 archives HTTP 200; 29.527.905 bytes (29,528 MB); download/checksum passed.
-- BILL event invalid: +20% threshold was crossed at 17:30, before its 18:00 event anchor; control valid. No matched feature row.
-- ENSO event/control pair valid (event onset +11m). At anchor, candidate A rush acceleration difference -2,76 pp; candidate B taker-buy acceleration difference -? analyzer's primary/secondary are the frozen primary feature and secondary feature: primary -2,76 pp, secondary -1,34 pp. Both negative.
-- Batch 1 therefore has 1 valid pair only; no decision. Batch 2 TAKE + PROMPT remains next, same frozen analysis and archive cap.
-
-### 10.52. Sample-18 birleşik sonuç (2026-12-05)
-
-Run 47563041539 / Artifact 15951197022:
-- 24/24 archives HTTP 200; 43.408.022 bytes (43,408 MB); download/checksum passed.
-- TAKEUSDT ve PROMPTUSDT event/control 2/2 geçerli; event onset sırasıyla +45m ve +50m.
-- Batch-2 primary feature (decision anchor): TAKE +1,57 pp, PROMPT -9,04 pp; 1/2 pozitif; medyan -3,735 pp.
-- Batch-2 secondary feature: TAKE -1,60 pp, PROMPT -8,57 pp; 0/2 pozitif; medyan -5,085 pp.
-- Sample-18 toplamında valid eşleşmeler ENSO, TAKE, PROMPT = 3; BILL prior-hour threshold crossing nedeniyle invalid. Primary feature 1/3 pozitif, medyan -2,759 pp; secondary feature 0/3 pozitif, medyan yaklaşık -1,602 pp (matched event-control farkı). İki aday feature da bu sample'da eventleri kontrollerden istikrarlı biçimde ayırmadı.
-- Sample-18, exploratory feature A/B için olumlu doğrulama değildir. PUMP-wide kural yok; bu adaylar geçici olarak düşük önceliğe alınır. Sonraki testte yeni feature family'leri ve farklı zaman lead'leri test edilebilir, fakat ayrı OOS sample ve feature-blind seçim korunmalı.
-
-### 10.53. PUMP23 continuation after timeout (2026-12-05)
-
-PUMP23 is the current active independent test of the frozen price-momentum rule; the earlier Sample-18 microstructure experiment is a separate side track and does not replace PUMP23. Continue the preregistered sequence after LIGHT and PTB:
-- SYSUSDT event 2026-04-06 08:00 UTC; controls 2026-05-02 02:00, 2026-04-27 10:00, 2026-04-26 19:00, 2026-04-19 02:00, 2026-04-27 06:00 UTC.
-- Rule remains trailing-12h return >= +1.15% at 6h before minute-level event onset. Apply to the already-generated `event_return_12h` and control return values at decision_lead_minutes=360; no threshold changes.
-- Report event alert and number of 5 controls alert. One episode at a time; no natural-market precision claim.
-
-### 10.54. PUMP23 SYSUSDT holdout
+### 10.85. PUMP23 SYSUSDT holdout (2026-12-05)
 
 Run 47563255245 / Artifact 15950673446:
-- 30/30 archives HTTP 200; 6.443 MB; checksums verified.
-- SYS event and all five controls valid; onset +? minutes (see exact label audit in artifact).
-- Frozen rule trailing-12h return >=+1.15% at 6h lead: event return -1.047%, no alert; 3/5 controls exceeded threshold.
-- Recall 0/1; control FPR 60%; matched precision 0%.
-- PUMP23 interim (LIGHT, PTB, SYS): event recall 2/3; controls alerted 7/15 (46.7%); matched precision 2/(2+7)=22.2%. Candidate is noisy and is not tracking the prior 87.5% holdout recall; continue final preregistered SKL episode without tuning.
+- 30/30 archives HTTP 200; 6.443 MB; SHA-256 verified.
+- SYS event and all five controls valid; onset +50 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return -1.0473%, no alert; 3/5 controls alert.
+- Event recall 0/1; control FPR 60%; matched precision 0%.
+- PUMP23 interim after LIGHT, PTB, SYS: 2/3 event recall; 7/15 controls alert (46.7%); matched precision 22.2%. Rule unchanged; final preregistered SKL episode remains.
+
+### 10.86. PUMP23 SKLUSDT holdout and final summary (2026-12-05)
+
+Run 47563376370 / Artifact 15951276416:
+- 30/30 archives HTTP 200; 5.007 MB; SHA-256 verified.
+- SKL event and all five controls valid; onset +39 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +4.1026%, alert; 2/5 controls alert.
+- Event recall 1/1; control FPR 40%; matched precision 33.3%.
+
+PUMP23 final (LIGHT, PTB, SYS, SKL; 4 valid events, 20 controls):
+- Event hits 3/4 = 75% recall.
+- Control alerts 9/20 = 45% control FPR.
+- Matched-sample precision 3/(3+9) = 25%.
+- Conclusion: the +1.15% trailing-12h return rule at 6h lead did not reproduce the earlier Sample-21/22 holdout quality (7/8 recall, 20% control FPR). It remains a research candidate, not an alert-ready signal. No threshold tuning on PUMP23; next validation must use a newly preregistered independent sample or abandon this candidate based on broader evaluation.
