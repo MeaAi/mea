@@ -2784,3 +2784,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Güncel manifest commitleri: replacement 809ddc6a3db04b896407cd7ed53651e5c88d65f8; exact hash düzeltmesi 28b70406d5dc27eddbbd75537ecd735a0001a60c. Exclusion set 184 sembol; hash a952e79b8ea3884750681a1ec473ae3398de75c6194f254a99161f81cec5425a.
 - Yeni HEAD kapısı run 47583836861 başlatıldı. Manifest güncellemesinin ilk commitinden ikinci bir run 47583817703 de oluştu; ikisi de sinyal hesabı yapmadan yalnızca aynı güncel manifest için HEAD boyut kontrolü çalıştıracak. İlk DOGE'lu run 47583613212 yalnızca HEAD kapısında durdu; hiçbir piyasa arşivi indirmedi.
 - PUMP34 sample 16 olay / 80 kontrol; DOGE size-cap nedeniyle excluded. Henüz PUMP34 sinyal metriği yok. PUMP32/PUMP33 holdout'ları kapalı; canlı alarm/emir yok; MEAFLOW72 değişmedi.
+
+
+### 10.158. PUMP34 workflow concurrency koruması ve duplicate run yönetimi (2026-12-06)
+
+- PUMP34 workflow'a concurrency group eklendi; commit d5e8edd863e1fc5a24db642d91be6fcbe873d836. Amaç sonraki PUMP34 push'larının aynı sample için eşzamanlı archive indirmesini engellemek.
+- Bu ayar eklenmeden önce iki run zaten başlamıştı: 47583817703 ve 47583836861. Bunlar hâlâ in_progress görünüyordu. Yeni workflow commit'iyle run 47584090168 başlatıldı; bu run güncel, hash'i düzeltilmiş POLYX manifestini kullanacak ve bundan sonra canonical PUMP34 execution olarak izlenecek. Önceki run'lar aynı frozen sample için duplicate altyapı denemeleridir; ayrı örneklem/bağımsız kanıt sayılmayacak.
+- Önceki run'lar concurrency ayarı eklenmeden başladığından otomatik iptal edilmediler; duplicate kaynak kullanımı riski not edildi. Run 47584090168'in HEAD sonucu görülmeden yeni bir workflow/manifest değişikliği yapılmayacak.
+- Henüz hiçbir PUMP34 sinyal metriği yok. PUMP32/PUMP33 holdout'ları kapalı; canlı alarm/emir yok; MEAFLOW72 değişmedi.
