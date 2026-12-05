@@ -78,3 +78,5 @@ jobs:
           path: /tmp/pump14/results/*
           retention-days: 90
           if-no-files-found: error
+
+# Reprocess uses the extended 0/15/30/60/180/360/720-minute lead grid.
