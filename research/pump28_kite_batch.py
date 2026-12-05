@@ -23,7 +23,9 @@ PAIRS = [
     ("2026-03-29T07:00:00Z", "2026-03-18T11:00:00Z"),
     ("2026-03-29T07:00:00Z", "2026-03-12T09:00:00Z"),
     ("2026-03-29T07:00:00Z", "2026-03-18T10:00:00Z"),
-]def day_of(ts):
+]
+
+def day_of(ts):
     return date.fromisoformat(ts[:10])
 
 def archive_url(symbol, day):
