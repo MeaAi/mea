@@ -1570,3 +1570,9 @@ Run 47554687514 / Artifact 15946679533:
 - 2026 OOS doğru hizalanmış örneklem toplam 8/8 geçerli eşleşmede yalnızca 1/8 pozitif; primary medyan yaklaşık -2,08 pp. 2025 geliştirme 2/2 pozitif olsa da OOS sonucu başarısız. PUMP14'ün rush_quote_share acceleration ana hipotezi üretim sinyali olarak reddedildi; bu, diğer akış özelliklerinin imkânsız olduğu anlamına gelmez.
 - Yeni keşif paneli önceden kaydedildi: 3h/12h quote-volume acceleration, 3h/12h trade-count acceleration, 3h ve 12h taker-buy imbalance, 3h ve 12h rush imbalance, 3h/12h return, max-minute quote share ve ana rush_quote_share acceleration. Yalnız eşleştirilmiş farklar raporlanacak; eşik/kurala göre optimizasyon yok. Bu panel keşif amaçlıdır; yeni bağımsız örneklemde seçilen aday daha sonra ayrı OOS'ta doğrulanmalıdır.
 - On dördüncü örneklem, manifestte kalan 2026 olayları: PORTALUSDT (2026-05-30 07:00 / 2026-05-21 04:00 UTC), CYBERUSDT (2026-02-18 00:00 / 2026-01-12 00:00 UTC), WLDUSDT (2026-08-22 04:00 / 2026-08-30 23:00 UTC). Aynı PUMP-02 label semantiği, onset-aligned control ve veri maliyet kapısı korunacak.
+
+### 10.33. On dördüncü örneklem veri boyutu kapısı ve batch ayrıştırma (2026-12-05)
+
+- PORTAL/CYBER/WLD üçlü örneklemi 18/18 HTTP 200; toplam 55.083.689 byte (55,084 MB). 50 MB indirme kapısı aşıldığı için veri indirilmedi ve analiz çalışmadı.
+- Aynı ön kayıtlı örneklem üç tek-coin batch olarak çalıştırılacak; event/control timestamp'leri ve çoklu-akış tanımları değişmeyecek. Her batch için 50 MB HEAD kapısı ayrı uygulanır.
+- İlk batch CYBERUSDT (event 2026-02-18 00:00 UTC; control 2026-01-12 00:00 UTC).
