@@ -1349,3 +1349,34 @@ Yalnızca 75.476 byte PD_logs_cleaned.txt uzaktan okundu; büyük Telegram ham m
 - Bu testte hiçbir piyasa özelliği veya ML modeli eğitilmedi; sonuç, PUMP15'in basit karşılaştırma çizgisidir.
 
 Karar: PUMP15 için gerçek bir baseline elde edildi. Sonraki adım, Hu'nun hazır train/test arşivleri makul boyutta ve kullanılabilir ise modelin zaman sızıntısı giderilmiş şekilde yeniden değerlendirilmesi; aksi durumda 1.003 Binance olay satırı için yalnızca 30 dk öncesinde biten, 1–72h fiyat/hacim özelliklerinden küçük bir bağımsız model kurulması. Negatif aday coinler ve veri kapsamı belirlenmeden büyük klines indirmesi yok. PUMP14 ön kayıtlı 2025 örneklemi değişmedi.
+
+
+### 10.10. Beşinci örneklem — hızlanma ölçüsünün bağımsız doğrulaması (2026-12-05)
+
+- Run 47544890668 / Artifact 15943002360: 32/32 arşiv HTTP 200; toplam 45.678.301 byte (45,678 MB); indirme ve SHA-256 doğrulaması başarılı.
+- Dört eşleşmenin tamamı geçerli. Dakika onset: FUS 2025-10-02 10:57 (etiket 11:00; 3 dk), LPT 2026-04-10 14:04 (etiket 15:00; 56 dk), PORTAL 2026-06-20 01:33 (etiket 02:00; 27 dk), ZEREBRO 2026-06-28 03:57 (etiket 04:00; 3 dk).
+- Ön kayıtlı primary özellik (3h rush_quote_share - 12h rush_quote_share) 60 dk karar ufkunda 3/4 eşleşmede pozitif event-control farkı ve medyan +3,47 yüzde puan; 30 dk 3/4 ve +2,80 puan; 15 dk 3/4 ve +2,18 puan. Beşinci örneklem kriteri (>=3/4 ve medyan >0) karşılandı.
+- 18 geçerli çiftin toplamında bu özellik 60 dk ufkunda 14/18, 30 dk 13/18, 15 dk 12/18 pozitif fark verdi. 60 dk işaret testi p=0,0154; bu sonuç çoklu tarama sonrası ve dört coinle sınırlı olduğundan doğrulayıcı kanıt sayılmayacak.
+- Mutlak aday eşik >=0,03 (3 yüzde puan) 60 dk ufkunda 7/18 olay ve 2/18 kontrol; 30 dk 7/18 ve 3/18. Bu eşik post-hoc; gerçek popülasyonda precision/false-alert oranı değildir.
+- Karar: burstiness hızlanma özelliği tekrarlanabilir bir keşif adayıdır; henüz üretim sinyali değildir. Bir sonraki test, farklı sembollerde ve 24h ileri +20% hedefinde, aynı feature tanımını ve zaman sızıntısız pencereyi sabit tutarak doğrulamalı.
+
+### 10.11. Altıncı örneklem — yeni semboller / 24h ileri hedef ön kaydı (2026-12-05)
+
+Amaç: dört coinlik onset örnekleminin dışına çıkıp, PUMP-08'in daha önce sabitlenmiş PUMP-02 24h +20% event/control manifestinden dört yeni sembolle aynı burstiness feature'ını test etmek. PUMP-08 P95 sonucu tekrarlanmayacak; burada yeni mikro yapı özelliği sınanacak.
+
+Seçilen yeni semboller ve PUMP-08 manifestindeki 2025 olay/kontrol çiftleri:
+| Coin | Event anchor UTC | Matched control UTC |
+|---|---|---|
+| ZKJUSDT | 2025-11-02 12:00 | 2025-11-25 11:00 |
+| ALICEUSDT | 2025-11-08 15:00 | 2025-12-03 14:00 |
+| GPSUSDT | 2025-09-06 06:00 | 2025-09-22 06:00 |
+| HIVEUSDT | 2025-07-03 00:00 | 2025-08-10 23:00 |
+
+Önceden sabitlenen test:
+- Hedef: anchor kapanışından sonraki 24h içinde high >= +20%.
+- Event için ilk dakika crossing'in anchor'dan sonra 24h içinde bulunması; anchor'dan önceki 60m'de aynı referans eşiğin geçilmemesi zorunlu.
+- Control için anchor'dan önceki 60m ile sonraki 24h boyunca aynı eşik geçilmemeli.
+- Primary feature: trailing 3h rush_quote_share - trailing 12h rush_quote_share; primary decision anchor anı (0m), secondary decision 60m önce.
+- Pencereler karar anından önce biter; future data feature'a girmez.
+- 4 yeni sembol; 32 günlük arşiv; HEAD 200 ve <=50 MB kapısı.
+- PUMP-08 manifestteki bu event/control anchorları önceki PUMP14 dört sembollük onset örnekleminde kullanılmadı. Seçim mikro yapı feature değerlerine bakılarak yapılmadı.
