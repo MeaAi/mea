@@ -1,0 +1,26 @@
+name: PUMP-14 targeted archive size audit
+on:
+  push:
+    branches:
+      - research/pump14-microstructure-sample
+    paths:
+      - .github/workflows/pump14-size-audit.yml
+      - research/pump14_size_audit.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  head-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: HEAD-only archive audit (no market data download)
+        run: python research/pump14_size_audit.py --cap-mb 50 --output pump14_size_audit.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump14-archive-size-audit
+          path: pump14_size_audit.csv
+          retention-days: 14
