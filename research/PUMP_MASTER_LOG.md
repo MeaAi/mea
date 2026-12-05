@@ -1349,3 +1349,13 @@ Yalnızca 75.476 byte PD_logs_cleaned.txt uzaktan okundu; büyük Telegram ham m
 - Bu testte hiçbir piyasa özelliği veya ML modeli eğitilmedi; sonuç, PUMP15'in basit karşılaştırma çizgisidir.
 
 Karar: PUMP15 için gerçek bir baseline elde edildi. Sonraki adım, Hu'nun hazır train/test arşivleri makul boyutta ve kullanılabilir ise modelin zaman sızıntısı giderilmiş şekilde yeniden değerlendirilmesi; aksi durumda 1.003 Binance olay satırı için yalnızca 30 dk öncesinde biten, 1–72h fiyat/hacim özelliklerinden küçük bir bağımsız model kurulması. Negatif aday coinler ve veri kapsamı belirlenmeden büyük klines indirmesi yok. PUMP14 ön kayıtlı 2025 örneklemi değişmedi.
+
+
+### 10.13. PUMP15 Telegram hedef-coin araştırma kolu açıldı (2026-12-05)
+
+- Yeni izole dal: research/pump15-telegram-target-coin; kaynak dal research/pump14-microstructure-sample. Ana dal/MEAFLOW72/PUMP12/PUMP13 değişmedi.
+- Ayrıntılı ön kayıt planı: [PUMP15 Telegram hedef coin planı](PUMP15_TELEGRAM_TARGET_COIN_PLAN.md).
+- Araştırma kapsamı: 2019–2022 Telegram planlı pump oturumlarında, coin adı açıklanmadan önce kanal geçmişi + 1–72h piyasa özellikleriyle hedef coini sıralamak. Bu genel pump tahmini değildir; Telegram koordinasyonlu olaylar için tamamlayıcı erken uyarı adayıdır.
+- Önceden hesaplanan same-channel geçmiş frekans baseline'ı 907 karar üzerinde HR@1 2,32%, HR@5 8,71%, HR@10 13,12%. Bu zayıf baseline, sequence ve piyasa özelliklerini test etmek için referans sağlayacak.
+- Veri ön koşulu: hazır train/test arşivlerinin Google Drive boyutu/erişimi henüz doğrulanmadı. Büyük veri indirme yapılmadı; yalnızca 75 KB olay logu uzaktan okundu. 13,77 MB kod/özellik metadata'sı ve 1 GB+ ham arşiv indirilmedi.
+- İlk iş: train/test arşivlerinin boyutunu ve veri lisansını doğrulamak; mümkün değilse PUMP15 durumu INCONCLUSIVE olarak kalır, 1 GB ham arşiv indirilmez.
