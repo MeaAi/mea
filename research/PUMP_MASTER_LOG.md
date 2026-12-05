@@ -1947,3 +1947,22 @@ Run 47559862181 / Artifact 15950095046:
 - A-OR-B identical to B on this event: 4/5 control false alerts.
 - Corrected Sample-21 so far (UAI, ALPINE, VINE; 3 valid events / 15 controls): A recall 2/3, controls 3/15 false alerts (20%), balanced precision 40%; B recall 3/3, controls 9/15 false alerts (60%), balanced precision 25%; A-OR-B recall 3/3, controls 11/15 false alerts (73.3%), balanced precision 21.4%.
 - A is currently cleaner; B has higher event recall but unacceptable matched-control false-alert rate. One final pre-registered RLC event remains; thresholds unchanged.
+
+### 10.76. Corrected Sample-21 RLC and final fixed-threshold holdout summary (2026-12-05)
+
+Run 47560001861 / Artifact 15948778646:
+- 13/13 archives HTTP 200; 5.019 MB; checksums verified.
+- RLC event and all five controls valid; event onset +28 minutes.
+- Frozen A (12h baseline percentile >=0.8333): event percentile 0.6667, no alert; 1/5 controls alert. Recall 0/1; control false-alert rate 20%.
+- Frozen B (6h taker-buy imbalance >=-0.05): event value -0.0040, alert; 5/5 controls alert. Recall 1/1; control false-alert rate 100%.
+- A-OR-B same as B: 5/5 controls alert.
+
+Corrected Sample-21 final aggregate (4 valid event episodes, 20 matched controls; UAI, ALPINE, VINE, RLC):
+| Rule | Event hits | Event recall | Control false alerts | Control FPR | Matched-sample precision |
+|---|---:|---:|---:|---:|---:|
+| A: baseline percentile >=0.8333 at 12h | 2/4 | 50% | 4/20 | 20% | 33.3% |
+| B: taker-buy imbalance >=-0.05 at 6h | 4/4 | 100% | 14/20 | 70% | 22.2% |
+| A OR B | 4/4 | 100% | 16/20 | 80% | 20.0% |
+| A AND B (post-hoc exploratory only) | 2/4 | 50% | 2/20 | 10% | 50.0% |
+
+Interpretation: B catches all four event episodes but fires on most controls; it is too noisy as a standalone alert. A is quieter but misses half the events. A-AND-B is the most selective post-hoc combination (2/4 events, 2/20 controls), but it was not pre-registered and must not be promoted; it becomes a new hypothesis for independent Sample-22 validation. These are 1:5 matched-sample rates, not natural-market precision, because the true prevalence of event windows is much lower and controls were deliberately sampled. No live signal or order.
