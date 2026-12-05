@@ -127,7 +127,7 @@ def main():
              "new_rule=PUMP32_dev_rule AND (alt_return_12h - BTCUSDT_5m_return_12h > 0)",
              "PUMP24-PUMP27 is development-only; no independent approval"]
     for sample in ["PUMP24","PUMP25","PUMP26","PUMP27"]:
-        se=valid[(valid.sample==sample)&(valid.kind=="event")]
+        se=valid[(valid["sample"]==sample)&(valid.kind=="event")]
         sc=valid[(valid.sample==sample)&(valid.kind=="control")]
         eh=int(se.new_rule.sum()); ca=int(sc.new_rule.sum())
         summary.append(f"{sample}: events={eh}/{len(se)}, controls={ca}/{len(sc)}, FPR={(ca/len(sc) if len(sc) else float('nan')):.4f}")
