@@ -2338,3 +2338,12 @@ Run 47565736621 / Artifact 15952191899:
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return -3.0675%, no alert; 2/5 controls alert.
 - Event recall 0/1; control FPR 40%.
 - PUMP27 interim (MAGMA, SENT, SAHARA, LA, COS): 3/5 event recall (60%); 10/25 controls alert (40% FPR); matched precision 23.1%. Continue AERO.
+
+### 10.114. PUMP27 AEROUSDT holdout
+
+Run 47565832880 / Artifact 15951633185:
+- 11/11 archives HTTP 200; 8.278 MB; checksums verified.
+- AERO event and all five controls valid; onset +27 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +4.5070%, alert; 1/5 controls alert.
+- Event recall 1/1; control FPR 20%; matched precision 50%.
+- PUMP27 interim after six episodes: 4/6 event recall (66.7%); 11/30 controls alert (36.7% FPR); matched precision 26.7%. Continue CHR.
