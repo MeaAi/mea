@@ -1252,3 +1252,20 @@ Amaç: İlk üç örneklemde keşfedilen trailing 3h rush_quote_share özelliği
 Durum: Örneklem ve sabit kural workflow'a yazıldı; workflow henüz çalıştırılmadı. GitHub bağlantısında workflow_dispatch eylemi bulunmadığından Actions sayfasından elle başlatma gerekiyor: https://github.com/MeaAi/mea/actions/workflows/pump14-event-control.yml. Yeni arşiv indirilmiş veya sonuç elde edilmiş gibi raporlanmayacak.
 
 Ana PUMP12/PUMP13 kuralları, MEAFLOW72 ve ana strateji değişmedi. Canlı alarm/emir yok.
+
+
+### 10.9. Yeni literatür taraması — Telegram mesajı ve Hawkes işlem yoğunluğu (2026-12-05)
+
+Bu tarama, PUMP14 mikro-yapı deneyinden ayrı iki olası veri yolunu değerlendirdi:
+
+1. **Telegram koordinasyon mesajları:** PumpSense (ICBC 2026) çalışması 39 Telegram grubundan 283.017 mesaj ve 2.246 elle doğrulanmış pump başlangıç duyurusu içeren mesaj-seviyesi veri/kod yayımlıyor. Makale, LightGBM için F1=0,79 ve BGE-M3 için F1=0,83 raporluyor; fakat görev, pump başlangıç duyurusunu tespit etmek ve coin/borsa adını çıkarmak. Bu skorlar pump başlamadan saatler önce fiyat tahmini veya işlem kârlılığı değildir. Kod/veri deposu: https://github.com/AhmedMahrous00/icbc_2026_reproducibility ; makale: https://doi.org/10.1109/icbc67748.2026.11575494 . README, chat_data/ içindeki mesaj verisini ve API kullanmadan rapor üretebilen tekrar üretim betiğini doğruluyor.
+
+2. **Önceden hedef coin tahmini:** Hu ve diğerlerinin 2023 ACM çalışması 2019–2022 döneminde Telegram'da organize edilmiş 709 olayı inceleyip kanal geçmişi dizilerinden planlanmış pump hedef coinini önceden tahmin etmeyi hedefliyor; açık kod/veri: https://github.com/Bayi-Hu/Pump-and-Dump-Detection-on-Cryptocurrency . Bu problem tanımı, yalnızca başlangıç duyurusunu algılamaktan erken uyarı hedefine daha yakın. Ancak planlı Telegram pump'ları tüm piyasa yükselişlerinin alt kümesidir; genellenebilir piyasa sinyali diye sunulmayacak.
+
+3. **Hawkes / rejim değiştiren işlem yoğunluğu:** Fabre & Muni Toke (2026), Markov-modulated Hawkes process ile yüksek frekanslı kripto işlemlerinde anormal trade burst'lerini/manipülasyon şüphesini tespit ediyor. Bu çalışma burst'leri tespit etmeye yönelik; önceden fiyat tahmini veya belirli lead-time başarısı iddia etmiyor. Tam metin erişimi kısıtlı görünüyor. DOI: https://doi.org/10.1080/1351847X.2026.2624485 . Bu yöntem, PUMP14'teki aynı-ms cluster vekilinden daha istatistiksel bir olay yoğunluğu modeli olabilir; ancak önce dördüncü bağımsız örneklem bitirilecek.
+
+4. **Piyasa-only volatilite/hacim anomali yolu:** Karbalaii (2026), düşük likiditeli Poloniex coinlerinde EWMA + volatiliteye göre filtreleme yaklaşımını Telegram teyitli olaylara karşı inceliyor; etiketler eksik olduğu için pozitif-unlabeled değerlendirme öneriyor. Bu, PUMP-12'nin mevcut coin-kendi-geçmiş P95 yaklaşımından farklı bir aday olabilir; ancak borsa/coin evreni farklı ve henüz doğrudan Binance USD-M verisine taşınamaz. DOI: https://doi.org/10.1504/IJBC.2026.154761 .
+
+**Veri/etiket uyarısı:** PumpSense mesaj pencereleri 11 mesajı, merkez mesajın 5 öncesi + 5 sonrası olarak kuruyor. Bu nedenle yayımlanan pencere örneklerini canlı erken uyarı için doğrudan kullanmak gelecek mesaj sızıntısı yaratır. Canlıya uygun testte her karar anında yalnızca o ana kadar yazılmış mesajlar kullanılmalı; zaman bazlı bölme korunmalı. Makaledeki %1 civarı pozitif sınıf oranı da gerçek sınıf dengesizliğini vurguluyor.
+
+**Karar:** Telegram veri yolu yüksek potansiyelli ayrı araştırma kolu olarak kaydedildi; henüz indirme veya model eğitimi yapılmadı. Öncelik sırası: (a) PUMP14 dördüncü bağımsız örneklemi değişmeden tamamlamak; (b) PumpSense ve Hu veri setlerinin lisans/indirilebilir boyut/mesaj zaman damgası ve hedef coin kapsamını doğrulamak; (c) yalnızca geçmiş mesajlarla planlı hedef coin tahmini için ayrı PUMP15 ön kaydı hazırlamak. Hawkes modeli, 2025–2026 mikro-yapı örneklemi üzerinde sonraki aday olarak saklanacak. PUMP12/PUMP13 ve MEAFLOW72 değişmedi.
