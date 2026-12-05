@@ -2526,3 +2526,21 @@ Artifact-based evaluation combined 24 event episodes and 120 controls from PUMP2
 - FETUSDT event 2026-03-13 04:00 UTC was label-valid; onset 04:05. Run `47569966269` completed successfully. Archive audit 12/12; exact compressed total 10,618,067 bytes (~10.618 MB), all size/CRC checks passed.
 - At 6h lead: trailing-12h return +7.1608% (base true); activity acceleration 1.7992 (confirmation true). Base and combined: 1/1 event hit, 0/5 control alerts; matched precision 100% for this single event/5-control batch. This is a positive episode, not evidence of general deployment precision.
 - Final preregistered Q4 event SUPERUSDT, 2026-04-06 11:00 UTC, with five controls from the frozen plan. After this batch, compute the full valid PUMP28 aggregate without threshold tuning.
+
+
+### 10.133. PUMP28 frozen holdout final aggregate and filter decision (2026-12-05)
+
+- Final SUPERUSDT run `47570061897` completed successfully. Archive audit 9/9; exact compressed total 5,914,646 bytes (~5.915 MB), under the 50 MB cap; all downloaded sizes and ZIP CRC checks passed.
+- SUPER event 2026-04-06 11:00 UTC was valid; onset 11:28. At 6h lead, trailing-12h return +2.2129% (base true), activity acceleration 0.7380 (confirmation false). Base: 1/1 event hit, 3/5 controls; combined: 0/1 event hit, 1/5 controls. Confirmation rejected the event and reduced control alarms by two.
+- Valid event episodes (8) and controls (40), in frozen order: KITE, Q1 replacement `我踏马来了USDT`, Q2 replacement PUMPBTC, ICNT, DUS, RPLUS, FET, SUPER. Invalid label sets excluded: GENIUS (prior crossing 14:34 before 15:00 label) and AIN (prior crossing 15:03 before 16:00 label). Replacements followed the next SHA-256 rank in the same coverage quartile; no signal feature was used to select them.
+
+Final counts:
+
+| Rule | Event hits | Control alerts | Control FPR | Matched precision |
+|---|---:|---:|---:|---:|
+| Base return >= +1.15% | 4/8 (50.0%) | 13/40 (32.5%) | 32.5% | 4/(4+13)=23.5% |
+| Base + activity accel >= 1.0 | 2/8 (25.0%) | 10/40 (25.0%) | 25.0% | 2/(2+10)=16.7% |
+
+- Confirmation reduced control alerts by 3/40 (7.5 percentage points), but lost 2 of 4 base event hits and halved event recall from 50.0% to 25.0%. Matched precision fell from 23.5% to 16.7%. This fails the research acceptance condition: false-alert reduction is not worth the recall/precision deterioration.
+- One positive episode (FET 1/1 event and 0/5 controls) does not override the aggregate failure. PUMP28 activity-confirmation filter is **REJECTED for live use**. Do not tune thresholds on this holdout or rerun it as a development set. PUMP24–PUMP27 development metrics remain separate; PUMP28 is now completed, with no live alerts/orders.
+- Infrastructure repair is complete: valid jobs now schedule; workflow is symbol-neutral; automatic pushes are scoped to PUMP28 workflow/runner/evaluator; temporary smoke workflow removed. All PUMP28 planning, invalid-label exclusions, replacements, run outcomes, and final decision recorded in this branch. MEAFLOW strategy files were not changed.
