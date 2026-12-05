@@ -1747,3 +1747,13 @@ Run 47557259750 / Artifact 15948223012:
 - Aday A (12h rush imbalance, 12h lead): +8,20 pp, pozitif.
 - Aday B (12h taker-buy imbalance, 6h lead): +2,45 pp, pozitif.
 - Tek eşleşme; sadece destekleyici ara gözlem. Sample-18 sıradaki TAKEUSDT (2026-02-11 13:00 event; 2026-03-25 08:00 control UTC).
+
+### 10.53. Sample-18 TAKE sonucu (2026-12-05)
+
+Run 47557343130 / Artifact 15948760840:
+- 6/6 arşiv HTTP 200; 29.498.403 byte (29,498 MB); download/checksum başarılı.
+- TAKE event/control 1/1 geçerli; onset +45 dk.
+- Aday A (12h rush imbalance, 12h lead): +17,70 pp, pozitif.
+- Aday B (12h taker-buy imbalance, 6h lead): yaklaşık +0,01 pp, pratikte nötr.
+- Sample-18 geçerli çiftler ENSO + TAKE = 2; A 2/2 pozitif, B 1/2 pozitif. Bu ara örneklem A'yı destekliyor ama n=2.
+- Son sample-18 batch PROMPTUSDT (2026-02-23 00:00 event; 2026-03-17 13:00 control UTC).
