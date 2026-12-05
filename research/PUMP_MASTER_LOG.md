@@ -2055,3 +2055,13 @@ Run 47562943555 / Artifact 15951311565:
 - BILL event invalid: +20% threshold was crossed at 17:30, before its 18:00 event anchor; control valid. No matched feature row.
 - ENSO event/control pair valid (event onset +11m). At anchor, candidate A rush acceleration difference -2,76 pp; candidate B taker-buy acceleration difference -? analyzer's primary/secondary are the frozen primary feature and secondary feature: primary -2,76 pp, secondary -1,34 pp. Both negative.
 - Batch 1 therefore has 1 valid pair only; no decision. Batch 2 TAKE + PROMPT remains next, same frozen analysis and archive cap.
+
+### 10.52. Sample-18 birleşik sonuç (2026-12-05)
+
+Run 47563041539 / Artifact 15951197022:
+- 24/24 archives HTTP 200; 43.408.022 bytes (43,408 MB); download/checksum passed.
+- TAKEUSDT ve PROMPTUSDT event/control 2/2 geçerli; event onset sırasıyla +45m ve +50m.
+- Batch-2 primary feature (decision anchor): TAKE +1,57 pp, PROMPT -9,04 pp; 1/2 pozitif; medyan -3,735 pp.
+- Batch-2 secondary feature: TAKE -1,60 pp, PROMPT -8,57 pp; 0/2 pozitif; medyan -5,085 pp.
+- Sample-18 toplamında valid eşleşmeler ENSO, TAKE, PROMPT = 3; BILL prior-hour threshold crossing nedeniyle invalid. Primary feature 1/3 pozitif, medyan -2,759 pp; secondary feature 0/3 pozitif, medyan yaklaşık -1,602 pp (matched event-control farkı). İki aday feature da bu sample'da eventleri kontrollerden istikrarlı biçimde ayırmadı.
+- Sample-18, exploratory feature A/B için olumlu doğrulama değildir. PUMP-wide kural yok; bu adaylar geçici olarak düşük önceliğe alınır. Sonraki testte yeni feature family'leri ve farklı zaman lead'leri test edilebilir, fakat ayrı OOS sample ve feature-blind seçim korunmalı.
