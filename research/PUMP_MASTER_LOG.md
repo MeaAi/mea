@@ -1457,3 +1457,10 @@ Run 47553351880 / Artifact 15946483312. PIXELUSDT + STXUSDT batch:
 
 - PIPPINUSDT + 1000PEPEUSDT birlikte audit edildi: 12/12 HTTP 200 fakat toplam 86.869.609 byte (86,870 MB); 50 MB sınırı nedeniyle indirme yapılmadı ve analyzer çalışmadı.
 - İkinci batch tek sembole ayrıldı: PIPPINUSDT. 1000PEPEUSDT ayrı audit/çalıştırma olarak kalacak. Önceden belirlenen event/control zamanları ve analyzer sabit.
+
+### 10.21. Yedinci örneklem PIPPIN tekli batch sonucu ve 1000PEPE audit (2026-12-05)
+
+Run 47553593044 / Artifact 15946777414:
+- 6/6 arşiv HTTP 200; toplam 5.786.376 byte (5,786 MB); indirme, dosya boyutu doğrulaması ve SHA-256 başarılı.
+- PIPPINUSDT event anchor sonrası 24h içinde +20% hedefini görmedi; kontrol geçerli olsa da event geçersiz. 1 aday eşleşmeden 0 geçerli; sinyal özelliği karşılaştırılamadı.
+- Şimdi 1000PEPEUSDT tek sembol olarak audit edilecek. Önceden kayıtlı event/control tarihleri ve analiz tanımı korunuyor.
