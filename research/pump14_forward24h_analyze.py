@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frozen PUMP14 forward-24h event/control validation on four new symbols."""
+"""PUMP14 forward-24h matched event/control analysis with true minute-onset alignment."""
 from __future__ import annotations
 import argparse, zipfile
 from pathlib import Path
@@ -12,7 +12,8 @@ def load_minutes(archives: Path) -> pd.DataFrame:
         symbol=zp.name.split("-")[0]
         with zipfile.ZipFile(zp) as z:
             member=next(n for n in z.namelist() if n.lower().endswith(".csv"))
-            with z.open(member) as f: x=pd.read_csv(f,header=0)
+            with z.open(member) as f:
+                x=pd.read_csv(f,header=0)
         x=x.iloc[:,:7].copy()
         x.columns=["agg_id","price","qty","first_id","last_id","timestamp","buyer_is_maker"]
         ts=pd.to_numeric(x.timestamp,errors="raise")
@@ -26,7 +27,6 @@ def load_minutes(archives: Path) -> pd.DataFrame:
         x["side"]=np.where(~maker,"buy","sell")
         x["buy_quote"]=np.where(x.side=="buy",x.quote,0.0)
         x["sell_quote"]=np.where(x.side=="sell",x.quote,0.0)
-        # Same-millisecond/same-aggressor cluster proxy; aggTrades has no original order ID.
         rush=x.groupby(["ms_time","side"],sort=False).agg(n=("quote","size"),q=("quote","sum")).reset_index()
         rush=rush[rush.n>=2].copy()
         rush["minute"]=rush.ms_time.dt.floor("min")
@@ -47,8 +47,8 @@ def load_minutes(archives: Path) -> pd.DataFrame:
     if not frames: raise RuntimeError("No aggTrades ZIP archives found")
     return pd.concat(frames,ignore_index=True).sort_values(["symbol","time"])
 
-def last_close(x,t):
-    q=x.loc[x.index<t,"close"].dropna()
+def last_close_at_or_before(x,t):
+    q=x.loc[x.index<=t,"close"].dropna()
     return float(q.iloc[-1]) if len(q) else np.nan
 
 def first_cross(x,start,end,threshold):
@@ -79,45 +79,51 @@ def main():
     by={s:g.set_index("time").sort_index() for s,g in data.groupby("symbol")}
     validations=[]; snapshots=[]
     for pid,p in pairs.iterrows():
-        sym=p.symbol; e=p.event_anchor_utc; c=p.control_anchor_utc; x=by.get(sym)
+        sym=p.symbol; et=p.event_anchor_utc; ct=p.control_anchor_utc; x=by.get(sym)
         if x is None:
             validations.append(dict(pair_id=pid,symbol=sym,valid=False,reason="symbol_missing")); continue
-        eb=last_close(x,e); cb=last_close(x,c)
+        # Manifest timestamps are hourly event-label CLOSE times, not pump onset.
+        # Reconstruct the true 1m onset in the preceding 24h; it must lie in the
+        # final hour before the label, matching the corrected PUMP14 convention.
+        eb=last_close_at_or_before(x,et-pd.Timedelta(hours=24))
+        cb=last_close_at_or_before(x,ct-pd.Timedelta(hours=24))
         if not np.isfinite(eb) or not np.isfinite(cb):
             validations.append(dict(pair_id=pid,symbol=sym,valid=False,reason="reference_close_missing")); continue
         eth=eb*1.20; cth=cb*1.20
-        epre=first_cross(x,e-pd.Timedelta(minutes=60),e-pd.Timedelta(minutes=1),eth)
-        efut=first_cross(x,e,e+pd.Timedelta(hours=24)-pd.Timedelta(minutes=1),eth)
-        cpre=first_cross(x,c-pd.Timedelta(minutes=60),c-pd.Timedelta(minutes=1),cth)
-        cfut=first_cross(x,c,c+pd.Timedelta(hours=24)-pd.Timedelta(minutes=1),cth)
-        evok=pd.notna(efut) and pd.isna(epre)
-        cok=pd.isna(cpre) and pd.isna(cfut)
-        valid=bool(evok and cok)
-        reason="valid" if valid else ";".join(z for z,b in [
-            ("event_missing_forward24h_cross",pd.notna(efut)),
-            ("event_crossed_before_anchor",pd.isna(epre)),
-            ("control_not_negative",cok)] if not b)
-        validations.append(dict(pair_id=pid,symbol=sym,event_reference_close=eb,
-            event_threshold=eth,event_prior_cross_utc=epre,event_onset_utc=efut,
-            event_onset_lead_minutes=((efut-e).total_seconds()/60 if pd.notna(efut) else np.nan),
-            control_reference_close=cb,control_threshold=cth,control_prior_cross_utc=cpre,
-            control_forward_cross_utc=cfut,event_valid=evok,control_valid=cok,valid=valid,reason=reason))
+        ecross=first_cross(x,et-pd.Timedelta(hours=24),et,eth)
+        eok=pd.notna(ecross) and ecross>=et-pd.Timedelta(hours=1)
+        ccheck=x.loc[(x.index>=ct-pd.Timedelta(hours=24))&(x.index<=ct+pd.Timedelta(hours=48))]
+        ccross=ccheck[ccheck.high>=cth]
+        cok=len(ccross)==0
+        offset=(et-ecross) if eok else pd.NaT
+        ca=(ct-offset) if eok else pd.NaT
+        reasons=[]
+        if not eok:
+            reasons.append("event_no_cross_in_preceding_hour" if pd.notna(ecross) else "event_no_24h_cross")
+        if not cok: reasons.append("control_crossed_in_exclusion_window")
+        valid=bool(eok and cok)
+        validations.append(dict(pair_id=pid,symbol=sym,event_label_utc=et,
+            event_reference_close=eb,event_threshold=eth,event_first_cross_utc=ecross,
+            event_lead_minutes=(offset.total_seconds()/60 if pd.notna(offset) else np.nan),
+            event_valid=eok,control_label_utc=ct,control_reference_close=cb,
+            control_threshold=cth,control_first_cross_utc=(ccross.index[0] if len(ccross) else pd.NaT),
+            control_valid=cok,aligned_control_decision_utc=ca,valid=valid,
+            reason="valid" if valid else ";".join(reasons)))
         if not valid: continue
-        for kind,anchor in (("event",e),("control",c)):
+        for kind,anchor in (("event",ecross),("control",ca)):
             for lead in (0,60):
-                d=anchor-pd.Timedelta(minutes=lead)
+                decision=anchor-pd.Timedelta(minutes=lead)
                 vals={}
                 for h in (3,12):
-                    if d-pd.Timedelta(hours=h)<x.index.min():
+                    if decision-pd.Timedelta(hours=h)<x.index.min():
                         vals={}; break
-                    vals[h]=snapshot(x,d,h)
+                    vals[h]=snapshot(x,decision,h)
                 if not vals: continue
-                acc=vals[3]["rush_quote_share"]-vals[12]["rush_quote_share"]
+                accel=vals[3]["rush_quote_share"]-vals[12]["rush_quote_share"]
                 snapshots.append(dict(pair_id=pid,symbol=sym,kind=kind,
-                    decision_lead_minutes=lead,decision_time_utc=d,
-                    event_onset_utc=efut if kind=="event" else pd.NaT,
-                    actual_onset_lead_from_decision_minutes=((efut-d).total_seconds()/60 if kind=="event" else np.nan),
-                    burstiness_acceleration=acc,
+                    decision_lead_minutes=lead,decision_time_utc=decision,
+                    actual_onset_lead_minutes=((ecross-decision).total_seconds()/60 if kind=="event" else np.nan),
+                    burstiness_acceleration=accel,
                     rush_quote_share_3h=vals[3]["rush_quote_share"],
                     rush_quote_share_12h=vals[12]["rush_quote_share"],
                     rush_imbalance_3h=vals[3]["rush_imbalance"],
@@ -138,7 +144,7 @@ def main():
                     event_acceleration=ev.iloc[0].burstiness_acceleration,
                     control_acceleration=co.iloc[0].burstiness_acceleration,
                     paired_difference=ev.iloc[0].burstiness_acceleration-co.iloc[0].burstiness_acceleration,
-                    event_onset_lead_from_decision_minutes=ev.iloc[0].actual_onset_lead_from_decision_minutes))
+                    event_onset_lead_from_decision_minutes=ev.iloc[0].actual_onset_lead_minutes))
     r=pd.DataFrame(out); r.to_csv(a.output/"paired_burstiness_results.csv",index=False)
     primary=r[r.decision_lead_minutes==0] if len(r) else r
     secondary=r[r.decision_lead_minutes==60] if len(r) else r
@@ -149,9 +155,10 @@ def main():
         f"primary_median_paired_difference={primary.paired_difference.median() if len(primary) else np.nan}",
         f"secondary_positive_pairs={(secondary.paired_difference>0).sum() if len(secondary) else 0}/{len(secondary)}",
         f"secondary_median_paired_difference={secondary.paired_difference.median() if len(secondary) else np.nan}",
-        "target=first 1m high >= 1.20 * last close strictly before anchor within [anchor,anchor+24h)",
-        "event exclusion=no same threshold crossing in [anchor-60m,anchor)",
-        "control exclusion=no same threshold crossing in [anchor-60m,anchor+24h)",
+        "target=first 1m high >= 1.20 * close at or before label_time-24h within [label_time-24h,label_time]",
+        "event onset must be in the final 60 minutes before the hourly label close",
+        "control exclusion=no same +20% crossing in [control_label-24h,control_label+48h)",
+        "control decision time shifted by event label-to-onset offset",
         "feature=trailing_3h_rush_quote_share_minus_trailing_12h_rush_quote_share",
         "rush cluster is a same-ms/same-aggressor proxy, not verified original-order flow",
         "no threshold tuning, live alerts, or orders"]
