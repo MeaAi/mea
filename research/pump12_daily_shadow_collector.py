@@ -65,7 +65,7 @@ def main():
  ap=argparse.ArgumentParser();ap.add_argument("--dry-run",action="store_true");ap.add_argument("--source-smoke",action="store_true");ap.add_argument("--warmup-smoke",action="store_true");args=ap.parse_args()
  today=dt.datetime.now(UTC).date()
  if args.warmup_smoke:
-  d=START-dt.timedelta(days=32);stop=START-dt.timedelta(days=1);count=0;total=0;rowsum=0;missing=[]
+  d=START-dt.timedelta(days=32);stop=START;count=0;total=0;rowsum=0;missing=[]
   while d<stop:
    for s in SYMS:
     try:
@@ -93,11 +93,11 @@ def main():
  warmp=ROOT/"warmup.csv";warm=read(warmp,BF)
  if not warm:
   d=START-dt.timedelta(days=32);warm=[];man=[];total=0
-  while d<START-dt.timedelta(days=1):
+  while d<START:
    for s in SYMS:
     rows,size,sha=getday(s,d);warm+=rows;total+=size;man.append({"symbol":s,"date":d.isoformat(),"bytes":size,"sha256":sha})
    d+=dt.timedelta(days=1)
-  write(warmp,BF,warm);(ROOT/"warmup_manifest.json").write_text(json.dumps({"archive_count":len(man),"warmup_days":31,"zip_bytes":total,"files":man},indent=2)+"\\n")
+  write(warmp,BF,warm);(ROOT/"warmup_manifest.json").write_text(json.dumps({"archive_count":len(man),"warmup_days":32,"zip_bytes":total,"files":man},indent=2)+"\\n")
  daily=[];man=[];total=0
  for s in SYMS:
   rows,size,sha=getday(s,day);daily+=rows;total+=size;man.append({"symbol":s,"date":day.isoformat(),"bytes":size,"sha256":sha})
