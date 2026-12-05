@@ -49,3 +49,27 @@ The 64 daily archive dates (event/control, -1 to +2 days) are set in the new wor
 - Expanded workflow: [PUMP14 event/control workflow](https://github.com/MeaAi/mea/blob/research/pump14-microstructure-sample/.github/workflows/pump14-event-control.yml)
 - Latest corrected workflow commit: `b946e98b7b0f632d03ce037bafa574cf49a7f502`.
 - No live alerts or orders; PUMP-12 and MEAFLOW72 remain untouched.
+
+
+## Same-millisecond trade-burst (“rush order”) proxy
+
+I reopened the nested raw aggTrades for PORTALUSDT Dec 2–4 and Nov 25. Binance aggTrades do not expose the original order ID; therefore, same-millisecond/same-aggressor clusters are only a **rush-trade proxy**, not verified individual orders.
+
+For the 1h immediately before the Dec 4 06:45 +20% crossing:
+- Total quote volume: **3.571M USDT**.
+- Overall aggressive-buy imbalance: **-3.3%**.
+- Quote volume in same-ms clusters containing at least two aggTrade rows: aggressive buys **0.850M**, aggressive sells **0.645M**; rush-proxy imbalance **+13.7%**.
+
+Matched clock-time control windows:
+| Date / window ending 06:45 UTC | Total quote volume (1h) | Overall buy imbalance | Rush-buy quote | Rush-sell quote | Rush imbalance |
+|---|---:|---:|---:|---:|---:|
+| Nov 25 (non-event control) | 0.136M | -0.7% | 0.016M | 0.009M | +29.0% |
+| Dec 2 | 0.594M | -4.4% | 0.073M | 0.114M | -21.9% |
+| Dec 3 | 0.454M | -6.6% | 0.027M | 0.099M | -57.1% |
+| Dec 4 event | 3.571M | -3.3% | 0.850M | 0.645M | +13.7% |
+
+The rush proxy is directionally positive before the Dec 4 move, but the Nov 25 non-event control is even more positive (+29%), so **positive rush imbalance alone creates a false positive**. Dec 2 also has far greater total 6h volume than the event pre-window, without a +20% trade target within the next 48h from the corresponding signal close. The event’s rush-volume scale is largely associated with the price/volume acceleration already underway.
+
+## Updated interpretation
+
+The best feature in this one event is not a standalone buy imbalance; it is the **joint state** of very abnormal quote-volume acceleration, burst concentration and positive short-horizon price momentum. But the sample shows that volume bursts and rush-buy clusters can occur without a profitable +20% entry, and by the time the Dec 4 burst becomes extreme the price has already advanced. This is still an onset detector candidate, not an early accumulation signal. Keep it exploratory until the 8-event/8-control dataset is run.
