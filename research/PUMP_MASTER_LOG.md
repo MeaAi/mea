@@ -1471,3 +1471,22 @@ Run 47553593044 / Artifact 15946777414:
 - Yedinci örneklemde şimdiye kadar yalnız PIXEL eşleşmesi geçerli kaldı; STX ve PIPPIN event hedefi 24h içinde gerçekleşmedi. Bir geçerli eşleşme, önceden belirlenen >=3 şartını karşılamıyor; örneklem henüz INCONCLUSIVE.
 - Yeni, bağımsız sekizinci örneklem önceden kaydedildi; seçim PUMP-08 manifestindeki feature-blind event/control seçimlerinden, önceki test coinleri dışarıda bırakılarak yapıldı: MITOUSDT (event 2025-12-26 16:00 UTC; control 2025-12-16 20:00 UTC), ZORAUSDT (event 2025-11-20 04:00 UTC; control 2025-12-17 10:00 UTC).
 - Aynı PUMP14 frozen analyzer, +20% / 24h label, 60m pre-event exclusion, anchor ve -60m kararları, 3h-minus-12h rush_quote_share feature ve >=3 valid-pair kararı korunacak. Önce HEAD audit ve 50 MB kapısı; feature değerlerine göre seçim/tuning yok.
+
+### 10.23. Sekizinci örneklem sonucu ve dokuzuncu örneklem ön kaydı (2026-12-05)
+
+Run 47553742463 / Artifact 15947140628:
+- 12/12 arşiv HTTP 200; 16.807.107 byte (16,807 MB). İndirme, Content-Length eşleşmesi ve SHA-256 tamamlandı.
+- MITOUSDT geçerli: event +20% hedefi 37 dakikada gerçekleşti; control geçerli. ZORAUSDT event tarafında 24h hedefi görmedi; çift geçersiz. 2 aday çiftten 1 geçerli.
+- MITO primary anchor farkı -0,044308 (yaklaşık -4,43 yüzde puan; event 0,018262, control 0,062570). Secondary 60m farkı +0,018848 (+1,88 yüzde puan). Dolayısıyla bu bağımsız örneklem anchor'da ana özelliği desteklemedi; tek eşleşme nedeniyle sonuç istatistiksel olarak yetersiz.
+- Yedinci örneklemde PIXEL tek geçerli eşleşme verdi (+1,55 yüzde puan); STX ve PIPPIN geçersiz, 1000PEPE 81,083 MB olduğu için 50 MB kapısında indirilmedi. Yedinci örneklem >=3 geçerli çift koşuluna ulaşmadı.
+- Altıncı örneklem 2/4 valid; sekizinci örneklem 1/2 valid. Bu yeni örneklemlerdeki anchor işaretleri birbiriyle tutarlı değil. Feature şu an üretim sinyali değil; daha fazla bağımsız çift gerekiyor.
+
+### 10.24. Dokuzuncu örneklem — yeni tarihli eşleşmeler (ön kayıt, 2026-12-05)
+
+PUMP-08 manifestinde daha önce kullanılmamış 2026 tarihli MITO ve ZORA olayları seçildi; seçim feature değerlerinden bağımsızdır:
+| Coin | Event anchor UTC | Matched control UTC |
+|---|---|---|
+| MITOUSDT | 2026-07-21 19:00 | 2026-09-01 18:00 |
+| ZORAUSDT | 2026-05-31 19:00 | 2026-05-06 04:00 |
+
+Aynı PUMP14 frozen analyzer, +20% / 24h label, 60m exclusions, anchor ve -60m kararları, 3h-minus-12h rush_quote_share feature ve >=3 valid-pair kararı korunur. Önce 50 MB HEAD audit yapılır; feature/eşik tuning yok.
