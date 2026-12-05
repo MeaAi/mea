@@ -25,18 +25,18 @@ jobs:
           ref: research/pump07-early-accumulation
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
-      - name: Validate collector syntax
-        run: python -m py_compile research/pump12_daily_shadow_collector.py
+      - name: Validate collector and evaluator syntax
+        run: python -m py_compile research/pump12_daily_shadow_collector.py research/pump12_shadow_evaluate.py
       - name: HEAD-only source validation
         if: github.event_name != 'schedule'
         run: python research/pump12_daily_shadow_collector.py --dry-run
       - name: Check archive parser and SHA256 on a small sample
         if: github.event_name != 'schedule'
         run: python research/pump12_daily_shadow_collector.py --source-smoke
-      - name: Verify all 31 complete warmup days without writing prospective data
+      - name: Verify warmup archive coverage before start
         if: github.event_name != 'schedule'
         run: python research/pump12_daily_shadow_collector.py --warmup-smoke
-      - name: Collect previous UTC day and calculate frozen-rule shadow alerts
+      - name: Collect earliest missing completed UTC day and calculate frozen-rule alerts
         if: github.event_name == 'schedule'
         run: python research/pump12_daily_shadow_collector.py
       - name: Commit compact daily observations to isolated research branch
