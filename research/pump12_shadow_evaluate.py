@@ -43,7 +43,8 @@ def main():
     ats=sorted(a for a in alertmap[(sym,rule)] if START<=a<END)
     episodes=[];active=None;prev=None
     for i,l in enumerate(labels):
-     t=g[i]["t"]\n     if t<START or t>=END:
+     t=g[i]["t"]
+     if t<START or t>=END:
       if active is not None:episodes.append(active);active=None
       prev=None;continue
      contiguous=prev is not None and t-prev==dt.timedelta(hours=1)
