@@ -1191,3 +1191,26 @@ Durum: Ön kayıt tamamlandı; HEAD denetimi/indirme henüz çalıştırılmadı
 - Yeni ön kayıt adayı: trailing 6h rush imbalance sürekli değişkeni; birincil karar zamanı gerçek onset'ten 15 dk önce, ikincil 30 ve 60 dk. Ana ölçüt eşleşmiş olay-kontrol farkının yönü ve medyanıdır; >=8% eşiği yalnızca ikincil raporlanacak, eşik değiştirilerek optimize edilmeyecek.
 - Sonraki bağımsız örneklem: FUS 2026-03-17 03:00 / 2026-04-02 01:00; LPT 2026-09-18 15:00 / 2026-09-04 13:00; PORTAL 2026-08-02 18:00 / 2026-07-17 20:00; ZEREBRO 2026-08-09 04:00 / 2026-08-22 06:00. Kontroller aynı coin içinde 7–21 gün aralığında, +20% crossing içermeyen ve olay saatlik quote hacmine yakın adaylardan seçildi.
 - Üçüncü örneklem için ön kayıt: 6h rush imbalance'da olay-kontrol farkı 15 dk ufkunda birincil; 30/60 dk ikincil. En az 3 geçerli çiftte median fark >0 ve çiftlerin en az 75%'inde fark pozitif olması keşif devamı için geçici eşik; tek başına üretim kabulü değildir. 32 arşiv için 50 MB HEAD kapısı korunur.
+
+
+### 10.6. Üçüncü bağımsız örneklem — 6h yönlü rush hipotezi reddi, burstiness adayı (2026-12-05)
+
+- Run 47543548019 / Artifact 15942458662: 32/32 arşiv HTTP 200; toplam 16.726.471 byte (16,726 MB); gerçek boyutlar doğrulandı.
+- Dört eşleşmenin tamamı geçerli: FUS onset 02:45 (etiket 03:00; 15 dk), LPT 14:40 (etiket 15:00; 20 dk), PORTAL 17:26 (etiket 18:00; 34 dk), ZEREBRO 03:29 (etiket 04:00; 31 dk).
+- Ön kayıtlı 6h rush imbalance birincil hipotezi üçüncü örneklemde 15 dk ufkunda yalnızca 2/4, 30 dk ufkunda 2/4, 60 dk ufkunda 2/4 eşleşmede olay-kontrol farkı pozitifti. Ön kayıt eşiği >=3/4 sağlanmadı; bu aday birincil sinyal olarak reddedildi.
+- Yeni keşif: trailing 3h rush_quote_share (aynı-ms/same-side cluster quote / toplam quote) olay-kontrol farkı üçüncü örneklemde 15/30/60 dk ufuklarının her birinde 4/4 pozitifti. İlk iki örneklemle birleştirildiğinde 60 dk ufkunda 9/10, 30 dk ufkunda 8/10, 15 dk ufkunda 8/10 pozitif fark görüldü.
+- Bu özellik de çok sayıda lookback/lead kombinasyonu tarandıktan sonra seçildi; post-hoc keşiftir, istatistiksel doğrulama değildir. Rush proxy gerçek emir ID'si içermez.
+- Karar: yönlü 6h rush imbalance hipotezi reddedildi. 3h rush_quote_share 60 dk ufkunda bir sonraki bağımsız örneklemde sınanmaya değer adaydır; henüz üretim sinyali değildir.
+
+### 10.7. Dördüncü örneklem — burstiness adayının ön kaydı (2026-12-05)
+
+Birincil aday: trailing 3h rush_quote_share. Birincil karar zamanı gerçek dakika onset'inden 60 dk önce; ikincil ufuklar 30 ve 15 dk. Ölçüt: her eşleşmede olay değeri - kontrol değeri; dördüncü örneklemde en az 3/4 pozitif eşleşme ve medyan fark >0 ise keşif devam edecek. Eşik optimizasyonu yapılmayacak.
+
+| Coin | Olay etiketi UTC | Kontrol etiketi UTC |
+|---|---|---|
+| FUSDT | 2025-09-11 04:00 | 2025-09-18 04:00 |
+| LPTUSDT | 2025-06-24 14:00 | 2025-06-07 16:00 |
+| PORTALUSDT | 2025-06-24 06:00 | 2025-06-12 08:00 |
+| ZEREBROUSDT | 2025-04-10 02:00 | 2025-04-02 03:00 |
+
+Kontroller aynı coinde 7–21 gün aralığında, saatlik quote hacmi yakın ve saatlik panelde 24h önce +48h sonra +20% crossing içermeyen zamanlardan seçildi. Dakika onset ve kontrol geçerliliği tekrar doğrulanacak. 32 arşiv için 50.000.000 byte HEAD kapısı korunur. Bu örneklem 2025 dönemindendir; 2026 testlerinden ayrı tutulacaktır.
