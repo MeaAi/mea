@@ -1576,3 +1576,14 @@ Run 47554687514 / Artifact 15946679533:
 - PORTAL/CYBER/WLD üçlü örneklemi 18/18 HTTP 200; toplam 55.083.689 byte (55,084 MB). 50 MB indirme kapısı aşıldığı için veri indirilmedi ve analiz çalışmadı.
 - Aynı ön kayıtlı örneklem üç tek-coin batch olarak çalıştırılacak; event/control timestamp'leri ve çoklu-akış tanımları değişmeyecek. Her batch için 50 MB HEAD kapısı ayrı uygulanır.
 - İlk batch CYBERUSDT (event 2026-02-18 00:00 UTC; control 2026-01-12 00:00 UTC).
+
+### 10.34. On dört örneklem öncesi 11 çiftlik çoklu-akış keşif paneli (2026-12-05)
+
+Run 47555131077 / Artifact 15946824877; 5 mevcut artifact yeniden işlendi, yeni market verisi indirilmedi:
+- 11/11 doğru hizalanmış event/control çifti geçerli; 66 günlük aggTrades ZIP yeniden kullanıldı.
+- Ana rush_quote_share acceleration: onset'te 3/11 pozitif, medyan -2,08 pp; 60m önce 3/11 pozitif, medyan -4,00 pp. Bu aday başarısız.
+- Diğer keşif özellikleri (eşik optimizasyonu yok): 3h rush imbalance onset'te 9/11 pozitif (medyan +5,60 pp); 12h rush imbalance onset'te 9/11 pozitif (medyan +8,78 pp). 2026 OOS alt kümesinde 12h rush imbalance onset'te 7/9 pozitif (medyan +7,12 pp), fakat 60m önce yalnız 5/9 pozitif (medyan +1,35 pp); 3h rush imbalance 60m önce 3/9 pozitif.
+- 12h price return event-control farkı onset'te 11/11 pozitif; 60m önce 9/11 pozitif. Bu, hareketin başlamış/ilerliyor olabileceğini gösterir; tek başına erken uyarı değildir.
+- Quote-volume acceleration OOS onset'te 7/9 pozitif, 60m önce 3/9; trade-count acceleration 6/9 ve 3/9. Büyük hacim artışı çoğunlukla onset'e yakın veya sonrasında ortaya çıkıyor.
+- Bu panelde en dikkat çekici aday 12h rush imbalance; ancak 60m önceki OOS yönü zayıf ve 3h rush imbalance başarısız. Henüz erken uyarı kuralı yok.
+- Yeni ön kayıt: aynı 11 eşleşmede karar lead zamanları 0,15,30,60,180,360,720 dakika olarak genişletilecek; aynı 3h/12h feature tanımları ve matched control hizalaması kullanılacak. Bu yalnızca lead-time keşfidir; yeni eşik veya sinyal kuralı seçilmeyecek. Genişletilmiş lead sonuçları sonrasında yeni bağımsız örneklemde doğrulama gereklidir.
