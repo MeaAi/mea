@@ -1706,3 +1706,12 @@ Run 47556660444 / Artifact 15947737898:
 - 6/6 arşiv HTTP 200; 18.926.203 byte (18,926 MB); download/checksum başarılı.
 - BARD event label 2026-01-15 18:00 UTC'den hemen önceki saat içinde eşik 17:00'da zaten aşılmış; PUMP-02 prior-hour exclusion nedeniyle event invalid. Control valid. Feature karşılaştırması yapılmadı.
 - Sample-16 geçerli çiftleri şu ana kadar BLESS, BSB, BIRB = 3; EVAA/BARD invalid, TST/RSR 50 MB kapısını aştı. Son ön kayıtlı TACUSDT eşleşmesi test edilecek.
+
+### 10.48. Sample-16 sonuç özeti ve sample-17 ön kayıt (2026-12-05)
+
+Sample-16 geçerli eşleşmeler BLESS, BSB, BIRB = 3/7 aday:
+- Aday A (12h rush imbalance, 12h lead): BLESS -8,44 pp; BSB +1,77 pp; BIRB -5,39 pp. Pozitif 1/3, medyan -5,39 pp.
+- Aday B (12h taker-buy imbalance, 6h lead): BLESS +4,67 pp; BSB +9,57 pp; BIRB -4,15 pp. Pozitif 2/3, medyan +4,67 pp.
+- EVAA/BARD/TAC önceki saat exclusion nedeniyle invalid; TST tek sembol 77,90 MB, 50 MB kapısında indirilmedi; RSR dört-coin auditinde veri boyutu nedeniyle indirilmedi. Invalid ve data-cap gözlemleri sinyal sonucu sayılmaz.
+- Sample-16, sample-15'teki 3/4 aday A/B tekrarını sağlamadı. Şu an iki aday da yeterli değil; B biraz daha tutarlı ama n=3.
+- Sample-17 yeni, kullanılmamış 2026 coinlerden feature-blind deterministik seçim: SKUUUSDT (2026-10-28 13:00 / 2026-10-14 00:00 UTC), LITEUSDT (2026-10-28 21:00 / 2026-10-12 13:00), ELSAUSDT (2026-10-15 17:00 / 2026-10-06 11:00), XPINUSDT (2026-05-14 21:00 / 2026-06-26 13:00). Aynı aday A/B, 12h/6h lead, label doğrulama ve 50 MB kapısı korunur.
