@@ -2356,3 +2356,10 @@ Run 47565924213 / Artifact 15951279890:
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return +3.1847%, alert; 0/5 controls alert.
 - Event recall 1/1; control FPR 0%; matched precision 100% for this episode.
 - PUMP27 interim after seven episodes: 5/7 event recall (71.4%); 11/35 controls alert (31.4% FPR); matched precision 31.25%. Continue final Q4 ZECUSDT.
+
+### 10.116. PUMP27 ZEC archive-size gate; Q4 replacement selected (2026-12-05)
+
+Run 47566024372:
+- 15/15 archives HTTP 200; compressed total 124,947,836 bytes (124.948 MB), above the 50 MB cap.
+- No download and no analysis. ZEC is not a signal outcome.
+- Feature-blind Q4 replacement: next SHA-256-ranked unused event METISUSDT, event 2026-01-14 19:00 UTC; controls 2026-02-18 02:00, 2026-02-18 01:00, 2026-03-31 11:00, 2026-03-04 21:00, 2026-03-23 11:00 UTC. Frozen rule unchanged.
