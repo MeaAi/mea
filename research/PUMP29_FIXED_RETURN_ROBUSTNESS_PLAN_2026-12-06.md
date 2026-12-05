@@ -59,3 +59,12 @@ Initial workflow run `47572677459` was created and successfully scheduled a job;
 Before any signal feature was evaluated, PUMP29 HEAD audit run `47572677459` checked 176/176 daily archives (219,527,729 bytes total; 219.528 MB). All HEAD requests succeeded. The 50 MB per-symbol gate failed only for NOMUSDT: 62,306,474 bytes. No GET/download or signal analysis occurred. The run artifact is `15954866775`.
 
 Preregistered replacement action: remove the over-cap symbol and select the next SHA-256-ranked unused candidate in the same coverage stratum, using only the fixed archive-size criterion and no signal features. Q2 NOMUSDT was rank 4; the next eligible Q2 candidate is TRUTHUSDT (2026-02-09 12:00 UTC; event key hash begins `a3ffbff5b233`). Its five controls were selected by the existing PUMP29 control hash key. Updated frozen manifest retains 16 events / 80 controls; no feature results have been inspected.
+
+
+## Invalid-label replacements (2026-12-06; feature-blind)
+
+First evaluation artifact `15954892355` had 14 valid event episodes and 70 valid controls. Two events were excluded by the pre-existing PUMP-02 first-crossing/prior-hour rule:
+- USUSDT, event label 2026-09-23 08:00 UTC, prior +20% crossing at 07:35 UTC.
+- ESPORTSUSDT, event label 2026-03-25 17:00 UTC, prior +20% crossing at 16:22 UTC.
+
+No signal feature was used to choose replacements. Following the frozen next-hash candidate rule within the same coverage stratum, replaced Q1 USUSDT with ALLOUSDT (2026-09-19 17:00 UTC; event rank hash begins `846ed4c5836e`) and Q2 ESPORTSUSDT with XPLUSDT (2026-05-29 04:00 UTC; rank hash begins `ad26b9c19026`). Five controls each were hash-ranked from the parent artifact. Updated manifest remains 16 events / 80 controls. These replacements are now frozen before their signal values are evaluated.
