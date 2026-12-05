@@ -1901,3 +1901,7 @@ Run 47559091581 / Artifact 15948992026:
 - 26/26 archives HTTP 200; 7.587 MB; checksums successful.
 - ENJ event anchor 2026-01-06 03:00 did not contain a first +20% 1m high crossing in the required event hour; all five controls individually valid. Pair set excluded; no alert features counted.
 - Across the original four pre-registered symbols, only SKR has a valid event episode (TUT and POPCAT prior-hour crossing; ENJ no crossing in event hour). Sample21 therefore remains INCONCLUSIVE for aggregate threshold evaluation. The fixed thresholds remain unchanged; label-only replacement episodes will be selected from the same coverage strata.
+
+### 10.70. Sample-21 label-only replacement queue
+
+Original sample21 had only one valid event episode (SKR). For failed strata, replacements were selected without inspecting feature values: next SHA-256-ranked unused 2026 watch=true event with >=5 linked controls in the same coverage quartile. Replacements: MUSDT (Q1, 2026-01-01 13:00), ZKUSDT (Q2, 2026-02-01 02:00), PYTHUSDT (Q3, 2026-02-14 08:00), each with five preselected controls. Full anchors in `PUMP14_SAMPLE21_FIXED_THRESHOLD_PLAN_2026-12-05.md`. Fixed thresholds A>=0.8333 at 12h and B>=-0.05 at 6h unchanged.
