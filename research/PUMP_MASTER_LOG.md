@@ -2857,7 +2857,7 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 
 ### 10.165. PUMP35 raporlama düzeltmesi ve PUMP36 çoklu-varlık testinin başlatılması (2026-12-06)
 
-- PUMP35 ilk düzeltme run'ında kontrol alt grubu sütun referansı da pandas DataFrame.sample method çakışmasına takıldı. Her iki event/control alt grup filtresi valid["sample"] olarak düzeltildi; commit 4fcb8a080cb3174626dbf7e9dfa9d18e4bc26a8b. Tekrar raporlama run 47585149736 / job 145878? (in_progress); veri ve eşikler değişmedi.
+- PUMP35 ilk düzeltme run'ında kontrol alt grubu sütun referansı da pandas DataFrame.sample method çakışmasına takıldı. Her iki event/control alt grup filtresi valid["sample"] olarak düzeltildi; commit 4fcb8a080cb3174626dbf7e9dfa9d18e4bc26a8b. Tekrar raporlama run 47585149736 / job 145878333793 (in_progress); veri ve eşikler değişmedi.
 - PUMP36 çoklu-varlık medyan benchmark runner research/pump36_market_basket_dev_runner.py eklendi; commit 06b84a358327f2e68a047f2efbb7e27303eac5f2; kullanılmayan BTC-only ara alanı temizlendi commit 1810d8e49e3f36892b109209a234f3b808b07eee. Workflow .github/workflows/pump36-market-basket-dev.yml commit efc3a750a5131442c3b0ab76c59da96952022f7c.
 - PUMP36 run 47585202517 queued. BTCUSDT 5m arşivleri PUMP35 run 47584738504 artifact'inden tekrar kullanılacak; yalnız ETH/BNB/SOL/XRP/DOGE 5m daily klines için 140 gün HEAD denetimi yapılacak. Yeni veri kapısı 25 MB; aşılırsa indirme yok. Tek kural PUMP32 dev rule AND (alt_return_12h > altı-coin piyasa medyanı).
 - Henüz PUMP36 HEAD sonucu, yeni coin indirmesi veya sinyal metriği yok. PUMP32/PUMP33/PUMP34 holdout'ları kapalı; canlı alarm/emir yok; MEAFLOW72 değişmedi.
