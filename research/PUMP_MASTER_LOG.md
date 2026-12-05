@@ -2072,3 +2072,12 @@ PUMP23 is the current active independent test of the frozen price-momentum rule;
 - SYSUSDT event 2026-04-06 08:00 UTC; controls 2026-05-02 02:00, 2026-04-27 10:00, 2026-04-26 19:00, 2026-04-19 02:00, 2026-04-27 06:00 UTC.
 - Rule remains trailing-12h return >= +1.15% at 6h before minute-level event onset. Apply to the already-generated `event_return_12h` and control return values at decision_lead_minutes=360; no threshold changes.
 - Report event alert and number of 5 controls alert. One episode at a time; no natural-market precision claim.
+
+### 10.54. PUMP23 SYSUSDT holdout
+
+Run 47563255245 / Artifact 15950673446:
+- 30/30 archives HTTP 200; 6.443 MB; checksums verified.
+- SYS event and all five controls valid; onset +? minutes (see exact label audit in artifact).
+- Frozen rule trailing-12h return >=+1.15% at 6h lead: event return -1.047%, no alert; 3/5 controls exceeded threshold.
+- Recall 0/1; control FPR 60%; matched precision 0%.
+- PUMP23 interim (LIGHT, PTB, SYS): event recall 2/3; controls alerted 7/15 (46.7%); matched precision 2/(2+7)=22.2%. Candidate is noisy and is not tracking the prior 87.5% holdout recall; continue final preregistered SKL episode without tuning.
