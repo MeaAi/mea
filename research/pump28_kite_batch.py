@@ -103,6 +103,14 @@ def main():
     ]
     print("ANALYZER_COMMAND", " ".join(cmd))
     subprocess.run(cmd, check=True)
+    rule_cmd = [
+        sys.executable, "research/pump28_evaluate_frozen_rule.py",
+        "--diagnostics", str(OUT / "paired_diagnostics.csv"),
+        "--validation", str(OUT / "pair_validation.csv"),
+        "--output", str(OUT)
+    ]
+    print("FROZEN_RULE_COMMAND", " ".join(rule_cmd))
+    subprocess.run(rule_cmd, check=True)
     print("PUMP28_KITE_BATCH_ANALYSIS_COMPLETED")
 
 if __name__ == "__main__":
