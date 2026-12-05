@@ -1,0 +1,37 @@
+name: PUMP-07 archive size gate
+on:
+  push:
+    branches:
+      - research/pump07-large-flow
+    paths:
+      - "research/pump07_size_estimator.py"
+      - ".github/workflows/pump07-size-gate.yml"
+  workflow_dispatch:
+    inputs:
+      month:
+        description: "Binance monthly archive (YYYY-MM)"
+        required: true
+        default: "2024-05"
+permissions:
+  contents: read
+  actions: write
+jobs:
+  estimate-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: research/pump07-large-flow
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Estimate remote compressed archive sizes (HEAD only)
+        run: |
+          python research/pump07_size_estimator.py --month "${{ github.event.inputs.month || '2024-05' }}" --symbols BTCUSDT,ETHUSDT,SOLUSDT --cap-mb 150 --out pump07_size_estimate.json
+      - name: Publish size estimate artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: pump07-size-estimate
+          path: pump07_size_estimate.json
+          retention-days: 14
