@@ -27,11 +27,11 @@ jobs:
           mkdir -p /tmp/pump14f/raw /tmp/pump14f/results
           cat > /tmp/pump14f/pairs.csv <<'EOF'
           symbol,event_anchor_utc,control_anchor_utc
-          SNXUSDT,2026-01-06T13:00:00Z,2026-01-31T18:00:00Z
-          SNXUSDT,2026-01-06T13:00:00Z,2026-02-02T03:00:00Z
-          SNXUSDT,2026-01-06T13:00:00Z,2026-01-31T17:00:00Z
-          SNXUSDT,2026-01-06T13:00:00Z,2026-01-31T19:00:00Z
-          SNXUSDT,2026-01-06T13:00:00Z,2026-01-31T14:00:00Z
+          WAXPUSDT,2026-03-20T11:00:00Z,2026-01-17T12:00:00Z
+          WAXPUSDT,2026-03-20T11:00:00Z,2026-01-24T00:00:00Z
+          WAXPUSDT,2026-03-20T11:00:00Z,2026-01-18T00:00:00Z
+          WAXPUSDT,2026-03-20T11:00:00Z,2026-01-23T05:00:00Z
+          WAXPUSDT,2026-03-20T11:00:00Z,2026-01-22T13:00:00Z
           EOF
           sed -i 's/^          //' /tmp/pump14f/pairs.csv
           python - <<'PY'
