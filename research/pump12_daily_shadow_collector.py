@@ -83,7 +83,7 @@ def main():
  warmp=ROOT/"warmup.csv";warm=read(warmp,BF)
  if not warm:
   d=START-dt.timedelta(days=32);warm=[];man=[];total=0
-  while d<START:
+  while d<START-dt.timedelta(days=1):
    for s in SYMS:
     rows,size,sha=getday(s,d);warm+=rows;total+=size;man.append({"symbol":s,"date":d.isoformat(),"bytes":size,"sha256":sha})
    d+=dt.timedelta(days=1)
