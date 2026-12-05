@@ -1101,3 +1101,18 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - The analysis step now marks an event invalid if no minute-level +20% crossing is found within its 48h outcome window, and a control invalid if it does cross.
 - Latest workflow commit: `3fe0b215e155ce1d655203f1a28ad34ca6ce10b8`. It has **not been executed**. The GitHub app connection here has no workflow-dispatch action; app-created commits do not start push workflows. Manual dispatch page: [Run PUMP14 event/control test](https://github.com/MeaAi/mea/actions/workflows/pump14-event-control.yml).
 - No conclusion is drawn from the unexecuted expanded sample. Continue when the workflow is dispatched; do not alter PUMP-12 or MEAFLOW72.
+
+
+## 10. PUMP14 mikro yapı olay-kontrol deneyi — etiket düzeltmesi ve veri kapısı (2026-12-05)
+
+- Yeni dal: research/pump14-microstructure-sample. PUMP12/PUMP13 ve MEAFLOW72 ana stratejisine dokunulmadı.
+- Önceki pilotta anchor olarak seçilen FUS 2026-09-09, ZEREBRO 2026-10-12 ve PORTAL 2026-11-25 tarihlerinin sonraki 48 saatinde +20% fiyat eşiği oluşmadığı 1m veride kontrol edildi (maksimum ileri yüksek fiyatlar sırasıyla yaklaşık +4,7%, +8,8%, +8,1%). Bu tarihler gerçek etiketli olay olarak kullanılmayacak.
+- Önceki rapordaki PORTAL 2026-12-02 02:25 +20% geçişi ifadesi hatalıdır. Doğrulanan gerçek eşik geçişi PORTAL 2026-12-04 06:45 UTC'dir. 06:30 civarındaki 15m hacim ~3,70m USDT (önceki 24h medyanının 39,8x'i), 15m getiri +8,8% idi; bu onset'e yakın tespit olup erken uyarı başarısı sayılmaz.
+- PORTAL ön-eşik penceresinde toplam agresör buy imbalance 1h -2,3%, 6h -2,7%, 24h -7,5%; aynı-ms/agresör yönü en az iki aggTrade satırı rush proxy imbalance 1h +13,7%, 6h +4,8%. Fakat 2026-11-25 non-event penceresinde aynı 6h rush proxy +18,6% olduğundan bu özellik tek başına ayırt edici değildir.
+- 2026-12-03 03:00 UTC keşif alarmı (volume_ratio>=3, buy_imbalance>=10%, ret_15m<=5%) sonrası 48h maksimum ileri high +12,3%; +20% hedefi yakalanmadı.
+- Genişletilmiş örneklem ön kaydı: FUS, LPT, PORTAL, ZEREBRO için 8 fiyat-eşiği olay + 8 kontrol; gerekli 64 günlük aggTrades arşivi. Olaylar manipülasyon teyidi değildir; mekanik 24h önceki close referansına göre sonraki 48h +20% high etiketidir.
+- İlk workflow run 47537356651 (commit 3fe0b215e155ce1d655203f1a28ad34ca6ce10b8) teknik olarak tamamlandı ancak manifest CSV satır sonundaki CR nedeniyle 64 HEAD isteğinin tamamı malformed URL hatası verdi. all_head_200=False, 0 byte raporu gerçek boyut değildir. Download ve feature adımları atlandı; yeni arşiv indirilmedi.
+- CRLF/LF düzeltmeleri yapıldı; son workflow düzeltme commit'i cceee253a1dcfdbb1dacc78c2dbeae420be34460. Bu commit sonrası başarılı HEAD koşusu henüz doğrulanmadı; Actions sayfasından workflow_dispatch gerekir: https://github.com/MeaAi/mea/actions/workflows/pump14-event-control.yml
+- Ayrıntılı durum raporu: [PUMP14 olay-kontrol durum raporu](PUMP14_EVENT_CONTROL_STATUS_2026-12-05.md).
+- Karar: **INCONCLUSIVE**. Veri indirme ve analiz başlamadı. 64/64 HEAD 200 ve toplam <=50MB kapısı geçilmeden indirme yok. Sonraki analizde olay ve kontrol geçerliliği dakika verisinde yeniden doğrulanacak; eşleşmelerden biri geçersizse tüm çift çıkarılacak.
+- MEAFLOW72 etkisi: yok.
