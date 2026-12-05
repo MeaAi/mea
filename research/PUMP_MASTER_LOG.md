@@ -1093,3 +1093,11 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Updated report: [PUMP-14 event/control follow-up](PUMP14_EVENT_CONTROL_FOLLOWUP_2026-12-05.md).
 - Expanded 8-event/8-control archive workflow is prepared and the audit code corrected, but it has not been executed due the connected GitHub action interface lacking workflow dispatch. Do not report its data/results as completed. Continue when execution is possible.
 - No changes to PUMP-12, main strategy, or MEAFLOW72; no live alerts/orders.
+
+
+### 9.77. PUMP-14 event/control workflow corrected for rush-trade features (2026-12-05)
+
+- Rewrote `.github/workflows/pump14-event-control.yml` after inspection found the earlier automated text edit had misplaced the standard-library audit block. The corrected file now has: stdlib-only manifest + HEAD size audit; 50 MB gate; archive size verification; per-minute features; same-millisecond/same-side rush-trade proxy; event/control lead-time summaries; raw ZIP + SHA256 artifact retention.
+- The analysis step now marks an event invalid if no minute-level +20% crossing is found within its 48h outcome window, and a control invalid if it does cross.
+- Latest workflow commit: `3fe0b215e155ce1d655203f1a28ad34ca6ce10b8`. It has **not been executed**. The GitHub app connection here has no workflow-dispatch action; app-created commits do not start push workflows. Manual dispatch page: [Run PUMP14 event/control test](https://github.com/MeaAi/mea/actions/workflows/pump14-event-control.yml).
+- No conclusion is drawn from the unexecuted expanded sample. Continue when the workflow is dispatched; do not alter PUMP-12 or MEAFLOW72.
