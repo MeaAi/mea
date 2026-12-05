@@ -2234,3 +2234,12 @@ Run 47564873877 / Artifact 15950789183:
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return +0.8205%, below threshold; no alert. 1/5 controls alert.
 - Event recall 0/1; control FPR 20%.
 - PUMP26 interim (CFG, SPORTFUN, ZKC, ORDER): 2/4 event recall; 1/20 controls alert (5% FPR); matched precision 66.7%. Rule is selective but currently misses half the events; continue SCRT.
+
+### 10.104. PUMP26 SCRTUSDT holdout
+
+Run 47564978764 / Artifact 15950419293:
+- 12/12 archives HTTP 200; 5.750 MB; checksums verified.
+- SCRT event and all five controls valid; onset +2 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +3.3246%, alert; 3/5 controls alert.
+- Event recall 1/1; control FPR 60%; matched precision 25%.
+- PUMP26 interim (CFG, SPORTFUN, ZKC, ORDER, SCRT): 3/5 event recall (60%); 4/25 controls alert (16% FPR); matched precision 42.9%. Continue GUS.
