@@ -2032,3 +2032,11 @@ Run 47561084588 / Artifact 15949183571:
 - LIGHT event and all five controls valid; event onset +19 minutes.
 - Frozen threshold trailing-12h return >=+1.15% at 6h lead: event +9.75%, alert; 3/5 controls alert. Recall 1/1; control FPR 60%; matched precision 25%.
 - First PUMP23 event is a noisy result; threshold unchanged. Continue PTBUSDT, SYSUSDT and SKLUSDT.
+
+### 10.84. PUMP23 PTBUSDT holdout
+
+Run 47561208628 / Artifact 15949229116:
+- 31/31 archives HTTP 200; 33.059 MB; checksums verified.
+- PTB event and all five controls valid; event onset +14m.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event +4.48%, alert; 1/5 controls alert. Recall 1/1; control FPR 20%; matched precision 50%.
+- PUMP23 interim (LIGHT + PTB): 2/2 events alerted; 4/10 controls alerted (40% FPR); matched precision 33.3%. Threshold unchanged; SYS and SKL remain.
