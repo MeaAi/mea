@@ -937,3 +937,12 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Ön kayıt başlangıcı 2026-12-06 00:00 UTC. İlk gözlem günü 6 Aralık arşivi 7 Aralık 04:17 UTC workflow'unda işlenecek. Test, ilk günün 4 arşivi checksum doğrulanıp barlar/alertler research branch'e commit edilmeden “başladı” sayılmayacak.
 - Prospektif günlük arşivler küçük; 2026-12-03 test partition toplam 5,508 B. Warm-up boyutu ve tam erişim doğrulaması sonuçlanınca kaydedilecek. Ham ZIP'ler Git'e saklanmayacak; yalnız compact hourly CSV, alert, manifest ve status dosyaları.
 - MEAFLOW72 untouched; hiçbir ham veri/artifact silinmedi; canlı emir/alert yok.
+
+
+### 9.62. PUMP-12 warm-up archive erişim denetimi — kısmi PASS / yayın gecikmesi (2026-12-05)
+
+- Workflow [47498593500](https://github.com/MeaAi/mea/actions/runs/47498593500) başarıyla tamamlandı; collector syntax, HEAD audit ve 4 sembollük checksum/parser smoke PASS.
+- 31 günlük warm-up denetiminde 124 olası günlük 1h ZIP'ten **120/124** arşiv indirildi ve SHA256 + CSV parser doğrulandı; toplam **161.181 byte**, **2.880 hourly row**. Eksik 4 arşivin tamamı 2026-12-04 FUSDT/ZEREBROUSDT/PORTALUSDT/LPTUSDT; Binance Vision daily arşivinin henüz yayımlanmamış olması nedeniyle HTTP 404 döndü. Bu bir veri hatası olarak gizlenmedi.
+- İlk observation günü 2026-12-06 arşivi 2026-12-07 04:17 UTC'de işlenecek. O zamana kadar 2026-12-04 ve 2026-12-05 arşivleri yayınlanmış olmalı; ilk gerçek collector çalışması warm-up bootstrap'ını tekrar yapıp START öncesi 32 tam günü checksum doğrulamalı. Başlangıç P95 eşiği için 720 geçmiş saatlik qv6 dağılımı yeterli olmalıdır.
+- Bu smoke testte warm-up CSV'si yazılmadı ve ileri dönem verisi kaydedilmedi. Prospektif test henüz başlamadı. İlk günlük collector başarısız olursa 6 Aralık gözlemi missing/unavailable olarak kaydedilecek, sıfırla doldurulmayacak.
+- MEAFLOW72 untouched; raw ZIP'ler repoya commit edilmedi; live alert/order yok.
