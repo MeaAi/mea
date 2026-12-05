@@ -40,7 +40,7 @@ def main():
     if any(future[k]["t"]-future[k-1]["t"]!=dt.timedelta(hours=1) for k in range(1,len(future))):continue
     labels[i]=max(x["high"] for x in future)/r["close"]-1>=.20
    for rule in RULES:
-    ats=sorted(alertmap[(sym,rule)])
+    ats=sorted(a for a in alertmap[(sym,rule)] if START<=a<END)
     episodes=[];active=None;prev=None
     for i,l in enumerate(labels):
      t=g[i]["t"]
@@ -57,7 +57,7 @@ def main():
      cand=[(j,a) for j,a in enumerate(ats) if j not in used and dt.timedelta(0)<onset-a<=dt.timedelta(hours=48)]
      if cand:
       j,a=max(cand,key=lambda z:z[1]);used.add(j);leads.append((onset-a).total_seconds()/3600)
-    valid=sum(x is not None for x in labels);coin_days=valid/24
+    valid=sum(x is not None and START<=g[i]["t"]<END for i,x in enumerate(labels));coin_days=valid/24
     hits=len(leads);unmatched=len(ats)-hits
     metrics.append({"symbol":sym,"horizon_hours":horizon,"rule":rule,"alerts":len(ats),
       "episodes":len(episodes),"episodes_hit":hits,"episode_recall":hits/len(episodes) if episodes else None,
