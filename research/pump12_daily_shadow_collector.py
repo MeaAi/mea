@@ -75,11 +75,12 @@ def main():
    u=url_for(s,day);_,h,_=request(u,"HEAD");_,hc,_=request(u+".CHECKSUM","HEAD")
    res[s]={"zip_bytes":int(h.get("Content-Length","0")),"checksum_bytes":int(hc.get("Content-Length","0"))}
   print(json.dumps({"mode":"HEAD-only","partition_date":day.isoformat(),"symbols":res,"no_market_bodies_downloaded":True},indent=2));return
- day=today-dt.timedelta(days=1)
- if day<START:print("WAITING_FOR_START "+START.isoformat());return
- if day>=END:print("OBSERVATION_WINDOW_CLOSED");return
+ available=min(today-dt.timedelta(days=1),END-dt.timedelta(days=1))
+ if available<START:print("WAITING_FOR_START "+START.isoformat());return
+ day=START
+ while day<=available and (ROOT/"hourly"/(day.isoformat()+".csv")).exists():day+=dt.timedelta(days=1)
+ if day>available:print("NO_MISSING_OBSERVATION_DAY");return
  dp=ROOT/"hourly"/(day.isoformat()+".csv")
- if dp.exists():print("ALREADY_COLLECTED "+day.isoformat());return
  warmp=ROOT/"warmup.csv";warm=read(warmp,BF)
  if not warm:
   d=START-dt.timedelta(days=32);warm=[];man=[];total=0
