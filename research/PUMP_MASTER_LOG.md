@@ -1587,3 +1587,14 @@ Run 47555131077 / Artifact 15946824877; 5 mevcut artifact yeniden işlendi, yeni
 - Quote-volume acceleration OOS onset'te 7/9 pozitif, 60m önce 3/9; trade-count acceleration 6/9 ve 3/9. Büyük hacim artışı çoğunlukla onset'e yakın veya sonrasında ortaya çıkıyor.
 - Bu panelde en dikkat çekici aday 12h rush imbalance; ancak 60m önceki OOS yönü zayıf ve 3h rush imbalance başarısız. Henüz erken uyarı kuralı yok.
 - Yeni ön kayıt: aynı 11 eşleşmede karar lead zamanları 0,15,30,60,180,360,720 dakika olarak genişletilecek; aynı 3h/12h feature tanımları ve matched control hizalaması kullanılacak. Bu yalnızca lead-time keşfidir; yeni eşik veya sinyal kuralı seçilmeyecek. Genişletilmiş lead sonuçları sonrasında yeni bağımsız örneklemde doğrulama gereklidir.
+
+### 10.35. Lead-time keşfi: 6–12 saatlik akış adayları (2026-12-05)
+
+Run 47555312224 / Artifact 15946544910; aynı 11 valid eşleşmenin raw artifactleri yeniden işlendi, yeni veri indirilmedi:
+- 2026 OOS alt kümesi n=9, karar lead grid 0/15/30/60/180/360/720 dakika.
+- 12 saat önce (720m): 12h rush imbalance event-control farkı 8/9 pozitif, medyan +8,28 pp; 3h buy imbalance 6/9 pozitif, medyan +9,50 pp. 12h price-return farkı 5/9 pozitif, medyan +0,59 pp.
+- 6 saat önce (360m): 12h buy imbalance 8/9 pozitif, medyan +4,96 pp; 12h rush imbalance 6/9 pozitif, medyan +6,67 pp.
+- 3 saat önce (180m): 12h buy imbalance 7/9 pozitif, medyan +5,85 pp.
+- 1 saat önce (60m): 12h rush imbalance 5/9 pozitif, medyan +1,35 pp; 3h rush imbalance 3/9 pozitif. Yani aday akış farkı 6–12h ufukta daha iyi, onset'e yaklaştıkça bozuluyor.
+- Keşif adayları (henüz kural değil): (A) 6h lead'de trailing-12h taker-buy imbalance; (B) 12h lead'de trailing-12h rush imbalance; (C) 12h lead'de trailing-3h buy imbalance. Eşik yok, sinyal/precision/recall iddiası yok. Bu adaylar 2026 OOS içinde çoklu özellik/horizon taramasından çıktığı için post-hoc discovery'dir; yalnız önceden seçilmiş sample-14 ve yeni sample-15 bağımsız doğrulaması geçerse ilerletilecek.
+- Sample-14'te PORTALUSDT ve WLDUSDT henüz test edilmedi; CYBERUSDT batch'i çalıştı. Bu iki yeni 2026 event/control çifti, aynı panel ve aynı lead grid ile adayları doğrulamak için kullanılacak.
