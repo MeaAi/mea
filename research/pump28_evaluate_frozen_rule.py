@@ -77,7 +77,7 @@ def main():
         "combined_event_hits=" + str(combined_event) + "/" + str(event_n),
         "combined_control_alerts=" + str(combined_control) + "/" + str(control_n),
         "combined_matched_precision=" + format(combined_precision, ".4f"),
-        "interpretation=KITE single-event batch only; matched precision is not natural deployment precision",
+        "interpretation=single-symbol batch only; matched precision is not natural deployment precision",
         "no live alerts or orders"
     ]
     (a.output / "pump28_rule_summary.txt").write_text("\n".join(summary) + "\n", encoding="utf-8")

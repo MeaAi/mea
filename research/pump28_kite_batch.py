@@ -16,14 +16,15 @@ ROOT = Path("pump28_results")
 RAW = ROOT / "raw"
 OUT = ROOT / "analysis"
 CAP = 50_000_000
-SYMBOL = "RPLUSDT"
+SYMBOL = "FETUSDT"
 PAIRS = [
-    ("2026-01-01T17:00:00Z", "2026-03-30T05:00:00Z"),
-    ("2026-01-01T17:00:00Z", "2026-03-31T18:00:00Z"),
-    ("2026-01-01T17:00:00Z", "2026-03-23T11:00:00Z"),
-    ("2026-01-01T17:00:00Z", "2026-03-05T08:00:00Z"),
-    ("2026-01-01T17:00:00Z", "2026-01-31T14:00:00Z"),
+    ("2026-03-13T04:00:00Z", "2026-01-30T15:00:00Z"),
+    ("2026-03-13T04:00:00Z", "2026-01-30T18:00:00Z"),
+    ("2026-03-13T04:00:00Z", "2026-01-25T19:00:00Z"),
+    ("2026-03-13T04:00:00Z", "2026-02-03T19:00:00Z"),
+    ("2026-03-13T04:00:00Z", "2026-01-30T01:00:00Z"),
 ]
+
 
 
 
@@ -116,7 +117,7 @@ def main():
     ]
     print("FROZEN_RULE_COMMAND", " ".join(rule_cmd))
     subprocess.run(rule_cmd, check=True)
-    print("PUMP28_KITE_BATCH_ANALYSIS_COMPLETED")
+    print("PUMP28_SYMBOL_BATCH_ANALYSIS_COMPLETED")
 
 if __name__ == "__main__":
     main()
