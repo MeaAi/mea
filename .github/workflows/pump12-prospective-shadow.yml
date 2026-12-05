@@ -1,0 +1,53 @@
+name: PUMP-12 prospective shadow collector
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/pump12-prospective-shadow.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pump12-shadow-hourly
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout isolated PUMP research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump07-early-accumulation
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Validate collector syntax
+        run: python -m py_compile research/pump12_hourly_shadow_collector.py
+
+      - name: Dry-run validation on workflow registration/manual run
+        if: github.event_name != 'schedule'
+        run: python research/pump12_hourly_shadow_collector.py --dry-run
+
+      - name: Collect completed hourly bars and frozen-rule shadow alerts
+        if: github.event_name == 'schedule'
+        run: python research/pump12_hourly_shadow_collector.py
+
+      - name: Commit compact daily observations to the research branch
+        if: github.event_name == 'schedule'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/data/pump12
+          if git diff --cached --quiet; then
+            echo "No new observation files to commit."
+          else
+            git commit -m "PUMP-12 shadow observations $(date -u +%F-%H)"
+            git push origin HEAD:research/pump07-early-accumulation
+          fi
