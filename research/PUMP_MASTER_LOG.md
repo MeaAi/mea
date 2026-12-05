@@ -1548,3 +1548,14 @@ Run 47554473000 / Artifact 15946842853:
 - 60 dakika önce farklar: ZKJ -21,11 pp; HIVE -8,86 pp; GPS -4,00 pp; ALICE +3,28 pp. Pozitif 1/4; medyan -6,43 pp.
 - Bu 2026 kronolojik OOS örneklemi 2025 CYBER/WLD keşif bulgusunu doğrulamadı. Birleştirilmiş altı doğru hizalanmış eşleşmede anchor'da 3/6 pozitif (medyan +1,71 pp), 60m önce 3/6 pozitif (medyan -0,84 pp). Küçük n nedeniyle istatistiksel/üretim iddiası yok; şu anki rush_quote_share acceleration özelliği güvenilir erken sinyal olarak doğrulanmadı.
 - On ikinci örneklem, PUMP-08 manifestindeki yeni 2026 event/control çiftlerinden FUSUSDT (2026-04-07 00:00 / 2026-05-23 08:00 UTC) ve ZEREBROUSDT (2026-07-19 12:00 / 2026-09-04 12:00 UTC) olarak önceden seçildi. Aynı label, feature ve kontrol hizalaması kullanılacak; seçim feature-blind.
+
+### 10.31. On ikinci örneklem sonucu ve on üçüncü örneklem ön kaydı (2026-12-05)
+
+Run 47554596507 / Artifact 15947545860:
+- 12/12 arşiv HTTP 200; 10.747.098 byte (10,747 MB). İndirme, Content-Length ve SHA-256 doğrulamaları başarılı.
+- FUS ve ZEREBRO 2026 olay/kontrol eşleşmeleri PUMP-02 hourly-open tanımına göre 2/2 geçerli; onset offsetleri sırasıyla +39 ve +37 dakika.
+- Primary onset farkları: FUS -2,16 pp; ZEREBRO -0,82 pp. Pozitif 0/2; medyan -1,49 pp.
+- 60 dakika önce farklar: FUS -9,40 pp; ZEREBRO -0,18 pp. Pozitif 0/2; medyan -4,79 pp.
+- Doğru hizalanmış 2026 OOS eşleşmeleri şu ana kadar 6/6 geçerli: ZKJ/HIVE/GPS/ALICE/FUS/ZEREBRO; anchor'da yalnız 1/6 pozitif, medyan -1,57 pp. 60m önce yalnız 1/6 pozitif, medyan -6,43 pp. 2025 CYBER/WLD geliştirme örneklemi 2/2 pozitifti; 2026 OOS bu ayrımı doğrulamıyor.
+- Toplam 8 doğru hizalanmış eşleşmede anchor 3/8 pozitif, medyan -0,94 pp; 60m önce 3/8 pozitif, medyan -2,09 pp. Bu, rush_quote_share acceleration'ın şu haliyle genellenebilir erken sinyal olmadığı yönünde olumsuz kanıttır. Nihai ret kararı için bir ek ön kayıtlı OOS batch tamamlanacak.
+- On üçüncü örneklem için yeni 2026 olayları: LPTUSDT (2026-01-24 10:00 / 2026-03-31 14:00 UTC), STXUSDT (2026-02-03 04:00 / 2026-03-21 23:00 UTC). Aynı tanımlar korunur.
