@@ -1280,3 +1280,23 @@ Bu tarama, PUMP14 mikro-yapı deneyinden ayrı iki olası veri yolunu değerlend
 - Dört örneklem toplamında 14 geçerli çiftin 3h rush_quote_share olay-kontrol farkı 60 dk ufkunda 12/14, 30 dk ve 15 dk ufuklarında 11/14 pozitif. Bu toplam, post-hoc özellik taramasından sonra oluştuğundan doğrulayıcı p-değeri gibi yorumlanmayacak.
 - Aynı veri üzerinde normalizasyon fikri: 3h rush_quote_share - 12h rush_quote_share. Olay-kontrol farkı 60 dk ufkunda 11/14, 30 dk ufkunda 10/14 pozitif. Bu türetilmiş özellik de post-hoc; beşinci örneklemde sabit test edilecek.
 - Beşinci örneklem ön kaydı: primary = (trailing 3h rush_quote_share - trailing 12h rush_quote_share), karar anı onset'ten 60 dk önce; secondary = 30 dk. En az 3/4 geçerli çiftte event-control farkı pozitif ve medyan >0 ise keşif devam edecek. Mutlak eşik optimize edilmeyecek. 50 MB indirme kapısı korunacak.
+
+
+### 10.9. Beşinci örneklem — burstiness hızlanma ölçüsünün ön kaydı (2026-12-05)
+
+Önceki 14 geçerli eşleşmede 3h rush_quote_share - 12h rush_quote_share, 60 dk karar ufkunda 11/14, 30 dk ufkunda 10/14 eşleşmede olay-kontrol farkı pozitifti. Bu özellik post-hoc keşif olduğundan şimdi ayrı tarihlerde sabit test edilecek.
+
+- Birincil özellik: trailing 3h rush_quote_share eksi trailing 12h rush_quote_share.
+- Birincil karar zamanı: gerçek dakika onset'inden 60 dk önce; ikincil 30 dk.
+- Birincil ölçüt: event-control farkının medyanı >0 ve en az 3/4 geçerli çiftte pozitif olması. Mutlak eşik ayarlanmayacak.
+- Seçilen örneklem (saatlik panelde ilk crossing saat etiketi ve kontrol dışlama penceresi doğrulandı):
+
+| Coin | Olay etiketi UTC | Kontrol etiketi UTC |
+|---|---|---|
+| FUSDT | 2025-10-02 11:00 | 2025-09-25 10:00 |
+| LPTUSDT | 2026-04-10 15:00 | 2026-04-26 12:00 |
+| PORTALUSDT | 2026-06-20 02:00 | 2026-06-08 04:00 |
+| ZEREBROUSDT | 2026-04-08 04:00 | 2026-04-27 04:00 |
+
+- Dakika onset ve kontrol geçerliliği yeniden doğrulanacak. 32 arşiv için HEAD 200 ve toplam <=50.000.000 byte şartı; aşılırsa indirme yok.
+- Karar: ön kayıt tamamlandı; sonuç görülmeden eşik/özellik değiştirilmeyecek.
