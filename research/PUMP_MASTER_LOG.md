@@ -1936,3 +1936,14 @@ Run 47559728796 / Artifact 15949890923:
 - Frozen B (6h taker-buy imbalance >=-0.05): event value +0.0173, alert; 2/5 controls alerted. Recall 1/1; control false-alert rate 40%; balanced precision 33.3%.
 - A-OR-B: event alert; 3/5 controls alert. Recall 1/1; control false-alert rate 60%; balanced precision 25%.
 - Corrected Sample-21 so far: UAI + ALPINE = 2 valid event episodes. A: 1/2 event recall, 3/10 control false alerts. B: 2/2 event recall, 5/10 control false alerts. A-OR-B: 2/2 event recall, 7/10 control false alerts. Small interim sample only; continue unchanged thresholds with VINE and RLC.
+
+### 10.75. Corrected Sample-21 VINE holdout (2026-12-05)
+
+Run 47559862181 / Artifact 15950095046:
+- 19/19 archives HTTP 200; 4.045 MB; checksums verified.
+- VINE event and all five controls valid; event onset +54 minutes.
+- Frozen A (12h baseline percentile >=0.8333): event percentile 1.00, alert; 0/5 controls alerted. Recall 1/1; control false-alert rate 0%; balanced precision 100%.
+- Frozen B (6h taker-buy imbalance >=-0.05): event value -0.0032, alert; 4/5 controls alerted. Recall 1/1; control false-alert rate 80%; balanced precision 20%.
+- A-OR-B identical to B on this event: 4/5 control false alerts.
+- Corrected Sample-21 so far (UAI, ALPINE, VINE; 3 valid events / 15 controls): A recall 2/3, controls 3/15 false alerts (20%), balanced precision 40%; B recall 3/3, controls 9/15 false alerts (60%), balanced precision 25%; A-OR-B recall 3/3, controls 11/15 false alerts (73.3%), balanced precision 21.4%.
+- A is currently cleaner; B has higher event recall but unacceptable matched-control false-alert rate. One final pre-registered RLC event remains; thresholds unchanged.
