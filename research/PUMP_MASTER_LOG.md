@@ -1984,3 +1984,13 @@ Run 47560220458 / Artifact 15948853622:
 - B (6h taker-buy imbalance >=-0.05): event value -0.0370, alert; 2/5 controls alert.
 - Primary A-AND-B missed event; 1/5 controls still alerted. B standalone recall 1/1, FPR 40%, matched precision 33.3%.
 - First Sample-22 episode does not support conjunction; continue unchanged thresholds with DOLO, GRASS and NMR.
+
+### 10.79. Sample-22 DOLO conjunction holdout (2026-12-05)
+
+Run 47560354538 / Artifact 15949847304:
+- 30/30 archives HTTP 200; 17.069 MB; checksums verified.
+- DOLO event and all five controls valid; event onset +50 minutes.
+- A (12h baseline percentile >=0.8333): event percentile 0.00, no alert; 2/5 controls alert.
+- B (6h taker-buy imbalance >=-0.05): event value +0.0524, alert; 4/5 controls alert.
+- Primary A-AND-B missed event; 2/5 controls alerted. B standalone recall 1/1, FPR 80%, matched precision 20%.
+- Sample-22 interim (TRIA+DOLO): A 0/2 event recall, 2/10 control alerts; B 2/2 recall, 6/10 control alerts; AND 0/2 recall, 3/10 control alerts. Conjunction is not replicating its Sample-21 discovery yet. Continue GRASS and NMR without changes.
