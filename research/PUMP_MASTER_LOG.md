@@ -956,3 +956,13 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Plan güncellendi: [PUMP12_PROSPECTIVE_SHADOW_VALIDATION_PLAN_2026-12-05.md](PUMP12_PROSPECTIVE_SHADOW_VALIDATION_PLAN_2026-12-05.md), commit 8ffb28b0a96a953109857ba460f31e6313df22d1 (warm-up correction) ve eb7061e83481ef6de87d68dc0ab9e010a7e4edbb (outcome tail/backfill).
 - Bu kod değişiklikleri henüz ilk prospective daily collection ile çalıştırılmadı. İlk veri günü 2026-12-06; 6 Aralık arşivi 7 Aralık'ta işlenecek. Prospektif test sonuçları yok.
 - MEAFLOW72 untouched; no live alerts/orders; no raw ZIPs committed.
+
+
+### 9.64. PUMP-12 son collector/evaluator doğrulaması — PASS; ileri gözlem beklemede (2026-12-05)
+
+- Workflow [47499163840](https://github.com/MeaAi/mea/actions/runs/47499163840) başarılı tamamlandı. Güncel collector ve final evaluator Python syntax kontrolü PASS; HEAD, 4 coin parser/SHA256 smoke PASS.
+- Önceki run [47498929979] sırasında HEAD isteğinde bağlantı reset oldu. Collector'a 4 denemeli exponential retry eklendi; bu run'da kaynak doğrulaması başarıyla tamamlandı.
+- Warm-up smoke: 31 günlük test aralığında 124 arşivden **120/124** kullanılabilir; **161.181 B** ve 2.880 hourly rows checksum/parser doğrulandı. Dört eksik dosya 2026-12-04 tarihine ait; günlük archive henüz yayınlanmadığı için beklenen 404. 2026-12-05 arşivi de henüz tamamlanmış değil.
+- İlk gerçek collector run 2026-12-07 04:17 UTC'de 2026-12-06'yı işleyecek; warm-up'ı 2026-11-04–2026-12-05 tam aralığı için tekrar indirip SHA256 doğrulayacak. Bu aralık o tarihte yayınlanmış olmalı. Eğer 4 coin × 32 gün bootstrap tam değilse ilk gözlem günü commit edilmez ve test başlangıcı PASS sayılmaz.
+- Sinyal penceresi 180 gün (2026-12-06–2027-06-03); son 48h outcome tail için 2027-06-04 ve 2027-06-05 bars alınacak, bu günlerde alert üretilmeyecek. Evaluator 24h/48h label ve coin-day/lead metrics için hazır; final evaluator henüz gerçek data üzerinde çalıştırılmadı.
+- Prospektif observations saved: **0**; alerts: **0**; live orders: **0**. Testin başlangıcı 2026-12-06 UTC olarak sabit; bu setup/validation değil, actual prospective result. MEAFLOW72 untouched.
