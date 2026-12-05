@@ -1820,3 +1820,10 @@ Parent label evreninden daha önce kullanılmamış 2026 event/control çiftleri
 | SXTUSDT | 2026-07-02 07:00 | 2026-07-25 08:00 | 13.144 |
 
 Ön kayıtlı adaylar: A = 12h rush imbalance için önceki 72h altı non-overlapping 12h pencereden baseline percentile/z-score, karar 12h önce; B = trailing-12h taker-buy imbalance, karar 6h önce. Aynı PUMP-02 event-hour label, control alignment, 0/15/30/60/180/360/720 lead grid; her sembol ayrı batch, 50 MB kapısı.
+
+### 10.50. Sample-18 4'lü audit ve batch bölme (2026-12-05)
+
+Run 47557081944 / Artifact 15947164894:
+- 24/24 archive HTTP 200; total 58.720.145 byte (58,720 MB), 50 MB cap aşılmış; download ve analysis atlandı.
+- Sembol bazlı boyutlar: BILL 9.818 MB; ENSO 8.303 MB; PROMPT 11.101 MB; TAKE 29.498 MB.
+- İlk üçlü BILL+ENSO+PROMPT = 29.222 MB; bu batch analiz edilecek. TAKE ayrı 29.498 MB batch olarak analiz edilecek. Eşleşmeler ve kurallar değişmiyor.
