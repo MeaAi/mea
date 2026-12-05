@@ -1394,3 +1394,13 @@ Seçilen yeni semboller ve PUMP-08 manifestindeki 2025 olay/kontrol çiftleri:
 - PUMP12 frozen shadow, PUMP13 ve MEAFLOW72 değiştirilmedi.
 
 - Çalıştırma engeli giderildi: GitHub `workflow_dispatch` workflow dosyasını varsayılan `main` dalında aradığı için yalnızca araştırma dalındaki workflow API'de görünmüyordu. Aynı, yalnızca PUMP14 testini çalıştıran manuel launcher `.github/workflows/pump14-forward24h-new-symbols.yml` olarak `main` dalına eklendi (commit `4d166de8106e10a29f15448f1a6001147eba3b4b`). Bu commit yalnızca workflow dosyasıdır; MEAFLOW72 veya PUMP12/PUMP13 strateji/kod dosyalarına dokunulmadı. Workflow API'de active olarak doğrulandı (workflow ID 442224658). Bu oturumdaki GitHub araçlarında workflow-dispatch yazma çağrısı bulunmadığından run henüz başlatılamadı.
+
+
+### 10.14. Altıncı örneklem ilk çalıştırması: workflow/analyzer uyuşmazlığı (2026-12-05)
+
+- Run 47545576307 başarıyla tamamlandı; 32/32 arşiv HTTP 200, HEAD toplamı 33.371.559 byte (33,372 MB), indirme ve dosya boyutu eşleşmeleri başarılı; artifact 15943268231 (35.589.473 byte).
+- Ancak log denetiminde kritik uygulama uyuşmazlığı bulundu: GitHub Actions, `main` dalındaki eski workflow gövdesini çalıştırmış; bu gövde araştırma dalındaki yeni `research/pump14_forward24h_analyze.py` betiğini çağırmamış, onun yerine workflow içine gömülü eski analiz kodunu yürütmüş. Bu nedenle çıkan 2/4 geçerli çift ve feature değerleri, ön kayıtlı analiz betiğinin sonucu olarak kabul edilmeyecek.
+- İlk çalıştırmanın gömülü kodundaki ara çıktı: ZKJUSDT ve ALICEUSDT geçerli; GPSUSDT ve HIVEUSDT event tarafında 24h +20% hedefini sağlayamadığı için geçersiz. Eşleşme sayısı 2/4 olduğundan zaten INCONCLUSIVE olurdu; fakat workflow/analyzer uyuşmazlığı sebebiyle bu yalnızca teşhis çıktısıdır, geçerli deney sonucu değildir.
+- Düzeltme: `main` dalındaki yalnızca workflow launcher dosyası, araştırma dalındaki ön kayıtlı workflow ile eşitlendi; böylece yeniden çalıştırma, checkout edilen araştırma dalındaki `pump14_forward24h_analyze.py` dosyasını `--pairs / --archives / --output` argümanlarıyla çağıracak. Main commit: `f886e639157985dab5c6593ea0437332d53184db`.
+- Örneklem, feature, karar zamanı, hedef ve 50 MB kapısı değiştirilmedi. Eski run'ın ham arşivleri aynı tarihler için tekrar kullanılabilir; yeniden çalıştırmada tekrar indirme maliyeti/alanı oluşabilir. Sonraki run tamamlanmadan altıncı örneklem sonucu ilan edilmeyecek.
+- MEAFLOW72, PUMP12 ve PUMP13 stratejilerine dokunulmadı.
