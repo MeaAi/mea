@@ -1179,3 +1179,15 @@ Amaç: Düzeltilmiş ilk örneklemde keşfedilen 3h lookback rush imbalance >=8%
 - 32 günlük arşiv için HEAD toplamı <=50.000.000 byte ve tüm URL'ler 200 değilse indirme yapılmayacak.
 
 Durum: Ön kayıt tamamlandı; HEAD denetimi/indirme henüz çalıştırılmadı. MEAFLOW72 etkisi yok.
+
+
+### 10.5. İkinci bağımsız örneklem — sonuç ve aday kuralın güncellenmesi (2026-12-05)
+
+- Run 47543118297 / Artifact 15942775261: 32 arşiv HEAD 200; toplam 42.556.531 byte (42,557 MB); indirme ve SHA-256 doğrulaması başarılı.
+- Dakika-onset doğrulaması: FUS 2026-04-07 00:39 (etiket 01:00, 21 dk), LPT 2026-08-22 04:50 (etiket 05:00, 10 dk), ZEREBRO 2026-06-17 15:47 (etiket 16:00, 13 dk) geçerli. PORTAL 2026-06-24 için ilk crossing önceki 60 dakikada bulunmadı; olay eşleşmesi çıkarıldı. Üç geçerli çift kaldı.
+- İlk keşif kuralı 3h rush imbalance >=8% ikinci örneklemde 15/30 dk kala 1/3 olay ve 1/3 kontrol; 60 dk kala 1/3 olay ve 0/3 kontrol. İlk örneklemdeki 2/3–0/3 sonucu tekrarlanmadı; bu eşik kuralı reddedildi/üretime alınmayacak.
+- Farklı ve daha sürekli bir bulgu: 6h lookback rush imbalance, olay ile eşleşmiş kontrol arasında 15 dk karar ufkunda ikinci örneklemde 3/3 pozitif; 30 dk ufkunda 3/3 pozitif; 60 dk ufkunda 2/3 pozitif.
+- İlk ve ikinci örneklem birleştirildiğinde (6 geçerli çift): 6h rush imbalance olay-kontrol farkı 15 dk ufkunda 6/6 pozitif; 30 dk ufkunda 5/6; 60 dk ufkunda 4/6. Bu sonuç çoklu pencere/ufuk taramasından sonra görüldüğü için post-hoc keşiftir; istatistiksel doğrulama veya gerçek zamanlı alarm başarısı değildir.
+- Yeni ön kayıt adayı: trailing 6h rush imbalance sürekli değişkeni; birincil karar zamanı gerçek onset'ten 15 dk önce, ikincil 30 ve 60 dk. Ana ölçüt eşleşmiş olay-kontrol farkının yönü ve medyanıdır; >=8% eşiği yalnızca ikincil raporlanacak, eşik değiştirilerek optimize edilmeyecek.
+- Sonraki bağımsız örneklem: FUS 2026-03-17 03:00 / 2026-04-02 01:00; LPT 2026-09-18 15:00 / 2026-09-04 13:00; PORTAL 2026-08-02 18:00 / 2026-07-17 20:00; ZEREBRO 2026-08-09 04:00 / 2026-08-22 06:00. Kontroller aynı coin içinde 7–21 gün aralığında, +20% crossing içermeyen ve olay saatlik quote hacmine yakın adaylardan seçildi.
+- Üçüncü örneklem için ön kayıt: 6h rush imbalance'da olay-kontrol farkı 15 dk ufkunda birincil; 30/60 dk ikincil. En az 3 geçerli çiftte median fark >0 ve çiftlerin en az 75%'inde fark pozitif olması keşif devamı için geçici eşik; tek başına üretim kabulü değildir. 32 arşiv için 50 MB HEAD kapısı korunur.
