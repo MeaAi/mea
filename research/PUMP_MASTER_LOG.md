@@ -1726,3 +1726,8 @@ Run 47556837822 / Artifact 15948700149:
 - Sample-16 + sample-17 toplam 6 valid: A 3/6, B 4/6. Bu küçük holdout ikisi için de karışık sonuç verdi.
 - Tüm doğru hizalanmış 2026 OOS sample'ları (21 bağımsız coin/event eşleşmesi): A 15/21 pozitif, medyan +4,11 pp; B 15/21 pozitif, medyan +4,50 pp. Bunlar matched-pair yönsel ayrım oranlarıdır; precision/recall veya gerçek alarm başarı oranı değildir. Çoklu feature/horizon keşfi post-hoc olduğu için istatistiksel doğrulama sayılmaz.
 - Sample-18, 2026 full-universe label evreninden daha önce kullanılmamış 4 coin: BILLUSDT (2026-06-29 18:00 / 2026-06-22 13:00 UTC), ENSOUSDT (2026-09-20 12:00 / 2026-09-01 04:00), TAKEUSDT (2026-02-11 13:00 / 2026-03-25 08:00), PROMPTUSDT (2026-02-23 00:00 / 2026-03-17 13:00). Seçim coverage quartile + SHA-256 deterministik, feature-blind. A ve B adayları, aynı label kuralları ve 0/15/30/60/180/360/720 lead grid ile test edilecek.
+
+### 10.50. Sample-18 boyut kapısı ve tek-coin batch'lere ayrıştırma (2026-12-05)
+
+- BILL/ENSO/TAKE/PROMPT 4'lü audit: 24/24 HTTP 200; toplam 58.720.145 byte (58,720 MB). 50 MB sınırı aşıldığı için indirme yapılmadı.
+- Aynı ön kayıtlı dört eşleşme tek-coin batch'lerde çalıştırılacak; ilk BILLUSDT (2026-06-29 18:00 event; 2026-06-22 13:00 control UTC).
