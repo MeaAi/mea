@@ -1380,3 +1380,15 @@ Seçilen yeni semboller ve PUMP-08 manifestindeki 2025 olay/kontrol çiftleri:
 - Pencereler karar anından önce biter; future data feature'a girmez.
 - 4 yeni sembol; 32 günlük arşiv; HEAD 200 ve <=50 MB kapısı.
 - PUMP-08 manifestteki bu event/control anchorları önceki PUMP14 dört sembollük onset örnekleminde kullanılmadı. Seçim mikro yapı feature değerlerine bakılarak yapılmadı.
+
+
+### 10.13. PUMP14 altıncı örneklem iş akışı düzeltmesi — 2026-12-05
+
+- Altıncı örneklem ön kaydı korunmuştur: ZKJUSDT (2025-11-02 12:00 / 2025-11-25 11:00), ALICEUSDT (2025-11-08 15:00 / 2025-12-03 14:00), GPSUSDT (2025-09-06 06:00 / 2025-09-22 06:00), HIVEUSDT (2025-07-03 00:00 / 2025-08-10 23:00).
+- Denetimde mevcut `.github/workflows/pump14-event-control.yml` dosyasının eski 2025 FUS/LPT/PORTAL/ZEREBRO çiftlerini kullandığı ve mevcut `research/pump14_event_control_analyze.py` dosyasının eski 48h olay/onset kuralını çalıştırdığı görüldü. Bu workflow altıncı örneklem için kullanılmayacak.
+- Ayrı workflow eklendi: `.github/workflows/pump14-forward24h-new-symbols.yml`. HEAD-only arşiv denetimi, tüm 32 günlük arşivin HTTP 200 + Content-Length şartı, toplam <=50.000.000 byte indirme kapısı, indirilen ZIP boyut eşleşmesi ve SHA-256 üretimi içerir.
+- `research/pump14_forward24h_analyze.py` yeni ön kayda göre güncellendi: son anchor öncesi close referansı; sonraki 24 saatte ilk 1m high >= +20%; anchor öncesi 60m'de eşik geçişi olmaması; kontrol için aynı 60m+24h penceresinde eşik geçişi olmaması; primary karar anchor, secondary anchor-60m; primary özellik trailing 3h rush_quote_share eksi trailing 12h rush_quote_share.
+- Rush cluster tanımı aynı milisaniye + aynı agresör yönünde en az iki aggTrade satırı proxy'sidir; orijinal emir kimliği değildir.
+- Yeni workflow ve analiz betiği commit edildi. Ancak bu oturumdaki GitHub bağlantısı workflow_dispatch çağrısı sunmadığından koşu başlatılamadı. **Henüz HEAD boyutu, indirme, checksum, pair-validity veya sinyal sonucu yok.** Kodun commit edilmesi testin çalıştığı anlamına gelmez.
+- Sonraki adım: GitHub Actions sayfasından `PUMP14 new-symbol forward-24h validation` workflow'unu manuel başlatmak; koşu tamamlanınca audit artifact ve analiz çıktısını okumak. 50 MB kapısı aşılırsa indirme yapılmayacak; 3'ten az geçerli eşleşme kalırsa sonuç INCONCLUSIVE. Özellik/eşik bu örneklem görüldükten sonra değiştirilmeyecek.
+- PUMP12 frozen shadow, PUMP13 ve MEAFLOW72 değiştirilmedi.
