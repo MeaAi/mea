@@ -2064,3 +2064,18 @@ PUMP23 final (LIGHT, PTB, SYS, SKL; 4 valid events, 20 controls):
 - Control alerts 9/20 = 45% control FPR.
 - Matched-sample precision 3/(3+9) = 25%.
 - Conclusion: the +1.15% trailing-12h return rule at 6h lead did not reproduce the earlier Sample-21/22 holdout quality (7/8 recall, 20% control FPR). It remains a research candidate, not an alert-ready signal. No threshold tuning on PUMP23; next validation must use a newly preregistered independent sample or abandon this candidate based on broader evaluation.
+
+### 10.87. PUMP23 final; PUMP24 new-symbol validation preregistration (2026-12-05)
+
+PUMP23 frozen rule result (trailing-12h return >=+1.15% at 6h lead): 3/4 events alerted (75% recall), 9/20 matched controls alerted (45% control FPR), matched-sample precision 25%. Not deployment-ready; threshold will not be tuned on these episodes.
+
+PUMP24 will test the same rule on four previously unused symbols selected from parent artifact 15701271584, after filtering event/control labels to h=24h, th=0.2, 2026 watch=true, >=5 linked controls, and excluding symbols already used in the master log. Selection is feature-blind: symbols sorted by hourly coverage and divided into quartiles; SHA-256 key `PUMP24|symbol|event_ts` picks one event per quartile; controls sorted by `PUMP24C|symbol|event_ts|control_ts`. Threshold and 6h lead remain frozen. One symbol per run, 50 MB HEAD gate, event recall and 5-control FPR reported.
+
+| Quartile | Symbol | Coverage rows | Event anchor UTC | Five control anchors UTC |
+|---|---|---:|---|---|
+| Q1 | CRWDUSDT | 3,495 | 2026-08-27 15:00 | 2026-08-17 10:00; 2026-07-28 13:00; 2026-08-17 15:00; 2026-07-24 13:00; 2026-08-13 13:00 |
+| Q2 | PUFFERUSDT | 12,352 | 2026-03-09 04:00 | 2026-01-05 12:00; 2026-01-24 15:00; 2026-01-30 09:00; 2026-02-12 13:00; 2026-01-12 02:00 |
+| Q3 | PENGUUSDT | 16,400 | 2026-02-25 21:00 | 2026-02-01 23:00; 2026-01-29 14:00; 2026-02-02 03:00; 2026-03-27 14:00; 2026-01-30 01:00 |
+| Q4 | ARKMUSDT | 24,840 | 2026-08-22 03:00 | 2026-09-08 13:00; 2026-08-30 23:00; 2026-09-30 13:00; 2026-09-08 09:00; 2026-09-30 11:00 |
+
+For PUMP24's 12h-return feature, only daily archive offsets -1, 0, +1 are required around each anchor; workflow archive range is reduced from -4..+1 to -1..+1 to limit downloads without changing the feature lookback or decision time.
