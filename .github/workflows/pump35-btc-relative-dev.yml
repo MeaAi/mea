@@ -1,0 +1,44 @@
+name: PUMP35 BTC relative development test
+
+on:
+  push:
+    branches:
+      - research/pump14-microstructure-sample
+    paths:
+      - .github/workflows/pump35-btc-relative-dev.yml
+      - research/pump35_btc_relative_dev_runner.py
+      - research/PUMP35_BTC_RELATIVE_DEV_ANCHORS.csv
+  workflow_dispatch:
+
+concurrency:
+  group: pump35-btc-relative-development
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  btc-relative-development:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout frozen development data
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install analysis dependencies
+        run: python -m pip install --quiet pandas numpy
+      - name: Run BTC 5m archive size gate and PUMP35 development evaluation
+        run: python research/pump35_btc_relative_dev_runner.py
+      - name: Upload BTC archive audit and development results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump35-btc-relative-development
+          path: pump35_results/
+          retention-days: 90
+          if-no-files-found: warn
