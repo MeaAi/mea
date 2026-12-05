@@ -134,7 +134,6 @@ def main():
     full_hits=int(anchors.loc[anchors.kind=="event","pump32_dev_rule"].sum()) if "pump32_dev_rule" in anchors else int(((anchors.return_12h>=BASE_THRESHOLD)&(anchors.return_3h<0.5*anchors.return_12h)&(anchors.recovery_18h>=.03)&(anchors.kind=="event")).sum())
     full_alerts=int(((anchors.return_12h>=BASE_THRESHOLD)&(anchors.return_3h<0.5*anchors.return_12h)&(anchors.recovery_18h>=.03)&(anchors.kind=="control")).sum())
     if full_hits!=15 or full_alerts!=20:raise RuntimeError(f"PUMP32 baseline mismatch {full_hits}/24 {full_alerts}/120")
-    valid["btc_excess_positive"]=valid.return_12h-valid.btc_return_12h if "btc_return_12h" in valid else np.nan
     valid["new_rule"]=valid.pump32_dev_rule&(valid.excess_market_12h>0)
     ev=valid[valid.kind=="event"];co=valid[valid.kind=="control"]
     base_hits=int(ev.pump32_dev_rule.sum());base_alerts=int(co.pump32_dev_rule.sum())
