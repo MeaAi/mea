@@ -1674,3 +1674,9 @@ Run 47556283070 / Artifact 15947484541:
 - Aday A (12h rush imbalance, 12h lead) farkı -8,44 pp: negatif.
 - Aday B (12h taker-buy imbalance, 6h lead) farkı +4,67 pp: pozitif.
 - Tek eşleşme nedeniyle karar yok; A adayı için çelişkili, B adayı için destekleyici ara gözlem. Sample-16 TSTUSDT sırada.
+
+### 10.44. Sample-16 TST veri boyutu ve düşük-hacimli replacement listesi (2026-12-05)
+
+- TSTUSDT tek sembol audit: 6/6 HTTP 200 fakat 77.902.339 byte (77,902 MB); 50 MB kapısı nedeniyle indirme/analiz yapılmadı.
+- RSRUSDT de ilk 4'lü auditte 98,369 MB toplamın büyük kısmını oluşturabilecek yüksek hacimli semboldür; ayrı audit yapılmadan indirme yok.
+- Sample-16'da BLESS geçerli ve korunuyor. EVAA label invalid; TST/RSR veri sınırını aşıyor. Yerlerine, parent label evreninden önce kullanılmamış ve coverage 5k–12k aralığında olan semboller, coverage bantları ve `PUMP14S16C` SHA-256 seçim sırasıyla feature-blind seçildi: BSBUSDT (2026-07-14 11:00 / 2026-07-04 08:00), BIRBUSDT (2026-07-31 10:00 / 2026-08-31 09:00), BARDUSDT (2026-01-15 18:00 / 2026-01-03 13:00), TACUSDT (2026-08-24 22:00 / 2026-09-23 14:00 UTC). Bunlar tek-coin batch'lerde çalıştırılacak.
