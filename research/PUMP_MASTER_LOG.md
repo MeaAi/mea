@@ -2252,3 +2252,12 @@ Run 47565067895 / Artifact 15951861350:
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return -3.8664%, no alert; 1/5 controls alert.
 - Event recall 0/1; control FPR 20%.
 - PUMP26 interim (CFG, SPORTFUN, ZKC, ORDER, SCRT, GUS): 3/6 event recall (50%); 5/30 controls alert (16.7% FPR); matched precision 37.5%. Continue SNX.
+
+### 10.106. PUMP26 SNXUSDT holdout
+
+Run 47565162056 / Artifact 15951193599:
+- 8/8 archives HTTP 200; 2.408 MB; checksums verified.
+- SNX event and all five controls valid; onset +26 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +2.7140%, alert; 0/5 controls alert.
+- Event recall 1/1; control FPR 0%; matched precision 100% for this episode.
+- PUMP26 interim after 7 events: 4/7 event recall (57.1%); 5/35 controls alert (14.3% FPR); matched precision 44.4%. Continue WAXP.
