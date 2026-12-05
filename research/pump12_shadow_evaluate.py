@@ -30,7 +30,8 @@ def main():
  coverage={}
  for sym in ["FUSDT","ZEREBROUSDT","PORTALUSDT","LPTUSDT"]:
   g=sorted(bysym.get(sym,[]),key=lambda r:r["t"]);lookup={r["t"]:i for i,r in enumerate(g)}
-  window_rows=sum(START<=r["t"]<END for r in g);tail_rows=sum(END<=r["t"]<END+dt.timedelta(days=2) for r in g)\n  coverage[sym]={"hourly_rows":len(g),"window_hourly_rows":window_rows,"outcome_tail_rows":tail_rows,"unique_hours":len(lookup),"missing_hour_slots":max(0,4320-window_rows)}
+  window_rows=sum(START<=r["t"]<END for r in g);tail_rows=sum(END<=r["t"]<END+dt.timedelta(days=2) for r in g)
+  coverage[sym]={"hourly_rows":len(g),"window_hourly_rows":window_rows,"outcome_tail_rows":tail_rows,"unique_hours":len(lookup),"missing_hour_slots":max(0,4320-window_rows)}
   for horizon in (24,48):
    labels=[None]*len(g)
    for i,r in enumerate(g):
