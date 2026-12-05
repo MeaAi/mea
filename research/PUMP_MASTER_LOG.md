@@ -1046,3 +1046,15 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Next experiment: small targeted 1m/aggTrade and shallow-L2 sample for the same four coins around event and matched-control windows; measure aggressive-buy acceleration, multi-level OFI, depth depletion, spread expansion and price impact. Keep PUMP-12 prospective shadow unchanged.
 - Files: `research/PUMP13_RECOVERY_MOMENTUM_ABLATION_2026-12-05.md`; `research/pump13_recovery_momentum_ablation.py`.
 - MEAFLOW72 untouched; no live alerts/orders.
+
+
+### 9.73. PUMP-14 microstructure pilot — sample protocol recorded; data test pending (2026-12-05)
+
+- New isolated branch: `research/pump14-microstructure-sample`, branched from PUMP-13. PUMP-12 frozen rule/workflow and MEAFLOW72 were not changed.
+- Reopened existing hourly artifact `15884941676` (ZIP 9,903,208 bytes; expanded feature CSV 28,875,466 bytes). No new market data was downloaded.
+- Existing label-panel candidate windows identified for targeted sampling: FUSDT 2026-09-09; ZEREBROUSDT 2026-10-12; PORTALUSDT 2026-11-25; shared recent positive-label window 2026-12-02..2026-12-04 across FUSDT/LPTUSDT/PORTALUSDT (ZEREBRO nearby). These are mechanical future-high label episodes, **not verified manipulation events** and not actual pump-onset timestamps.
+- Recorded a pre-data protocol: event windows plus regime-matched non-event controls; Binance USD-M Futures aggTrades first; compute aggressive-buy quote acceleration, buyer/seller quote imbalance (correct aggressor direction), trade-size concentration, arrival-rate acceleration, short-horizon price impact/volatility. L2 depth depletion requires synchronized prospective depth stream and will not be inferred from aggTrades.
+- Leakage controls: only information available at signal timestamp; event-level grouped splits; purge overlapping labels; report per-symbol results, false positives, precision/recall and lead time against price-defined onset; no tuning on final windows.
+- Download gate: HEAD Content-Length for exact coin-day archives first; combined compressed cap 50 MB; skip unknown-length files; retain raw archives and SHA256 manifest. No raw data deleted.
+- **Status: protocol recorded, microstructure outcome NOT TESTED**. Need run HEAD size audit and only then download the selected small sample. PUMP-12 prospective shadow remains unchanged; no live alerts/orders.
+- Report: [PUMP-14 microstructure pilot plan](PUMP14_MICROSTRUCTURE_SAMPLE_PLAN_2026-12-05.md).
