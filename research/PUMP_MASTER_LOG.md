@@ -1444,3 +1444,11 @@ Kurallar altıncı örneklemle aynıdır: last close strictly before anchor refe
 - Aynı ön kayıtlı eşleşmeler korunarak örneklem iki coinlik batch'lere ayrıldı. İlk batch PIXELUSDT + STXUSDT; event/control pencerelerini kapsayan gerekli günlük arşivler için offset -1,0,1 kullanılıyor. Pencereler 12h lookback + 24h forward olduğundan +2 günü gerekmiyor.
 - Run 47553351880 ilk batch için başladı. Audit tamamlandı; indirme ve checksum adımı çalışıyor. Sonuç henüz yok. PIPPINUSDT + 1000PEPEUSDT ikinci batch olarak sonraki çalıştırmada değerlendirilecek.
 - Özellik, eşleşme zamanları, +20% hedefi ve geçerlilik koşulları değiştirilmedi. İki batch çıktısı birleştirilmeden yedinci örneklem hakkında karar verilmeyecek.
+
+### 10.19. Yedinci örneklem batch 1 sonucu ve batch 2 başlatma (2026-12-05)
+
+Run 47553351880 / Artifact 15946483312. PIXELUSDT + STXUSDT batch:
+- 12/12 günlük arşiv HTTP 200; 16.043.251 byte (16,043 MB). Dosya boyutları Content-Length ile doğrulandı; SHA256SUMS üretildi.
+- Analyzer sonucu: 2 aday eşleşmeden 1 geçerli. PIXEL event +20% hedefini 26 dakikada gördü; control geçerli. STX event anchor sonrası 24h içinde hedefi görmedi ve eşleşme geçersiz.
+- PIXEL primary karar anında 3h-minus-12h rush quote share farkı +0,015455 (yaklaşık +1,55 yüzde puan); event-control değerleri 0,035846 ve 0,020392. Secondary 60m öncesi fark -0,045005 (yaklaşık -4,50 yüzde puan).
+- Bu batch tek geçerli eşleşme verdi; yedinci örneklem kararı için tek başına yeterli değil. PIPPINUSDT + 1000PEPEUSDT ikinci batch başlatılıyor. İki batch birleştirilmeden karar verilmeyecek.
