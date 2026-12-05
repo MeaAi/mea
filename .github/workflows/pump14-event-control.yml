@@ -61,15 +61,20 @@ jobs:
             echo "$symbol,$date,$status,$bytes,$url" >> /tmp/pump14ec/results/head_audit.csv
           done
           python - <<'PY'
-          import pandas as pd
-          p='/tmp/pump14ec/results/head_audit.csv'; d=pd.read_csv(p)
-          ok=(d.http_status.astype(str)=='200') & d.content_length.notna() & (d.content_length.astype(str).str.fullmatch(r'\d+'))
-          total=pd.to_numeric(d.loc[ok,'content_length']).sum()
-          proceed=bool(ok.all() and total<=50_000_000)
-          with open('/tmp/pump14ec/results/audit_summary.txt','w') as f:
-            f.write(f"archive_count={len(d)}\nall_head_200={bool(ok.all())}\ntotal_bytes={int(total)}\ntotal_MB={total/1e6:.3f}\nunder_50MB={total<=50_000_000}\n")
-          with open('/tmp/pump14ec/audit_output.txt','w') as f: f.write('proceed='+str(proceed).lower()+'\n')
-          print(open('/tmp/pump14ec/results/audit_summary.txt').read())
+          import csv
+          from datetime import date,timedelta
+          pairs=list(csv.DictReader(open('/tmp/pump14ec/pairs.csv')))
+          rows=set()
+          for r in pairs:
+            for col in ['event_time_utc','control_time_utc']:
+              d=date.fromisoformat(r[col][:10])
+              for off in [-1,0,1,2]:
+                rows.add((r['symbol'],(d+timedelta(days=off)).isoformat()))
+          with open('/tmp/pump14ec/archive_manifest.csv','w') as f:
+            w=csv.writer(f); w.writerow(['symbol','date','url'])
+            for sym,day in sorted(rows):
+              w.writerow([sym,day,f"https://data.binance.vision/data/futures/um/daily/aggTrades/{sym}/{sym}-aggTrades-{day}.zip"])
+          print('Unique archive count:',len(rows))
           PY
           cat /tmp/pump14ec/audit_output.txt >> "$GITHUB_OUTPUT"
       - name: Download archives and verify sizes
@@ -94,57 +99,15 @@ jobs:
           python - <<'PY'
           import zipfile,glob,hashlib
           from pathlib import Path
-          import pandas as pd, numpy as np
-          raw=Path('/tmp/pump14ec/raw'); out=Path('/tmp/pump14ec/results')
-          frames=[]
-          for zp in sorted(raw.glob('*.zip')):
-            sym,date=zp.stem.split('-aggTrades-')
-            with zipfile.ZipFile(zp) as z:
-              member=next(n for n in z.namelist() if n.lower().endswith('.csv'))
-              with z.open(member) as f: x=pd.read_csv(f,header=0)
-            # Official aggregate-trade CSV header names vary by archive, but column order is stable.
-            x=x.iloc[:,:7]; x.columns=['agg_id','price','qty','first_id','last_id','timestamp','buyer_is_maker']
-            x['timestamp']=pd.to_numeric(x.timestamp,errors='raise')
-            if x.timestamp.max()<10**11: x.timestamp*=1000
-            x['time']=pd.to_datetime(x.timestamp,unit='ms',utc=True).dt.floor('min')
-            x['price']=pd.to_numeric(x.price); x['qty']=pd.to_numeric(x.qty)
-            x['quote']=x.price*x.qty
-            maker=x.buyer_is_maker.astype(str).str.lower().isin(['true','1'])
-            x['buy_quote']=np.where(~maker,x.quote,0.); x['sell_quote']=np.where(maker,x.quote,0.)
-            x['trades']=1
-            m=x.groupby('time').agg(open=('price','first'),high=('price','max'),low=('price','min'),close=('price','last'),quote_volume=('quote','sum'),buy_quote=('buy_quote','sum'),sell_quote=('sell_quote','sum'),trades=('trades','sum'))
-            m['symbol']=sym; frames.append(m)
-          data=pd.concat(frames).reset_index().sort_values(['symbol','time'])
-          data['imbalance']=(data.buy_quote-data.sell_quote)/data.quote_volume.replace(0,np.nan)
-          # Save per-minute features; no daily quantile or future information used.
-          data.to_csv(out/'minute_features_all.csv',index=False)
-          pairs=pd.read_csv('/tmp/pump14ec/pairs.csv',parse_dates=['event_time_utc','control_time_utc'])
-          summaries=[]
-          for _,p in pairs.iterrows():
-            for kind,col in [('event','event_time_utc'),('control','control_time_utc')]:
-              t=p[col]; sym=p.symbol
-              x=data[(data.symbol==sym)&(data.time>=t-pd.Timedelta(days=1))&(data.time<=t+pd.Timedelta(days=2))].copy().set_index('time').sort_index()
-              # reference close at t-24h; identify minute-level +20% threshold crossing within the 48h forward window.
-              ref=x.loc[:t-pd.Timedelta(hours=24),'close'].dropna()
-              if ref.empty: continue
-              base=float(ref.iloc[-1]); future=x.loc[t:t+pd.Timedelta(hours=48)]
-              cross=future[future.high>=base*1.2]
-              onset=cross.index[0] if len(cross) else pd.NaT
-              anchor=onset if kind=='event' and pd.notna(onset) else t
-              if kind=='control' and pd.notna(onset):
-                # A control that actually pumps in the outcome horizon is invalidated.
-                valid=False
-              else: valid=True
-              for h in [1,3,6,12,24]:
-                w=x.loc[anchor-pd.Timedelta(hours=h):anchor-pd.Timedelta(minutes=1)]
-                q=float(w.quote_volume.sum()); b=float(w.buy_quote.sum()); s=float(w.sell_quote.sum())
-                summaries.append(dict(symbol=sym,pair_time=str(p.event_time_utc),kind=kind,anchor_time=str(t),minute_onset=str(onset),control_valid=valid,lead_window_hours=h,quote_volume=q,buy_imbalance=(b-s)/q if q else np.nan,trades=int(w.trades.sum()),max_minute_quote_share=float(w.quote_volume.max()/q) if q else np.nan,window_return=float(w.close.iloc[-1]/w.close.iloc[0]-1) if len(w)>1 else np.nan))
-          s=pd.DataFrame(summaries); s.to_csv(out/'event_control_lead_features.csv',index=False)
-          print(s.to_string(index=False))
-          # Matched pair summary at 6h and 24h lookback, preserving event/control pairing.
-          piv=s[s.lead_window_hours.isin([6,24])].pivot_table(index=['symbol','pair_time','lead_window_hours'],columns='kind',values=['quote_volume','buy_imbalance','trades','max_minute_quote_share','window_return'],aggfunc='first')
-          piv.to_csv(out/'paired_event_control.csv')
-          print('Event/control lead-time rows:',len(s))
+          import csv
+          rows=list(csv.DictReader(open('/tmp/pump14ec/results/head_audit.csv')))
+          ok=[r['http_status']=='200' and r['content_length'].isdigit() for r in rows]
+          total=sum(int(r['content_length']) for r,good in zip(rows,ok) if good)
+          proceed=bool(all(ok) and total<=50_000_000)
+          summary=f"archive_count={len(rows)}\\nall_head_200={all(ok)}\\ntotal_bytes={total}\\ntotal_MB={total/1e6:.3f}\\nunder_50MB={total<=50_000_000}\\n"
+          open('/tmp/pump14ec/results/audit_summary.txt','w').write(summary)
+          open('/tmp/pump14ec/audit_output.txt','w').write('proceed='+str(proceed).lower()+'\\n')
+          print(summary)
           PY
       - name: Upload audit, raw data and analysis
         if: always()
