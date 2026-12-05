@@ -2079,3 +2079,10 @@ PUMP24 will test the same rule on four previously unused symbols selected from p
 | Q4 | ARKMUSDT | 24,840 | 2026-08-22 03:00 | 2026-09-08 13:00; 2026-08-30 23:00; 2026-09-30 13:00; 2026-09-08 09:00; 2026-09-30 11:00 |
 
 For PUMP24's 12h-return feature, only daily archive offsets -1, 0, +1 are required around each anchor; workflow archive range is reduced from -4..+1 to -1..+1 to limit downloads without changing the feature lookback or decision time.
+
+### 10.88. PUMP24 CRWD label invalid; Q1 replacement selected (2026-12-05)
+
+Run 47563600160 / Artifact 15951296811:
+- 15/15 archives HTTP 200; 2.592 MB; checksums verified.
+- CRWD event label 2026-08-27 15:00 UTC is invalid: +20% threshold was already crossed at 14:13, before the event anchor; all five controls valid. No alert result counted.
+- Feature-blind Q1 replacement: next SHA-256-ranked unused eligible event BEATUSDT, event 2026-02-14 19:00 UTC; five controls 2026-01-28 18:00, 2026-01-30 02:00, 2026-01-26 12:00, 2026-01-29 15:00, 2026-01-26 18:00 UTC. Rule remains unchanged.
