@@ -85,7 +85,7 @@ def main():
  add=[]
  for s in SYMS:
   hist=[x for x in warm if x["symbol"]==s]+[x for x in old if x["symbol"]==s]+[x for x in daily if x["symbol"]==s]
-  hist,q,p,d,r6=feat(hist)
+  hist=list({x["open_time"]:x for x in hist}.values()) # de-duplicate; daily rows overwrite any duplicate\n  hist,q,p,d,r6=feat(hist)
   for i,x in enumerate(hist):
    if dt.datetime.fromisoformat(x["open_time"]).date()!=day or any(v is None for v in (q[i],p[i],d[i],r6[i])):continue
    a=d[i]<=-.15 and q[i]>=p[i];b=a and -.02<=r6[i]<=.05;t=dt.datetime.fromisoformat(x["open_time"])
