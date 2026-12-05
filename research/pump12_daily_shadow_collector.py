@@ -3,7 +3,7 @@
 Archives are available after UTC day close; this is delayed chronological shadowing, not live alerts.
 """
 import argparse,csv,datetime as dt,hashlib,io,json,pathlib,re,urllib.request,zipfile
-UTC=dt.timezone.utc; START=dt.date(2026,12,6); END=dt.date(2027,6,4)
+UTC=dt.timezone.utc; START=dt.date(2026,12,6); END=dt.date(2027,6,4); DATA_END=END+dt.timedelta(days=2)
 SYMS=["FUSDT","ZEREBROUSDT","PORTALUSDT","LPTUSDT"]
 BASE="https://data.binance.vision/data/futures/um/daily/klines"
 ROOT=pathlib.Path("research/data/pump12")
@@ -75,7 +75,7 @@ def main():
    u=url_for(s,day);_,h,_=request(u,"HEAD");_,hc,_=request(u+".CHECKSUM","HEAD")
    res[s]={"zip_bytes":int(h.get("Content-Length","0")),"checksum_bytes":int(hc.get("Content-Length","0"))}
   print(json.dumps({"mode":"HEAD-only","partition_date":day.isoformat(),"symbols":res,"no_market_bodies_downloaded":True},indent=2));return
- available=min(today-dt.timedelta(days=1),END-dt.timedelta(days=1))
+ available=min(today-dt.timedelta(days=1),DATA_END-dt.timedelta(days=1))
  if available<START:print("WAITING_FOR_START "+START.isoformat());return
  day=START
  while day<=available and (ROOT/"hourly"/(day.isoformat()+".csv")).exists():day+=dt.timedelta(days=1)
@@ -102,7 +102,7 @@ def main():
   hist=[x for x in warm if x["symbol"]==s]+[x for x in old if x["symbol"]==s]+[x for x in daily if x["symbol"]==s]
   hist=list({x["open_time"]:x for x in hist}.values()) # de-duplicate; daily rows overwrite any duplicate\n  hist,q,p,d,r6=feat(hist)
   for i,x in enumerate(hist):
-   if dt.datetime.fromisoformat(x["open_time"]).date()!=day or any(v is None for v in (q[i],p[i],d[i],r6[i])):continue
+   if dt.datetime.fromisoformat(x["open_time"]).date()!=day or day>=END or any(v is None for v in (q[i],p[i],d[i],r6[i])):continue
    a=d[i]<=-.15 and q[i]>=p[i];b=a and -.02<=r6[i]<=.05;t=dt.datetime.fromisoformat(x["open_time"])
    for rule,on in (("decline15_volume_p95",a),("decline15_recovery_volume",b)):
     k=(s,rule)
