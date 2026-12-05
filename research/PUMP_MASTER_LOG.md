@@ -2563,3 +2563,12 @@ Final counts:
 - Artifact is not a repository file and the current GitHub connector cannot download/decompress binary Actions artifacts directly. Therefore the PUMP29 sample manifest has not yet been generated; no event/control selection or signal test was run.
 - Implementation path: dedicated PUMP29 Actions job should retrieve this artifact with the workflow's read-scoped `GITHUB_TOKEN`, parse the event/control JSON, apply the preregistered feature-blind filters/hash ranking, freeze the manifest, then execute bounded HEAD/download/evaluation. Do not manually choose events or reuse PUMP28.
 - This is a tooling dependency, not a negative/positive signal result. No live alerts/orders; MEAFLOW unchanged.
+
+
+### 10.136. PUMP29 frozen sample manifest and workflow launched (2026-12-06)
+
+- Downloaded and inspected parent PUMP02 Actions artifact `15701271584` (668,510-byte ZIP; contains `pump02_event_controls.json`). Sample generation was feature-blind: eligible 2026 `watch=true`, `h=24h`, `th=0.2`, >=5 linked controls; exclude symbols already in the master log and explicitly exclude the non-ASCII PUMP28 replacement `我踏马来了USDT`. Coverage strata selected 4 events each, SHA-256 ranking; 16 unique events / 80 controls.
+- Frozen manifest committed as `research/PUMP29_SAMPLE_MANIFEST_2026-12-06.json`. Selected events: Q1 USUSDT, STARUSDT, POWERUSDT, 4USDT; Q2 XNYUSDT, ESPORTSUSDT, BASUSDT, NOMUSDT; Q3 GUNUSDT, JELLYJELLYUSDT, ALCHUSDT, AVAAIUSDT; Q4 RONINUSDT, ONEUSDT, XAIUSDT, THEUSDT. Exact event/control timestamps and SHA-256 ranks are in the manifest.
+- Added PUMP29 runner and isolated GitHub Actions workflow. The workflow retrieves parent artifact run `47056813203`, validates the frozen manifest against parent records, performs HEAD-first archive sizing with -1/0/+1 day offsets, and enforces 50 MB per-symbol plus 250 MB global cap before download. If allowed, it downloads and verifies byte sizes, ZIP CRC and SHA-256, then runs the existing label validator and evaluates the unchanged 6h / +1.15% return rule.
+- Run `47572677459` scheduled with a valid job. At log time the archive gate/evaluation was still running; no PUMP29 signal result is claimed until its output artifact is inspected.
+- MEAFLOW untouched; no live alerts/orders.
