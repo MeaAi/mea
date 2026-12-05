@@ -1651,3 +1651,9 @@ Parent label artifact `pump02_event_controls.json` içindeki 2026 24h +20% event
 | RSRUSDT | 2026-08-21 20:00 | 2026-09-10 00:00 | 24.840 |
 
 Ön kayıtlı aday A: trailing-12h rush imbalance, 12h lead; aday B: trailing-12h taker-buy imbalance, 6h lead. Aynı 0/15/30/60/180/360/720m lead grid, PUMP-02 hourly-open event/control label ve matched-control hizalaması kullanılacak. Eşik/işlem kuralı optimize edilmeyecek. 50 MB HEAD kapısı uygulanacak.
+
+### 10.41. Sample-16 boyut kapısı ve tek-coin batch planı (2026-12-05)
+
+- EVAA/BLESS/TST/RSR 4'lü batch: 24/24 arşiv HTTP 200, toplam 98.368.730 byte (98,369 MB); 50 MB sınırı nedeniyle hiçbir arşiv indirilmedi, analyzer çalışmadı.
+- Dört eşleşme aynı feature-blind seçim olarak korunacak ve tek-coin batch'lerde audit/analiz edilecek. RSR muhtemelen yüksek veri hacimli olabilir; her sembol kendi 50 MB kapısından geçecek.
+- İlk batch EVAAUSDT (2026-07-30 19:00 event; 2026-09-09 03:00 control UTC).
