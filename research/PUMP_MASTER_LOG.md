@@ -2484,3 +2484,9 @@ Artifact-based evaluation combined 24 event episodes and 120 controls from PUMP2
 - Q2 replacement follows the frozen SHA-256 rank: PUMPBTCUSDT, event 2026-03-19 01:00 UTC, key hash prefix `1044b945e767` (next Q2 candidate after AIN and ICNT). Controls ranked by `PUMP28C|symbol|event_ts|control_ts`: 2026-03-29 15:00; 2026-03-26 03:00; 2026-03-26 15:00; 2026-03-29 23:00; 2026-01-29 15:00 UTC.
 - AIN run `47569333228` completed; 9/9 archives passed, 15.557 MB. It was a label-validity failure, not a signal miss. Next run will test PUMPBTCUSDT through the same archive-size and label-validation gates.
 - PUMP28 remains a frozen holdout. No feature/threshold tuning, no live alerts/orders; MEAFLOW strategy unchanged.
+
+
+### 10.127. PUMP28 PUMPBTC runner syntax issue and correction (2026-12-05)
+
+- PUMPBTCUSDT batch launch run `47569447175` failed at Python parsing before any archive HEAD or download: replacement of the PAIRS block omitted the newline before `day_of`. No PUMPBTC data was downloaded and no signal metrics exist.
+- Corrected the runner boundary (`]` followed by two newlines before `def day_of`) and will rerun the same frozen PUMPBTC event/control anchors and hash-ranked controls. No sample or threshold change.
