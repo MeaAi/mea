@@ -1,0 +1,28 @@
+{
+  "protocol": "PUMP33 independent validation: base return_12h>=+1.15%, return_3h<0.5*return_12h, 18h price range>=6.0%",
+  "source_artifact_id": 15701271584,
+  "selected_by": "2024-2025 event population; unseen symbols only; coverage quartile strata; deterministic SHA-256 feature-blind; all 14 eligible unique symbols; five hash-ranked controls each",
+  "event_count": 14,
+  "control_count": 70,
+  "lead_minutes": 360,
+  "base_return_threshold": 0.0115,
+  "confirmation": "return_3h < 0.5 * return_12h AND range_18h_from_low_to_high >= 0.06",
+  "minimum_valid_events": 12,
+  "archive_caps": {"per_symbol_bytes": 50000000, "global_bytes": 250000000},
+  "events": [
+    {"symbol":"FRONTUSDT","event_ts":1720317600000,"selection_sha256":"352ad99564e03dce87ed1f2fc1e3abb5de3a50065d7c5dc1932d7341c65c46a5","coverage_rows":6106,"coverage_quartile":1,"controls":[1721869200000,1722531600000,1722610800000,1722484800000,1722434400000]},
+    {"symbol":"XANUSDT","event_ts":1762704000000,"selection_sha256":"882de94304b5ed89c73bc9abd8fb37ce8bbdbed4d5341c6668415b9129cbdedb","coverage_rows":9542,"coverage_quartile":1,"controls":[1765915200000,1766062800000,1766102400000,1764964800000,1766116800000]},
+    {"symbol":"RECALLUSDT","event_ts":1764788400000,"selection_sha256":"a7a4758384f6c48fe362d769bdd24a3eb8888fadb1b05bfda4b6007f08866b4e","coverage_rows":9156,"coverage_quartile":1,"controls":[1765990800000,1765958400000,1765965600000,1765972800000,1765962000000]},
+    {"symbol":"BROCCOLI714USDT","event_ts":1750719600000,"selection_sha256":"81e208df9bd8782689ff55df87e39c5e9db304ad9fe04702355cbc6c760c4ca2","coverage_rows":14151,"coverage_quartile":2,"controls":[1747915200000,1749445200000,1749826800000,1749776400000,1748646000000]},
+    {"symbol":"SONICUSDT","event_ts":1744092000000,"selection_sha256":"9b2708712ce98c7fcc72af215e3f7f718af21b295b68ce2d9e0fbe5095c93aea","coverage_rows":15881,"coverage_quartile":2,"controls":[1750557600000,1750615200000,1750611600000,1750986000000,1750971600000]},
+    {"symbol":"KAITOUSDT","event_ts":1766793600000,"selection_sha256":"e6eca319413fa21d2f5f41d0587b0ff659d35cef5ff27a4f08099ba31621361f","coverage_rows":14843,"coverage_quartile":2,"controls":[1764910800000,1766174400000,1764903600000,1764921600000,1764925200000]},
+    {"symbol":"SWARMSUSDT","event_ts":1757520000000,"selection_sha256":"f9bc7cfe6e330ef5f4871cbb4a346d8a5e196b090d9dd8e68e4601f29b63dbe5","coverage_rows":15900,"coverage_quartile":2,"controls":[1755871200000,1758520800000,1754056800000,1754085600000,1754035200000]},
+    {"symbol":"EIGENUSDT","event_ts":1745384400000,"selection_sha256":"541e3a9c8d78763ab39ccbf3228d8640e495d5e61d037cfef3a50555214b2ffd","coverage_rows":18258,"coverage_quartile":3,"controls":[1746104400000,1746090000000,1746093600000,1746028800000,1746043200000]},
+    {"symbol":"CHESSUSDT","event_ts":1764586800000,"selection_sha256":"85b8effc308f2b21e62eef182c22d9517354e2c6a15ba19beb9d25c8a0d52521","coverage_rows":19049,"coverage_quartile":3,"controls":[1761652800000,1766653200000,1766638800000,1763708400000,1766703600000]},
+    {"symbol":"CETUSUSDT","event_ts":1750759200000,"selection_sha256":"e092164cbbc1f4f2fc189d4325e5efd8bc9b854cbe129ef988b5ffc33867ca6c","coverage_rows":17386,"coverage_quartile":3,"controls":[1749150000000,1749366000000,1750118400000,1749434400000,1743624000000]},
+    {"symbol":"TURBOUSDT","event_ts":1721044800000,"selection_sha256":"6bc03fdcf414d84b043872297bfc9f1b3fd24fef522cb9738d4612b2f17b6fbd","coverage_rows":21225,"coverage_quartile":4,"controls":[1725627600000,1725638400000,1725624000000,1725411600000,1725634800000]},
+    {"symbol":"BEAMXUSDT","event_ts":1715842800000,"selection_sha256":"73ba4d1406c9bbb20098adb9e9155e7355aeac76bb66af44111f92449ef45ce8","coverage_rows":24840,"coverage_quartile":4,"controls":[1718218800000,1718071200000,1718614800000,1718643600000,1718193600000]},
+    {"symbol":"OMNIUSDT","event_ts":1726617600000,"selection_sha256":"c294f2fb766ee4c1673b69ef8cb7a572e44ea59c1c19d8a19d9383a91e3c890f","coverage_rows":22258,"coverage_quartile":4,"controls":[1721145600000,1720065600000,1719950400000,1720076400000,1720029600000]},
+    {"symbol":"BOMEUSDT","event_ts":1742821200000,"selection_sha256":"dc5ed76df7ca803bf6f976901f40749a4d5ae00a98587d0c1b5b5eb88f18183b","coverage_rows":23028,"coverage_quartile":4,"controls":[1736355600000,1736776800000,1737277200000,1737216000000,1736262000000]}
+  ]
+}
