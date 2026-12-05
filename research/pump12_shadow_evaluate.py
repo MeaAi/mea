@@ -68,7 +68,7 @@ def main():
       "matched_alert_precision":hits/len(ats) if ats else None,"unmatched_alerts":unmatched,
       "unmatched_per_coin_day":unmatched/coin_days if coin_days else None,
       "lead_median_hours":statistics.median(leads) if leads else None,
-      "lead_p25_hours":pct(leads,.25),"lead_p75_hours":pct(leads,.75),
+      "lead_p25_hours":pct(leads,.25),"lead_p75_hours":pct(leads,.75),"lead_hours":leads,
       "eligible_coin_days":coin_days,"valid_label_hours":valid})
  aggregate=[]
  for horizon in (24,48):
