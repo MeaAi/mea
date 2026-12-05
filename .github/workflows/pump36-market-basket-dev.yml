@@ -1,0 +1,53 @@
+name: PUMP36 market basket development test
+
+on:
+  push:
+    branches:
+      - research/pump14-microstructure-sample
+    paths:
+      - .github/workflows/pump36-market-basket-dev.yml
+      - research/pump36_market_basket_dev_runner.py
+      - research/PUMP35_BTC_RELATIVE_DEV_ANCHORS.csv
+  workflow_dispatch:
+
+concurrency:
+  group: pump36-market-basket-development
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  market-basket-development:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout frozen development anchors
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Reuse verified BTC 5m archives from PUMP35
+        uses: actions/download-artifact@v4
+        with:
+          name: pump35-btc-relative-development
+          repository: MeaAi/mea
+          run-id: 47584738504
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: source_btc
+      - name: Install analysis dependencies
+        run: python -m pip install --quiet pandas numpy
+      - name: Run multi-asset HEAD gate and market-median development test
+        run: python research/pump36_market_basket_dev_runner.py
+      - name: Upload basket archive audit and development results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump36-market-basket-development
+          path: pump36_results/
+          retention-days: 90
+          if-no-files-found: warn
