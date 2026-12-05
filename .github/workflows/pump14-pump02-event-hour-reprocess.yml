@@ -1,0 +1,53 @@
+name: PUMP14 PUMP-02 event-hour correction
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Existing raw-data workflow run ID
+        required: true
+        default: "47545576307"
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - research/pump14_pump02_event_hour_analyze.py
+      - .github/workflows/pump14-pump02-event-hour-reprocess.yml
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  reprocess:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - name: Download existing raw-data artifact (no new Binance downloads)
+        uses: actions/download-artifact@v4
+        with:
+          name: pump14-forward24h-new-symbols
+          run-id: \${{ inputs.source_run_id || '47545576307' }}
+          github-token: \${{ github.token }}
+          path: /tmp/pump14ec/source
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install analysis dependencies
+        run: python -m pip install --quiet pandas numpy
+      - name: Revalidate PUMP-02 event-hour labels
+        run: |
+          set -euo pipefail
+          python research/pump14_pump02_event_hour_analyze.py \
+            --minute-features /tmp/pump14ec/source/results/minute_features_all.csv \
+            --pairs /tmp/pump14ec/source/pairs.csv \
+            --output /tmp/pump14ec/corrected
+      - name: Upload corrected event-hour analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump14-pump02-event-hour-corrected
+          path: /tmp/pump14ec/corrected/*
+          retention-days: 90
+          if-no-files-found: error
