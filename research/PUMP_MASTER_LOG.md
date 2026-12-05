@@ -1515,3 +1515,26 @@ Run 47553858593 / Artifact 15946524132:
 - 10.26'daki "hourly label close / previous 60m onset" düzeltmesi de PUMP-02 için doğru değildir; Run 47554162299 ve önceki 10.14–10.25 yeni sample analizleri geçersizdir. Hiçbiri sinyal kanıtı olarak kullanılmayacak.
 - Analyzer şimdi PUMP-02 kaynağıyla birebir aynı label semantics'i kullanacak şekilde 89db3645f9d4104295c0cff95ff5dbc002ea1688 commit'inde güncellendi. Gerekli günlük veri penceresi (-1,0,1) offsetleridir; workflow yeniden buna ayarlandı.
 - Yeniden test mevcut CYBER/WLD eşleşmelerinde aynı event/control timestamp'leri ve aynı feature ile çalıştırılacak. Sadece zaman etiketinin doğru yorumlanması düzeltildi; eşik/feature/örneklem seçimi değiştirilmedi.
+
+### 10.28. PUMP-02 etiket semantiğiyle doğru hizalanmış örneklem sonucu ve 2026 OOS ön kaydı (2026-12-05)
+
+Run 47554361571 / Artifact 15947545423:
+- 12/12 arşiv HTTP 200; toplam 16.313.070 byte (16,313 MB). 12 ZIP indirildi, Content-Length eşleşti, SHA-256 üretildi.
+- PUMP-02'nin saatlik OPEN timestamp kuralı uygulandı. CYBERUSDT: event label 2025-10-12 20:00 UTC; gerçek dakika onset 20:33 (33 dk offset); kontrol anchor 2025-10-01 07:33; event/control geçerli.
+- WLDUSDT: event label 2025-07-11 00:00 UTC; gerçek dakika onset 00:56 (56 dk offset); kontrol anchor 2025-08-29 14:56; event/control geçerli.
+- 2/2 eşleşme geçerli. Primary onset anında 3h-minus-12h rush_quote_share event-control farkları: CYBER +0,044751 (+4,48 yüzde puan), WLD +0,077278 (+7,73 yüzde puan); 2/2 pozitif, medyan +0,061015 (+6,10 yüzde puan).
+- 60 dakika önce farklar: CYBER +0,023149 (+2,31 yüzde puan), WLD +0,123961 (+12,40 yüzde puan); 2/2 pozitif, medyan +0,073555 (+7,36 yüzde puan).
+- Bu iki eşleşme PUMP14 hipotezini destekleyen keşif bulgusudur; n=2 olduğundan precision/recall veya üretim sinyali kanıtı değildir. Eşik ayarlanmadı. Daha büyük bağımsız kronolojik OOS örneklemi gerekir.
+- 10.14–10.27'de PUMP08 örneklemi üzerinde hatalı zaman yorumu kullanan tüm ara forward analiz sonuçları geçersizdir; yalnız Run 47554361571, PUMP-02 koduyla aynı saatlik OPEN semantiğini kullandığı için geçerli sayılır.
+
+### 10.29. On birinci örneklem — 2026 kronolojik OOS yeni olaylar (ön kayıt, 2026-12-05)
+
+PUMP-08 manifestinin 2026 event/control çiftlerinden daha önce PUMP14'te test edilmemiş olay tarihleri seçildi; feature değerlerine bakılmadı:
+| Coin | Event label UTC | Control label UTC |
+|---|---|---|
+| ZKJUSDT | 2026-02-13 06:00 | 2026-03-17 15:00 |
+| HIVEUSDT | 2026-05-31 05:00 | 2026-04-19 00:00 |
+| GPSUSDT | 2026-06-15 07:00 | 2026-05-15 18:00 |
+| ALICEUSDT | 2026-07-06 02:00 | 2026-09-12 16:00 |
+
+Aynı PUMP-02 hourly-open label doğrulaması, aynı 3h-minus-12h rush_quote_share feature, aynı onset-aligned control anchor ve aynı 0/60 dakika kararları kullanılacak. Dört eşleşme iki batch halinde çalıştırılabilir; batch sonuçları birleştirilmeden örneklem kararı verilmeyecek. 50 MB HEAD gate korunur.
