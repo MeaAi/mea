@@ -2146,3 +2146,10 @@ Run 47564128844 / Artifact 15951229033:
 - JCT event and all five controls valid; onset +47 minutes.
 - Frozen trailing-12h return >=+1.15% at 6h lead: event +2.6731%, alert; 2/5 controls alert.
 - Event recall 1/1; control FPR 40%; matched precision 33.3%. PUMP25 continues unchanged to AVNTUSDT.
+
+### 10.95. PUMP25 AVNT label invalid; Q2 replacement selected (2026-12-05)
+
+Run 47564202320 / Artifact 15951254089:
+- 16/16 archives HTTP 200; 11.936 MB; checksums verified.
+- AVNT event invalid: threshold crossed at 2026-03-11 23:26 before 2026-03-12 00:00 anchor; event onset +5m but prior-hour exclusion applies. All five controls valid; no signal result.
+- Feature-blind Q2 replacement: next SHA-256-ranked unused event UBUSDT, event 2026-01-07 23:00 UTC; controls 2026-01-31 08:00, 2026-01-31 15:00, 2026-01-29 07:00, 2026-02-01 04:00, 2026-01-20 23:00 UTC. Rule unchanged.
