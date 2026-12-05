@@ -2632,3 +2632,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Base: 10/12 event hits (83.3%), 18/60 controls (30.0% FPR). Frozen recovery candidate `BASE AND recovery_18h_from_low>=4.0%`: 10/12 (83.3%), 13/60 (21.7% FPR), matched precision 43.5%. It removed 5/18 base control alerts without losing event hits, but missed the <=20% FPR gate by 1.7 pp; not live-approved.
 - Quartiles: Q1 2/3 events, 2/15 controls (13.3%); Q2 2/2, 7/10 (70.0%); Q3 2/3, 4/15 (26.7%); Q4 4/4, 0/20. Strong coverage/regime heterogeneity; Q2 fails the <=40% quartile robustness gate.
 - PUMP31 closed. Do not tune the 4% recovery threshold on this holdout. No live alerts/orders; MEAFLOW untouched.
+
+
+### 10.143. PUMP32 combined price-path rule preregistered (2026-12-06)
+
+- PUMP24–PUMP27 development comparison: BASE AND relative 3h/12h momentum AND 18h recovery-from-low >=3.0% produced 15/24 event hits (62.5%), 20/120 controls (16.7% FPR), matched precision 42.9%. Base was 17/24 and 34/120; relative-only 15/24,23/120; recovery-only at 4% 16/24,20/120. The combined 3% recovery threshold was selected only on the development set; no PUMP30/PUMP31 signal features were used to tune it.
+- Frozen PUMP32 2025 event sample: 16 symbols / 80 controls, four events per coverage quartile, feature-blind SHA-256 selection; exclude all prior PUMP14/PUMP23–PUMP31 symbols. Manifest `research/PUMP32_SAMPLE_MANIFEST_2026-12-06.json`.
+- Added `research/pump32_runner.py` and `.github/workflows/pump32-combined-pricepath.yml`. Workflow `47575576826` is in progress. It uses HEAD-before-GET, 50 MB per-symbol / 250 MB total caps, raw 18h recovery computation with <=10m trade-gap quality check, no forward fill, and no live alerts/orders.
+- PUMP31 result is recorded in 10.142: 12 valid events/60 controls, recovery-only 10/12 hits and 13/60 controls; FPR 21.7%, with Q2 70% control FPR. Not live-approved. PUMP32 is a fresh symbol holdout for the new conjunction; no threshold tuning on PUMP32.
