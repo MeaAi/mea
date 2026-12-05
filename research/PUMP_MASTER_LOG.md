@@ -2243,3 +2243,12 @@ Run 47564978764 / Artifact 15950419293:
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return +3.3246%, alert; 3/5 controls alert.
 - Event recall 1/1; control FPR 60%; matched precision 25%.
 - PUMP26 interim (CFG, SPORTFUN, ZKC, ORDER, SCRT): 3/5 event recall (60%); 4/25 controls alert (16% FPR); matched precision 42.9%. Continue GUS.
+
+### 10.105. PUMP26 GUSUSDT holdout
+
+Run 47565067895 / Artifact 15951861350:
+- 16/16 archives HTTP 200; 10.042 MB; checksums verified.
+- GUS event and all five controls valid; onset +34 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return -3.8664%, no alert; 1/5 controls alert.
+- Event recall 0/1; control FPR 20%.
+- PUMP26 interim (CFG, SPORTFUN, ZKC, ORDER, SCRT, GUS): 3/6 event recall (50%); 5/30 controls alert (16.7% FPR); matched precision 37.5%. Continue SNX.
