@@ -93,11 +93,15 @@ def main():
     anchors["btc_return_12h"]=btc
     anchors["excess_return_12h"]=anchors["return_12h"]-anchors["btc_return_12h"]
     anchors["feature_reason"]=missing
+    anchors["base"]=anchors.return_12h>=BASE_THRESHOLD
+    anchors["relative"]=anchors.return_3h<0.5*anchors.return_12h
+    anchors["recovery"]=anchors.recovery_18h>=0.03
+    anchors["pump32_dev_rule"]=anchors.base & anchors.relative & anchors.recovery
+    base_full_hits=int(anchors.loc[anchors.kind=="event","pump32_dev_rule"].sum())
+    base_full_alerts=int(anchors.loc[anchors.kind=="control","pump32_dev_rule"].sum())
+    if base_full_hits!=15 or base_full_alerts!=20:
+        raise RuntimeError(f"PUMP32 development baseline QA mismatch: {base_full_hits}/24 events, {base_full_alerts}/120 controls")
     valid=anchors[anchors.btc_return_12h.notna()].copy()
-    valid["base"]=valid.return_12h>=BASE_THRESHOLD
-    valid["relative"]=valid.return_3h<0.5*valid.return_12h
-    valid["recovery"]=valid.recovery_18h>=0.03
-    valid["pump32_dev_rule"]=valid.base & valid.relative & valid.recovery
     valid["btc_excess_positive"]=valid.excess_return_12h>0
     valid["new_rule"]=valid.pump32_dev_rule & valid.btc_excess_positive
     ev=valid[valid.kind=="event"]; co=valid[valid.kind=="control"]
@@ -105,6 +109,7 @@ def main():
     base_hits=count(valid.pump32_dev_rule,ev); base_alerts=count(valid.pump32_dev_rule,co)
     new_hits=count(valid.new_rule,ev); new_alerts=count(valid.new_rule,co)
     summary=[f"valid_events={len(ev)}/24",f"valid_controls={len(co)}/120",
+             f"full_sample_pump32_baseline={base_full_hits}/24_events,{base_full_alerts}/120_controls",
              f"missing_btc_features={int(anchors.btc_return_12h.isna().sum())}",
              f"pump32_dev_event_hits={base_hits}/{len(ev)}",
              f"pump32_dev_event_recall={(base_hits/len(ev) if len(ev) else float('nan')):.4f}",
