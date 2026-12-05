@@ -1606,3 +1606,25 @@ Run 47555448572 / Artifact 15947522671:
 - PORTALUSDT 2026-05-30 07:00 event label ve 2026-05-21 04:00 control label geçerli; gerçek onset +16 dakika.
 - Aday 12h rush imbalance farkı 12h lead'de +8,39 pp ile pozitif olsa da 6h lead'de -40,83 pp, 3h lead'de -14,09 pp, 60m lead'de -17,39 pp; 6h/3h/1h karar ufuklarında 12h taker-buy imbalance de negatif. Tek eşleşme nedeniyle kesin karar yok; fakat adayın zaman boyunca istikrarlı olmadığına dair olumsuz ara bulgu.
 - Sample-14'ün son WLDUSDT eşleşmesi aynı analizle çalıştırılacak.
+
+### 10.37. Sample-14 holdout ara sonucu ve sample-15 bağımsız 4-sembol ön kaydı (2026-12-05)
+
+Sample-14:
+- PORTALUSDT ve WLDUSDT iki yeni 2026 eşleşmesi; her ikisi de PUMP-02 hourly-open kurallarıyla geçerli.
+- 12h lead'de trailing-12h rush imbalance event-control farkı PORTAL +8,39 pp, WLD +17,84 pp: 2/2 pozitif.
+- 6h lead'de aynı özellik PORTAL -40,83 pp, WLD -7,54 pp: 0/2 pozitif. 3h lead'de de ikisi negatif.
+- 6h lead'de trailing-12h taker-buy imbalance PORTAL -9,82 pp, WLD -3,29 pp: 0/2 pozitif. Dolayısıyla 6h buy-imbalance adayı desteklenmedi; 12h rush-imbalance adayı yalnızca 12h ufkunda desteklendi.
+- Bu iki eşleşme yeni aday için bağımsız küçük holdout'tur; 2/2 tek başına yeterli değildir.
+
+### 10.38. Sample-15 — yeni coinler, PUMP-02 tüm evreninden deterministik seçim (ön kayıt, 2026-12-05)
+
+Kaynak: PUMP-08 parent artifact `pump02_event_controls.json` (911 sembol, 2024-01..2026-10). Önceki PUMP14 sembolleri tamamen dışarıda bırakıldı. 2026 24h +20% event/control eşleşmeleri, hourly-coverage satır sayısı quartile'larına ayrıldı; her quartile'dan `PUMP14S15|symbol|event_ts` SHA-256 sıralamasıyla bir event ve aynı eşleşmedeki kontrollerden deterministik SHA-256 sıralamasıyla bir kontrol seçildi. Seçim feature değerlerine bakılmadan yapıldı.
+
+| Coin | Event label UTC | Control label UTC | Hourly coverage rows |
+|---|---|---|---:|
+| NBISUSDT | 2026-07-21 20:00 | 2026-09-23 19:00 | 3.803 |
+| SAPIENUSDT | 2026-02-22 08:00 | 2026-01-19 00:00 | 10.495 |
+| 1000000MOGUSDT | 2026-01-02 04:00 | 2026-01-25 18:00 | 17.364 |
+| MAGICUSDT | 2026-04-03 10:00 | 2026-04-10 18:00 | 24.840 |
+
+Ön kayıtlı doğrulama özellikleri: (A) trailing-12h rush imbalance, karar 12h önce; (B) trailing-12h taker-buy imbalance, karar 6h önce; (C) trailing-3h taker-buy imbalance, karar 12h önce. Lead grid 0/15/30/60/180/360/720m ve aynı matched control hizalaması korunur. Sadece eşleştirilmiş farklar raporlanacak; eşik veya işlem kuralı seçilmeyecek. En az 3 geçerli çift hedeflenir. 50 MB HEAD audit uygulanır.
