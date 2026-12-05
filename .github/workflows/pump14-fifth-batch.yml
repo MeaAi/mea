@@ -30,7 +30,7 @@ jobs:
           FUSDT,2025-10-02T11:00:00Z,2025-09-25T10:00:00Z
           LPTUSDT,2026-04-10T15:00:00Z,2026-04-26T12:00:00Z
           PORTALUSDT,2026-06-20T02:00:00Z,2026-06-08T04:00:00Z
-          ZEREBROUSDT,2026-04-08T04:00:00Z,2026-04-27T04:00:00Z
+          ZEREBROUSDT,2026-06-28T04:00:00Z,2026-07-07T06:00:00Z
           EOF
           sed -i 's/^          //' /tmp/pump14ec/pairs.csv
           python - <<'PY'
