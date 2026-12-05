@@ -1689,3 +1689,13 @@ Run 47556507683 / Artifact 15948241745:
 - Aday A (12h rush imbalance, 12h lead): +1,77 pp, pozitif.
 - Aday B (12h taker-buy imbalance, 6h lead): +9,57 pp, pozitif.
 - Tek eşleşme nedeniyle karar yok; BLESS ile birlikte sample-16'da aday B şu ana kadar 2/2 pozitif, A 1/2. Sıradaki BIRBUSDT.
+
+### 10.46. Sample-16 BIRB sonucu (2026-12-05)
+
+Run 47556584981 / Artifact 15948525098:
+- 6/6 arşiv HTTP 200; 5.054.427 byte (5,054 MB); download/checksum başarılı.
+- BIRB event/control 1/1 geçerli; onset +48 dk.
+- Aday A (12h rush imbalance, 12h lead): -5,39 pp; negatif.
+- Aday B (12h taker-buy imbalance, 6h lead): -4,15 pp; negatif.
+- Sample-16 şu ana kadar BLESS/BSB/BIRB: A 1/3 pozitif, B 2/3 pozitif. Aday A'nın sample-15'teki yüksek oranı bu küçük bağımsız batch'te tekrarlanmadı; B adayı biraz daha tutarlı fakat henüz kanıt değil.
+- Sıradaki BARDUSDT: event 2026-01-15 18:00; control 2026-01-03 13:00 UTC.
