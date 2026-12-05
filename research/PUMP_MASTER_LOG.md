@@ -2505,3 +2505,10 @@ Artifact-based evaluation combined 24 event episodes and 120 controls from PUMP2
 - ICNTUSDT event 2026-08-01 03:00 UTC was label-valid (event onset 03:07; controls valid). Run `47569610333` completed successfully. Archive audit 13/13; exact compressed total 6,992,328 bytes (~6.992 MB), all size/CRC checks passed.
 - At 6h lead: event trailing-12h return +0.2722% (< +1.15% base threshold); activity acceleration 1.3386 (confirmation true). Base and combined both missed event (0/1); one control alerted (1/5) under both rules. Matched precision 0/(0+1)=0%. Valid negative episode.
 - Next preregistered Q3 event DUSUSDT, 2026-02-19 19:00 UTC; five controls are retained exactly from the frozen plan. No threshold changes or feature tuning.
+
+
+### 10.130. PUMP28 DUS valid negative episode; advance to RPLUS (2026-12-05)
+
+- DUSUSDT event 2026-02-19 19:00 UTC was label-valid; onset 19:51. Run `47569730478` completed successfully. Archive audit 12/12; exact compressed total 6,662,834 bytes (~6.663 MB), size/CRC checks passed.
+- At 6h lead: trailing-12h return -1.5936% (base false), activity acceleration 1.0151 (confirmation true). Base and combined event hits 0/1; controls 0/5 under both. No alerts; matched precision undefined. Valid negative episode.
+- Next preregistered Q3 event RPLUSUSDT, 2026-01-01 17:00 UTC, with five controls from the frozen plan. Continue unchanged.
