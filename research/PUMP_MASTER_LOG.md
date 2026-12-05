@@ -1774,3 +1774,12 @@ Sample-18 geçerli eşleşmeleri ENSO, TAKE, PROMPT = 3/4; BILL önceki saat cro
 - Current 12h değer için baseline median, MAD tabanlı robust z-score ve empirical percentile hesaplanır. Baseline pencereleri karar anından önce biter; gelecek veri kullanılmaz.
 - Yeni event/control çiftleri: BDXNUSDT (2026-01-03 08:00 / 2026-02-16 12:00 UTC), METUSDT (2026-04-21 23:00 / 2026-05-03 11:00), AIOUSDT (2026-03-02 17:00 / 2026-03-24 16:00), SKYAIUSDT (2026-08-02 10:00 / 2026-09-30 18:00). PUMP-02 parent label evreninden yeni semboller; coverage quartile + SHA-256 deterministic seçim, feature-blind.
 - Ön kayıt: 12h lead'de event baseline z-score/percentile ile matched control z-score/percentile karşılaştırılacak. 6h lead'de aynı normalization ikincil. Aynı label semantics ve 50 MB audit. Tek coin batch'leri kullanılacak.
+
+### 10.56. Sample-19 BDXN baseline-normalization sonucu (2026-12-05)
+
+Run 47557671528 / Artifact 15948875754:
+- 12/12 arşiv HTTP 200; 3.542.532 byte (3,543 MB); checksum başarılı.
+- BDXN event/control 1/1 geçerli; onset +17 dk.
+- 12h lead'de current 12h rush imbalance baseline percentile: event 100.0%, control 33.3%; paired percentile difference +66,7 pp. Robust z-score: event +1,28, control -0,39; paired z difference +1,67.
+- 6h lead'de baseline percentile event 66,7%, control 66,7% (fark 0); z difference -0,13. Dolayısıyla baseline adayı yalnız 12h ufkunda desteklendi.
+- Tek eşleşme; kesin sonuç yok. Sıradaki METUSDT (2026-04-21 23:00 event; 2026-05-03 11:00 control UTC).
