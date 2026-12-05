@@ -1,0 +1,156 @@
+{
+  "protocol": "PUMP30 fixed return + 3h relative momentum confirmation validation",
+  "source_artifact_id": 15701271584,
+  "selected_by": "coverage quartiles + deterministic SHA-256; feature-blind",
+  "event_count": 12,
+  "control_count": 60,
+  "lead_minutes": 360,
+  "base_return_threshold": 0.0115,
+  "confirmation": "return_3h < 0.5 * return_12h",
+  "events": [
+    {
+      "symbol": "FLOCKUSDT",
+      "event_ts": 1771837200000,
+      "selection_sha256": "340599102126db0f606f8d5136c79680f97eed7363ec2e69659074e534c5a9b6",
+      "controls": [
+        1772906400000,
+        1774918800000,
+        1768485600000,
+        1774929600000,
+        1773792000000
+      ]
+    },
+    {
+      "symbol": "GUAUSDT",
+      "event_ts": 1785952800000,
+      "selection_sha256": "47b70a92a1cbd8213e5418111e1d342cb604484143d9655ff7b175356b334049",
+      "controls": [
+        1788130800000,
+        1785160800000,
+        1787774400000,
+        1787734800000,
+        1788019200000
+      ]
+    },
+    {
+      "symbol": "龙虾USDT",
+      "event_ts": 1777759200000,
+      "selection_sha256": "a1c652110c4aac7d988dcfb56c56b4ee0db31f7a09668d99396fef860e06c22d",
+      "controls": [
+        1778688000000,
+        1778432400000,
+        1778472000000,
+        1778446800000,
+        1778450400000
+      ]
+    },
+    {
+      "symbol": "SQDUSDT",
+      "event_ts": 1772996400000,
+      "selection_sha256": "14a1f11f1c1c721c826b9e964cc2dc541da8c5ba0b4e96837c079db8507d9608",
+      "controls": [
+        1774263600000,
+        1774785600000,
+        1774796400000,
+        1774789200000,
+        1770336000000
+      ]
+    },
+    {
+      "symbol": "SPKUSDT",
+      "event_ts": 1767805200000,
+      "selection_sha256": "204242516175d4667d0d805b839d8d4e83d69229da3bbf07874833c17ab67f0e",
+      "controls": [
+        1769155200000,
+        1769137200000,
+        1769166000000,
+        1769022000000,
+        1768780800000
+      ]
+    },
+    {
+      "symbol": "HEMIUSDT",
+      "event_ts": 1774756800000,
+      "selection_sha256": "697ab68d32f5c6f86fe82d0c275998e0bf74b1108f7d411a7c0467d05c9d0ecf",
+      "controls": [
+        1771808400000,
+        1773248400000,
+        1773777600000,
+        1772258400000,
+        1773295200000
+      ]
+    },
+    {
+      "symbol": "BANUSDT",
+      "event_ts": 1775991600000,
+      "selection_sha256": "18f8e651573661c9bd08ce8cb39944362e06613984338e979d99f58d069172f3",
+      "controls": [
+        1778680800000,
+        1777942800000,
+        1778720400000,
+        1778914800000,
+        1778659200000
+      ]
+    },
+    {
+      "symbol": "FHEUSDT",
+      "event_ts": 1775440800000,
+      "selection_sha256": "6397cb669437475359090e7cac827c8c387c5a56b154132e7a30332b4094f3e0",
+      "controls": [
+        1782194400000,
+        1782396000000,
+        1782331200000,
+        1782486000000,
+        1782392400000
+      ]
+    },
+    {
+      "symbol": "ORCAUSDT",
+      "event_ts": 1771286400000,
+      "selection_sha256": "9727eef2fba5c865eabd73e6fd6e0cfb955e93324e205a035f11648e32baa180",
+      "controls": [
+        1767578400000,
+        1767610800000,
+        1767574800000,
+        1767603600000,
+        1767582000000
+      ]
+    },
+    {
+      "symbol": "ONTUSDT",
+      "event_ts": 1779188400000,
+      "selection_sha256": "5c5b52980ac09d1612660519dcbf1dd372ca63c25ecc5c72777c37970677800c",
+      "controls": [
+        1778043600000,
+        1778115600000,
+        1778112000000,
+        1781492400000,
+        1777420800000
+      ]
+    },
+    {
+      "symbol": "STORJUSDT",
+      "event_ts": 1786518000000,
+      "selection_sha256": "a8b2b0b7c082a5fe4063b640a1c6eb800b4ce4e04c5893fb611bd465512d4294",
+      "controls": [
+        1785132000000,
+        1785168000000,
+        1785182400000,
+        1785171600000,
+        1785157200000
+      ]
+    },
+    {
+      "symbol": "HIPPOUSDT",
+      "event_ts": 1772373600000,
+      "selection_sha256": "e47e58fef7317a4e7319c9bd601a6032de8e6f14591e1f8558deadf8b0974c0f",
+      "controls": [
+        1773500400000,
+        1769886000000,
+        1769878800000,
+        1771081200000,
+        1769882400000
+      ]
+    }
+  ]
+}
