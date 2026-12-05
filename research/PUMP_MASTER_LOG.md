@@ -2410,3 +2410,22 @@ PUMP24–PUMP27's 24 episodes remain the development set for a genuinely new flo
 3. If no filter reduces 28.3% control FPR without materially lowering 70.8% recall, proceed with the return rule alone as a fresh frozen replication, or reject it after PUMP28. No live alert/order.
 
 Status: Sample-18 timeout audit has been recorded in 10.118. PUMP28 has not yet been launched; no false claim of a new test run.
+
+
+### 10.120. PUMP27 artifact-based exploratory flow/activity filter test (2026-12-05)
+
+After timeout recovery, eight PUMP27 per-episode artifacts were downloaded and the stored `snapshots.csv` files combined. At 6h lead, each event snapshot was deduplicated per symbol (the event row repeats once per matched control); all 40 matched controls retained. This is a reproducible exploratory analysis on PUMP27 only (8 events / 40 controls), not the full PUMP24–PUMP27 development set.
+
+Frozen base signal: trailing-12h return >= +1.15% at 6h lead:
+- Event alerts 5/8 = 62.5% recall.
+- Control alerts 12/40 = 30.0% FPR.
+- Matched-sample precision 29.4%.
+
+Tested secondary confirmation candidates against the base signal:
+- **Activity acceleration** = `4 × quote_volume_3h / quote_volume_12h` (3h volume vs average 3h volume in trailing 12h). At threshold >=1.0: event hits remain 5/8; control alerts fall 12/40 to 8/40 (30% → 20% FPR); matched-sample precision becomes 5/(5+8)=38.5%.
+- Trade-count acceleration >=1.0 produced the same 5/8 event hits and 8/40 control alerts.
+- Taker-buy imbalance >=0 at 6h: 3/8 event hits, 5/40 control alerts (12.5% FPR); recall loss too large for the current objective.
+- Rush imbalance >=0: 3/8 event hits, 8/40 controls (20% FPR).
+- The previous Sample-22 rush-baseline AND taker-buy conjunction remains rejected (10.119).
+
+Interpretation: volume/trade-count acceleration is a **candidate non-directional activity confirmation**, not proof of large-wallet/capital flow. The >=1.0 threshold was compared within this PUMP27 subset, so treat the result as exploratory and threshold-selection biased. It is not selected for PUMP28 yet. Next retrieve the remaining PUMP24–PUMP26 artifact snapshots, run the same fixed calculation on all 24 episodes, and assess whether the 5/8 recall is maintained while control FPR improves. If not, discard it. No live alerts or orders.
