@@ -1,0 +1,204 @@
+{
+  "protocol": "PUMP32 combined relative momentum + 18h recovery validation",
+  "source_artifact_id": 15701271584,
+  "selected_by": "2025 event population; coverage quartiles + deterministic SHA-256; feature-blind",
+  "event_count": 16,
+  "control_count": 80,
+  "lead_minutes": 360,
+  "base_return_threshold": 0.0115,
+  "confirmation": "return_3h < 0.5 * return_12h AND recovery_18h_from_low >= 0.03",
+  "events": [
+    {
+      "symbol": "OPENUSDT",
+      "event_ts": 1766318400000,
+      "selection_sha256": "246b41e5df67ffb24648ebaf4bbdbb962bfcd7ec85cdac306b65cfb368822fb4",
+      "controls": [
+        1767067200000,
+        1767056400000,
+        1767063600000,
+        1767060000000,
+        1767052800000
+      ]
+    },
+    {
+      "symbol": "VELVETUSDT",
+      "event_ts": 1760130000000,
+      "selection_sha256": "2889c9584f64aabf3bb4ca5ce972773f714f959c47d76538cfe501972c171280",
+      "controls": [
+        1766854800000,
+        1766847600000,
+        1766844000000,
+        1766858400000,
+        1766865600000
+      ]
+    },
+    {
+      "symbol": "ARIAUSDT",
+      "event_ts": 1761174000000,
+      "selection_sha256": "44bf6f69512eca259dc0c17aa05d7eca28fe792345f2cd6d4ca248b556d57855",
+      "controls": [
+        1762282800000,
+        1762275600000,
+        1762174800000,
+        1762272000000,
+        1762516800000
+      ]
+    },
+    {
+      "symbol": "CUDISUSDT",
+      "event_ts": 1762282800000,
+      "selection_sha256": "6742edcd64494dea8385080666755ae4fa924b1b7429513a4ccf0c7c181c52bc",
+      "controls": [
+        1767196800000,
+        1764900000000,
+        1764576000000,
+        1764918000000,
+        1764687600000
+      ]
+    },
+    {
+      "symbol": "ARCUSDT",
+      "event_ts": 1746712800000,
+      "selection_sha256": "09eea09a636fae7689ebd13cee82eed93e9851fefc4a9dc9e682d08ae453a6d5",
+      "controls": [
+        1748347200000,
+        1748426400000,
+        1748437200000,
+        1748480400000,
+        1748361600000
+      ]
+    },
+    {
+      "symbol": "BROCCOLIF3BUSDT",
+      "event_ts": 1746835200000,
+      "selection_sha256": "1d309b8bf94a1c41db6808cc8fa89df66ab1de1cd2d347c03d614cc58404b910",
+      "controls": [
+        1749510000000,
+        1749042000000,
+        1749099600000,
+        1749798000000,
+        1749380400000
+      ]
+    },
+    {
+      "symbol": "VVVUSDT",
+      "event_ts": 1741716000000,
+      "selection_sha256": "22576a5266c66ab2660994c5613322b5b6fa935b083b37f150913ce41a2a427e",
+      "controls": [
+        1743098400000,
+        1742979600000,
+        1743084000000,
+        1743278400000,
+        1743037200000
+      ]
+    },
+    {
+      "symbol": "EPTUSDT",
+      "event_ts": 1752260400000,
+      "selection_sha256": "2bfcdc5cf86e624c796bf5a63c33def33ecdb0bede3be963dee73bc05ee64877",
+      "controls": [
+        1753336800000,
+        1751418000000,
+        1751436000000,
+        1751425200000,
+        1751432400000
+      ]
+    },
+    {
+      "symbol": "ACXUSDT",
+      "event_ts": 1752184800000,
+      "selection_sha256": "27bc7865d1ac425c9c74e5080f333b0b2e7994bae03f92754b2b13fc203c4c13",
+      "controls": [
+        1757592000000,
+        1757772000000,
+        1757923200000,
+        1757721600000,
+        1758189600000
+      ]
+    },
+    {
+      "symbol": "1000WHYUSDT",
+      "event_ts": 1737028800000,
+      "selection_sha256": "43acb0e4444d2225e7294e2fc9e32c97e91c89f2a4caca37e44133af4440afcb",
+      "controls": [
+        1736247600000,
+        1736175600000,
+        1736258400000,
+        1736157600000,
+        1736262000000
+      ]
+    },
+    {
+      "symbol": "AI16ZUSDT",
+      "event_ts": 1751486400000,
+      "selection_sha256": "60f88b1cd2656fb71128494c88585b85f4bf49988eb352cf1f9ea1a250557a72",
+      "controls": [
+        1753358400000,
+        1756213200000,
+        1753333200000,
+        1756209600000,
+        1755867600000
+      ]
+    },
+    {
+      "symbol": "SWELLUSDT",
+      "event_ts": 1745672400000,
+      "selection_sha256": "846d61a3eef76c52214735e2d36388c973fb109df3b559b70d2b3c2ea209951f",
+      "controls": [
+        1750064400000,
+        1750435200000,
+        1750431600000,
+        1749556800000,
+        1750118400000
+      ]
+    },
+    {
+      "symbol": "MEWUSDT",
+      "event_ts": 1742968800000,
+      "selection_sha256": "08366cf4710c095762140b35d383d14b737e40ee5b584d0bc8d82d7759ac4f20",
+      "controls": [
+        1737331200000,
+        1737324000000,
+        1737100800000,
+        1736262000000,
+        1737028800000
+      ]
+    },
+    {
+      "symbol": "FXSUSDT",
+      "event_ts": 1752462000000,
+      "selection_sha256": "0bf32fafa56609b5e442f28d327eabb219fe53db339d81d7d64d2a8274d8d07d",
+      "controls": [
+        1758754800000,
+        1758499200000,
+        1758520800000,
+        1758751200000,
+        1758801600000
+      ]
+    },
+    {
+      "symbol": "TNSRUSDT",
+      "event_ts": 1746745200000,
+      "selection_sha256": "65e05140377be2ca606fa5dc48a16a2046f9253e108338075c9274102763d91d",
+      "controls": [
+        1750600800000,
+        1749776400000,
+        1750597200000,
+        1750341600000,
+        1748649600000
+      ]
+    },
+    {
+      "symbol": "MAVUSDT",
+      "event_ts": 1746748800000,
+      "selection_sha256": "7ce2879b23a8e44ee9d3355560f70874502f1784c5abddf8263b4a6515863f28",
+      "controls": [
+        1748959200000,
+        1749632400000,
+        1749628800000,
+        1749600000000,
+        1749578400000
+      ]
+    }
+  ]
+}
