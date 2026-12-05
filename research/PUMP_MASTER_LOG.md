@@ -1490,3 +1490,11 @@ PUMP-08 manifestinde daha önce kullanılmamış 2026 tarihli MITO ve ZORA olayl
 | ZORAUSDT | 2026-05-31 19:00 | 2026-05-06 04:00 |
 
 Aynı PUMP14 frozen analyzer, +20% / 24h label, 60m exclusions, anchor ve -60m kararları, 3h-minus-12h rush_quote_share feature ve >=3 valid-pair kararı korunur. Önce 50 MB HEAD audit yapılır; feature/eşik tuning yok.
+
+### 10.25. Dokuzuncu örneklem sonucu ve onuncu örneklem ön kaydı (2026-12-05)
+
+Run 47553858593 / Artifact 15946524132:
+- 12/12 arşiv HTTP 200; 6.676.532 byte (6,677 MB); download, Content-Length ve SHA-256 doğrulaması başarılı.
+- MITOUSDT 2026 ve ZORAUSDT 2026 event anchor'larının ikisi de anchor sonrası 24h içinde +20% high hedefine ulaşmadı; iki kontrol geçerli. 0/2 geçerli eşleşme; feature karşılaştırması yapılamadı.
+- Bu, PUMP-08'in etiketli event zamanları ile bu doğrulamada kullanılan Binance USD-M 1m high / last-close +20% tanımının uyuşmadığına dair bir uyarıdır. Etiket farkı veya veri tutarsızlığı araştırılmalı; bu iki gözlem sinyal negatifliği olarak sayılmamalı.
+- Onuncu örneklem, manifestte daha önce kullanılmamış iki 2025 eşleşmesi: CYBERUSDT (event 2025-10-12 20:00; control 2025-10-01 07:00 UTC), WLDUSDT (event 2025-07-11 00:00; control 2025-08-29 14:00 UTC). Aynı frozen analyzer ve 50 MB kapısı uygulanacak.
