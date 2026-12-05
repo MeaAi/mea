@@ -1,0 +1,51 @@
+name: PUMP30 relative momentum confirmation validation
+
+on:
+  push:
+    branches:
+      - research/pump14-microstructure-sample
+    paths:
+      - .github/workflows/pump30-relative-momentum.yml
+      - research/pump30_runner.py
+      - research/PUMP30_SAMPLE_MANIFEST_2026-12-06.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  pump30:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout frozen research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download parent PUMP02 event/control artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: pump02-event-controls
+          repository: MeaAi/mea
+          run-id: 47056813203
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: source_artifact
+      - name: Install analysis dependencies
+        run: python -m pip install --quiet pandas numpy
+      - name: Verify frozen sample, bounded archive download, and evaluate
+        run: python research/pump30_runner.py
+      - name: Upload manifest, audit, raw data, and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump30-relative-momentum-validation
+          path: |
+            research/PUMP30_SAMPLE_MANIFEST_2026-12-06.json
+            pump30_results/
+          retention-days: 90
+          if-no-files-found: warn
