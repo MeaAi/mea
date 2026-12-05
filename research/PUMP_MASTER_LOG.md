@@ -2853,3 +2853,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Yalnız PUMP24–PUMP27 development anchors (24 olay/120 kontrol) kullanılacak. PUMP32 baseline 15/24 olay,20/120 kontrol aynı satırlarda yeniden doğrulanacak. PUMP34/PUMP32/PUMP33 holdout'ları kullanılmayacak. En az 20/24 olay ve100/120 kontrol feature coverage; kabul kapısı recall>=60%, FPR<=20% ve önceki PUMP32 dev kuralına göre ya en az 2 kontrol alarmı azaltırken en fazla 1 olay kaybetme ya da en az 2 ek olay yakalarken en fazla 2 kontrol alarmı ekleme.
 - Veri planı: BTC 5m günlük arşivleri PUMP35 artifact 15959479138'den yeniden kullanılacak; yalnız ETH, BNB, SOL, XRP, DOGE arşivleri HEAD ile denetlenecek. Toplam yeni compressed data <=25 MB, aksi halde dur. HEAD 200 ve byte counts doğrulandıktan sonra indir; ZIP CRC/SHA doğrula. PUMP35 result >0 threshold test ve multi-basket test ayrı kalacak.
 - Bu kayıt anında yeni coinlerin HEAD denetimi/indirmesi yapılmadı ve sepet özelliği hesaplanmadı. Canlı alarm/emir yok; MEAFLOW72 değişmedi.
+
+
+### 10.165. PUMP35 raporlama düzeltmesi ve PUMP36 çoklu-varlık testinin başlatılması (2026-12-06)
+
+- PUMP35 ilk düzeltme run'ında kontrol alt grubu sütun referansı da pandas DataFrame.sample method çakışmasına takıldı. Her iki event/control alt grup filtresi valid["sample"] olarak düzeltildi; commit 4fcb8a080cb3174626dbf7e9dfa9d18e4bc26a8b. Tekrar raporlama run 47585149736 / job 145878? (in_progress); veri ve eşikler değişmedi.
+- PUMP36 çoklu-varlık medyan benchmark runner research/pump36_market_basket_dev_runner.py eklendi; commit 06b84a358327f2e68a047f2efbb7e27303eac5f2; kullanılmayan BTC-only ara alanı temizlendi commit 1810d8e49e3f36892b109209a234f3b808b07eee. Workflow .github/workflows/pump36-market-basket-dev.yml commit efc3a750a5131442c3b0ab76c59da96952022f7c.
+- PUMP36 run 47585202517 queued. BTCUSDT 5m arşivleri PUMP35 run 47584738504 artifact'inden tekrar kullanılacak; yalnız ETH/BNB/SOL/XRP/DOGE 5m daily klines için 140 gün HEAD denetimi yapılacak. Yeni veri kapısı 25 MB; aşılırsa indirme yok. Tek kural PUMP32 dev rule AND (alt_return_12h > altı-coin piyasa medyanı).
+- Henüz PUMP36 HEAD sonucu, yeni coin indirmesi veya sinyal metriği yok. PUMP32/PUMP33/PUMP34 holdout'ları kapalı; canlı alarm/emir yok; MEAFLOW72 değişmedi.
