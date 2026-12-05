@@ -1,4 +1,5 @@
 name: PUMP-12 prospective shadow collector
+# Trigger validation of the partial warmup and final-day fallback policy.
 
 on:
   schedule:
