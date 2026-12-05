@@ -1149,3 +1149,33 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Karar: **INCONCLUSIVE — 15–60 dk ufkunda test edilmeye değer keşif adayı var; üretim sinyali veya 6–12h erken uyarı iddiası yok.** Bir sonraki adım aynı kuralı değiştirmeden bağımsız ve daha büyük örneklemde rolling karar anlarıyla doğrulamak.
 - Ayrıntılı rapor: [PUMP14 düzeltilmiş olay-kontrol sonuçları](PUMP14_CORRECTED_EVENT_CONTROL_RESULTS_2026-12-05.md).
 - MEAFLOW72 / PUMP12 / PUMP13 etkisi: yok.
+
+
+### 10.4. PUMP14 bağımsız ikinci örneklem — ön kayıt (2026-12-05)
+
+Amaç: Düzeltilmiş ilk örneklemde keşfedilen 3h lookback rush imbalance >=8% adayını değiştirmeden, farklı olay/kontrol tarihlerinde doğrulamak. Eşik ve karar ufukları sonuçlara bakılarak ayarlanmayacak.
+
+Örneklem seçim ölçütleri:
+- Aynı dört coin, 2026 içinde ilk-cross saatlik olayları.
+- Her olay için aynı coinde 7–21 gün aralığında, olayın 24h referansından önceki 24h + sonraki 48h içinde +20% crossing olmayan kontrol.
+- Kontrol saatlik quote hacmi olay saatine yakın olacak şekilde seçildi.
+- Önceki PUMP14 örneklemindeki olay/control tarihlerinden ayrı.
+- Seçim sinyal/rush özelliklerine bakılarak yapılmadı.
+
+| Coin | Olay etiketi UTC | Kontrol etiketi UTC |
+|---|---|---|
+| FUSDT | 2026-04-07 01:00 | 2026-04-26 01:00 |
+| LPTUSDT | 2026-08-22 05:00 | 2026-09-04 06:00 |
+| PORTALUSDT | 2026-06-24 06:00 | 2026-07-04 21:00 |
+| ZEREBROUSDT | 2026-06-17 16:00 | 2026-06-29 07:00 |
+
+Önceden sabitlenen test:
+- Gerçek dakika onset, saatlik etiket kapanışından önceki 60 dakika içinde aranacak.
+- Kontrol, kendi 24h referansına göre önceki 24h ve sonraki 48h boyunca +20% crossing içermeyecek.
+- Rush proxy aynı milisaniye + aynı agresör yönünde en az iki aggTrade satırı.
+- Ana aday: trailing 3h rush imbalance >= +8%.
+- Ölçüm: gerçek onset'e 15, 30, 60, 180, 360, 720 dakika kala event/control hit sayıları.
+- Eşik değiştirme veya yeni özellik seçimi yok; başarısız sonuç da kaydedilecek.
+- 32 günlük arşiv için HEAD toplamı <=50.000.000 byte ve tüm URL'ler 200 değilse indirme yapılmayacak.
+
+Durum: Ön kayıt tamamlandı; HEAD denetimi/indirme henüz çalıştırılmadı. MEAFLOW72 etkisi yok.
