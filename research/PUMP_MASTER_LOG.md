@@ -2768,3 +2768,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - İzole workflow .github/workflows/pump34-or-range-validation.yml eklendi; commit 17982287a0da590ff425f79a3a2b459a4568c27a. Run 47583613212, job 145873473348.
 - Başlangıç QA: branch checkout, Python 3.11, PUMP02 parent artifact indirme ve pandas/numpy kurulumu başarılı. Şu an frozen sample doğrulama ve HEAD-before-GET archive gate adımı çalışıyor. Henüz HEAD toplamı, indirme veya sinyal sonucu yok.
 - Manifest ve kural donduruldu; sample/threshold değişikliği yapılmayacak. PUMP32/PUMP33 holdout'ları kapalı; canlı alarm/emir yok; MEAFLOW72 değişmedi.
+
+
+### 10.156. PUMP34 ilk HEAD kapısı: DOGEUSDT boyut sınırını aştı; Q4 replacement (2026-12-06)
+
+- Run 47583613212 / artifact 15959351943 tamamlandı. 202/202 günlük aggTrades arşivinin HEAD isteği başarılı; toplam sıkıştırılmış boyut 184,301,591 byte (184.302 MB). Ancak DOGEUSDT arşivleri 58,393,236 byte ile sembol başına 50 MB sınırını aştı. Bu nedenle workflow ön kayıt kuralı gereği hiçbir arşivi indirmedi; sinyal metriği hesaplanmadı.
+- Yalnızca HEAD boyut bilgisi kullanılarak, aynı Q4 coverage stratum'unda SHA-256 sırasındaki bir sonraki uygun ve daha önce kullanılmamış sembol POLYXUSDT seçildi (event_ts 1773738000000; coverage_rows 24840; PUMP34 event hash 3a6c2c112064). Beş kontrol, PUMP34C hash sırasıyla seçildi. Sinyal/fiyat özellikleri incelenmedi.
+- DOGEUSDT boyut nedeniyle PUMP34 örnekleminden çıkarıldı ve tekrar seçilmemek üzere excluded set'e eklendi. Güncel manifest hash/count güncellenecek; örneklem 16 olay / 80 kontrol ve quartile başına 4 olay olarak korunacak.
+- Karar: **DATA-CAP REPLACEMENT ONLY**; bu bir sinyal sonucu değildir. PUMP32/PUMP33 holdout'ları kapalı; canlı alarm/emir yok; MEAFLOW72 değişmedi.
