@@ -37,3 +37,18 @@ Report event recall, control FPR, matched precision, per-stratum and per-symbol 
 
 ## Next implementation requirement
 Generate and freeze the sample manifest from the parent artifact before requesting archive HEADs. The current GitHub connector cannot dispatch a workflow directly; execution must be triggered by the dedicated PUMP29 workflow after its manifest-generation step is implemented and reviewed.
+
+
+## Frozen sample selection (2026-12-06)
+
+Manifest: `research/PUMP29_SAMPLE_MANIFEST_2026-12-06.json`; parent artifact `15701271584` (`pump02-event-controls`). 16 unique event symbols / 80 controls, four coverage strata, four SHA-256-ranked events per stratum. All selected events have parent `h=24h`, `th=0.2`, `watch=true`, year 2026, and at least five eligible linked controls. Five controls per event were selected by the fixed `PUMP29C|symbol|event_ts|control_ts` SHA-256 ranking. All symbols previously mentioned in the master log were excluded from the candidate pool, plus the non-ASCII PUMP28 replacement ticker `我踏马来了USDT` explicitly.
+
+Selected events by coverage stratum:
+- Q1: USUSDT (2026-09-23 08:00 UTC), STARUSDT (2026-10-05 00:00), POWERUSDT (2026-04-06 00:00), 4USDT (2026-05-03 15:00).
+- Q2: XNYUSDT (2026-01-20 01:00), ESPORTSUSDT (2026-03-25 17:00), BASUSDT (2026-01-01 05:00), NOMUSDT (2026-01-24 13:00).
+- Q3: GUNUSDT (2026-07-04 10:00), JELLYJELLYUSDT (2026-02-17 03:00), ALCHUSDT (2026-02-03 23:00), AVAAIUSDT (2026-02-01 11:00).
+- Q4: RONINUSDT (2026-01-14 00:00), ONEUSDT (2026-01-02 00:00), XAIUSDT (2026-01-16 15:00), THEUSDT (2026-04-18 06:00).
+
+Implementation: added `research/pump29_runner.py` and `.github/workflows/pump29-fixed-return.yml`. Workflow retrieves parent artifact from run `47056813203`, validates manifest against the parent event/control records, HEAD-audits daily archives with -1/0/+1 day offsets, then obeys 50 MB per-symbol and 250 MB total caps before GET. If caps pass, it downloads, verifies byte size/ZIP CRC/SHA-256, runs the existing event-label validator, and evaluates only the frozen return rule. It does not use PUMP28 or any new confirmation filter. No live alerts/orders.
+
+Initial workflow run `47572677459` was created and successfully scheduled a job; its archive gate/evaluation was still running at the time of this log update. Treat only the resulting verified artifact as a signal result.
