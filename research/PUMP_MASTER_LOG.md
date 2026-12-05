@@ -1887,3 +1887,10 @@ Run 47558878431 / Artifact 15949171644:
 - 20/20 archives HTTP 200; 4.999 MB; checksums successful.
 - TUT event label invalid: +20% threshold had already crossed at 04:29, before the 05:00 event label open. All five controls individually valid, but the matched event/control set is excluded; no feature or alert result counted.
 - Fixed thresholds remain unchanged. Continue with POPCATUSDT.
+
+### 10.68. Sample-21 POPCAT label validation (2026-12-05)
+
+Run 47558974518 / Artifact 15948629353:
+- 18/18 archives HTTP 200; 6.129 MB; checksums successful.
+- POPCAT event label invalid: prior-hour +20% crossing at 13:00, exactly one hour before the 14:00 label open. All five controls valid; event/control set excluded and no signal result counted.
+- Continue unchanged thresholds on ENJUSDT, the fourth pre-registered symbol.
