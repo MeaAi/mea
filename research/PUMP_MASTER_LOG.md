@@ -2476,3 +2476,11 @@ Artifact-based evaluation combined 24 event episodes and 120 controls from PUMP2
 - Valid replacement sample: event onset 2026-03-29 07:06 UTC. At 6h lead, event trailing-12h return -1.876% (base threshold not met); activity acceleration 1.2066 (confirmation met). Base and combined each hit 0/1 events; each alerted 2/5 controls (40% FPR); matched precision 0/2 = 0%. This is a valid negative episode; not a production result.
 - Q1 has now supplied KITE (valid) and the hash-ranked replacement (valid); GENIUS is invalid and excluded. Next preregistered Q2 event is AINUSDT (2026-06-25 16:00 UTC) with its five controls from the frozen plan. Thresholds remain unchanged.
 - Runner/workflow labels are being made symbol-neutral; no MEAFLOW strategy edits, no live alerts/orders.
+
+
+### 10.126. PUMP28 AIN invalid; Q2 feature-blind replacement selected (2026-12-05)
+
+- AINUSDT event label 2026-06-25 16:00 had a +20% prior-hour crossing at 15:03, before the label open; the event hour crossed again at 16:56. All five controls were individually valid, but the event/control set is invalid under the frozen label rule and no signal metrics count. Archive audit: 9/9, 15,556,584 bytes (~15.557 MB), under cap.
+- Q2 replacement follows the frozen SHA-256 rank: PUMPBTCUSDT, event 2026-03-19 01:00 UTC, key hash prefix `1044b945e767` (next Q2 candidate after AIN and ICNT). Controls ranked by `PUMP28C|symbol|event_ts|control_ts`: 2026-03-29 15:00; 2026-03-26 03:00; 2026-03-26 15:00; 2026-03-29 23:00; 2026-01-29 15:00 UTC.
+- AIN run `47569333228` completed; 9/9 archives passed, 15.557 MB. It was a label-validity failure, not a signal miss. Next run will test PUMPBTCUSDT through the same archive-size and label-validation gates.
+- PUMP28 remains a frozen holdout. No feature/threshold tuning, no live alerts/orders; MEAFLOW strategy unchanged.
