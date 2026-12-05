@@ -81,7 +81,7 @@ Important consequence: the hourly signals are reconstructed only after the UTC d
 
 - Schedule: GitHub Actions daily at 04:17 UTC, processing the previous completed UTC day.
 - Window remains 2026-12-06 through 2027-06-03 inclusive; 2027-06-04 00:00 UTC is exclusive end.
-- Warm-up: 31 completed UTC days immediately before the start (2026-11-05 through 2026-12-05?); archive warm-up is stored separately from prospective observations. Warm-up is not counted in outcome metrics.
+- Warm-up: 31 completed UTC days immediately before the start (2026-11-04 through 2026-12-04 inclusive); archive warm-up is stored separately from prospective observations. Warm-up is not counted in outcome metrics.
 - The collector writes daily compact hourly-bar CSVs, alert CSVs, SHA256 manifests and status to the isolated research branch. No raw ZIPs are retained in the repository.
 - On 2026-12-05, HEAD audit and checksum/CSV parser smoke test passed on the 2026-12-03 partition: all 4 archives available, 24 hourly rows per symbol, 5,508 total ZIP bytes, all SHA256 verified. No prospective data was written.
 - A 31-day warm-up archive coverage/byte smoke test is running separately before the start; its final result will be recorded before collection is considered operational.
