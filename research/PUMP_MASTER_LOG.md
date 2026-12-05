@@ -2153,3 +2153,12 @@ Run 47564202320 / Artifact 15951254089:
 - 16/16 archives HTTP 200; 11.936 MB; checksums verified.
 - AVNT event invalid: threshold crossed at 2026-03-11 23:26 before 2026-03-12 00:00 anchor; event onset +5m but prior-hour exclusion applies. All five controls valid; no signal result.
 - Feature-blind Q2 replacement: next SHA-256-ranked unused event UBUSDT, event 2026-01-07 23:00 UTC; controls 2026-01-31 08:00, 2026-01-31 15:00, 2026-01-29 07:00, 2026-02-01 04:00, 2026-01-20 23:00 UTC. Rule unchanged.
+
+### 10.96. PUMP25 UBUSDT replacement holdout
+
+Run 47564321492 / Artifact 15950977746:
+- 12/12 archives HTTP 200; 7.116 MB; checksums verified.
+- UBUSDT event and all five controls valid; onset +26 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +4.2658%, alert; 1/5 controls alert.
+- Event recall 1/1; control FPR 20%; matched precision 50%.
+- PUMP25 interim (JCT + UBUSDT): 2/2 event recall; 3/10 controls alert (30% FPR); matched precision 40%. Continue unchanged to Q3 VANAUSDT.
