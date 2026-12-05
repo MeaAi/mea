@@ -68,3 +68,12 @@ First evaluation artifact `15954892355` had 14 valid event episodes and 70 valid
 - ESPORTSUSDT, event label 2026-03-25 17:00 UTC, prior +20% crossing at 16:22 UTC.
 
 No signal feature was used to choose replacements. Following the frozen next-hash candidate rule within the same coverage stratum, replaced Q1 USUSDT with ALLOUSDT (2026-09-19 17:00 UTC; event rank hash begins `846ed4c5836e`) and Q2 ESPORTSUSDT with XPLUSDT (2026-05-29 04:00 UTC; rank hash begins `ad26b9c19026`). Five controls each were hash-ranked from the parent artifact. Updated manifest remains 16 events / 80 controls. These replacements are now frozen before their signal values are evaluated.
+
+
+## Final PUMP29 result and decision (2026-12-06)
+
+Final workflow run `47573259612`, artifact `15954918083`: 16/16 valid events, 80/80 valid controls; 180/180 archive HEAD success; 174.835 MB compressed data passed the per-symbol and global caps. All downloaded archive size, ZIP CRC and SHA-256 checks passed.
+
+Frozen return rule: 15/16 event hits (93.75% recall), 37/80 control alerts (46.25% FPR), matched precision 28.85%. Quartiles: Q1 4/4 and 9/20 controls; Q2 4/4 and 10/20; Q3 3/4 and 3/20; Q4 4/4 and 15/20. The predeclared FPR acceptance gate <=20% failed. PUMP29 is closed and the rule is not live-approved. No threshold tuning on this holdout.
+
+Next: use existing PUMP24–PUMP27 development artifacts to test a distinct predeclared price-path / drawdown-recovery feature, avoiding already tested activity acceleration, trade-count acceleration, taker-buy/rush imbalance, and Sample-22 conjunction. Freeze before a separate PUMP30 validation. No live alerts/orders.
