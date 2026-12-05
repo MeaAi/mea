@@ -1862,3 +1862,11 @@ Run 47558330901 / Artifact 15948209877:
 - Aday B, 6h lead: trailing-12h taker-buy imbalance farkı -4,49 pp; negatif.
 - Sample-20 geçerli çiftleri KAT, HANA, SXT = 3; CROSS prior-hour crossing nedeniyle invalid. Aday A percentile 2/3 pozitif (KAT/HANA), B 2/3 pozitif (KAT/HANA); SXT ikisini de doğrulamadı. Örneklem küçük ve çelişkili.
 - Birleştirilmiş sample-19+20: 7 geçerli yeni çiftte A percentile 5/7 pozitif; B 6/7 pozitif. Bu yalnız matched-pair ayrışma ölçüsüdür; live alert precision/recall değildir. Threshold seçilmedi; sonraki adım daha geniş yeni coin holdout ve alarm seviyesinde false-positive ölçümüdür.
+
+### 10.65. Sample-21 fixed-threshold validation ön kaydı (2026-12-05)
+
+- Parent source: PUMP-02 artifact 15701271584, 2026 `watch=true` +20% event labels and linked controls. Previously used PUMP14 symbols excluded.
+- 651 eligible event records / 305 symbols with at least five linked controls; coverage quartiles over eligible symbols, one event per quartile chosen by SHA-256 `PUMP14S21`, five controls by `PUMP14S21C`. No feature values used.
+- Four selected episodes: SKRUSDT (2026-04-24 03:00, five controls), TUTUSDT (2026-03-23 05:00, five controls), POPCATUSDT (2026-01-02 14:00, five controls), ENJUSDT (2026-01-06 03:00, five controls). Exact anchors/control times in `PUMP14_SAMPLE21_FIXED_THRESHOLD_PLAN_2026-12-05.md`.
+- Discovery samples 19–20 used only to set candidate thresholds, now frozen: A = 72h-baseline percentile of 12h rush imbalance >=0.8333 at 12h lead; B = trailing-12h taker-buy imbalance >=-0.05 at 6h lead; A-OR-B secondary combined rule. These thresholds will not be changed on sample21.
+- Sample21 reports event-level recall and 5-controls-per-event false-alert rate; balanced precision is reported only for this deliberately matched sample, not natural market prevalence. No live alert or order.
