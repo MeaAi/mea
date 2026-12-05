@@ -10,6 +10,10 @@ on:
       - research/PUMP34_SAMPLE_MANIFEST_2026-12-06.json
   workflow_dispatch:
 
+concurrency:
+  group: pump34-or-range-validation
+  cancel-in-progress: true
+
 permissions:
   contents: read
   actions: read
