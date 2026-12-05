@@ -1792,3 +1792,12 @@ Run 47557751826 / Artifact 15948243815:
 - 12h lead'de baseline-normalized rush imbalance event z=+0,63 / percentile 66,7%; control z=+1,16 / percentile 83,3%; paired percentile difference -16,7 pp. Aday A bu ufukta başarısız.
 - 6h lead'de event z=+1,48 / percentile 100%; control z=-1,29 / percentile 16,7%; paired percentile difference +83,3 pp. Aday B (12h taker-buy imbalance, 6h lead) +6,73 pp; destekleyici.
 - Tek eşleşme nedeniyle karar yok. Sıradaki AIOUSDT (2026-03-02 17:00 event; 2026-03-24 16:00 control UTC).
+
+### 10.58. Sample-19 AIO baseline sonucu (2026-12-05)
+
+Run 47557836632 / Artifact 15948771827:
+- 12/12 arşiv HTTP 200; 7.271.501 byte (7,272 MB); checksum başarılı.
+- AIO event/control 1/1 geçerli; onset +34 dk.
+- 12h lead'de raw 12h rush imbalance farkı +20,03 pp; baseline percentile event 66,7%, control 16,7% (fark +50 pp); robust z farkı +1,41. Aday A desteklendi.
+- 6h lead'de baseline percentile event 0%, control 50% (negatif); ancak 12h taker-buy imbalance farkı +3,91 pp. Aday B desteklendi.
+- Tek eşleşme; kesin sonuç yok. Sıradaki SKYAIUSDT (2026-08-02 10:00 event; 2026-09-30 18:00 control UTC).
