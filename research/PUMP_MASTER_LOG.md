@@ -2776,3 +2776,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Yalnızca HEAD boyut bilgisi kullanılarak, aynı Q4 coverage stratum'unda SHA-256 sırasındaki bir sonraki uygun ve daha önce kullanılmamış sembol POLYXUSDT seçildi (event_ts 1773738000000; coverage_rows 24840; PUMP34 event hash 3a6c2c112064). Beş kontrol, PUMP34C hash sırasıyla seçildi. Sinyal/fiyat özellikleri incelenmedi.
 - DOGEUSDT boyut nedeniyle PUMP34 örnekleminden çıkarıldı ve tekrar seçilmemek üzere excluded set'e eklendi. Güncel manifest hash/count güncellenecek; örneklem 16 olay / 80 kontrol ve quartile başına 4 olay olarak korunacak.
 - Karar: **DATA-CAP REPLACEMENT ONLY**; bu bir sinyal sonucu değildir. PUMP32/PUMP33 holdout'ları kapalı; canlı alarm/emir yok; MEAFLOW72 değişmedi.
+
+
+### 10.157. PUMP34 Q4 replacement manifest güncellendi ve tekrar HEAD kapısına gönderildi (2026-12-06)
+
+- DOGEUSDT çıkarıldı; POLYXUSDT eklendi. Güncel event anchor 1773738000000, beş hash-ranked kontrol manifestte. POLYX selection SHA-256 tam değeri parent artifact ile yeniden hesaplanıp doğrulandı.
+- Güncel manifest commitleri: replacement 809ddc6a3db04b896407cd7ed53651e5c88d65f8; exact hash düzeltmesi 28b70406d5dc27eddbbd75537ecd735a0001a60c. Exclusion set 184 sembol; hash a952e79b8ea3884750681a1ec473ae3398de75c6194f254a99161f81cec5425a.
+- Yeni HEAD kapısı run 47583836861 başlatıldı. Manifest güncellemesinin ilk commitinden ikinci bir run 47583817703 de oluştu; ikisi de sinyal hesabı yapmadan yalnızca aynı güncel manifest için HEAD boyut kontrolü çalıştıracak. İlk DOGE'lu run 47583613212 yalnızca HEAD kapısında durdu; hiçbir piyasa arşivi indirmedi.
+- PUMP34 sample 16 olay / 80 kontrol; DOGE size-cap nedeniyle excluded. Henüz PUMP34 sinyal metriği yok. PUMP32/PUMP33 holdout'ları kapalı; canlı alarm/emir yok; MEAFLOW72 değişmedi.
