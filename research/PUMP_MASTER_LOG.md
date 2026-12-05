@@ -924,3 +924,16 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Tekrarlanabilir kod: `research/pump12_historical_ablation.py`, commit `9326ee25645010a2f7275190c254b293d035de06`.
 - Karar: **NO PROMOTION**. İki kayıtlı kural sabit kalıyor. Prospektif gözlem 2026-12-06 00:00 UTC'de başlayacak; bu ablation otomatik veri toplayıcı veya canlı alarm kurmadı. Prospektif testin operasyonel sayılması için ayrıca test edilmiş veri toplama hattı gerekiyor.
 - Yeni market ZIP indirme: 0; eşik/kural değişikliği: 0; artifact silme: 0; canlı alarm: kapalı. MEAFLOW72 untouched.
+
+
+### 9.61. PUMP-12 prospektif shadow collector kurulumu ve kaynak doğrulaması (2026-12-05)
+
+- İlk saatlik REST collector workflow'u [47498273788](https://github.com/MeaAi/mea/actions/runs/47498273788) teknik olarak derlendi ancak Binance USD-M Futures REST endpoint'i GitHub-hosted runner bölgesinden HTTP 451 döndürdü. Bu çalışmada veri kaydedilmedi; gerçek ileri test başlamadı.
+- Alternatif kaynak: Binance Vision USD-M Futures daily 1h kline ZIP + CHECKSUM. Aynı dört sembol, aynı hourly OHLCV alanları, aynı iki sabit kural, aynı P95/drawdown/recovery/cooldown; sinyal eşikleri değişmedi. Arşiv günlük kapanıştan sonra erişildiği için sinyaller günlük gecikmeyle kronolojik olarak yeniden kurulacak; bu live intraday alert değildir.
+- Günlük workflow .github/workflows/pump12-prospective-shadow.yml default main üzerinde schedule edildi: her gün 04:17 UTC, önceki UTC gününü işler. GitHub schedule default branch gerektirdiği için workflow tanımı main'de; script ve veri checkout/push yalnızca research/pump07-early-accumulation branch'inde. MEAFLOW72 stratejisi değiştirilmedi.
+- Workflow run [47498393164](https://github.com/MeaAi/mea/actions/runs/47498393164) PASS: Python syntax, HEAD-only erişim ve 2026-12-03 için 4 sembollük checksum/CSV smoke. ZIP'ler: FUSDT 1,378 B; ZEREBROUSDT 1,417 B; PORTALUSDT 1,479 B; LPTUSDT 1,234 B; toplam 5,508 B. Her sembolde 24 saatlik bar, SHA256 doğrulandı; prospective data yazılmadı.
+- Collector: research/pump12_daily_shadow_collector.py; hourly REST denemesi research/pump12_hourly_shadow_collector.py (başarısız kaynak prototipi, ileri testte kullanılmayacak).
+- Günlük kaynak/parser smoke workflow [47498505978](https://github.com/MeaAi/mea/actions/runs/47498505978) PASS. Başlangıç tarihinden önceki 31 tam UTC günün (2026-11-04–2026-12-04) arşiv kapsamı/byte smoke testi workflow [47498593500](https://github.com/MeaAi/mea/actions/runs/47498593500) içinde çalışıyor; sonuç henüz alınmadı.
+- Ön kayıt başlangıcı 2026-12-06 00:00 UTC. İlk gözlem günü 6 Aralık arşivi 7 Aralık 04:17 UTC workflow'unda işlenecek. Test, ilk günün 4 arşivi checksum doğrulanıp barlar/alertler research branch'e commit edilmeden “başladı” sayılmayacak.
+- Prospektif günlük arşivler küçük; 2026-12-03 test partition toplam 5,508 B. Warm-up boyutu ve tam erişim doğrulaması sonuçlanınca kaydedilecek. Ham ZIP'ler Git'e saklanmayacak; yalnız compact hourly CSV, alert, manifest ve status dosyaları.
+- MEAFLOW72 untouched; hiçbir ham veri/artifact silinmedi; canlı emir/alert yok.
