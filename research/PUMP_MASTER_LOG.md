@@ -1559,3 +1559,14 @@ Run 47554596507 / Artifact 15947545860:
 - Doğru hizalanmış 2026 OOS eşleşmeleri şu ana kadar 6/6 geçerli: ZKJ/HIVE/GPS/ALICE/FUS/ZEREBRO; anchor'da yalnız 1/6 pozitif, medyan -1,57 pp. 60m önce yalnız 1/6 pozitif, medyan -6,43 pp. 2025 CYBER/WLD geliştirme örneklemi 2/2 pozitifti; 2026 OOS bu ayrımı doğrulamıyor.
 - Toplam 8 doğru hizalanmış eşleşmede anchor 3/8 pozitif, medyan -0,94 pp; 60m önce 3/8 pozitif, medyan -2,09 pp. Bu, rush_quote_share acceleration'ın şu haliyle genellenebilir erken sinyal olmadığı yönünde olumsuz kanıttır. Nihai ret kararı için bir ek ön kayıtlı OOS batch tamamlanacak.
 - On üçüncü örneklem için yeni 2026 olayları: LPTUSDT (2026-01-24 10:00 / 2026-03-31 14:00 UTC), STXUSDT (2026-02-03 04:00 / 2026-03-21 23:00 UTC). Aynı tanımlar korunur.
+
+### 10.32. On üçüncü örneklem sonucu ve on dördüncü örneklem çoklu-akış ön kaydı (2026-12-05)
+
+Run 47554687514 / Artifact 15946679533:
+- 12/12 arşiv HTTP 200; 14.759.190 byte (14,759 MB); indirme, Content-Length ve SHA-256 doğrulamaları başarılı.
+- LPT ve STX 2026 event/control çiftleri 2/2 geçerli; onset offsetleri +30 ve +12 dakika.
+- Primary onset farkları: LPT -13,32 pp; STX -3,77 pp. Pozitif 0/2; medyan -8,55 pp.
+- 60 dakika önce farklar: LPT -8,11 pp; STX -1,47 pp. Pozitif 0/2; medyan -4,79 pp.
+- 2026 OOS doğru hizalanmış örneklem toplam 8/8 geçerli eşleşmede yalnızca 1/8 pozitif; primary medyan yaklaşık -2,08 pp. 2025 geliştirme 2/2 pozitif olsa da OOS sonucu başarısız. PUMP14'ün rush_quote_share acceleration ana hipotezi üretim sinyali olarak reddedildi; bu, diğer akış özelliklerinin imkânsız olduğu anlamına gelmez.
+- Yeni keşif paneli önceden kaydedildi: 3h/12h quote-volume acceleration, 3h/12h trade-count acceleration, 3h ve 12h taker-buy imbalance, 3h ve 12h rush imbalance, 3h/12h return, max-minute quote share ve ana rush_quote_share acceleration. Yalnız eşleştirilmiş farklar raporlanacak; eşik/kurala göre optimizasyon yok. Bu panel keşif amaçlıdır; yeni bağımsız örneklemde seçilen aday daha sonra ayrı OOS'ta doğrulanmalıdır.
+- On dördüncü örneklem, manifestte kalan 2026 olayları: PORTALUSDT (2026-05-30 07:00 / 2026-05-21 04:00 UTC), CYBERUSDT (2026-02-18 00:00 / 2026-01-12 00:00 UTC), WLDUSDT (2026-08-22 04:00 / 2026-08-30 23:00 UTC). Aynı PUMP-02 label semantiği, onset-aligned control ve veri maliyet kapısı korunacak.
