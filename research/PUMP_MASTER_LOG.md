@@ -2095,3 +2095,12 @@ Run 47563692170 / Artifact 15950279306:
 - Frozen rule trailing-12h return >=+1.15% at 6h lead: event return +5.2756%, alert; 2/5 controls alert.
 - Event recall 1/1; control FPR 40%; matched precision 33.3%.
 - PUMP24 currently one valid event. Next pre-registered Q2 symbol PUFFERUSDT (2026-03-09 04:00 event; five controls unchanged).
+
+### 10.90. PUMP24 PUFFERUSDT holdout
+
+Run 47563783842 / Artifact 15950629525:
+- 18/18 archives HTTP 200; 6.134 MB; checksums verified.
+- PUFFER event and all five controls valid; onset +58 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +6.2312%, alert; 2/5 controls alert.
+- Event recall 1/1; control FPR 40%; matched precision 33.3%.
+- PUMP24 interim (BEAT + PUFFER): 2/2 event recall; 4/10 controls alert (40% FPR); matched precision 33.3%. Continue unchanged to Q3 PENGUUSDT.
