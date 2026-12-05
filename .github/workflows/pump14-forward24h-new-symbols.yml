@@ -2,6 +2,9 @@ name: PUMP14 new-symbol forward-24h validation
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/pump14-forward24h-new-symbols.yml"
 
 permissions:
   contents: read
