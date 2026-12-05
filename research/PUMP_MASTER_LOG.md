@@ -2382,3 +2382,15 @@ Across PUMP24–PUMP27 (24 valid independent event episodes, 120 matched control
 - Control alerts 34/120 = 28.3% FPR.
 - Matched-sample precision 17/(17+34)=33.3%.
 - Rule variability is material: PUMP24 4/4 with 25% control FPR; PUMP25 3/4 with 40%; PUMP26 5/8 with 22.5%; PUMP27 5/8 with 30%. This is not a validated live alert system. Next, use the 24 completed episodes as a development set to test a predeclared flow-confirmation filter, then validate the frozen combined rule on a new PUMP28 sample.
+
+
+### 10.118. Resume note — timed-out conversation, Sample-18 audit and current next step (2026-12-05)
+
+Recovered after message timeout:
+- Sample-18 run `47557081944` completed successfully at workflow level, but only the size-audit step ran.
+- 24/24 Binance daily aggTrades archives returned HTTP 200; total compressed size `58,720,145 bytes = 58.720 MB`.
+- The pre-download 50 MB cap correctly set `proceed=false`; download, checksum, and analysis steps were skipped. This is **not** a signal failure or signal result.
+- Artifact `15947164894` contains only the small audit outputs. BILL/ENSO/TAKE/PROMPT remain untested in this sample; no feature statistics may be inferred.
+- Sample-18 was not completed because the archive group exceeded the cap. If revisited, run one or two matched pairs per batch and aggregate pair-level results under the same frozen rules; do not alter labels or select replacements by feature values.
+
+Current project direction is newer than this PUMP14 sample: PUMP27 has been completed and logged in 10.117. Latest aggregate PUMP24–PUMP27: 24 valid event episodes + 120 matched controls; recall 17/24=70.8%, control FPR 34/120=28.3%, matched-sample precision 33.3%. This remains development-only, not live-validated. Next work must follow the latest PUMP27 closing note: develop a flow-confirmation filter on the 24 completed episodes, predeclare its exact rule, then test the frozen combined rule on a fresh PUMP28 sample. Do not resume old PUMP14 candidate features unless explicitly requested.
