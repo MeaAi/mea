@@ -2024,3 +2024,11 @@ A feature audit of 15 prior valid event episodes (Samples 19–22; 7 discovery e
 - Independent Sample-21/22 holdout (8 events, 40 controls): 7/8 event recall (87.5%), 8/40 control FPR (20%), matched precision 46.7%; AUC 0.897.
 - Same threshold at 12h lead yielded 60% holdout control FPR; at 3h lead 37.5%. The 6h horizon was best among tested.
 - This is a price-momentum candidate, not a validated production signal. Matched precision is not natural-market precision; sample size is small. New independent Sample-23 is preregistered with no threshold changes.
+
+### 10.83. PUMP23 LIGHTUSDT holdout (2026-12-05)
+
+Run 47561084588 / Artifact 15949183571:
+- 17/17 archives HTTP 200; 5.662 MB; checksums verified.
+- LIGHT event and all five controls valid; event onset +19 minutes.
+- Frozen threshold trailing-12h return >=+1.15% at 6h lead: event +9.75%, alert; 3/5 controls alert. Recall 1/1; control FPR 60%; matched precision 25%.
+- First PUMP23 event is a noisy result; threshold unchanged. Continue PTBUSDT, SYSUSDT and SKLUSDT.
