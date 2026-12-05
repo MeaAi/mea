@@ -2261,3 +2261,17 @@ Run 47565162056 / Artifact 15951193599:
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return +2.7140%, alert; 0/5 controls alert.
 - Event recall 1/1; control FPR 0%; matched precision 100% for this episode.
 - PUMP26 interim after 7 events: 4/7 event recall (57.1%); 5/35 controls alert (14.3% FPR); matched precision 44.4%. Continue WAXP.
+
+### 10.107. PUMP26 WAXPUSDT holdout and final summary (2026-12-05)
+
+Run 47565240438 / Artifact 15951452481:
+- 12/12 archives HTTP 200; 16.454 MB; checksums verified.
+- WAXP event and all five controls valid; onset +5 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +14.9881%, alert; 4/5 controls alert.
+- Event recall 1/1; control FPR 80%; matched precision 20%.
+
+PUMP26 final (8 valid events, 40 controls):
+- Event hits 5/8 = 62.5% recall.
+- Control alerts 9/40 = 22.5% control FPR.
+- Matched-sample precision 5/(5+9)=35.7%.
+- Compared with PUMP24 (4/4, 25% FPR) and PUMP25 (3/4, 40% FPR), the rule is variable: recall moderate and false alarms still material. Not production-ready. PUMP27 will be another independent sample with same rule and feature-blind selection.
