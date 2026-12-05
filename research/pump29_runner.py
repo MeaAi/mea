@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""PUMP29 frozen sample archive audit/download and fixed base-rule evaluation."""
+import csv, hashlib, json, os, sys, time, urllib.request, urllib.error, zipfile
+from datetime import datetime, timezone, date, timedelta
+from pathlib import Path
+from urllib.parse import quote
+import subprocess
+import pandas as pd
+
+ROOT=Path("pump29_results"); RAW=ROOT/"raw"; OUT=ROOT/"analysis"
+PER_SYMBOL_CAP=50_000_000; GLOBAL_CAP=250_000_000
+LEAD=360; THRESHOLD=0.0115
+
+def dt(ts):
+    return datetime.fromtimestamp(ts/1000,timezone.utc)
+def url_for(symbol,day):
+    s=quote(symbol,safe="")
+    return f"https://data.binance.vision/data/futures/um/daily/aggTrades/{s}/{s}-aggTrades-{day}.zip"
+def request(url,method):
+    req=urllib.request.Request(url,method=method,headers={"User-Agent":"PUMP29-frozen-validation"})
+    with urllib.request.urlopen(req,timeout=45) as r:
+        return r.status,r.headers,(r.read() if method=="GET" else b"")
+
+def main():
+    ROOT.mkdir(exist_ok=True); RAW.mkdir(parents=True,exist_ok=True); OUT.mkdir(parents=True,exist_ok=True)
+    m=json.load(open("research/PUMP29_SAMPLE_MANIFEST_2026-12-06.json",encoding="utf-8"))
+    pairs=[]; days=set(); per_symbol_days={}
+    for e in m["events"]:
+        ev=dt(e["event_ts"]).isoformat().replace("+00:00","Z")
+        for cts in e["controls"]:
+            co=dt(cts).isoformat().replace("+00:00","Z")
+            pairs.append([e["symbol"],ev,co])
+        for ts in [e["event_ts"]]+e["controls"]:
+            d=dt(ts).date()
+            for off in (-1,0,1):
+                day=(d+timedelta(days=off)).isoformat()
+                days.add((e["symbol"],day)); per_symbol_days.setdefault(e["symbol"],set()).add(day)
+    with open(ROOT/"pairs.csv","w",newline="",encoding="utf-8") as f:
+        w=csv.writer(f); w.writerow(["symbol","event_anchor_utc","control_anchor_utc"]); w.writerows(pairs)
+    rows=[]
+    for symbol,day in sorted(days):
+        u=url_for(symbol,day)
+        try:
+            status,h,_=request(u,"HEAD"); size=int(h.get("Content-Length",""))
+            rows.append([symbol,day,status,size,u,""])
+        except Exception as ex: rows.append([symbol,day,"ERROR","",u,str(ex)])
+    with open(ROOT/"head_audit.csv","w",newline="",encoding="utf-8") as f:
+        w=csv.writer(f); w.writerow(["symbol","day","status","bytes","url","error"]); w.writerows(rows)
+    good=[r for r in rows if r[2]==200 and isinstance(r[3],int)]
+    total=sum(r[3] for r in good)
+    symbol_totals={s:sum(r[3] for r in good if r[0]==s) for s in per_symbol_days}
+    report=["PUMP29 HEAD archive gate","event_count=16","control_count=80",
+            f"unique_archives={len(days)}",f"head_success={len(good)}/{len(days)}",
+            f"compressed_total_bytes={total}",f"compressed_total_MB={total/1e6:.3f}",
+            "per_symbol_bytes="+json.dumps(symbol_totals,sort_keys=True)]
+    if len(good)!=len(days):
+        report.append("decision=STOP_HEAD_INCOMPLETE")
+    elif any(v>PER_SYMBOL_CAP for v in symbol_totals.values()):
+        report.append("decision=STOP_PER_SYMBOL_50MB_CAP")
+    elif total>GLOBAL_CAP:
+        report.append("decision=STOP_GLOBAL_250MB_CAP")
+    else:
+        report.append("decision=DOWNLOAD_AND_EVALUATE")
+    (ROOT/"gate_summary.txt").write_text("\n".join(report)+"\n",encoding="utf-8")
+    print("\n".join(report))
+    if report[-1]!="decision=DOWNLOAD_AND_EVALUATE": return
+    sums=[]
+    for symbol,day,status,expected,u,err in rows:
+        target=RAW/f"{symbol}-{day}.zip"
+        _,_,data=request(u,"GET")
+        if len(data)!=expected: raise RuntimeError(f"SIZE_MISMATCH {symbol} {day}")
+        target.write_bytes(data)
+        with zipfile.ZipFile(target) as z:
+            bad=z.testzip()
+            if bad: raise RuntimeError(f"ZIP_CRC_FAILURE {target.name}")
+        sums.append(hashlib.sha256(data).hexdigest()+"  "+str(target))
+        time.sleep(.1)
+    (ROOT/"SHA256SUMS.txt").write_text("\n".join(sums)+"\n",encoding="utf-8")
+    subprocess.run([sys.executable,"research/pump14_forward24h_analyze.py","--pairs",str(ROOT/"pairs.csv"),"--archives",str(RAW),"--output",str(OUT)],check=True)
+    v=pd.read_csv(OUT/"pair_validation.csv"); d=pd.read_csv(OUT/"paired_diagnostics.csv")
+    if d.empty: raise RuntimeError("No diagnostic rows")
+    d=d[d["decision_lead_minutes"]==LEAD].copy()
+    valid=v[v["valid"].astype(str).str.lower().isin(["true","1"])].copy()
+    d=d.merge(valid[["pair_id","event_onset_utc","control_label_open_utc","aligned_control_decision_utc"]],on="pair_id",how="inner")
+    d["event_alert"]=d["event_return_12h"]>=THRESHOLD
+    d["control_alert"]=d["control_return_12h"]>=THRESHOLD
+    ev=d.drop_duplicates(["symbol","event_onset_utc"])
+    n=len(ev); nh=int(ev.event_alert.sum()); nc=len(d); ch=int(d.control_alert.sum())
+    summary=[f"valid_events={n}",f"valid_controls={nc}",f"event_hits={nh}/{n}",f"event_recall={(nh/n if n else float('nan')):.4f}",
+             f"control_alerts={ch}/{nc}",f"control_FPR={(ch/nc if nc else float('nan')):.4f}",
+             f"matched_precision={(nh/(nh+ch) if nh+ch else float('nan')):.4f}",
+             "rule=trailing_12h_return>=0.0115 at 360min lead","no live alerts/orders"]
+    (OUT/"pump29_summary.txt").write_text("\n".join(summary)+"\n",encoding="utf-8")
+    ev.to_csv(OUT/"event_decisions.csv",index=False); d.to_csv(OUT/"pair_decisions.csv",index=False)
+    print("\n".join(summary))
+if __name__=="__main__": main()
