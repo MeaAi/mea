@@ -1314,3 +1314,10 @@ PumpSense public GitHub deposunun recursive Git tree metadata'sı indirilen veri
 - PumpSense kod deposunun LICENSE dosyası MIT; ancak veri dosyalarının ayrıca lisans/yeniden kullanım koşulları netleştirilmeden ham mesajları MeaAi/mea içine kopyalamayacağız.
 
 Karar: Telegram hedef-coin tahmini ayrı PUMP15 araştırma adayı olarak tutulacak. Tam PumpSense 2,13 GB verisi indirilmez. Önce Hu 2023'ün 709 olaylık ön işlenmiş train/test arşivlerinin gerçek boyutu ve lisans/formatı doğrulanacak; mümkünse yalnızca bu küçük model veri kümesi kullanılacak. Veri boyutu ve canlı zaman sızıntısı denetimi tamamlanmadan indirme veya eğitim yok. PUMP14'ün 2025 mikro-yapı doğrulaması paralel olarak sabit kalır.
+
+
+### 10.9.1. Beşinci örneklem boyut optimizasyonu (2026-12-05)
+
+- İlk HEAD denetimi Run 47544763316 / Artifact 15941989934: 32/32 HTTP 200, 52.439.786 byte (52,440 MB); 50 MB sınırını 2,44 MB aştığı için indirme yapılmadı.
+- ZEREBRO 2026-04-08 / 2026-04-27 çifti 19,344 MB arşiv maliyeti nedeniyle çıkarıldı.
+- Yerine ZEREBRO 2026-06-28 04:00 / 2026-07-07 06:00 seçildi. Saatlik panelde olay ilk crossing'i etiket saatinde; kontrol 24h önce +48h sonra crossing içermiyor. Yeni HEAD denetimi yapılacak.
