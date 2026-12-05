@@ -117,3 +117,13 @@ The previous all-or-nothing requirement for 128/128 daily archives is removed. A
 - Frozen symbols, thresholds, feature definitions, observation dates, labels and matching rules are unchanged. Coverage and missing hours must be reported in the final evaluation.
 
 This is an operational resilience amendment, not a signal-threshold change. MEAFLOW72 remains untouched.
+
+
+## 12. Son warm-up gününde eksik arşiv varsa 31 günlük geri dönüş (2026-12-05)
+
+Kullanıcı kararı: 32 günlük warm-up aralığının **son günü** (2026-12-05) henüz yayımlanmadıysa test iptal edilmeyecek; önceki 31 günün mevcut ve doğrulanmış verisiyle başlangıç yapılacak.
+
+- 2026-12-05 arşivleri eksikse warm-up modu `31-day-fallback` olarak raporlanır; 2026-11-04–2026-12-04 aralığı kullanılır.
+- Son gün dışındaki eksik sembol-günler de manifestte tek tek listelenir; ilgili sembolün fiili takvim günü sayısı ve son mevcut tarihi ayrıca raporlanır. Örneğin 2026-12-04'ü de kaçıran sembol için 31 gün varmış gibi rapor yazılmaz.
+- Her sembol için en az 240 geçerli, kesintisiz 6h hacim penceresi şartı korunur. Bu şart sağlanmıyorsa yalnız ilgili sembolün sinyali yeterli geçmiş oluşana kadar kullanılamaz; diğer coinler devam eder.
+- Hiçbir eksik mum doldurulmaz; özellik pencereleri timestamp boşluklarını aşmaz. Sabit P95 ve sinyal kuralları değişmez.
