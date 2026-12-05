@@ -1538,3 +1538,13 @@ PUMP-08 manifestinin 2026 event/control çiftlerinden daha önce PUMP14'te test 
 | ALICEUSDT | 2026-07-06 02:00 | 2026-09-12 16:00 |
 
 Aynı PUMP-02 hourly-open label doğrulaması, aynı 3h-minus-12h rush_quote_share feature, aynı onset-aligned control anchor ve aynı 0/60 dakika kararları kullanılacak. Dört eşleşme iki batch halinde çalıştırılabilir; batch sonuçları birleştirilmeden örneklem kararı verilmeyecek. 50 MB HEAD gate korunur.
+
+### 10.30. On birinci örneklem 2026 OOS sonucu ve on ikinci örneklem ön kaydı (2026-12-05)
+
+Run 47554473000 / Artifact 15946842853:
+- 24/24 günlük arşiv HTTP 200; toplam 27.800.523 byte (27,801 MB). İndirme, Content-Length ve SHA-256 doğrulamaları başarılı.
+- Dört eşleşmenin tamamı PUMP-02 hourly-open tanımına göre geçerli: ZKJ onset +33 dk; HIVE +14 dk; GPS +50 dk; ALICE +6 dk.
+- Primary onset anında event-control feature farkları: ZKJ -1,05 pp; HIVE -2,08 pp; GPS -3,97 pp; ALICE +6,69 pp. Pozitif 1/4; medyan -1,57 pp.
+- 60 dakika önce farklar: ZKJ -21,11 pp; HIVE -8,86 pp; GPS -4,00 pp; ALICE +3,28 pp. Pozitif 1/4; medyan -6,43 pp.
+- Bu 2026 kronolojik OOS örneklemi 2025 CYBER/WLD keşif bulgusunu doğrulamadı. Birleştirilmiş altı doğru hizalanmış eşleşmede anchor'da 3/6 pozitif (medyan +1,71 pp), 60m önce 3/6 pozitif (medyan -0,84 pp). Küçük n nedeniyle istatistiksel/üretim iddiası yok; şu anki rush_quote_share acceleration özelliği güvenilir erken sinyal olarak doğrulanmadı.
+- On ikinci örneklem, PUMP-08 manifestindeki yeni 2026 event/control çiftlerinden FUSUSDT (2026-04-07 00:00 / 2026-05-23 08:00 UTC) ve ZEREBROUSDT (2026-07-19 12:00 / 2026-09-04 12:00 UTC) olarak önceden seçildi. Aynı label, feature ve kontrol hizalaması kullanılacak; seçim feature-blind.
