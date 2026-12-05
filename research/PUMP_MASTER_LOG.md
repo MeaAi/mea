@@ -2047,3 +2047,11 @@ Run 47557081944:
 - 24/24 archives HTTP 200; total 58,720,145 bytes (58.720 MB), above the 50 MB guard.
 - No archives downloaded; analysis skipped. This is a size-only audit, not a signal result.
 - Split the preregistered four pairs into two 2-pair batches to preserve all pairs while staying under the download cap. Batch 1 BILL + ENSO; batch 2 TAKE + PROMPT. Keep the original event/control timestamps and feature-blind selection unchanged.
+
+### 10.51. Sample-18 batch 1 sonucu (2026-12-05)
+
+Run 47562943555 / Artifact 15951311565:
+- 24/24 archives HTTP 200; 29.527.905 bytes (29,528 MB); download/checksum passed.
+- BILL event invalid: +20% threshold was crossed at 17:30, before its 18:00 event anchor; control valid. No matched feature row.
+- ENSO event/control pair valid (event onset +11m). At anchor, candidate A rush acceleration difference -2,76 pp; candidate B taker-buy acceleration difference -? analyzer's primary/secondary are the frozen primary feature and secondary feature: primary -2,76 pp, secondary -1,34 pp. Both negative.
+- Batch 1 therefore has 1 valid pair only; no decision. Batch 2 TAKE + PROMPT remains next, same frozen analysis and archive cap.
