@@ -29,8 +29,8 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: pump14-forward24h-new-symbols
-          run-id: \${{ inputs.source_run_id || '47545576307' }}
-          github-token: \${{ github.token }}
+          run-id: ${{ inputs.source_run_id || '47545576307' }}
+          github-token: ${{ github.token }}
           path: /tmp/pump14ec/source
       - uses: actions/setup-python@v5
         with:
