@@ -48,14 +48,14 @@ jobs:
               for offset in (-1,0,1,2):
                 days.add((row['symbol'],(d+timedelta(days=offset)).isoformat()))
           with open('/tmp/pump14ec/archive_manifest.csv','w') as f:
-            w=csv.writer(f,lineterminator='\\n'); w.writerow(['symbol','date','url'])
+            w=csv.writer(f,lineterminator='\n'); w.writerow(['symbol','date','url'])
             for sym,day in sorted(days):
               w.writerow([sym,day,f'https://data.binance.vision/data/futures/um/daily/aggTrades/{sym}/{sym}-aggTrades-{day}.zip'])
           print('Unique archive count:',len(days))
           PY
           echo "symbol,date,http_status,content_length,url" > /tmp/pump14ec/results/head_audit.csv
           tail -n +2 /tmp/pump14ec/archive_manifest.csv | while IFS=, read -r symbol date url; do
-            url=${url%$(curl -sSIL --retry 2 "$url" || true)
+            url=${url%$'\r'}
             status=$(printf '%s\n' "$headers" | awk '/^HTTP\//{s=$2} END{print s}')
             bytes=$(printf '%s\n' "$headers" | awk 'tolower($1)=="content-length:"{v=$2} END{gsub("\r","",v);print v}')
             echo "$symbol,$date,$status,$bytes,$url" >> /tmp/pump14ec/results/head_audit.csv
@@ -78,7 +78,8 @@ jobs:
         run: |
           set -euo pipefail
           tail -n +2 /tmp/pump14ec/archive_manifest.csv | while IFS=, read -r symbol date url; do
-            url=${url%$(awk -F, -v s="$symbol" -v d="$date" '$1==s && $2==d {print $4}' /tmp/pump14ec/results/head_audit.csv)
+            bytes=$(awk -F, -v s="$symbol" -v d="$date" '$1==s && $2==d {print $4}' /tmp/pump14ec/results/head_audit.csv | tr -d '\r')
+            url=${url%$'\r'}
             file="/tmp/pump14ec/raw/$symbol-aggTrades-$date.zip"
             curl --fail --location --retry 3 --silent --show-error "$url" -o "$file"
             actual=$(stat -c%s "$file")
