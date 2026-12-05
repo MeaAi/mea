@@ -112,7 +112,7 @@ def main():
             reason="valid" if valid else ";".join(reasons)))
         if not valid: continue
         for kind,anchor in (("event",em["onset"]),("control",control_decision)):
-            for lead in (0,60):
+            for lead in (0,15,30,60,180,360,720):
                 decision=anchor-pd.Timedelta(minutes=lead)
                 vals={}
                 for h in (3,12):
@@ -189,5 +189,6 @@ def main():
         "no threshold tuning, live alerts, or orders"]
     (a.output/"summary.txt").write_text("\n".join(summary)+"\n")
     print("\n".join(summary)); print(v.to_string(index=False)); print(r.to_string(index=False))
+    print(pd.DataFrame(diagnostic_rows).to_string(index=False))
 
 if __name__=="__main__": main()
