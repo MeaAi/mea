@@ -2587,3 +2587,13 @@ Final counts:
 - First signal evaluation: 14 valid events / 70 controls; fixed 6h trailing-12h return >=+1.15% hit 13/14 (92.9% recall), control alerts 32/70 (45.7% FPR), matched precision 13/(13+32)=28.9%. Recall is high but false-alert rate exceeds preregistered <=20% acceptance; do not tune threshold. This is an interim result because two event labels were invalid, not a final 16-event sample.
 - Invalid labels: USUSDT had a prior crossing at 07:35 before 08:00 label; ESPORTSUSDT crossed at 16:22 before 17:00 label. Per the frozen rule, excluded without counting their signals. Feature-blind same-stratum next-hash replacements frozen: Q1 ALLOUSDT (2026-09-19 17:00), Q2 XPLUSDT (2026-05-29 04:00), with five hash-ranked controls each. Updated manifest commit `6d89ab880054f47d9375b729a7f2bc528459ea35`; new run will validate labels and evaluate replacements.
 - No live alerts/orders; MEAFLOW unchanged.
+
+
+### 10.139. PUMP29 final frozen replication result (2026-12-06)
+
+- Final run `47573259612` completed successfully; artifact `15954918083`. After the two feature-blind label replacements, all 16 event labels and all 80 controls were valid. HEAD: 180/180 archives, 174,834,713 compressed bytes (174.835 MB); every symbol was below 50 MB and total below 250 MB. Downloaded data passed byte-count, ZIP CRC and SHA-256 verification.
+- Frozen return rule at 6h lead: trailing-12h return >= +1.15%. Final: 15/16 event hits (93.75% recall); 37/80 control alerts (46.25% FPR); matched-sample precision 15/(15+37)=28.85%.
+- Per coverage quartile: Q1 4/4 events, 9/20 controls; Q2 4/4, 10/20; Q3 3/4, 3/20; Q4 4/4, 15/20. False alerts are concentrated in Q4 (75% control FPR), showing substantial coverage/regime heterogeneity.
+- Decision: recall gate >=60% passed, but preregistered control FPR <=20% failed decisively. PUMP23 return-only candidate is NOT approved for live use. Do not tune on PUMP29 or use its holdout to choose a filter. PUMP29 is closed and must remain validation-only.
+- Next development step: retrieve only existing PUMP24–PUMP27 feature snapshots/artifacts (not raw archives where avoidable), develop a distinct predeclared drawdown/recovery or price-path feature on that development set, and freeze a new rule before an independent PUMP30 holdout. Already tested activity acceleration, trade-count acceleration, taker-buy/rush imbalance, and Sample-22 conjunction must not be repeated as new discoveries.
+- No live alerts/orders; MEAFLOW untouched.
