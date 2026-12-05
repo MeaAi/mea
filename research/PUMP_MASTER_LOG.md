@@ -1452,3 +1452,8 @@ Run 47553351880 / Artifact 15946483312. PIXELUSDT + STXUSDT batch:
 - Analyzer sonucu: 2 aday eşleşmeden 1 geçerli. PIXEL event +20% hedefini 26 dakikada gördü; control geçerli. STX event anchor sonrası 24h içinde hedefi görmedi ve eşleşme geçersiz.
 - PIXEL primary karar anında 3h-minus-12h rush quote share farkı +0,015455 (yaklaşık +1,55 yüzde puan); event-control değerleri 0,035846 ve 0,020392. Secondary 60m öncesi fark -0,045005 (yaklaşık -4,50 yüzde puan).
 - Bu batch tek geçerli eşleşme verdi; yedinci örneklem kararı için tek başına yeterli değil. PIPPINUSDT + 1000PEPEUSDT ikinci batch başlatılıyor. İki batch birleştirilmeden karar verilmeyecek.
+
+### 10.20. Yedinci örneklem batch 2 boyut kontrolü ve ayrıştırma (2026-12-05)
+
+- PIPPINUSDT + 1000PEPEUSDT birlikte audit edildi: 12/12 HTTP 200 fakat toplam 86.869.609 byte (86,870 MB); 50 MB sınırı nedeniyle indirme yapılmadı ve analyzer çalışmadı.
+- İkinci batch tek sembole ayrıldı: PIPPINUSDT. 1000PEPEUSDT ayrı audit/çalıştırma olarak kalacak. Önceden belirlenen event/control zamanları ve analyzer sabit.
