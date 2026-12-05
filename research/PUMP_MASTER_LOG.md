@@ -1894,3 +1894,10 @@ Run 47558974518 / Artifact 15948629353:
 - 18/18 archives HTTP 200; 6.129 MB; checksums successful.
 - POPCAT event label invalid: prior-hour +20% crossing at 13:00, exactly one hour before the 14:00 label open. All five controls valid; event/control set excluded and no signal result counted.
 - Continue unchanged thresholds on ENJUSDT, the fourth pre-registered symbol.
+
+### 10.69. Sample-21 ENJ label validation (2026-12-05)
+
+Run 47559091581 / Artifact 15948992026:
+- 26/26 archives HTTP 200; 7.587 MB; checksums successful.
+- ENJ event anchor 2026-01-06 03:00 did not contain a first +20% 1m high crossing in the required event hour; all five controls individually valid. Pair set excluded; no alert features counted.
+- Across the original four pre-registered symbols, only SKR has a valid event episode (TUT and POPCAT prior-hour crossing; ENJ no crossing in event hour). Sample21 therefore remains INCONCLUSIVE for aggregate threshold evaluation. The fixed thresholds remain unchanged; label-only replacement episodes will be selected from the same coverage strata.
