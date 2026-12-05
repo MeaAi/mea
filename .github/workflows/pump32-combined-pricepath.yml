@@ -1,0 +1,51 @@
+name: PUMP32 combined price-path confirmation validation
+
+on:
+  push:
+    branches:
+      - research/pump14-microstructure-sample
+    paths:
+      - .github/workflows/pump32-combined-pricepath.yml
+      - research/pump32_runner.py
+      - research/PUMP32_SAMPLE_MANIFEST_2026-12-06.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  pump32:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout frozen research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download parent PUMP02 event/control artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: pump02-event-controls
+          repository: MeaAi/mea
+          run-id: 47056813203
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: source_artifact
+      - name: Install analysis dependencies
+        run: python -m pip install --quiet pandas numpy
+      - name: Verify frozen sample, bounded archive download, and combined evaluation
+        run: python research/pump32_runner.py
+      - name: Upload manifest, audit, raw data, and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump32-combined-pricepath-validation
+          path: |
+            research/PUMP32_SAMPLE_MANIFEST_2026-12-06.json
+            pump32_results/
+          retention-days: 90
+          if-no-files-found: warn
