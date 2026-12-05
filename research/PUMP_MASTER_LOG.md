@@ -2123,3 +2123,18 @@ Run 47563976016 / Artifact 15950939280:
 - Event recall 1/1; control FPR 20%; matched precision 50%.
 
 PUMP24 final: valid events BEAT, PUFFER, PENGU, ARKM = 4/4 alerts (100% event recall); controls alerted 5/20 (25% control FPR); matched-sample precision 4/(4+5)=44.4%. CRWD was invalid due prior-hour threshold crossing and excluded. This independent sample is encouraging compared with PUMP23, but n=4 and matched-control precision is not natural-market precision; no production/live alert claim. Rule remains frozen for another independent sample.
+
+### 10.93. PUMP25 independent replication preregistration (2026-12-05)
+
+PUMP24 frozen-rule result (4 valid events, 20 controls): 4/4 event recall, 5/20 control FPR, matched precision 44.4%. Encouraging but insufficient sample size. PUMP25 will repeat exactly the same rule, `trailing_12h_return >= +1.15%` at 6h lead; no threshold tuning.
+
+Parent source artifact 15701271584; same filters `h=24h, th=0.2`, 2026 watch=true, >=5 linked controls; exclude every symbol already present in master log. Feature-blind selection uses hourly coverage quartiles and SHA-256 `PUMP25|symbol|event_ts`; five controls sorted by `PUMP25C|symbol|event_ts|control_ts`.
+
+| Quartile | Symbol | Coverage rows | Event anchor UTC | Five control anchors UTC |
+|---|---|---:|---|---|
+| Q1 | JCTUSDT | 8,534 | 2026-09-30 16:00 | 2026-09-06 15:00; 2026-09-10 01:00; 2026-09-06 08:00; 2026-09-09 22:00; 2026-09-10 02:00 |
+| Q2 | AVNTUSDT | 10,017 | 2026-03-12 00:00 | 2026-02-12 09:00; 2026-02-06 00:00; 2026-03-26 00:00; 2026-02-17 13:00; 2026-02-05 15:00 |
+| Q3 | VANAUSDT | 16,427 | 2026-02-20 20:00 | 2026-03-16 04:00; 2026-03-29 05:00; 2026-03-17 16:00; 2026-03-16 00:00; 2026-03-29 09:00 |
+| Q4 | OGNUSDT | 24,840 | 2026-03-11 18:00 | 2026-01-19 00:00; 2026-01-13 14:00; 2026-03-30 06:00; 2026-01-18 23:00; 2026-03-26 13:00 |
+
+One symbol per run; offsets -1,0,+1; 50 MB archive cap; require >=3 valid event episodes for aggregate conclusion.
