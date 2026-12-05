@@ -1836,3 +1836,12 @@ Run 47558068148 / Artifact 15948742346:
 - Aday A 12h lead baseline percentile event 33,3%, control 0% (fark +33,3 pp); robust z farkı +1,72. Raw 12h rush imbalance farkı +11,14 pp.
 - Aday B 6h lead trailing-12h taker-buy imbalance farkı +4,75 pp. İki aday da pozitif.
 - Tek eşleşme; sample-20 ikinci batch HANAUSDT (2026-07-20 08:00 event; 2026-07-06 03:00 control UTC).
+
+### 10.62. Sample-20 HANA sonucu (2026-12-05)
+
+Run 47558158474 / Artifact 15948890866:
+- 12/12 arşiv HTTP 200; 7.581.506 byte (7,582 MB); checksum başarılı.
+- HANA event/control 1/1 geçerli; onset +47 dk.
+- Aday A 12h lead baseline percentile event 100%, control 33,3% (fark +66,7 pp); robust z farkı +1,96.
+- Aday B 6h lead trailing-12h taker-buy imbalance farkı +14,07 pp.
+- Tek eşleşme; iki aday da pozitif. Sample-20 sıradaki CROSSUSDT (2026-07-26 13:00 event; 2026-08-29 08:00 control UTC).
