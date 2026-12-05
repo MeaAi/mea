@@ -2544,3 +2544,14 @@ Final counts:
 - Confirmation reduced control alerts by 3/40 (7.5 percentage points), but lost 2 of 4 base event hits and halved event recall from 50.0% to 25.0%. Matched precision fell from 23.5% to 16.7%. This fails the research acceptance condition: false-alert reduction is not worth the recall/precision deterioration.
 - One positive episode (FET 1/1 event and 0/5 controls) does not override the aggregate failure. PUMP28 activity-confirmation filter is **REJECTED for live use**. Do not tune thresholds on this holdout or rerun it as a development set. PUMP24–PUMP27 development metrics remain separate; PUMP28 is now completed, with no live alerts/orders.
 - Infrastructure repair is complete: valid jobs now schedule; workflow is symbol-neutral; automatic pushes are scoped to PUMP28 workflow/runner/evaluator; temporary smoke workflow removed. All PUMP28 planning, invalid-label exclusions, replacements, run outcomes, and final decision recorded in this branch. MEAFLOW strategy files were not changed.
+
+
+### 10.134. PUMP29 robustness-validation plan preregistered (2026-12-06)
+
+- PUMP28 is closed; its holdout cannot be used for tuning. Its 6h return-only rule had 4/8 event hits and 13/40 controls, while the earlier PUMP23 validation was materially stronger. Treat this as evidence of possible regime/sample instability, not as a reason to alter thresholds.
+- Registered PUMP29 as a larger independent replication of the fixed PUMP23 base rule: trailing-12h return >= +1.15% exactly 6h before event onset. PUMP28 activity confirmation is explicitly excluded/rejected; no threshold or confirmation tuning.
+- Sample protocol: 16 event symbols (4 per hourly-coverage quartile), five linked controls each; deterministic SHA-256 selection from parent artifact 15701271584; exclude all previously used PUMP14/PUMP23/PUMP24–27/PUMP28 symbols and QA. Selection must be feature-blind. Invalid labels replaced only by next hash-ranked candidate in same stratum.
+- PUMP29 plan specifies 50 MB per-symbol archive cap, HEAD-before-GET, exact byte/CRC/SHA verification, no repo data files, raw artifacts retained, no forward fill, minute onset/prior-hour label validation, and no live alerts/orders.
+- Acceptance gate preregistered: recall >=60%, control FPR <=20%, and no single symbol/stratum domination; require >=12 valid events, otherwise inconclusive. Matched precision must not be represented as natural-market deployment precision.
+- Status: plan only. No PUMP29 sample manifest, download, or signal result exists yet. Implementation must generate/freeze manifest from parent artifact before archive requests. The GitHub connector can commit files but cannot dispatch Actions directly; a dedicated workflow must be implemented and triggered for execution.
+- MEAFLOW strategy unchanged.
