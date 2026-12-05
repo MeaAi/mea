@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - research/pump14-microstructure-sample
+    paths:
+      - .github/workflows/pump28-flow-confirmation.yml
+      - research/pump28_kite_batch.py
+      - research/pump28_evaluate_frozen_rule.py
   workflow_dispatch:
 
 permissions:
