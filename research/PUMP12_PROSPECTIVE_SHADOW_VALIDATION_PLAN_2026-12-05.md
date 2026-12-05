@@ -103,3 +103,17 @@ A code audit found an off-by-one error in both the warm-up smoke loop and first-
 
 
 Operational gate: the default-branch workflow now runs the 32-day archive smoke on scheduled runs while `research/data/pump12/warmup.csv` is absent. The smoke exits nonzero unless all 128 symbol-day archives are present and checksum/parser-valid, so the scheduled collector step cannot proceed on incomplete warm-up coverage. After bootstrap is committed, repeated smoke downloads are skipped. A workflow push validation also runs the smoke because the workflow file changed on `main`.
+
+
+## 11. Partial warm-up policy amendment (2026-12-05)
+
+The previous all-or-nothing requirement for 128/128 daily archives is removed. A temporarily unpublished symbol-day archive must not cancel the full prospective test.
+
+- The collector attempts all 32 warm-up days independently for each of the four fixed symbols; available archives are checksum/parser-verified and retained in the warm-up dataset.
+- Missing archive-hours remain missing; they are never zero-filled or synthesized.
+- Feature calculations may not bridge a timestamp gap. Six-hour volume/return features require contiguous hourly bars; the 7-day drawdown feature requires a contiguous 168-hour window. The rolling P95 uses only valid prior 6-hour windows inside the preceding 720 calendar hours.
+- Each symbol must still have at least 240 valid contiguous 6-hour warm-up windows to initialize its P95 history. If that minimum is not met, only that symbol's signal calculation is unavailable until sufficient valid history exists; the entire cohort is not rejected solely because one or more daily archives are missing.
+- The warm-up smoke is diagnostic and reports archive count, missing symbol-days, and usable windows per symbol. It no longer requires 128/128.
+- Frozen symbols, thresholds, feature definitions, observation dates, labels and matching rules are unchanged. Coverage and missing hours must be reported in the final evaluation.
+
+This is an operational resilience amendment, not a signal-threshold change. MEAFLOW72 remains untouched.
