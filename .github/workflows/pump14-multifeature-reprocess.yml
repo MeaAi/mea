@@ -48,6 +48,18 @@ jobs:
           run-id: "47554935541"
           github-token: ${{ github.token }}
           path: /tmp/pump14/reprocess/oos_d
+      - uses: actions/download-artifact@v4
+        with:
+          name: pump14-forward24h-new-symbols
+          run-id: "47555448572"
+          github-token: ${{ github.token }}
+          path: /tmp/pump14/reprocess/oos_portal
+      - uses: actions/download-artifact@v4
+        with:
+          name: pump14-forward24h-new-symbols
+          run-id: "47555526905"
+          github-token: ${{ github.token }}
+          path: /tmp/pump14/reprocess/oos_wld
       - name: Install analysis dependencies
         run: python -m pip install --quiet pandas numpy
       - name: Merge verified raw archives and pair manifests
@@ -63,7 +75,7 @@ jobs:
           python - <<'PY'
           import pandas as pd
           p=pd.read_csv('/tmp/pump14/pairs.csv')
-          assert len(p)==11, f"expected 11 pairs, got {len(p)}"
+          assert len(p)==13, f"expected 13 pairs, got {len(p)}"
           assert not p.duplicated(['symbol','event_anchor_utc','control_anchor_utc']).any()
           print(f"pairs={len(p)} unique_archives={len(__import__('glob').glob('/tmp/pump14/raw/*.zip'))}")
           PY
