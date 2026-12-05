@@ -2162,3 +2162,12 @@ Run 47564321492 / Artifact 15950977746:
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return +4.2658%, alert; 1/5 controls alert.
 - Event recall 1/1; control FPR 20%; matched precision 50%.
 - PUMP25 interim (JCT + UBUSDT): 2/2 event recall; 3/10 controls alert (30% FPR); matched precision 40%. Continue unchanged to Q3 VANAUSDT.
+
+### 10.97. PUMP25 VANAUSDT holdout
+
+Run 47564408911 / Artifact 15951501052:
+- 10/10 archives HTTP 200; 6.232 MB; checksums verified.
+- VANA event and all five controls valid; onset +59 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +1.9918%, alert; 2/5 controls alert.
+- Event recall 1/1; control FPR 40%; matched precision 33.3%.
+- PUMP25 interim (JCT, UBUS, VANA): 3/3 event recall; 5/15 controls alert (33.3% FPR); matched precision 37.5%. Continue unchanged to Q4 OGNUSDT.
