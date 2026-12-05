@@ -2200,3 +2200,11 @@ Parent artifact 15701271584; filters `h=24h, th=0.2`, 2026 watch=true, >=5 linke
 | Q4 | WAXPUSDT | 24,840 | 2026-03-20 11:00 | 2026-01-17 12:00; 2026-01-24 00:00; 2026-01-18 00:00; 2026-01-23 05:00; 2026-01-22 13:00 |
 
 One symbol per run, archive offsets -1/0/+1, 50 MB HEAD guard. Aggregate only valid event episodes; invalid label events are replaced within the same coverage stratum using the next feature-blind SHA-256 rank.
+
+### 10.100. PUMP26 CFGUSDT holdout
+
+Run 47564623616 / Artifact 15951243206:
+- 10/10 archives HTTP 200; 4.753 MB; checksums verified.
+- CFG event and all five controls valid; onset +16 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return +2.8046%, alert; 0/5 controls alert.
+- Event recall 1/1; control FPR 0%; matched precision 100% for this one episode. PUMP26 interim 1/1 event and 0/5 controls; continue to SPORTFUNUSDT.
