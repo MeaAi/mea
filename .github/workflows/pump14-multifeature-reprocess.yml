@@ -1,0 +1,80 @@
+name: PUMP14 multi-feature reprocess of validated event-control archives
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/pump14-multifeature-reprocess.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  reprocess:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - uses: actions/download-artifact@v4
+        with:
+          name: pump14-forward24h-new-symbols
+          run-id: "47554361571"
+          github-token: ${{ github.token }}
+          path: /tmp/pump14/reprocess/dev_2025
+      - uses: actions/download-artifact@v4
+        with:
+          name: pump14-forward24h-new-symbols
+          run-id: "47554473000"
+          github-token: ${{ github.token }}
+          path: /tmp/pump14/reprocess/oos_a
+      - uses: actions/download-artifact@v4
+        with:
+          name: pump14-forward24h-new-symbols
+          run-id: "47554596507"
+          github-token: ${{ github.token }}
+          path: /tmp/pump14/reprocess/oos_b
+      - uses: actions/download-artifact@v4
+        with:
+          name: pump14-forward24h-new-symbols
+          run-id: "47554687514"
+          github-token: ${{ github.token }}
+          path: /tmp/pump14/reprocess/oos_c
+      - uses: actions/download-artifact@v4
+        with:
+          name: pump14-forward24h-new-symbols
+          run-id: "47554935541"
+          github-token: ${{ github.token }}
+          path: /tmp/pump14/reprocess/oos_d
+      - name: Install analysis dependencies
+        run: python -m pip install --quiet pandas numpy
+      - name: Merge verified raw archives and pair manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pump14/raw /tmp/pump14/results
+          echo "symbol,event_anchor_utc,control_anchor_utc" > /tmp/pump14/pairs.csv
+          for d in /tmp/pump14/reprocess/*; do
+            cp "$d"/raw/*.zip /tmp/pump14/raw/
+            tail -n +2 "$d"/pairs.csv >> /tmp/pump14/pairs.csv
+          done
+          python - <<'PY'
+          import pandas as pd
+          p=pd.read_csv('/tmp/pump14/pairs.csv')
+          assert len(p)==11, f"expected 11 pairs, got {len(p)}"
+          assert not p.duplicated(['symbol','event_anchor_utc','control_anchor_utc']).any()
+          print(f"pairs={len(p)} unique_archives={len(__import__('glob').glob('/tmp/pump14/raw/*.zip'))}")
+          PY
+      - name: Recompute frozen labels and multi-feature diagnostics
+        run: |
+          python research/pump14_forward24h_analyze.py --pairs /tmp/pump14/pairs.csv --archives /tmp/pump14/raw --output /tmp/pump14/results
+          cat /tmp/pump14/results/summary.txt
+          cat /tmp/pump14/results/paired_diagnostics.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump14-multifeature-reprocessed-11-pairs
+          path: /tmp/pump14/results/*
+          retention-days: 90
+          if-no-files-found: error
