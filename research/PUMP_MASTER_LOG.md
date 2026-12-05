@@ -2825,3 +2825,10 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - İzole runner research/pump35_btc_relative_dev_runner.py eklendi; commit 5f9431e3f0da0fe6f37adf04f8b5b3b08a6dfc3b; baseline exact-count assertion eklemesi commit cc7c989e52deeb74450182d3b957e0edbc8426a9. Yalnız BTCUSDT USD-M 5m daily kline kullanacak; 140 UTC günün HEAD-only boyut denetimi, toplam 50 MB kapısı, sonra ZIP CRC/SHA doğrulaması. Son tamamlanmış 5m mum close_time'ı karar anı ve karar-12h için ayrı ayrı <= koşuluyla seçilecek.
 - Kural sabit: PUMP32 development rule AND (altcoin trailing-12h return - BTC trailing-12h return >0). Eşik taraması yok; PUMP24–PUMP27 dışında hiçbir veri kullanılmayacak. En az 20/24 olay ve 100/120 kontrol kapsanmalı; PUMP32 baseline aynı geçerli satırlarda karşılaştırılacak.
 - Bu kayıt anında BTC kline HEAD yapılmadı, hiçbir yeni BTC verisi indirilmedi ve excess-return metriği hesaplanmadı. PUMP34 kapalıdır; PUMP32/PUMP33 holdout'ları açılmadı. Canlı alarm/emir yok; MEAFLOW72 değişmedi.
+
+
+### 10.162. PUMP35 BTC-relative development workflow başlatıldı (2026-12-06)
+
+- Workflow .github/workflows/pump35-btc-relative-dev.yml commit 7de080b65d6d655ae4265424adb49cbe7724fa59 ile eklendi. Run 47584738504 / job 145877022407.
+- Checkout ve Python kurulumu başarılı; pandas/numpy kurulum adımı çalışıyor. Ardından 140 günlük BTCUSDT 5m kline HEAD-only kapısı çalışacak. Henüz HEAD sonucu, veri indirme veya BTC excess-return metriği yok.
+- PUMP35 yalnızca PUMP24–PUMP27 development anchors kullanır. PUMP32/PUMP33/PUMP34 holdout verileri kullanılmayacak. Canlı alarm/emir yok; MEAFLOW72 değişmedi.
