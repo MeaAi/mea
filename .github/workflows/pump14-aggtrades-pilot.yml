@@ -75,7 +75,7 @@ jobs:
               stem=zp.stem; symbol,date=stem.split('-aggTrades-')
               with zipfile.ZipFile(zp) as z:
                   member=next(x for x in z.namelist() if x.lower().endswith('.csv'))
-                  with z.open(member) as f: x=pd.read_csv(f,header=None)
+                  with z.open(member) as f: x=pd.read_csv(f,header=0)
               if x.shape[1] < 7: raise ValueError(f'Unexpected aggTrades columns: {symbol} {date} {x.shape}')
               x=x.iloc[:,:7]; x.columns=['agg_id','price','qty','first_id','last_id','timestamp','buyer_is_maker']
               x['timestamp']=pd.to_numeric(x.timestamp)
