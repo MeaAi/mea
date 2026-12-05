@@ -1116,3 +1116,12 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Ayrıntılı durum raporu: [PUMP14 olay-kontrol durum raporu](PUMP14_EVENT_CONTROL_STATUS_2026-12-05.md).
 - Karar: **INCONCLUSIVE**. Veri indirme ve analiz başlamadı. 64/64 HEAD 200 ve toplam <=50MB kapısı geçilmeden indirme yok. Sonraki analizde olay ve kontrol geçerliliği dakika verisinde yeniden doğrulanacak; eşleşmelerden biri geçersizse tüm çift çıkarılacak.
 - MEAFLOW72 etkisi: yok.
+
+
+### 10.1. Workflow düzeltmesi — eşleşme bütünlüğü ve son kod (2026-12-05)
+
+- Manifest yazımı LF satır sonuna sabitlendi; Bash HEAD ve download aşamalarında URL sonundaki CR karakteri temizleniyor.
+- HEAD aşamasında artık 64 arşiv için gerçek URL denetimi yapılabilecek; önceki 0 byte değeri kullanılabilir boyut tahmini değildir.
+- Analiz kodu olay ve kontrolü ayrı ayrı etiketleyip tek taraflı geçerli eşleşmeleri tutmayacak şekilde düzeltildi: olayın 48h içinde +20% crossing yapması ve kontrolün aynı koşulda crossing yapmaması birlikte zorunlu. Eşlerden biri başarısızsa çiftin tamamı çıkarılır.
+- Özellik karşılaştırması yalnızca geçerli çiftler üzerinde 1/3/6/12/24h pencerelerinde yapılır.
+- Son workflow commit'i: 0c6c6cbe330ed0dfc7148fae5c833aa1a657c2da. Bu kodun Actions koşusu henüz yok; HEAD denetimi ve veri indirme durumu hâlâ beklemede.
