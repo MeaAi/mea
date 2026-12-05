@@ -1974,3 +1974,13 @@ Sample-21'de A AND B conjunction post-hoc olarak 2/4 event recall ve 2/20 contro
 - 196 eligible event rows / 158 symbols. Coverage quartiles + SHA-256 `PUMP14S22` and `PUMP14S22C`, feature-blind.
 - Four new episodes: TRIAUSDT (2026-04-21 23:00), DOLOUSDT (2026-02-20 02:00), GRASSUSDT (2026-02-25 16:00), NMRUSDT (2026-04-02 17:00), each with five linked controls. Exact anchors in `PUMP14_SAMPLE22_CONJUNCTION_VALIDATION_PLAN_2026-12-05.md`.
 - Primary rule: A AND B; A = 72h baseline percentile >=0.8333 at 12h lead; B = trailing-12h taker-buy imbalance >=-0.05 at 6h lead. No threshold tuning; A, B and A-OR-B secondary metrics.
+
+### 10.78. Sample-22 TRIA conjunction holdout (2026-12-05)
+
+Run 47560220458 / Artifact 15948853622:
+- 17/17 archives HTTP 200; 15.279 MB; checksums verified.
+- TRIA event and all five controls valid; event onset +15 minutes.
+- A (12h baseline percentile >=0.8333): event percentile 0.6667, no alert; 1/5 controls alert.
+- B (6h taker-buy imbalance >=-0.05): event value -0.0370, alert; 2/5 controls alert.
+- Primary A-AND-B missed event; 1/5 controls still alerted. B standalone recall 1/1, FPR 40%, matched precision 33.3%.
+- First Sample-22 episode does not support conjunction; continue unchanged thresholds with DOLO, GRASS and NMR.
