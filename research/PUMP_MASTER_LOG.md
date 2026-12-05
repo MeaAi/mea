@@ -1966,3 +1966,11 @@ Corrected Sample-21 final aggregate (4 valid event episodes, 20 matched controls
 | A AND B (post-hoc exploratory only) | 2/4 | 50% | 2/20 | 10% | 50.0% |
 
 Interpretation: B catches all four event episodes but fires on most controls; it is too noisy as a standalone alert. A is quieter but misses half the events. A-AND-B is the most selective post-hoc combination (2/4 events, 2/20 controls), but it was not pre-registered and must not be promoted; it becomes a new hypothesis for independent Sample-22 validation. These are 1:5 matched-sample rates, not natural-market precision, because the true prevalence of event windows is much lower and controls were deliberately sampled. No live signal or order.
+
+### 10.77. Sample-22 conjunction validation ön kaydı
+
+Sample-21'de A AND B conjunction post-hoc olarak 2/4 event recall ve 2/20 control false alerts (10%) verdi. Bunu overfit kabul ederek Sample-22'de bağımsız test edilecek; thresholds unchanged.
+- Parent source 15701271584; event and control filters `h=24h, th=0.2`; 2026 `watch=true` events; >=5 linked controls; all previously used symbols excluded.
+- 196 eligible event rows / 158 symbols. Coverage quartiles + SHA-256 `PUMP14S22` and `PUMP14S22C`, feature-blind.
+- Four new episodes: TRIAUSDT (2026-04-21 23:00), DOLOUSDT (2026-02-20 02:00), GRASSUSDT (2026-02-25 16:00), NMRUSDT (2026-04-02 17:00), each with five linked controls. Exact anchors in `PUMP14_SAMPLE22_CONJUNCTION_VALIDATION_PLAN_2026-12-05.md`.
+- Primary rule: A AND B; A = 72h baseline percentile >=0.8333 at 12h lead; B = trailing-12h taker-buy imbalance >=-0.05 at 6h lead. No threshold tuning; A, B and A-OR-B secondary metrics.
