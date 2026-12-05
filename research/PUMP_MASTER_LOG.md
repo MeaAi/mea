@@ -2623,3 +2623,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - New candidate selected on PUMP24–PUMP27: BASE `return_12h>=+1.15%` AND `recovery_18h_from_low>=4.0%`. Development: 16/24 event hits (66.7%), 20/120 controls (16.7% FPR), matched precision 44.4%; base 17/24 and 34/120. Threshold 4.0% fixed before PUMP31.
 - PUMP31 is a separate 2025 event population: 16 event symbols / 80 controls, four per coverage quartile, SHA-256 feature-blind selection; excludes previously used PUMP14/PUMP23–PUMP30 symbols. Manifest `research/PUMP31_SAMPLE_MANIFEST_2026-12-06.json`; exact anchors frozen.
 - Runner/workflow added: `research/pump31_runner.py`, `.github/workflows/pump31-18h-recovery.yml`. Workflow run `47574940232` is in progress. Data gate 50 MB per symbol / 250 MB total; 18h recovery calculated from raw trades with <=10m first/last gap, no forward fill. No live alerts/orders; MEAFLOW untouched.
+
+
+### 10.142. PUMP31 final 18h recovery validation result (2026-12-06)
+
+- Run `47574940232`, artifact `15956126056`: 180/180 archive HEADs, compressed total 173,093,208 bytes (173.093 MB); all per-symbol/global caps passed; download size, ZIP CRC and SHA-256 verified. Sample was 16 events / 80 controls, 2025 event population.
+- Four event labels invalid by the PUMP-02 prior-hour crossing rule (FHE, RED, COOKIE, DF); 20 event/control pairs excluded. Final valid sample 12 events / 60 controls; no 18h feature windows missing and no >10m trade gaps.
+- Base: 10/12 event hits (83.3%), 18/60 controls (30.0% FPR). Frozen recovery candidate `BASE AND recovery_18h_from_low>=4.0%`: 10/12 (83.3%), 13/60 (21.7% FPR), matched precision 43.5%. It removed 5/18 base control alerts without losing event hits, but missed the <=20% FPR gate by 1.7 pp; not live-approved.
+- Quartiles: Q1 2/3 events, 2/15 controls (13.3%); Q2 2/2, 7/10 (70.0%); Q3 2/3, 4/15 (26.7%); Q4 4/4, 0/20. Strong coverage/regime heterogeneity; Q2 fails the <=40% quartile robustness gate.
+- PUMP31 closed. Do not tune the 4% recovery threshold on this holdout. No live alerts/orders; MEAFLOW untouched.
