@@ -72,7 +72,10 @@ def main():
      rows,size,sha=getday(s,d);count+=1;total+=size;rowsum+=len(rows)
     except Exception as e:missing.append({"symbol":s,"date":d.isoformat(),"error":str(e)})
    d+=dt.timedelta(days=1)
-  print(json.dumps({"mode":"warmup-archive-smoke","archive_count":count,"minute_hour_rows":rowsum,"zip_bytes":total,"missing_or_failed":missing,"prospective_data_written":False},indent=2));return
+  print(json.dumps({"mode":"warmup-archive-smoke","archive_count":count,"minute_hour_rows":rowsum,"zip_bytes":total,"missing_or_failed":missing,"prospective_data_written":False},indent=2));
+  if missing: raise SystemExit(2)
+  if count!=128: raise SystemExit(f"expected 128 warmup archives, got {count}")
+  return
  if args.source_smoke:
   day=dt.date(2026,12,3);res={};total=0
   for s in SYMS:
