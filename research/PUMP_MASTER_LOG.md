@@ -999,3 +999,14 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - The collection/bootstrap steps were skipped; no warm-up CSV or prospective observations were written. This is a correct fail-closed gate, not a model/signal failure.
 - Do not repeatedly rerun on the same day; next meaningful check is the next scheduled workflow after daily archives publish. Require **128/128** before proceeding. First prospective day 2026-12-06 remains unprocessed/not started.
 - MEAFLOW72 untouched; no raw ZIPs committed; live alerts/orders off.
+
+
+### 9.69. PUMP-12 warm-up all-or-nothing gate removed — partial coverage supported (2026-12-05)
+
+- Kullanıcı kararı: yalnızca birkaç günlük arşiv yayımlanmadı diye prospektif test iptal edilmeyecek; 128/128 warm-up arşiv zorunluluğu kaldırıldı.
+- Collector artık 32 günlük warm-up arşivlerini sembol-gün bazında bağımsız indirip doğrular; bulunanlar kullanılır, bulunmayanlar eksik olarak manifestte kalır. Eksik mumlar sıfırla doldurulmaz.
+- Veri sızıntısı/yanlış pencere oluşmaması için özellikler timestamp sürekliliği ister: 6h hacim/getiri yalnızca ardışık saatlerde; 7 günlük drawdown yalnızca kesintisiz 168 saatlik pencerede hesaplanır. P95, önceki 720 takvim saati içindeki geçerli 6h pencerelerinden hesaplanır.
+- Her sembol için P95 başlangıcında en az 240 geçerli 6h pencere aranır. Bir sembolde bu asgari geçmiş yoksa yalnızca o sembolün sinyali yeterli geçmiş oluşana kadar kullanılamaz; tüm test iptal edilmez.
+- Warm-up smoke artık 128/128 şartı koymaz; mevcut arşiv sayısını, eksik sembol-günleri ve sembol başına geçerli pencere sayısını raporlayan tanı kontrolüdür.
+- Workflow'daki 128/128 bloklayıcı kapı kaldırıldı. Sabit cohort, kurallar, P95, cooldown, 180 günlük gözlem penceresi ve outcome etiketleri değişmedi.
+- Bu commit henüz Actions üzerinde doğrulanmadı. Prospektif test, ilk gözlem gününün checksum doğrulanıp commit edilmesiyle başlayacak. MEAFLOW72 untouched; canlı emir yok.
