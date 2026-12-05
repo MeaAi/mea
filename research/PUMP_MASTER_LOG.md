@@ -2181,3 +2181,22 @@ Run 47564494636 / Artifact 15951575574:
 - Event recall 0/1; control FPR 60%; matched precision 0%.
 
 PUMP25 final (JCT, UBUS, VANA, OGN; 4 valid events, 20 controls): event hits 3/4 (75% recall); control alerts 8/20 (40% FPR); matched-sample precision 3/(3+8)=27.3%. This does not reproduce PUMP24's 4/4 recall and 25% control FPR; rule remains unvalidated and will not be tuned on PUMP25. Proceed to a larger, independently selected PUMP26 sample to estimate stability.
+
+### 10.99. PUMP26 larger independent validation preregistration (2026-12-05)
+
+PUMP25 final: 3/4 event recall, 8/20 control FPR, matched precision 27.3%; it did not replicate PUMP24. PUMP26 will test the frozen `trailing_12h_return >= +1.15%` at 6h lead on 8 new event episodes (two per coverage quartile) and 40 matched controls. No threshold changes, no live alerts/orders.
+
+Parent artifact 15701271584; filters `h=24h, th=0.2`, 2026 watch=true, >=5 linked controls; all symbols in master log excluded. Feature-blind SHA-256 selection key `PUMP26|symbol|event_ts`; five controls ordered by `PUMP26C|symbol|event_ts|control_ts`.
+
+| Quartile | Symbol | Coverage rows | Event anchor UTC | Five control anchors UTC |
+|---|---|---:|---|---|
+| Q1 | CFGUSDT | 5,507 | 2026-09-07 03:00 | 2026-08-18 06:00; 2026-08-19 11:00; 2026-08-15 01:00; 2026-08-19 04:00; 2026-08-19 15:00 |
+| Q1 | SPORTFUNUSDT | 6,923 | 2026-10-03 16:00 | 2026-10-31 03:00; 2026-10-29 23:00; 2026-10-31 02:00; 2026-10-30 00:00; 2026-10-31 01:00 |
+| Q2 | ZKCUSDT | 9,874 | 2026-07-23 07:00 | 2026-07-14 01:00; 2026-09-24 00:00; 2026-08-09 18:00; 2026-08-06 13:00; 2026-09-15 14:00 |
+| Q2 | ORDERUSDT | 9,612 | 2026-04-06 02:00 | 2026-05-21 10:00; 2026-05-17 00:00; 2026-05-23 00:00; 2026-05-26 01:00; 2026-05-21 09:00 |
+| Q3 | SCRTUSDT | 17,029 | 2026-08-12 11:00 | 2026-07-19 07:00; 2026-08-03 09:00; 2026-07-28 12:00; 2026-08-03 07:00; 2026-08-03 08:00 |
+| Q3 | GUSDT | 19,380 | 2026-06-23 12:00 | 2026-05-26 23:00; 2026-05-30 04:00; 2026-05-29 09:00; 2026-05-23 01:00; 2026-05-10 13:00 |
+| Q4 | SNXUSDT | 24,840 | 2026-01-06 13:00 | 2026-01-31 18:00; 2026-02-02 03:00; 2026-01-31 17:00; 2026-01-31 19:00; 2026-01-31 14:00 |
+| Q4 | WAXPUSDT | 24,840 | 2026-03-20 11:00 | 2026-01-17 12:00; 2026-01-24 00:00; 2026-01-18 00:00; 2026-01-23 05:00; 2026-01-22 13:00 |
+
+One symbol per run, archive offsets -1/0/+1, 50 MB HEAD guard. Aggregate only valid event episodes; invalid label events are replaced within the same coverage stratum using the next feature-blind SHA-256 rank.
