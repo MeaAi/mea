@@ -16,7 +16,7 @@ def pct(vals,p):
  return a[lo]+(a[hi]-a[lo])*(x-lo)
 def main():
  ap=argparse.ArgumentParser();ap.add_argument("--root",type=pathlib.Path,default=ROOT);args=ap.parse_args()
- global ROOT;ROOT=args.root
+ ROOT=args.root
  bars=readall("hourly");alerts=readall("alerts")
  bysym={}
  for r in bars:
