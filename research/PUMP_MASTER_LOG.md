@@ -2329,3 +2329,12 @@ Run 47565641213 / Artifact 15951747589:
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return -0.6540%, no alert; 0/5 controls alert.
 - Event recall 0/1; control FPR 0%.
 - PUMP27 interim (MAGMA, SENT, SAHARA, LA): 3/4 event recall; 8/20 controls alert (40% FPR); matched precision 27.3%. Continue COS.
+
+### 10.113. PUMP27 COSUSDT holdout
+
+Run 47565736621 / Artifact 15952191899:
+- 15/15 archives HTTP 200; 5.151 MB; checksums verified.
+- COS event and all five controls valid; onset +57 minutes.
+- Frozen trailing-12h return >=+1.15% at 6h lead: event return -3.0675%, no alert; 2/5 controls alert.
+- Event recall 0/1; control FPR 40%.
+- PUMP27 interim (MAGMA, SENT, SAHARA, LA, COS): 3/5 event recall (60%); 10/25 controls alert (40% FPR); matched precision 23.1%. Continue AERO.
