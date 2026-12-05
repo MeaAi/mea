@@ -2640,3 +2640,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Frozen PUMP32 2025 event sample: 16 symbols / 80 controls, four events per coverage quartile, feature-blind SHA-256 selection; exclude all prior PUMP14/PUMP23–PUMP31 symbols. Manifest `research/PUMP32_SAMPLE_MANIFEST_2026-12-06.json`.
 - Added `research/pump32_runner.py` and `.github/workflows/pump32-combined-pricepath.yml`. Workflow `47575576826` is in progress. It uses HEAD-before-GET, 50 MB per-symbol / 250 MB total caps, raw 18h recovery computation with <=10m trade-gap quality check, no forward fill, and no live alerts/orders.
 - PUMP31 result is recorded in 10.142: 12 valid events/60 controls, recovery-only 10/12 hits and 13/60 controls; FPR 21.7%, with Q2 70% control FPR. Not live-approved. PUMP32 is a fresh symbol holdout for the new conjunction; no threshold tuning on PUMP32.
+
+
+### 10.144. Continuity checkpoint requested by user (2026-12-06)
+
+- Confirmed the canonical `research/PUMP_MASTER_LOG.md` contains the PUMP29 final rejection (10.139), PUMP24–PUMP27 development-only relative momentum experiment (10.140), PUMP30 independent validation final result (section “Final PUMP30 result”), PUMP31 preregistration and final result (10.141–10.142), and PUMP32 preregistration (10.143). These are in the research branch `research/pump14-microstructure-sample`; not merged to default main.
+- PUMP30: correct candidate run `47574140831`, artifact `15955990634`; 10 valid events / 50 controls, candidate 7/10 hits, 11/50 control alerts (22.0% FPR), fails <=20% gate; closed, not live-approved.
+- PUMP31: run `47574940232`, artifact `15956126056`; 12 valid events / 60 controls, candidate 10/12 hits, 13/60 controls (21.7% FPR), and Q2 control FPR 70%; fails overall and quartile gates; closed, not live-approved.
+- PUMP32: frozen combined price-path validation run `47575576826` is still in progress at checkpoint. Do not interpret preliminary values or change its thresholds. When it completes, record its final validated event/control counts, metrics, invalid labels, data-size audit, and decision in this same registry.
+- No live alerts/orders; MEAFLOW main strategy remains untouched.
