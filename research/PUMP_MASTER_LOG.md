@@ -3355,3 +3355,15 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Bu ortamda GitHub Actions dispatch yetkisi bulunmadığından workflow çalıştırılmadı; HEAD sonuçları, toplam byte tahmini ve arşiv erişilebilirliği henüz bilinmiyor. Yeni piyasa verisi indirilen byte: 0. Exact PUMP53 testi çalıştırılmadı.
 - Sonraki kapı: kullanıcı GitHub → Actions → “PUMP53 exact combined validation preflight” → Run workflow ile HEAD denetimini başlatır. Artifact çıktısı alındıktan sonra yalnızca tüm zorunlu arşivler 200/Content-Length ile doğrulanır ve toplam <=100MB ise indirme + exact backtest aşaması açılacak; aksi halde kapsam daraltma için önce rapor sunulacak. Eşik tuning yok.
 - Canlı scanner/alert/order, PUMP32/PUMP33 holdout'ları, MEAFLOW72 ve default/main branch değiştirilmedi.
+
+
+### 10.209. PUMP53 — 100 MB sınırı için kullanıcı açık izni ve arşiv indirme iş akışı (2026-12-06)
+
+- Kullanıcı, gerekli veri 100,000,000 byte sınırını aşarsa bu kez indirmeye açıkça izin verdi. Önceki 10.207 sınırı bu deney için kullanıcı onayıyla kaldırıldı; yalnızca PUMP53'ün önceden kaydedilmiş 16 event + 80 control örneklemi ve gerekli 1m/daily arşivleri kapsamda.
+- `research/pump53_preflight.py` artık `--cap-bytes 0` ile sınırsız boyut modunu destekliyor; HEAD denetimi tüm zorunlu dosyaları erişilebilir ve ölçülebilir bulmadan indirmeye geçilmiyor.
+- `research/pump53_download.py` eklendi: yalnızca HEAD manifestinde listelenen ZIP'leri indirir; Content-Length eşitliğini, ZIP bütünlüğünü kontrol eder; her dosyanın byte ve SHA256 değerini `download_manifest.json` içine yazar.
+- `.github/workflows/pump53-preflight.yml` güncellendi: manuel çalıştırıldığında önce HEAD denetimi, sonra erişim tamamsa sınırsız (kullanıcının izni kapsamında) arşiv indirme ve SHA256/ZIP doğrulaması yapar; `pump53-exact-source-data` artifact'ini yükler. Workflow timeout 180 dakika.
+- İlgili commitler: uncapped preflight `d4dc93efcce855e097b5b364d87c10cd6cb47d49`; downloader `30d6cb4950bf1b488f8317783a6818fe4613c70b`; workflow indirme adımı `217e5d1150acad03b235ae4b5726076f900bb74a`.
+- Bu oturumun GitHub bağlantısında Actions dispatch/runner başlatma aracı yok; workflow henüz çalıştırılmadı. Dolayısıyla gerçek Content-Length toplamı, indirilen byte, arşiv bütünlüğü ve backtest sonucu henüz mevcut değil. Bu aşama veri hazırlığıdır; exact PUMP53 backtest henüz koşulmadı.
+- Sonraki adım: GitHub Actions'ta “PUMP53 exact combined validation preflight” iş akışını Run workflow ile başlatmak. Başarılı artifact indirildikten sonra PUMP53 exact runner uygulanıp aynı satırlarda PUMP32, PUMP52 ve AND karşılaştırması yapılacak. Kullanıcı izni bu araştırma verisi içindir; canlı emir/işlem yetkisi değildir.
+- Canlı scanner/alert/order, PUMP32/PUMP33 holdout'ları, MEAFLOW72 ve default/main branch değiştirilmedi.
