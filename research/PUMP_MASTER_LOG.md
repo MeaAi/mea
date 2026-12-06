@@ -3344,3 +3344,14 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Mevcut önceki PUMP53 saatlik proxy sonucu (AND 9/4 hit, precision %44.44) yalnızca proxy karşılaştırmasıdır; yeni exact testin yerine geçmez.
 - Durum: **PRE-REGISTERED / DATA NOT DOWNLOADED / EXACT TEST NOT RUN.** Bu oturumda Binance dış bağlantısı başarısız olduğundan ve GitHub Actions çalıştırma yetkisi bulunmadığından veri indirilmiş veya yeni test yapılmış gibi raporlanmayacak. Sonraki teknik adım: HEAD-only manifest + byte gate betiği ve manuel çalıştırılabilir Actions workflow oluşturmak.
 - Canlı PUMP tarayıcısı/uyarı/emirleri, PUMP32/PUMP33 holdout'ları, MEAFLOW72 ve default/main branch değişmedi.
+
+
+### 10.208. PUMP53 — HEAD-only veri ön kontrol altyapısı eklendi (2026-12-06)
+
+- 10.207 ön kaydı ve örneklem manifesti yeniden okundu; yeni hipotez/threshold türetilmedi. PUMP53 sabit AND kuralı ve aynı 16 event + 80 control anchor'ı korunuyor.
+- `research/pump53_preflight.py` eklendi. Betik manifestteki 96 anchor için anchor öncesi son tamamlanmış UTC günlük karar zamanını üretir; PUMP32 1m penceresi (1,080 tamamlanmış dakika + sonraki 48 saat) için Binance Vision günlük 1m ZIP'lerini, EMA200 ısınma geçmişi için karar ayını da kapsayan günlük 1d aylık ZIP'lerini yalnızca HTTP HEAD ile sorgular. Dosya başına HTTP durumu ve Content-Length kaydeder; erişilemeyen/boyutu ölçülemeyen dosya veya toplam 100,000,000 byte üstünde sonuçta başarısız çıkar. Piyasa verisi gövdesi indirmez.
+- Manuel workflow `.github/workflows/pump53-preflight.yml` eklendi. GitHub Actions'ta elle başlatıldığında yalnızca HEAD denetimi yapıp `pump53-head-preflight` artifact'i üretir. Bu aşamada henüz indirme/backtest workflow'u değildir.
+- Commitler: preflight script ilk ekleme `3dd8b11e6b3c26210772bcfa986c741e5bbc1128`; workflow `6cc78db0189996273c642393b2d974971e1f80b4`; günlük arşiv listesinde karar ayını da dahil eden düzeltme `5fdda070e9eab0bad3f687404507621cb619077b`. Tümü `research/pump14-microstructure-sample` dalında.
+- Bu ortamda GitHub Actions dispatch yetkisi bulunmadığından workflow çalıştırılmadı; HEAD sonuçları, toplam byte tahmini ve arşiv erişilebilirliği henüz bilinmiyor. Yeni piyasa verisi indirilen byte: 0. Exact PUMP53 testi çalıştırılmadı.
+- Sonraki kapı: kullanıcı GitHub → Actions → “PUMP53 exact combined validation preflight” → Run workflow ile HEAD denetimini başlatır. Artifact çıktısı alındıktan sonra yalnızca tüm zorunlu arşivler 200/Content-Length ile doğrulanır ve toplam <=100MB ise indirme + exact backtest aşaması açılacak; aksi halde kapsam daraltma için önce rapor sunulacak. Eşik tuning yok.
+- Canlı scanner/alert/order, PUMP32/PUMP33 holdout'ları, MEAFLOW72 ve default/main branch değiştirilmedi.
