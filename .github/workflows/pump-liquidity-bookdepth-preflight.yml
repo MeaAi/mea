@@ -1,0 +1,31 @@
+name: PUMP liquidity bookDepth preflight
+on:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - 'research/pump_liquidity_bookdepth_preflight.py'
+      - 'research/PUMP32_SAMPLE_MANIFEST_2026-12-06.json'
+      - '.github/workflows/pump-liquidity-bookdepth-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: HEAD-only archive availability and size audit
+        run: python research/pump_liquidity_bookdepth_preflight.py
+      - name: Upload preflight report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump-liquidity-bookdepth-preflight
+          path: pump_liquidity_bookdepth_preflight.json
+          if-no-files-found: warn
+          retention-days: 14
