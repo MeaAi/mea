@@ -5,7 +5,8 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-BASE="https://data.binance.vision/data/futures/um/daily/klines"\nMONTHLY_BASE="https://data.binance.vision/data/futures/um/monthly/klines"
+BASE="https://data.binance.vision/data/futures/um/daily/klines"
+MONTHLY_BASE="https://data.binance.vision/data/futures/um/monthly/klines"
 DAY=86400000
 def utc_day(ms):
     return datetime.fromtimestamp(ms/1000, timezone.utc).replace(hour=0,minute=0,second=0,microsecond=0)
