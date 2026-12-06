@@ -32,9 +32,23 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Download PUMP37 HEAD audit artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: pump37-spot-basis-head-audit
+          run-id: 47585698301
+          repository: MeaAi/mea
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: pump37_head_source
+      - name: Download compact PUMP35 baseline artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: pump35-btc-relative-development
+          run-id: 47585149736
+          repository: MeaAi/mea
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: pump35_source
       - name: Run authorized exploratory Spot 5m basis test on HEAD-confirmed partial coverage
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python research/pump37_spot_basis_exploratory.py
       - name: Upload PUMP37 exploratory outputs and verified Spot archives
         if: always()
