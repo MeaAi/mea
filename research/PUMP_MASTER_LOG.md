@@ -3120,3 +3120,16 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Sonraki adım: günlük arşivleri yalnızca üç tamamlanmış gün quantity-band geçmişi için kullanmak; trailing 6h'ı timestamp-bounded kaynakla toplamak; eksik sembol ve NA politikasını koruyarak düzeltilmiş kaynak/kapsam için yeniden HEAD/volume denetimi yapmak. 100 MB cap için onay olmadan indirme yok.
 - Ayrıntılı rapor: `research/PUMP44_HEAD_ONLY_AUDIT_RESULT_2026-12-06.md`, commit `1a56f53a5e64bb44d8ecd4bebab2ac2b2bfe4729`. Artifact ID 15995706226; SHA-256 `4f2d39c742eee494767454e0f596040c5d41525467e469679018a4cc978aa374`.
 - PUMP32 canlı scanner/sıralaması değiştirilmedi; PUMP38/PUMP40 no-promotion; PUMP32/PUMP33/PUMP34 holdout'ları kapalı; default branch ve MEAFLOW72 dokunulmadı; emir/işlem/uyarı yok.
+
+
+### 10.152. PUMP45 — canlı günlükte fiyat + olay-eşiği fiyatı gösterimi (2026-12-06)
+
+- Kullanıcının talebi: canlı aday coinlerin mevcut fiyatını ve hedef fiyatını loglarda görmek; test edilmiş son kodu almak.
+- Eski kayıt kontrolü: PUMP38/PUMP40 sıralama skoru canlıya terfi etmedi; PUMP32 bağımsız holdout 10.145'te FAIL/NOT LIVE-APPROVED; PUMP33 bağımsız holdout 10.147'de FAIL/NOT LIVE-APPROVED. Kapalı holdout'lar açılmadı.
+- Kritik semantik: PUMP32 olay etiketi, karar anından sonraki 48 saatte maksimum fiyatın >=+20% olmasıdır. Bu etiket tek başına beklenen maksimum fiyatı veya hedefe ulaşma olasılığını öğretmez. Yeni scanner `current_price * 1.20` değerini `target_price_20pct` olarak loglar; `target_kind=event_threshold_not_forecast`. Bu bir model tahmini değil, PUMP olay tanımındaki +20% eşiğidir. Tahmin olasılığı/güven skoru yazılmaz.
+- Yeni ayrı kod: `research/pump_live_signal_scanner_target.py`; sentetik test: `research/test_pump_live_signal_scanner_target.py`; rapor: `research/PUMP45_LIVE_TARGET_THRESHOLD_SCANNER_2026-12-06.md`.
+- Kod, Binance USD-M public REST'ten USDT perpetual evrenini alır; son 1080 tamamlanmış 1m mumda süreklilik denetler; PUMP32 kuralını (12h >=1.15%, 3h < yarım 12h, 18h low recovery >=3%) uygular; son kapanış ve +20% eşik fiyatını CSV'ye yazar. Emir yok.
+- İki sentetik fonksiyon testi 2/2 PASS (aday tespiti/hedef aritmetiği; yetersiz geçmişin reddi). Bu, yazılım testi olup gerçek piyasa tahmin doğruluğu veya canlı API çalıştırma kanıtı değildir.
+- Durum: **PASS — prototip kod/sentetik test. NOT PASS — gerçek tahmini hedef fiyat modeli.** Canlıda tahminmiş gibi sunulmayacak. Mevcut scanner dosyası üzerine yazılmadı; yeni dosya olarak eklendi.
+- Branch: `research/pump14-microstructure-sample`; commit zinciri scanner `6f27e96db9c02f0de6ab7a94fc2fb0a8c8710bac`, test `11aea75e038820f1beda1327bcd27e06a47a3c0b`, rapor commit'i `9366a871f5e19c6496ef34d90433fc25e47b39d2`. MEAFLOW72 ve default/main branch değişmedi; PUMP32/PUMP33 holdout'ları kapalı.
+
