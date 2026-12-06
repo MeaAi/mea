@@ -5,7 +5,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-BASE="https://data.binance.vision/data/futures/um/daily/klines"
+BASE="https://data.binance.vision/data/futures/um/daily/klines"\nMONTHLY_BASE="https://data.binance.vision/data/futures/um/monthly/klines"
 DAY=86400000
 def utc_day(ms):
     return datetime.fromtimestamp(ms/1000, timezone.utc).replace(hour=0,minute=0,second=0,microsecond=0)
@@ -50,7 +50,7 @@ def main():
             name=f"{symbol}-1d-{m:%Y-%m}.zip"
             key=f"1d/{symbol}/{name}"
             daily_by_symbol.setdefault(symbol,set()).add(key)
-            files[key]=f"{BASE}/{symbol}/1d/{name}"
+            files[key]=f"{MONTHLY_BASE}/{symbol}/1d/{name}"
             m=(m.replace(day=28)+timedelta(days=4)).replace(day=1)
     with ThreadPoolExecutor(max_workers=12) as pool:
         rows=list(pool.map(head,sorted(files.items())))
