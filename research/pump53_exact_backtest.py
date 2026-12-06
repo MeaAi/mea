@@ -63,19 +63,42 @@ def main():
         reason=[]
         if len(hist)<1080 or any(hist[i][0]-hist[i-1][0]!=MIN for i in range(1,len(hist[-1080:]))): reason.append("incomplete_or_gapped_1080m_history")
         if len(fut)!=2880 or any(fut[i][0]-fut[i-1][0]!=MIN for i in range(1,len(fut))): reason.append("incomplete_or_gapped_48h_forward")
-        if len(dh)<200: reason.append("insufficient_completed_daily_history_for_ema200")
-        if reason:
-            invalid.append({"symbol":symbol,"anchor":anchor,"label":label,"reasons":reason}); continue
+        # Minute-based PUMP32 validity is independent of daily EMA history.
+        minute_reason=[x for x in reason if x!="insufficient_completed_daily_history_for_ema200"]
+        if minute_reason:
+            invalid.append({"symbol":symbol,"anchor":anchor,"label":label,"scope":"minute_and_target","reasons":minute_reason})
+            continue
         h=hist[-1080:]; closes=[x[4] for x in h]; lows=[x[3] for x in h]
         current=closes[-1]; r12=current/closes[-1-720]-1; r3=current/closes[-1-180]-1
         recovery=current/min(lows)-1
         p32=(r12>=0.0115 and r3<0.5*r12 and recovery>=0.03)
-        dc=[x[4] for x in dh]; highs=[x[2] for x in dh]
-        e25=ema(dc,25)[-1]; e200=ema(dc,200)[-1]
-        p52=(dc[-1]>max(highs[-20:]) and dc[-1]>e25 and dc[-1]>e200)
         target=max(x[2] for x in fut)/current>=1.20
-        out.append({"symbol":symbol,"anchor":anchor,"decision_ms":decision,"label":label,"target":target,"p32":p32,"p52":p52,"and":p32 and p52,"r12":r12,"r3":r3,"recovery18":recovery,"daily_close":dc[-1],"ema25":e25,"ema200":e200,"future_max_return":max(x[2] for x in fut)/current-1})
-    result={"protocol":"PUMP53 exact combined validation v1","thresholds":{"r12_min":0.0115,"r3_lt_half_r12":True,"recovery18_min":0.03,"daily_close_gt_prior20_high":True,"daily_close_gt_ema25":True,"daily_close_gt_ema200":True,"future_target_48h":0.20},"manifest_anchors":len(anchors),"valid_anchors":len(out),"invalid_anchors":len(invalid),"invalid_details":invalid,"metrics":{"PUMP32":metrics(out,"p32"),"PUMP52":metrics(out,"p52"),"AND":metrics(out,"and")},"rows":out}
+        row={"symbol":symbol,"anchor":anchor,"decision_ms":decision,"label":label,"target":target,
+             "p32":p32,"p52":False,"and":False,"r12":r12,"r3":r3,"recovery18":recovery,
+             "future_max_return":max(x[2] for x in fut)/current-1,
+             "daily_valid":len(dh)>=200}
+        if len(dh)>=200:
+            dc=[x[4] for x in dh]; highs=[x[2] for x in dh]
+            e25=ema(dc,25)[-1]; e200=ema(dc,200)[-1]
+            # Exclude the just-completed decision-day candle from the prior-20-high window.
+            breakout=len(highs)>=21 and dc[-1]>max(highs[-21:-1])
+            above25=dc[-1]>e25
+            above200=dc[-1]>e200
+            row.update({"breakout20":breakout,"above_ema25":above25,"above_ema200":above200,
+                        "p52":breakout and above25 and above200,
+                        "daily_close":dc[-1],"ema25":e25,"ema200":e200})
+            row["and"]=row["p32"] and row["p52"]
+        else:
+            invalid.append({"symbol":symbol,"anchor":anchor,"label":label,"scope":"daily_only",
+                            "reasons":["insufficient_completed_daily_history_for_ema200"]})
+        out.append(row)
+    result={"protocol":"PUMP53 exact validation v2 — independent method validity and corrected prior-20 breakout","thresholds":{"r12_min":0.0115,"r3_lt_half_r12":True,"recovery18_min":0.03,"daily_close_gt_prior20_high":True,"daily_close_gt_ema25":True,"daily_close_gt_ema200":True,"future_target_48h":0.20},"manifest_anchors":len(anchors),"minute_valid_anchors":len(out),"daily_valid_anchors":sum(r["daily_valid"] for r in out),
+            "invalid_anchors":len(invalid),"invalid_details":invalid,
+            "metrics":{"PUMP32_all_minute_valid":metrics(out,"p32"),
+                       "PUMP52_daily_valid_only":metrics([r for r in out if r["daily_valid"]],"p52"),
+                       "AND_common_daily_valid":metrics([r for r in out if r["daily_valid"]],"and"),
+                       "PUMP32_common_daily_valid":metrics([r for r in out if r["daily_valid"]],"p32")},
+            "rows":out}
     Path(a.output).write_text(json.dumps(result,indent=2))
     print(json.dumps({k:v for k,v in result.items() if k not in ("rows","invalid_details")},indent=2))
 if __name__=="__main__": main()
