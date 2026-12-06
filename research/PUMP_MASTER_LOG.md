@@ -3367,3 +3367,14 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Bu oturumun GitHub bağlantısında Actions dispatch/runner başlatma aracı yok; workflow henüz çalıştırılmadı. Dolayısıyla gerçek Content-Length toplamı, indirilen byte, arşiv bütünlüğü ve backtest sonucu henüz mevcut değil. Bu aşama veri hazırlığıdır; exact PUMP53 backtest henüz koşulmadı.
 - Sonraki adım: GitHub Actions'ta “PUMP53 exact combined validation preflight” iş akışını Run workflow ile başlatmak. Başarılı artifact indirildikten sonra PUMP53 exact runner uygulanıp aynı satırlarda PUMP32, PUMP52 ve AND karşılaştırması yapılacak. Kullanıcı izni bu araştırma verisi içindir; canlı emir/işlem yetkisi değildir.
 - Canlı scanner/alert/order, PUMP32/PUMP33 holdout'ları, MEAFLOW72 ve default/main branch değiştirilmedi.
+
+
+### 10.210. PUMP53 preflight düzeltmesi — pre-listing daily arşivleri (2026-12-06)
+
+- İlk otomatik Actions çalışması [47692072243](https://github.com/MeaAi/mea/actions/runs/47692072243) tamamlandı ancak başarısız oldu. HEAD audit 96 anchor için 340 arşiv istedi; ölçülen toplam 8.388.501 byte iken 161 adet 1d aylık arşiv 404 döndü. 1m arşivlerinde zorunlu eksik tespit edilmedi. Hiçbir piyasa verisi indirilmedi (0 byte).
+- Kök neden: günlük EMA200 geçmişi için karar tarihinden 260 gün geriye gidilmesi, bazı coinlerin Binance USD-M'de listelenmesinden önceki aylık arşivleri de zorunlu sayıyordu. Bu, listing öncesi 404'leri gerçek veri boşluğu gibi ele alıyordu.
+- Düzeltme: `research/pump53_preflight.py` commit `36ab6f387f73080ef2853d56f05c7e08f851577d`. HEAD sorguları 12 eşzamanlı iş parçacığıyla yürütülür. Bir sembolde ilk mevcut 1d aylık arşivden önceki 404 ayları açıkça `prelisting_daily_archives_skipped` olarak ayrılır; ilk mevcut aydan sonraki günlük arşiv boşlukları ve tüm gerekli 1m arşiv eksikleri hâlâ fatal kalır. Downloader yalnızca mevcut arşivleri alır.
+- Workflow push path filtresi, preflight Python betikleri ve ana kayıt defteri değişikliklerini de kapsayacak şekilde güncellendi; commit `910e7227477d515df1b956750daada586437a2f4`. Böylece yeni düzeltme commit'i otomatik çalışmayı tetikler.
+- Bu düzeltme EMA200 hesabında veri başlangıcını yapay olarak doldurmaz. Runner, karar anına kadar mevcut tamamlanmış günlük barları kullanacak; EMA200 için yetersiz geçmiş varsa anchor geçersiz sayılacak ve geçerli örneklem sayısından düşürülecek. Sonuçlar aynı geçerli anchor kümesinde karşılaştırılacak.
+- Durum: **PREFLIGHT FIX COMMITTED / RETEST AUTO-TRIGGERED BY PUSH / NO MARKET DATA DOWNLOADED YET.** Önce yeni HEAD sonucu ve indirme boyutu doğrulanacak; ardından exact runner uygulanacak. Eşik, manifest ve anchor'lar değiştirilmedi.
+- Canlı scanner/alert/order, PUMP32/PUMP33 holdout'ları, MEAFLOW72, default/main branch değişmedi; hiçbir veri/artifact silinmedi.
