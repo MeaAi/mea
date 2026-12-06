@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Recreate HEAD-only preflight manifest
+        run: python research/pump_liquidity_bookdepth_preflight.py
       - name: Download and validate frozen bookDepth archives; compute preregistered features
         run: python research/pump_liquidity_bookdepth_test.py
       - name: Upload results and raw archives
