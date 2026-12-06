@@ -2903,3 +2903,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - HEAD-only script research/pump37_spot_basis_head_audit.py commit 2c8be337e1fab8703719e3041dd51392903df8e6; workflow .github/workflows/pump37-spot-basis-head.yml commit 07121d7e88ebed29108ef2a0e61ebd6605191ea3; run 47585698301.
 - Script ZIP body indirmez; yalnızca erişim, Content-Length, Last-Modified ve checksum endpoint erişimini denetler. Spot 2025+ microsecond timestamp'leri ancak indirme onayı verilirse ms'ye normalize edilip futures ile aynı 5m close_time'da karşılaştırılacak.
 - Bu aşamada Spot HEAD sonucu yok; yeni piyasa verisi indirilmedi. 20/24 event ve100/120 control coverage ile toplam <=25 MB kapısı geçilirse exact size/coverage kullanıcıya sunulup indirme için ayrıca onay istenecek. Canlı alarm/emir yok; MEAFLOW72 değişmedi.
+
+
+### 10.170. PUMP37 Spot 5m HEAD-only sonucu — kapsam kapısı başarısız, indirme yapılmadı (2026-12-06)
+
+- Run 47585698301 / job 145880061865 / artifact 15960446243 başarılı. 112 unique symbol/day Spot 5m ZIP + CHECKSUM çifti HEAD ile denetlendi. ZIP 74/112 HTTP 200; CHECKSUM 74/112 HTTP 200. 38/112 günlük arşiv çifti 404; toplam mevcut compressed ZIP boyutu yalnızca 709,130 byte (0.709 MB). ZIP body indirilmedi.
+- Kullanılabilir tam anchor kapsamı 16/24 event ve 80/120 control. Spot verisi olmayan sekiz sembol: AEROUSDT, BEATUSDT, JCTUSDT, MAGMAUSDT, ORDERUSDT, PUFFERUSDT, SPORTFUNUSDT, UBUSDT. Diğer 16 sembolün gerekli günleri mevcut.
+- Ön kayıtlı PUMP37 gate 20/24 event ve100/120 control gerektiriyordu; 16/24 ve80/120 ile geçilmedi. Bu nedenle PUMP37 Spot ZIP'leri indirilmedi ve basis metriği hesaplanmadı. 0.709 MB küçük olsa da, bu mevcut protokol altında yalnızca 16/80 available-case exploratory analizine dönüşebilir; confirmatory kabul veya canlı onay veremez.
+- Kullanıcının önceki partial-coverage tercihiyle uyumlu olabilecek tek devam yolu, protokolü açıkça exploratory 16 event/80 control available-case olarak değiştirmek ve indirme için ayrıca onay almaktır. Bu değişiklik yapılmadan veri indirilmeyecek.
+- PUMP32/PUMP33/PUMP34 holdout'ları kapalı; canlı alarm/emir yok; MEAFLOW72 değişmedi.
