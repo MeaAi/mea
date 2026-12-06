@@ -3001,3 +3001,17 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Rapor: `research/PUMP38_RANKING_PILOT_2026-12-06.md`, commit `fddd8ac1c6bfdeb102d1e7b2e48a3d6341d0dfc8`.
 - Sonraki adım: yeni veri indirmeden mevcut PUMP14/PUMP24–PUMP27 geliştirme kayıtlarında daha geniş, kronolojik ve sembol-sızıntısı kontrol edilmiş örneklem bulunup bulunmadığını denetle; skor geliştirme bölümü ve sonraki dönem doğrulama bölümü ayrı olsun. Yeterli örneklem yoksa PUMP38 canlıya terfi etmeyecek.
 - MEAFLOW72 ve ana dal değişmedi; holdout'lar kapalı; canlı alarm/emir yok.
+
+
+### 10.180. PUMP39 sıralama veri envanteri — geçerli OOS veri bloğu (2026-12-06)
+
+- PUMP38 sonrası uygun geçmiş kaynaklar denetlendi. PUMP36 artifact 15960815175 (8.8 MB; 24 event/120 control, PUMP24–PUMP27) PUMP38'de zaten kullanıldığı için bağımsız OOS değildir.
+- PUMP34 artifact 15959961165 (147.5 MB; 14 valid event/69 control) master logda kapalı holdout kapsamındadır; PUMP38 score tuning/validation için kullanılmadı. PUMP34'ün kendi OR/range sonucu 8/14 event ve 21/69 control; quartile event hits Q1 4/4, Q2 2/4, Q3 2/3, Q4 0/3. Bu skor sıralaması doğrulaması değildir.
+- PUMP14 forward24h artifact 15952530467 (6.1 MB; METIS pair diagnostics) PUMP32 ile aynı tam doğal fiyat-event/control feature tablosu değildir; karıştırılmadı.
+- PUMP11'in 333 event anchor/314 matched control verisi Telegram announcement etiketlidir, doğal +20% fiyat pump etiketi değildir; hedef karışmasını önlemek için kullanılmadı.
+- PUMP32/PUMP33/PUMP34 holdout'ları kapalı kaldı; hiçbiri açılıp tuning yapılmadı.
+- Karar: **DATA-BLOCKED** — açık ve bağımsız, PUMP32 ile aynı doğal fiyat-event etiketine sahip geniş OOS sıralama örneklemi bu denetimde bulunamadı. PUMP38'in 144 satırlık geliştirme tablosu bağımsız doğrulama olarak tekrar kullanılmayacak.
+- Yeni araştırma tasarımı: feature-blind örneklem; karar anı features only; forward 24/48h yalnız label; kronolojik train/OOS; symbol/event purging; hedef en az 30 bağımsız event +150 control. Bu hedef, mevcut veri sayısı değildir.
+- Ön kayıtlı terfi kapısı: OOS Top-5 event precision, PUMP32 aday taban oranına göre >=1.5x lift; en az 30 OOS event; her kronolojik dilimde pozitif lift; false alerts/coin-day raporu; sembol/olay kümeleri arasında purging. Gate sağlanmazsa canlı sıralama yok.
+- Ayrıntılı rapor: `research/PUMP39_RANKING_DATA_INVENTORY_2026-12-06.md`, commit `30a432aa15d3943c4b93793a18d1cf5086960440`.
+- Canlı scanner değiştirilmedi; hiçbir emir/işlem açılmadı. MEAFLOW72 ve ana/default branch değişmedi.
