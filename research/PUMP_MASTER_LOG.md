@@ -3419,3 +3419,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - HEAD preflight, 96 anchor'ın 48 saatlik lookback'inde gereken benzersiz sembol-gün `bookDepth` ZIP'lerini kontrol eder; henüz veri gövdesi indirmez. Erişilemeyen veya Content-Length ölçülemeyen partition varsa workflow başarısız olacak; eksik veri doldurulmayacak. Veri boyutu ve kapsama PASS olmadan feature/backtest aşamasına geçilmeyecek.
 - Durum: **PRE-REGISTERED / HEAD-ONLY PREFLIGHT COMMITTED / MARKET DATA NOT DOWNLOADED / BACKTEST NOT RUN.** Push ile otomatik Actions tetiklenmesi bekleniyor; run/artifact sonucu ayrıca doğrulanacak.
 - Karar sınırı: bookDepth bantları ask-side likidite azalmasının kaba proxy'sidir; tekil duvarın çekilmesini doğrudan ölçmez. Eğer bu proxy ayırt edici değilse, aynı özelliği başka adla tekrar denemek yerine hipotez reddedilecek. Canlı scanner/alert/order, default/main branch, PUMP32/PUMP33 holdout'ları ve MEAFLOW72 değiştirilmedi.
+
+
+#### 10.213.1. bookDepth arşiv erişimi ve indirme boyutu — PASS (2026-12-06)
+
+- Push-triggered GitHub Actions run [47698729899](https://github.com/MeaAi/mea/actions/runs/47698729899) SUCCESS; artifact `16008730029`, ZIP 2,914 byte.
+- HEAD-only raporu yeniden indirildi ve JSON doğrudan incelendi: 96 anchor (16 event + 80 control), 48h lookback, 166 benzersiz sembol-gün partition'ı; **166/166 HTTP 200 ve Content-Length >0**; eksik/ölçülemeyen 0.
+- Toplam sıkıştırılmış bookDepth arşivi tahmini **66,182,851 byte (~66.18 MB decimal)**. Bu yalnızca HEAD tahminidir; indirme henüz yapılmadı.
+- Veri erişim kapısı PASS. Sonraki adım: aynı 166 arşivi indirip ZIP/CSV QA yapmak, her anchor'ın 48h karar-öncesi bookDepth serisini çıkarmak ve önceden kayıtlı depth-depletion özelliklerini hesaplamak. Veri indirme/çıkarma başarısızsa eksikler açıkça raporlanacak; anchor/threshold değiştirilmeyecek.
+- Karar: **DATA ACCESS PASS / DATA NOT DOWNLOADED / FEATURE TEST NOT RUN.**
