@@ -32,7 +32,7 @@ if len(c)!=35 or int((c.kind=="event").sum())!=15 or int((c.kind=="control").sum
 tasks=set()
 for r in c.itertuples():
     t=pd.Timestamp(r.decision_time_utc)
-    for n in range(1,DAYS+1):
+    for n in range(0,DAYS+1):
         d=(t.normalize()-pd.Timedelta(days=n)).strftime("%Y-%m-%d")
         tasks.add((r.symbol,d))
 rows=[]
