@@ -7,6 +7,7 @@ on:
     paths:
       - .github/workflows/pump37-spot-basis-head.yml
       - research/pump37_spot_basis_head_audit.py
+      - research/pump37_spot_basis_exploratory.py
       - research/PUMP37_BASIS_FUTURES_ANCHORS.csv
   workflow_dispatch:
 
@@ -16,6 +17,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   spot-head-audit:
@@ -30,13 +32,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run HEAD-only Spot 5m archive coverage and byte audit
-        run: python research/pump37_spot_basis_head_audit.py
-      - name: Upload metadata audit only
+      - name: Run authorized exploratory Spot 5m basis test on HEAD-confirmed partial coverage
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python research/pump37_spot_basis_exploratory.py
+      - name: Upload PUMP37 exploratory outputs and verified Spot archives
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pump37-spot-basis-head-audit
-          path: pump37_spot_head_results/
+          name: pump37-spot-basis-exploratory
+          path: pump37_exploratory_results/
           retention-days: 90
           if-no-files-found: warn
