@@ -3050,3 +3050,16 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Sonraki adım: workflow çalışmasını doğrula; yalnızca tam kapsam ve <=100 MB ise ZIP'leri indir, boyut/SHA-256/ZIP CRC kontrolü yap, ardından H4 feature testini uygula. Sonuç yalnızca keşifsel geliştirme kanıtıdır; bağımsız kronolojik ve sembol/olay purged OOS olmadan canlı sıralamaya eklenmeyecek.
 - PUMP32/PUMP33/PUMP34 holdout'ları kapalı; PUMP38/PUMP40 kararları değişmedi; MEAFLOW72 ve ana/default branch değişmedi; canlı emir/işlem yok.
 
+
+
+### 10.184. PUMP42 H4 aggTrades HEAD denetimi tamamlandı — 30 günlük veri indirmesi boyut nedeniyle durduruldu (2026-12-06)
+
+- GitHub Actions run `47661870111` başarıyla tamamlandı; artifact `15993411543` alındı ve manifest incelendi.
+- Dondurulmuş PUMP32 aday seti: 35 anchor (15 event, 20 control). 30 tamamlanmış UTC gün için 811 tekil sembol/gün aggTrades arşivi gerekli.
+- Kapsam: 811/811 HTTP 200; eksik arşiv yok. Toplam sıkıştırılmış veri `577,699,337` byte = 577.699 MB (~550.9 MiB).
+- Önceden belirlenen indirme sınırı 100,000,000 byte idi. Toplam bu sınırın 5.78 katı olduğundan **DOWNLOAD BLOCKED BY SIZE** kararı verildi. Hiçbir aggTrades ZIP gövdesi indirilmedi (ham piyasa verisi indirme: 0 byte); yalnızca 9,945 byte denetim artifact'i alındı.
+- Sonuç, veri kaynağı ve kapsama uygunluğunu doğrular; özellik performans testi değildir. Durum: **AUDIT COMPLETE / FULL 30-DAY COVERAGE / DOWNLOAD BLOCKED / FEATURE TEST NOT RUN**.
+- 30 günlük protokolü sessizce 3/7 güne indirmek doğru olmayacağından, kısa lookback ancak ayrı ve açıkça etiketlenmiş hipotez olarak ayrıca HEAD denetiminden geçirilebilir. Tam 30 gün için ~578 MB ham arşiv indirmek istenirse önce kullanıcı onayı gerekir.
+- Ayrıntı: `research/PUMP42_H4_AGGTRADES_AUDIT_RESULT_2026-12-06.md`. Önceki kurulum raporu: `research/PUMP42_H4_AGGTRADES_BOUNDED_AUDIT_2026-12-06.md`.
+- PUMP32 scanner/sıralaması değiştirilmedi; PUMP38/PUMP40 NO PROMOTION; kapalı holdout'lar kullanılmadı; MEAFLOW72/default branch değişmedi; emir/işlem yok.
+
