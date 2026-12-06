@@ -3063,3 +3063,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Ayrıntı: `research/PUMP42_H4_AGGTRADES_AUDIT_RESULT_2026-12-06.md`. Önceki kurulum raporu: `research/PUMP42_H4_AGGTRADES_BOUNDED_AUDIT_2026-12-06.md`.
 - PUMP32 scanner/sıralaması değiştirilmedi; PUMP38/PUMP40 NO PROMOTION; kapalı holdout'lar kullanılmadı; MEAFLOW72/default branch değişmedi; emir/işlem yok.
 
+
+### 10.185. PUMP42B 7 günlük H4 denemesi — kapsam QA hatası düzeltildi, tam veri boyut nedeniyle engellendi (2026-12-06)
+- Önceki deneylerle karşılaştırma korundu: PUMP07/PUMP08 P95/P99 tail share ve PUMP14 alım-satım dengesi/işlem sayısı/büyük işlem yoğunluğu tekrar edilmedi. H4 hedefi küçük/orta trade-size quantile bantları, bant count/notional hızları ve inter-arrival dispersion.
+- İlk 7 günlük HEAD denetimi 209 sembol-gün arşivi, 209/209 HTTP 200 ve 83,998,133 byte gösterdi. Bu kapsam yalnızca karar gününden önceki 7 UTC tarihini içeriyordu; trailing 6h özellik penceresi için karar gününün kısmi arşivi eksikti.
+- İlk extraction geçici olarak 83,998,133 byte ZIP indirdi; 209/209 SHA-256 sidecar ve ZIP CRC kontrolleri geçti. ZIP'ler işleme sonrası silindi, ham veri tutulmadı. Ancak karar-günü arşivi olmadığı için yalnızca 12/35 satır (3 event, 9 control) recent-6h verisi üretebildi. Bu 12 satır geçersiz/incomplete QA çıktısıdır; H4 performans kanıtı, model girdisi veya sıralama için kullanılmayacak.
+- Kapsam hatası giderildi: 7 tamamlanmış UTC gün quantile geçmişi + karar gününün kısmi arşivi gerektiği doğrulandı. Düzeltilmiş HEAD audit 238/238 arşiv HTTP 200, eksik 0; toplam 121,626,295 byte (121.626 MB) gösterdi.
+- 100,000,000 byte cap nedeniyle corrected extraction guard indirmeyi durdurdu; corrected-scope ham ZIP indirme 0 byte. Audit run 47663505622, artifact 15993647320; extraction run 47663515520 cap guard'da durdu. İlk geçersiz QA artifact 15992994907.
+- Karar: H4 7-day NOT COMPLETED / DATA BLOCKED. Bu feature rejection değildir; geçerli tam kapsam testi yapılamadı. 121.6 MB indirme için cap yükseltme onayı olmadan devam edilmeyecek. 3 günlük gibi kısa lookback ayrı hipotezdir ve yeni HEAD-only denetim gerektirir.
+- Ayrıntılı rapor: [PUMP42B 7-day H4 audit and QA](PUMP42B_H4_7DAY_AUDIT_AND_QA_2026-12-06.md).
+- PUMP32 canlı tarayıcı değişmedi; PUMP38/PUMP40 no-promotion; kapalı holdout'lar, default branch ve MEAFLOW72 dokunulmadı; emir/uyarı eklenmedi.
