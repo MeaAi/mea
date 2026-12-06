@@ -3107,3 +3107,16 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Sonraki adım: 16 sembol x 4 UTC archive date (3 tamamlanmış gün + başlangıç gününün kısmi arşivi), en fazla 64 sembol-gün anahtarı için HEAD-only audit. ZIP indirme yok; toplam >100,000,000 byte veya bilinmeyen/eksik boyut varsa dur.
 - Durum: **FRAME FROZEN / HEAD AUDIT NOT RUN / NO DOWNLOAD**. Workflow deploy edilmedi, veri indirilmedi, canlı scanner değişmedi.
 - Ayrıntılı rapor: `research/PUMP44_PROSPECTIVE_SYMBOL_FRAME_2026-12-06.md`, commit `50c4eeedea46f487ded2470229fa87521c8a23ba`.
+
+
+### 10.189. PUMP44 — 16 sembol ileriye dönük evren için HEAD-only arşiv denetimi (2026-12-06)
+
+- Önceki kayıtlarla karşılaştırma: PUMP07/PUMP08 P95/P99 tail share, PUMP14 imbalance/count/large-trade concentration ve PUMP42C H4 feature testleri tekrar edilmedi. Bu adım yalnızca PUMP43/PUMP44 ileriye dönük küçük-qty inter-arrival CV hipotezinin veri kaynağı/kapsam/boyut fizibilite denetimidir.
+- Dondurulmuş 16 sembol, 3 tamamlanmış UTC gün (2026-12-03/04/05) + 2026-12-06 aynı-gün kısmi arşivi için 64 archive URL ve 64 `.CHECKSUM` sidecar HEAD ile kontrol edildi. Workflow run 47668484360 başarılı; 64/64 sorgu çifti işlendi.
+- Sonuç: 42/64 archive HTTP 200; checksum sidecar 42/64 HTTP 200. 22 çift HTTP 404: 2026-12-06 için 16 sembolün tamamında aynı-gün partial daily ZIP bulunamadı; ayrıca ZKJUSDT ve MITOUSDT için 2026-12-03/04/05 tamamlanmış günlük arşivlerinin 6'sı da 404.
+- Mevcut 14 sembolün 3 tamamlanmış gün arşivleri 42/42 mevcut; bilinen toplam Content-Length 86,216,595 byte (86.217 MB), 100,000,000 byte cap altında. Ancak bu miktar yalnızca erişilebilir 14 sembolün tamamlanmış günlerini kapsar; eksik semboller ve karar-günü trailing 6h verisi çözülmedi.
+- ZIP gövdeleri indirilmedi (0 byte). Feature extraction, prospective observation veya OOS test yapılmadı. Bu bir sinyal performans testi değil, veri erişimi/protokol fizibilite sonucudur.
+- Karar: **PUMP44 FULL FRAME BLOCKED / NO DOWNLOAD.** Günlük Binance Vision arşivinde aynı-gün partial varsayımı geçersiz. Trailing 6h pre-decision verisi için timestamp-bounded aggTrades REST/stream toplama yöntemi ayrı tanımlanmalı. ZKJUSDT/MITOUSDT sessizce değiştirilmemeli; 16 sembollük frame'de missing olarak tutulmalı. 14 sembole indirgeme de bu aşamada yapılmadı.
+- Sonraki adım: günlük arşivleri yalnızca üç tamamlanmış gün quantity-band geçmişi için kullanmak; trailing 6h'ı timestamp-bounded kaynakla toplamak; eksik sembol ve NA politikasını koruyarak düzeltilmiş kaynak/kapsam için yeniden HEAD/volume denetimi yapmak. 100 MB cap için onay olmadan indirme yok.
+- Ayrıntılı rapor: `research/PUMP44_HEAD_ONLY_AUDIT_RESULT_2026-12-06.md`, commit `1a56f53a5e64bb44d8ecd4bebab2ac2b2bfe4729`. Artifact ID 15995706226; SHA-256 `4f2d39c742eee494767454e0f596040c5d41525467e469679018a4cc978aa374`.
+- PUMP32 canlı scanner/sıralaması değiştirilmedi; PUMP38/PUMP40 no-promotion; PUMP32/PUMP33/PUMP34 holdout'ları kapalı; default branch ve MEAFLOW72 dokunulmadı; emir/işlem/uyarı yok.
