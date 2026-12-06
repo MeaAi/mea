@@ -3390,3 +3390,20 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Düzeltme commit'i `ddf103042db5c413f2e120bf9851ffe78585fa28`: precision = event hit / tüm sinyaller; recall paydası tüm geçerli event anchor'ları; control FPR paydası tüm geçerli control anchor'ları olarak düzeltildi. 48h cooldown raporu da aynı sabit valid-anchor denominatörlerini kullanıyor. Push yeni doğrulama koşusunu tetikler; düzeltilmiş JSON ayrıca doğrulanacak.
 - Önemli metodolojik sınır: 40 geçerli anchor'ın yalnızca 5'i event. Bu alt küme 16/80 örneklemin temsilcisi değildir; EMA200 geçmişi olmayan yeni listelenmiş semboller dışarıda kalmıştır. Dolayısıyla PUMP53'ün genel performansı hakkında hüküm vermek için yetersizdir. Eşik tuning yapılmadı, manifest/anchor'lar değiştirilmedi.
 - Canlı scanner/alert/order, PUMP32/PUMP33 holdout'ları, MEAFLOW72, default/main branch değişmedi; ana stratejiye dokunulmadı.
+
+
+### 10.212. PUMP53 exact validation v2 — independent validity scopes and 20-day breakout correction (2026-12-06)
+
+- Başarılı GitHub Actions koşusu: [47696415303](https://github.com/MeaAi/mea/actions/runs/47696415303), run #13, commit `b4c6f15d475fee07ae465d1aff6ee7c521e77e3f`. Preflight, veri indirme/ZIP doğrulama, exact backtest ve artifact yükleme adımlarının tamamı SUCCESS.
+- Veri: 96 sabit manifest anchor'ı; 340 arşiv kontrol edildi, 274 arşiv indirildi ve ZIP bütünlük kontrollerinden geçti. Sıkıştırılmış gerçek piyasa verisi toplamı 8,585,058 byte (~8.19 MiB). Zorunlu eksik/ölçülemeyen arşiv: 0. Artifact `pump53-exact-source-data`, 36,121,684 byte (artifact ZIP; piyasa verisi boyutundan farklıdır), ID `16006089645`.
+- Runner düzeltmesi: PUMP32 minute+future validity, daily EMA200 geçmişinden bağımsız hesaplanıyor. Böylece PUMP32 için 96/96 anchor geçerli oldu. PUMP52 ve AND yalnızca daily EMA200 için yeterli geçmişi olan 40 anchor'da değerlendirildi; 56 anchor yalnızca daily scope için geçersiz (11 event + 45 control), nedeni `insufficient_completed_daily_history_for_ema200`.
+- Ayrıca PUMP52 breakout koşulu düzeltildi: karar gününün kendi high'ı önceki-20-high referansından çıkarıldı; kapanış yalnızca önceki 20 tamamlanmış günlük mumun high maksimumunu aşmalı.
+- PUMP32 (96 anchor: 16 event + 80 control):
+  - Raw: 18 sinyal; 3 event hit, 13 control false alarm; precision %16.67, event recall %18.75, control FPR %16.25.
+  - 48h sembol cooldown: 14 sinyal; 3 event hit, 9 control false alarm; precision %21.43, recall %18.75, control FPR %11.25; 4 sinyal cooldown ile elendi.
+- PUMP52 (yalnızca 40 daily-valid anchor: 5 event + 35 control): 0 sinyal; recall %0, control FPR %0, precision tanımsız. AND (aynı 40 anchor): 0 sinyal.
+- Aynı 40 anchor'da PUMP32 karşılaştırması: raw 12 sinyal, 2/5 event hit (recall %40), 10/35 control false (FPR %28.57), precision %16.67. 48h cooldown: 9 sinyal, 2 event hit, 7 control false; precision %22.22, recall %40, FPR %20.
+- PUMP52 bileşen teşhisi (40 daily-valid anchor): prior-20 breakout 1/40 (1 event, 0 control); close>EMA25 6/40 (3 event, 3 control); close>EMA200 3/40 (0 event, 3 control). Bu nedenle birleşik PUMP52'nin 0 sinyal üretmesinde en dar boğaz prior-20 breakout koşuludur; EMA200 de bu örneklemde event tarafında hiç geçilmedi. Bu sayımlar yalnızca küçük daily-valid alt örneklem üzerinde tanısaldır.
+- Sonuç: PUMP32, önceki koşudaki 40 anchor'a hapsolma sorunundan kurtuldu; ancak tüm sabit örneklemde recall %18.75 ve FPR %16.25 ile güçlü erken uyarı standardına ulaşmadı. Cooldown precision'ı %21.43'e yükseltirken recall'ı artırmadı. PUMP52/AND doğrulanmış aday değil; promote edilmedi. Eşik tuning yapılmadı ve frozen manifest değiştirilmedi.
+- Tekrarlanabilirlik: sonuç JSON ve preflight/download manifestleri Actions artifact'inde saklandı; artifact ID `16006089645`, run `47696415303`. Branch `research/pump14-microstructure-sample` üzerinde çalışıldı.
+- Güvenlik sınırı: default/main, canlı scanner/alert/order, PUMP32/PUMP33 holdout'ları ve MEAFLOW72 değiştirilmedi; canlı işlem yapılmadı.
