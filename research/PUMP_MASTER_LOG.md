@@ -2894,3 +2894,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Yalnız PUMP24–PUMP27 development anchors (24 olay/120 kontrol); PUMP32/PUMP33/PUMP34 holdout'ları kapalı. Kabul kapısı recall>=60%, FPR<=20% ve PUMP32 development baseline'a göre ya en az 2 kontrol alarmı azaltıp en fazla 1 olay kaybetme ya da en az 2 olay kazanıp en fazla 2 kontrol alarmı ekleme.
 - Bu aşamada yalnız mevcut PUMP24–PUMP27 raw artifact'lerinden futures 5m close anchor'ları türetilecek ve gerekli Spot 5m günlük ZIP'leri için HEAD-only erişim/byte envanteri yapılacak. ZIP body indirilmeyecek. En az 20/24 olay ve100/120 kontrol için Spot arşivleri erişilebilir ve toplam compressed size <=25 MB ise exact size/coverage kullanıcıya raporlanıp ayrıca download onayı istenecek. Bu koşullar yoksa test durdurulacak.
 - Bu kayıt anında futures close anchor'ları henüz çıkarılmadı, Spot HEAD yapılmadı, yeni veri indirilmedi. Canlı alarm/emir yok; MEAFLOW72 değişmedi.
+
+
+### 10.169. PUMP37 futures fiyat anchor'ları mevcut artifactlerden çıkarıldı; Spot HEAD-only denetimi başlatıldı (2026-12-06)
+
+- Mevcut PUMP24–PUMP27 raw aggTrades Actions artifact'leri yeniden kullanıldı; yeni futures/spot ZIP indirilmedi. 24 sembolün 144 anchor'ı (24 event/120 control) için aynı tamamlanmış 5m close_time sınırında futures son-trade fiyatları çıkarıldı. Eksik futures fiyatı 0; maksimum stale gap end=4.22 dk, start=1.27 dk; tümü 10 dk sınırının altında.
+- Compact anchor CSV: research/PUMP37_BASIS_FUTURES_ANCHORS.csv, commit 3d05f5fccb6c7050f70d0281c54738f8c6362c6e. Spot 5m daily archive için 112 unique symbol/day çifti (224 ZIP/CHECKSUM HEAD isteği) gerekiyor.
+- HEAD-only script research/pump37_spot_basis_head_audit.py commit 2c8be337e1fab8703719e3041dd51392903df8e6; workflow .github/workflows/pump37-spot-basis-head.yml commit 07121d7e88ebed29108ef2a0e61ebd6605191ea3; run 47585698301.
+- Script ZIP body indirmez; yalnızca erişim, Content-Length, Last-Modified ve checksum endpoint erişimini denetler. Spot 2025+ microsecond timestamp'leri ancak indirme onayı verilirse ms'ye normalize edilip futures ile aynı 5m close_time'da karşılaştırılacak.
+- Bu aşamada Spot HEAD sonucu yok; yeni piyasa verisi indirilmedi. 20/24 event ve100/120 control coverage ile toplam <=25 MB kapısı geçilirse exact size/coverage kullanıcıya sunulup indirme için ayrıca onay istenecek. Canlı alarm/emir yok; MEAFLOW72 değişmedi.
