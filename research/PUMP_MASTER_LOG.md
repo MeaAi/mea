@@ -3438,3 +3438,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Düzeltme commit'i: `5abbf90217b94970d90b1bc3938f26ad565b9d52`. Timestamp parser metin zamanı UTC epoch-ms'e dönüştürüyor; ±1/±2 bantları ve ask/bid oranları hesaplanacak. Push-triggered yeni koşu bekleniyor.
 - Dondurulmuş 16 event + 80 control manifesti, 360 dakika lead, 48h lookback ve özellik tanımları (mevcut bantlarda) korunuyor. Ham arşivler GitHub Actions artifact'inde saklandı; repoya 66 MB veri eklenmedi.
 - Karar: **FIRST RUN INVALID DUE TO PARSER BUG / PARSER FIX COMMITTED / RETEST PENDING**. Canlı scanner/alert/order, default/main branch, MEAFLOW72 ve diğer holdout'lar değişmedi.
+
+
+#### 10.213.3. Parser düzeltme denemesi — ikinci kodlama hatası ve syntax düzeltmesi (2026-12-06)
+
+- İlk parser düzeltmesi commit'i `5abbf90217b94970d90b1bc3938f26ad565b9d52` sonrası Actions run [47700251183](https://github.com/MeaAi/mea/actions/runs/47700251183) başarısız oldu. Hata veri veya arşiv değil; otomatik metin değişiminde Python kaynak koduna gerçek satır sonları yerine literal `\\n` karakterleri yazılması nedeniyle SyntaxError oluştu. Feature hesaplaması başlamadı; artifact oluşmadı.
+- Parser bloğu gerçek çok satırlı Python olarak yeniden yazıldı. Düzeltme commit'i `b14ef49bcfefc207dd3ea36cb97d81b0b903d927`. Bu commit için push-triggered Actions run henüz görünür değil; run durumu tekrar kontrol edilecek.
+- Önceki arşiv artifact'i `16008736152` indirildi ve doğrudan incelendi: iç CSV timestamp örneği `2025-01-04 00:00:07`; yayımlanan yüzde bandları `-5,-4,-3,-2,-1,+1,+2,+3,+4,+5`. Böylece parser kök nedeni doğrulandı. Orijinal ham veri artifact'te mevcut, tekrar indirme boyutu gerekmeyebilir.
+- Durum: **DATA DOWNLOAD/ZIP QA PASS / PARSER PATCHED / VALID FEATURE RUN PENDING**. Hiçbir performans sonucu açıklanmadı; manifest ve karar zamanı korunuyor.
