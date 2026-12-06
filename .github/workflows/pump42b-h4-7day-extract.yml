@@ -1,0 +1,36 @@
+name: PUMP42B 7-day H4 aggTrades extraction
+on:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - research/pump42b_h4_7day_extract.py
+      - .github/workflows/pump42b-h4-7day-extract.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pandas numpy
+      - uses: actions/download-artifact@v4
+        with:
+          name: pump42b-h4-7day-head-audit
+          path: pump42b_results/
+      - run: python research/pump42b_h4_7day_extract.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pump42b-h4-7day-features-and-qa
+          path: |
+            pump42b_results/sha256_manifest.csv
+            pump42b_results/h4_features_7day.csv
+            pump42b_results/extract_summary.txt
+          retention-days: 90
