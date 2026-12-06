@@ -3250,3 +3250,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Decision: **PUMP52 daily 20d breakout + EMA25 + EMA200 = promising development candidate / NOT VALIDATED / NO PROMOTION.** Retest did not improve; base-compression filters degraded or sparse. Variant inspection on this same four-symbol panel contaminates any claim of independent 2026 OOS. Next validation needs broad PIT universe, delisted symbols, chronological event/symbol purge, BTC-relative strength and market-cap/liquidity controls. BTC reference unavailable in current artifact; OI/funding remains blocked by PUMP09 PIT/schema issues.
 - Reproduction script: `research/pump52_rose_structure_backtest.py`; report: `research/PUMP52_ROSE_STRUCTURE_BACKTEST_RESULTS_2026-12-06.md`. No live alert/order/scanner change; MEAFLOW72/default branch unchanged.
 
+
+### 10.200. PUMP53 — PUMP45/PUMP32 + PUMP52 AND-gate (2026-12-06)
+
+- Reopened exact PUMP45 scanner source and PUMP52 report/script. Key correction: PUMP45 has no ranking score; it alphabetically sorts USDT perpetual symbols, truncates to `--max-symbols`, then emits PUMP32 matches. +20% is `event_threshold_not_forecast`, not a forecast.
+- Existing PUMP10 artifact 15884941676 has 63,310 hourly rows / 4 symbols / 2,635 daily bars, but not the 1m data needed for exact PUMP45 replication. PUMP32 proxy was therefore calculated hourly (12h close return >=1.15%; 3h return < half of 12h; 18h low recovery >=3%) and sampled at the last hourly close of each completed daily bar, synchronized to PUMP52. No new download.
+- With 48h per-symbol cooldown: hourly PUMP32 proxy alone 462 signals / 47 hits / 415 false, precision 10.17%, positive-day recall 19.67%, control FPR 17.32%; PUMP52 alone 15 / 7 / 8, precision 46.67%, recall 2.93%, FPR 0.334%; **AND both 9 / 4 / 5, precision 44.44%, recall 1.67%, FPR 0.209%**; OR either 469 / 51 / 418, precision 10.87%, recall 21.34%, FPR 17.45%.
+- AND gate did not improve PUMP52 precision (44.44% vs 46.67%); it removed 3 of 7 PUMP52 hits for only 3 fewer false alerts. No promotion. These are exploratory proxy metrics, not exact PUMP45 results: 4-symbol development panel, overlapping daily labels, PUMP52 panel reused, hourly approximation instead of PUMP45's exact 1m data.
+- Decision: **PUMP53 AND-GATE NO IMPROVEMENT / NOT PROMOTED.** Exact next test needs synchronized 1m + daily data, broad PIT universe, fresh chronological event/symbol-purged sample. No threshold tuning, no holdout opened, no live scanner changes. MEAFLOW72/default unchanged.
+- Report: `research/PUMP53_PUMP45_PUMP52_COMBINED_BACKTEST_2026-12-06.md`.
+
