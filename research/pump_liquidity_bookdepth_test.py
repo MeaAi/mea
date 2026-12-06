@@ -8,7 +8,7 @@ PREFLIGHT=Path("pump_liquidity_bookdepth_preflight.json")
 MANIFEST=ROOT/"PUMP32_SAMPLE_MANIFEST_2026-12-06.json"
 DATA=Path("pump_liquidity_raw")
 OUT=Path("pump_liquidity_results.json")
-BANDS=[-2.0,-1.0,-0.2,0.2,1.0,2.0]
+BANDS=[-2.0,-1.0,1.0,2.0]
 UA="PUMP-research/1.0"
 
 def day(ms): return dt.datetime.fromtimestamp(ms/1000,dt.timezone.utc).date()
@@ -30,7 +30,7 @@ def parse_csv(blob):
     out=[]
     for r in body:
         if len(r)<=max(ix.values()): continue
-        try: out.append((int(float(r[ix["timestamp"]])),float(r[ix["percentage"]]),float(r[ix["depth"]]),float(r[ix["notional"]])))
+        try:\n            ts=r[ix["timestamp"]].strip()\n            try: stamp=int(float(ts))\n            except ValueError: stamp=int(dt.datetime.strptime(ts,"%Y-%m-%d %H:%M:%S").replace(tzinfo=dt.timezone.utc).timestamp()*1000)\n            out.append((stamp,float(r[ix["percentage"]]),float(r[ix["depth"]]),float(r[ix["notional"]]))))
         except (ValueError,IndexError): continue
     return out
 
@@ -97,7 +97,7 @@ def main():
             per[str(band)]["depth_last1h_vs_first6h"]=dr/de if dr and de else None
         # cross-side ratios using paired per-band medians in final 1h
         ratios={}
-        for b in [0.2,1.0,2.0]:
+        for b in [1.0,2.0]:
             ask=[r[2] for r in allrows if r[1]==b and decision-3600000<=r[0]<=decision]
             bid=[r[2] for r in allrows if r[1]==-b and decision-3600000<=r[0]<=decision]
             ratios[str(b)]=statistics.median(ask)/statistics.median(bid) if ask and bid and statistics.median(bid)>0 else None
@@ -116,7 +116,7 @@ def main():
     for b in BANDS:
         for k in ["depth_last1h_vs_prev6h","depth_last1h_vs_first6h","recent1h_vs_prev6h","last1h_vs_first6h"]:
             feature_names.append((f"band{b}:{k}",lambda r,b=str(b),k=k:r["bands"][b].get(k)))
-    for b in ["0.2","1.0","2.0"]:
+    for b in ["1.0","2.0"]:
         feature_names.append((f"ask_bid_ratio:{b}",lambda r,b=b:r["ask_bid_depth_ratio_last1h"].get(b)))
     for name,fn in feature_names: metrics[name]=auc([(1 if r["kind"]=="event" else 0,fn(r)) for r in results])
     valid={str(b):sum(1 for r in results if r["bands"][str(b)]["valid"]) for b in BANDS}
