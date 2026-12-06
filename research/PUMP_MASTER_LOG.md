@@ -3474,3 +3474,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 
 - Kullanıcı talimatı: maker likidite duvarı araştırması mevcut PUMP araştırma dalında ilerleyecek; PUMP kayıt defterinden ayrı/yeni bir branch oluşturulmayacak.
 - Uygulama: yalnızca mevcut `research/pump14-microstructure-sample` dalı kullanılacak. Bu çalışma için yeni branch açılmayacak; ana dal, canlı sistemler ve MEAFLOW72 korunacak.
+
+
+#### 10.214.2. L2 veri şeması ve test kapısı doğrulaması (2026-12-07)
+
+- Tardis resmi `incremental_book_L2` şeması doğrulandı: exchange, symbol, timestamp (µs), local_timestamp (µs), is_snapshot, side, price, amount. `amount` delta değil, ilgili fiyat seviyesinin mutlak güncel miktarıdır; 0 seviye silinmesi demektir. İlk `is_snapshot=true` gelene kadar önceki buffered delta satırları atlanmalı; yeni snapshot geldiğinde defter tamamen resetlenmelidir. Birden fazla güncelleme aynı local_timestamp altında gruplanabilir. Kaynak: https://docs.tardis.dev/downloadable-csv-files/data-types (incremental_book_L2).
+- Tardis ücretsiz CSV erişimi ayın ilk günü ile sınırlı. Dondurulmuş PUMP32 manifestindeki 16 event ve 80 kontrol anchor'ının hiçbiri ayın ilk gününde değil; bu yüzden ücretsiz örnek dosyalar frozen anchor'ların öncesindeki duvar geçmişini sağlayamaz. Bu örnekleri performans backtest'i diye kullanmak örneklem kaymasını yaratır.
+- Binance kendi tarihsel Futures L2 T_DEPTH açıklaması, whitelist gerektirdiğini ve belgelenen mevcut kapsamın BTCUSDT yaklaşık 1s/20 seviye olduğunu, boşluklar bulunabileceğini belirtiyor. 16 altcoinli frozen sample için çözüm değil. Kaynak: https://github.com/binance/binance-public-data.
+- Bu aşamada dış veri indirilmedi, kod/iş akışı eklenmedi ve duvar performans testi çalıştırılmadı. Test öncesi veri kapısı **BLOCKED** olarak tutuluyor. Doğru sonraki adım, Tardis erişim anahtarı/ücretli tarih aralığı veya kullanıcı tarafından sağlanan tarihsel L2 dosyalarıyla tam anchor kapsamasını sağlamak; alternatif ileriye dönük canlı L2 kaydı ayrı bir prospective dataset olur ve frozen historical backtest yerine geçmez.
