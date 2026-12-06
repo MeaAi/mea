@@ -2987,3 +2987,17 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Tekrar erişim/runbook: [`research/PUMP37_REPRODUCE_VERIFIED_RESULT.md`](https://github.com/MeaAi/mea/blob/research/pump14-microstructure-sample/research/PUMP37_REPRODUCE_VERIFIED_RESULT.md). Orijinal başarılı Actions run: [47631027421](https://github.com/MeaAi/mea/actions/runs/47631027421); sonuç artifact: [15978934316](https://github.com/MeaAi/mea/actions/runs/47631027421/artifacts/15978934316).
 - Runbook; giriş anchor dosyasını, HEAD audit artifact ID'sini, baseline artifact ID'sini, çıktıları ve sonuçları listeler. Kod ve runbook araştırma branch'inde saklandı; ana/default branch'e ve MEAFLOW72'ye dokunulmadı.
 - Sonuç kararı değişmedi: PUMP37 basis filtresi reddedildi. PUMP32/PUMP33/PUMP34 holdout'ları kapalı; canlı alarm/emir yok.
+
+
+### 10.179. PUMP38 aday sıralaması ilk tarihsel pilotu — canlıya terfi yok (2026-12-06)
+
+- Kullanıcının isteği: canlı tarayıcı PUMP32 sinyallerini en güçlü adaydan başlayarak sıralasın; puanlama önce GitHub'daki geçmiş veriyle test edilsin.
+- Önceki kayıtlar incelendi; PUMP32/PUMP33/PUMP34 bağımsız holdout'ları kapalı tutuldu. PUMP35 BTC-only, PUMP36 multi-market excess ve PUMP37 basis filtreleri zaten test edildi ve PUMP32'ye artımlı fayda göstermedi / reddedildi. Bu filtreler yeniden denenmedi.
+- Küçük veri kullanımı: mevcut PUMP36 Actions artifact 15960815175 (8.8 MB) yeniden açıldı; `anchors_with_market_basket.csv` içinden 24 event + 120 control = 144 satır kullanıldı. Yeni piyasa verisi indirilmedi.
+- PUMP32 geliştirme kuralı aynı satırlarda uygulandı: return_12h>=1.15%, return_3h<0.5*return_12h, recovery_18h>=3%. 35 aday anchor oluştu: 15 event +20 control; olay oranı 42.9%.
+- Keşif sıralaması: her PUMP24/PUMP25/PUMP26/PUMP27 tarama grubu içinde üç feature percentile rank'inin eşit ortalaması: yüksek recovery_18h, yüksek excess_market_12h, düşük return_3h/return_12h oranı. Bu bir sıralama skoru; ek filtre değil.
+- Sonuç: grup başına ilk 3 aday 8/12 event (66.7%); ilk 5 aday 10/20 event (50.0%). Grup sonuçları tutarsız: PUMP24 3/3 top-3 ve 4/5 top-5; PUMP25 1/3 ve 2/5; PUMP26 3/3 ve 3/5; PUMP27 1/3 ve 1/5. Tüm 35 PUMP32 adayının taban oranı 15/35=42.9%.
+- Aynı coinler birden fazla anchor'da yer alabilir; 12'lik top-3 seçimi çok küçük ve bağımsız olmayan örneklem. Sonuç **INCONCLUSIVE**, canlı sıralama için PASS değil. Skor canlı tarayıcıya eklenmedi.
+- Rapor: `research/PUMP38_RANKING_PILOT_2026-12-06.md`, commit `fddd8ac1c6bfdeb102d1e7b2e48a3d6341d0dfc8`.
+- Sonraki adım: yeni veri indirmeden mevcut PUMP14/PUMP24–PUMP27 geliştirme kayıtlarında daha geniş, kronolojik ve sembol-sızıntısı kontrol edilmiş örneklem bulunup bulunmadığını denetle; skor geliştirme bölümü ve sonraki dönem doğrulama bölümü ayrı olsun. Yeterli örneklem yoksa PUMP38 canlıya terfi etmeyecek.
+- MEAFLOW72 ve ana dal değişmedi; holdout'lar kapalı; canlı alarm/emir yok.
