@@ -1,0 +1,59 @@
+name: PUMP51 PUMP49 literature microstructure extraction
+
+on:
+  push:
+    branches:
+      - research/pump14-microstructure-sample
+    paths:
+      - .github/workflows/pump51-pump49-microstructure.yml
+      - research/pump51_pump49_microstructure_extract.py
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install analysis dependencies
+        run: python -m pip install --quiet pandas numpy scikit-learn
+      - name: Retrieve existing frozen anchor and HEAD audit artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pump51
+          curl --fail --location --retry 3 --silent --show-error \
+            -H "Accept: application/vnd.github+json" -H "Authorization: Bearer ${GH_TOKEN}" \
+            https://api.github.com/repos/MeaAi/mea/actions/artifacts/15960815175/zip \
+            -o /tmp/pump51/pump36-development.zip
+          unzip -p /tmp/pump51/pump36-development.zip analysis/anchors_with_market_basket.csv > /tmp/pump51/anchors.csv
+          curl --fail --location --retry 3 --silent --show-error \
+            -H "Accept: application/vnd.github+json" -H "Authorization: Bearer ${GH_TOKEN}" \
+            https://api.github.com/repos/MeaAi/mea/actions/artifacts/15999123188/zip \
+            -o /tmp/pump51/pump50-head-audit.zip
+          unzip -p /tmp/pump51/pump50-head-audit.zip head_audit.csv > /tmp/pump51/head_audit.csv
+          unzip -p /tmp/pump51/pump50-head-audit.zip audit_summary.json
+      - name: Download aggTrades under 100 MB cap, verify SHA256 and ZIP CRC, extract features
+        run: python research/pump51_pump49_microstructure_extract.py
+      - name: Upload compact feature and evaluation outputs (no raw ZIPs)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump51-pump49-microstructure-results
+          path: |
+            /tmp/pump51/summary.txt
+            /tmp/pump51/metrics.json
+            /tmp/pump51/microstructure_features.csv
+            /tmp/pump51/sha256_crc_manifest.csv
+          retention-days: 90
+          if-no-files-found: warn
