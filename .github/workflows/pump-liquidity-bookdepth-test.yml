@@ -1,0 +1,33 @@
+name: PUMP liquidity bookDepth feature test
+on:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - 'research/pump_liquidity_bookdepth_test.py'
+      - 'research/PUMP32_SAMPLE_MANIFEST_2026-12-06.json'
+      - '.github/workflows/pump-liquidity-bookdepth-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download and validate frozen bookDepth archives; compute preregistered features
+        run: python research/pump_liquidity_bookdepth_test.py
+      - name: Upload results and raw archives
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump-liquidity-bookdepth-test
+          path: |
+            pump_liquidity_results.json
+            pump_liquidity_raw/
+          if-no-files-found: warn
+          retention-days: 14
