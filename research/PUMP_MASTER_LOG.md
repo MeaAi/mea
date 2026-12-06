@@ -3468,3 +3468,9 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Frozen sample korunacak: PUMP32_SAMPLE_MANIFEST_2026-12-06.json (16 event +80 control, 16 sembol); anchor/decision time ve label tanımı değiştirilmeyecek. Ancak mevcut halka açık ücretsiz arşivler bu anchor'lar için gerekli L2 geçmişini sağlamıyor. Yalnızca bookDepth ile yapılacak bir çalışma, 10.213'ün tekrarı olur ve yeni hipotezi test etmiş sayılmaz.
 - Durum: **HYPOTHESIS PRE-REGISTERED / HISTORICAL L2 ACCESS BLOCKED / NO NEW MARKET DATA DOWNLOADED / NO WALL-LIFECYCLE BACKTEST RUN**. Gerçek L2 dosyaları sağlanmadan veya yetkili veri erişimi bulunmadan performans sonucu üretilmeyecek. Alternatif olarak canlı L2 kaydı başlatılırsa ileriye dönük paper dataset oluşturulabilir; bu tarihsel PUMP anchor backtest'inin yerine geçmez.
 - Koruma: yalnızca research/pump14-microstructure-sample; default/main, canlı scanner/alert/order, PUMP32/PUMP33 holdout'ları ve MEAFLOW72 değiştirilmedi. Ham veri indirilmedi/silinmedi.
+
+
+#### 10.214.1. Dal kapsamı netleştirmesi (2026-12-07)
+
+- Kullanıcı talimatı: maker likidite duvarı araştırması mevcut PUMP araştırma dalında ilerleyecek; PUMP kayıt defterinden ayrı/yeni bir branch oluşturulmayacak.
+- Uygulama: yalnızca mevcut `research/pump14-microstructure-sample` dalı kullanılacak. Bu çalışma için yeni branch açılmayacak; ana dal, canlı sistemler ve MEAFLOW72 korunacak.
