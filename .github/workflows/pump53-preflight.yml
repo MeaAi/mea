@@ -1,6 +1,11 @@
 name: PUMP53 exact combined validation preflight
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - research/pump14-microstructure-sample
+    paths:
+      - '.github/workflows/pump53-preflight.yml'
 permissions:
   contents: read
   actions: read
