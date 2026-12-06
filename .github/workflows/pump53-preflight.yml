@@ -5,7 +5,7 @@ on:
     branches:
       - research/pump14-microstructure-sample
     paths:
-      - '.github/workflows/pump53-preflight.yml'
+      - '.github/workflows/pump53-preflight.yml'\n      - 'research/pump53_*.py'\n      - 'research/PUMP_MASTER_LOG.md'
 permissions:
   contents: read
   actions: read
