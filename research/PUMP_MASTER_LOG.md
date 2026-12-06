@@ -3240,3 +3240,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - **Karar: PUMP52 DISTINCT PRICE-STRUCTURE HYPOTHESIS / NOT TESTED / INVENTORY FIRST.** Veri indirme yok; feature/model testi yok; holdout açılmadı; live scanner/alert/order değişmedi. MEAFLOW72/default branch unchanged.
 - Ayrıntılı rapor: `research/PUMP52_ROSE_TELEGRAM_METHOD_AUDIT_2026-12-06.md`.
 
+
+### 10.199. PUMP52 — Rose-style price-structure backtest (2026-12-06)
+
+- Existing PUMP10 QA artifact `15884941676` inspected locally; no new data download. Hourly panel has 63,310 rows, 2,635 complete daily coin-bars, four symbols (FUS 533 days; LPT 701; PORTAL 701; ZEREBRO 700). 239 positive daily labels / 2,396 negative for future +20% high in 48h (9.07%); overlapping positive days are not independent events.
+- Definitions: daily close > prior 20 completed daily-bar high; close > EMA25; optional EMA200; retest = within 5 completed daily bars low revisits breakout level within +1%, close >= level -0.5%, and above EMA25. Base compression caps: 30d/60d <=70%; longer 180–600d windows audited. 48h per-symbol cooldown.
+- Results: 20d breakout + EMA25: 36 signals, 13 hits, precision 36.11%, positive-day recall 5.44%, control FPR 0.960%. **Plus EMA200: 15 signals, 7 hits, 8 false; precision 46.67%, recall 2.93%, control FPR 0.334%.** Retest + EMA25: 22 signals, 4 hits, precision 18.18%, recall 1.67%, FPR 0.751%. Breakout + 30d range<=70%: 11/2, 18.18%; +60d range<=70%: 7/2, 28.57%. Long base filters 180–600d sparse/empty. 4h EMA25 proximity <=3% poor (2/0); 4h rising no meaningful improvement.
+- Best candidate temporal split with 48h cooldown: 2025 4 signals/2 hits (50%); 2026 11/5 (45.45%). 2026 base positive-day rate 107/1,348 = 7.94%; false alerts 6/1,348 = 0.00445 per coin-day. PUMP10 2026 decline15_recovery_volume reference: 10/38 precision 26.32%, 28 false / 1,340.17 coin-days = 0.02089 false per coin-day; comparison directional only because cooldown differs (24h vs 48h).
+- Decision: **PUMP52 daily 20d breakout + EMA25 + EMA200 = promising development candidate / NOT VALIDATED / NO PROMOTION.** Retest did not improve; base-compression filters degraded or sparse. Variant inspection on this same four-symbol panel contaminates any claim of independent 2026 OOS. Next validation needs broad PIT universe, delisted symbols, chronological event/symbol purge, BTC-relative strength and market-cap/liquidity controls. BTC reference unavailable in current artifact; OI/funding remains blocked by PUMP09 PIT/schema issues.
+- Reproduction script: `research/pump52_rose_structure_backtest.py`; report: `research/PUMP52_ROSE_STRUCTURE_BACKTEST_RESULTS_2026-12-06.md`. No live alert/order/scanner change; MEAFLOW72/default branch unchanged.
+
