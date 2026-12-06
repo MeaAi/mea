@@ -1,0 +1,106 @@
+name: PUMP50 PUMP49 aggTrades HEAD-only coverage audit
+
+on:
+  push:
+    branches:
+      - research/pump14-microstructure-sample
+    paths:
+      - .github/workflows/pump50-pump49-aggtrades-head-audit.yml
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  head-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+
+      - name: Retrieve existing compact anchor artifact and freeze archive manifest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pump50
+          curl --fail --location --retry 3 --silent --show-error \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            https://api.github.com/repos/MeaAi/mea/actions/artifacts/15960815175/zip \
+            -o /tmp/pump50/pump36-development.zip
+          unzip -p /tmp/pump50/pump36-development.zip analysis/anchors_with_market_basket.csv > /tmp/pump50/anchors.csv
+          python - <<'PY'
+          import csv
+          from datetime import timedelta
+          from pathlib import Path
+          rows=list(csv.DictReader(open('/tmp/pump50/anchors.csv', newline='')))
+          assert len(rows)==144, f'expected 144 anchors, got {len(rows)}'
+          assert sum(r['kind']=='event' for r in rows)==24
+          assert sum(r['kind']=='control' for r in rows)==120
+          required=set()
+          for r in rows:
+            stamp=r['decision_time_utc'].replace('Z','+00:00')
+            from datetime import datetime
+            dt=datetime.fromisoformat(stamp)
+            day=dt.date()
+            required.add((r['symbol'],day.isoformat()))
+            if dt.hour < 7:
+              required.add((r['symbol'],(day-timedelta(days=1)).isoformat()))
+          out=Path('/tmp/pump50/archive_manifest.csv')
+          with out.open('w',newline='') as f:
+            w=csv.writer(f); w.writerow(['symbol','date','url'])
+            for symbol,day in sorted(required):
+              w.writerow([symbol,day,f'https://data.binance.vision/data/futures/um/daily/aggTrades/{symbol}/{symbol}-aggTrades-{day}.zip'])
+          print(f'anchors={len(rows)} events=24 controls=120 symbols={len(set(r["symbol"] for r in rows))} required_symbol_days={len(required)}')
+          PY
+
+      - name: HEAD-only archive size audit (no market ZIP downloads)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv, urllib.request, urllib.error, concurrent.futures
+          from pathlib import Path
+          manifest=list(csv.DictReader(open('/tmp/pump50/archive_manifest.csv', newline='')))
+          def check(r):
+            req=urllib.request.Request(r['url'], method='HEAD', headers={'User-Agent':'PUMP50-research-audit'})
+            try:
+              with urllib.request.urlopen(req, timeout=25) as resp:
+                return {**r,'status':resp.status,'bytes':resp.headers.get('Content-Length',''),'error':''}
+            except Exception as e:
+              code=getattr(e,'code','')
+              headers=getattr(e,'headers',{})
+              return {**r,'status':code,'bytes':headers.get('Content-Length','') if headers else '', 'error':str(e)[:240]}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+            results=list(pool.map(check,manifest))
+          with open('/tmp/pump50/head_audit.csv','w',newline='') as f:
+            w=csv.DictWriter(f,fieldnames=['symbol','date','url','status','bytes','error'])
+            w.writeheader(); w.writerows(results)
+          good=[r for r in results if str(r['status'])=='200' and str(r['bytes']).isdigit()]
+          total=sum(int(r['bytes']) for r in good)
+          summary={
+            'required_archives':len(manifest),
+            'http_200_with_known_size':len(good),
+            'missing_or_unknown':len(manifest)-len(good),
+            'total_bytes_if_complete':total if len(good)==len(manifest) else None,
+            'total_MB_if_complete':round(total/1_000_000,3) if len(good)==len(manifest) else None,
+            'under_100MB':total<=100_000_000 if len(good)==len(manifest) else False,
+            'decision':'HEAD_AUDIT_COMPLETE_SIZE_GATE_PASS' if len(good)==len(manifest) and total<=100_000_000 else 'BLOCKED_NO_DOWNLOAD'
+          }
+          import json
+          Path('/tmp/pump50/audit_summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+          print(json.dumps(summary,indent=2))
+          PY
+
+      - name: Upload manifest and HEAD audit only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump50-pump49-head-only-audit
+          path: /tmp/pump50/
+          retention-days: 90
+          if-no-files-found: warn
