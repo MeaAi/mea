@@ -2977,3 +2977,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Created protocol: `research/PUMP09_FUNDING_PROSPECTIVE_CAPTURE_PLAN_2026-12-06.md`, commit `9d71237d19b16137f1f69f1f9ff9fa7f0a6712bd`. It specifies receive-time logging, bounded prospective pilot, archive/REST settlement mapping, 30-day warm-up, causal feature cutoff and QA. It is **protocol only**; no collector/workflow deployed, no API polling or market data download.
 - Decision: funding H2 remains **NOT TESTED / POINT-IN-TIME BLOCKED**. Historical monthly funding cannot be joined as if available at its internal fundingTime; no funding predictor was computed. To proceed, the user must authorize a prospective data-collection pilot separately. This is not permission for alerts/orders.
 - PUMP32/PUMP33/PUMP34 holdouts closed; no threshold sweep; MEAFLOW72 unchanged.
+
+
+### 10.178. PUMP37 sonuç kodu ve doğrulanmış kapsam ekranı için kalıcı tekrar erişim (2026-12-06)
+
+- Kullanıcı, PUMP37'nin doğrulanmış durumunu gösteren görseldeki sonuçları ve bunları üreten kodu ileride yeniden bulabilmek üzere saklamamı istedi.
+- Görseldeki özet: Spot arşivleri **74/112 erişilebilir**; toplam mevcut arşiv boyutu **0.709 MB**; olay kapsamı **16/24**; kontrol kapsamı **80/120**.
+- Kanonik hesaplama betiği: [`research/pump37_spot_basis_exploratory.py`](https://github.com/MeaAi/mea/blob/research/pump14-microstructure-sample/research/pump37_spot_basis_exploratory.py), Git blob SHA `a0dcb2c5a6dcf582933f2eddad53c8643fbd56bb`. Betik 74 HEAD-onaylı Spot ZIP'i indirip boyut/SHA-256/ZIP CRC doğrular; 96 geçerli available-case satırını oluşturur ve PUMP32 baseline ile sabit PUMP37 adayını karşılaştırır.
+- Tekrar erişim/runbook: [`research/PUMP37_REPRODUCE_VERIFIED_RESULT.md`](https://github.com/MeaAi/mea/blob/research/pump14-microstructure-sample/research/PUMP37_REPRODUCE_VERIFIED_RESULT.md). Orijinal başarılı Actions run: [47631027421](https://github.com/MeaAi/mea/actions/runs/47631027421); sonuç artifact: [15978934316](https://github.com/MeaAi/mea/actions/runs/47631027421/artifacts/15978934316).
+- Runbook; giriş anchor dosyasını, HEAD audit artifact ID'sini, baseline artifact ID'sini, çıktıları ve sonuçları listeler. Kod ve runbook araştırma branch'inde saklandı; ana/default branch'e ve MEAFLOW72'ye dokunulmadı.
+- Sonuç kararı değişmedi: PUMP37 basis filtresi reddedildi. PUMP32/PUMP33/PUMP34 holdout'ları kapalı; canlı alarm/emir yok.
