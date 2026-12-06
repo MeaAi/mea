@@ -1,51 +1,58 @@
-# PUMP47 — stablecoin exchange-inflow liquidity pulse (2026-12-06)
+# PUMP47 — spot-only stablecoin liquidity pulse (2026-12-06)
 
 Branch: `research/pump14-microstructure-sample`
-Status: **NEW HYPOTHESIS / RESEARCH REVIEW + PLAN ONLY — NOT TESTED**
-Priority: evaluate before PUMP46. No live scanner, alert, order, or MEAFLOW72 change.
+Status: **REFINED HYPOTHESIS / FEASIBILITY AUDIT ONLY — NOT TESTED**
+Priority: ahead of PUMP46 for source feasibility, not approved for live use.
 
 ## 1. Prior-art audit
 
-The PUMP master log and repository tree were searched before registration.
-- PUMP07/PUMP08: coin-specific aggTrade P95/P99 notional-tail shares.
-- PUMP14/PUMP28: trade-flow imbalance, buyer/seller flow, whale and activity confirmation; PUMP28's volume/activity confirmation was rejected on its holdout.
-- PUMP32/35/36: price-return/recovery and contemporaneous BTC/market-basket relative returns.
-- PUMP37: spot/futures basis, rejected.
-- PUMP42C: trade-size bands and inter-arrival CV, no promotion.
-- PUMP41/PUMP09: OI historical point-in-time data and funding capture are blocked/unvalidated.
-- PUMP46: cross-crypto lagged-return lead–lag is newly registered but not tested.
-The master log and tree contain no prior PUMP experiment for blockchain stablecoin transfers into exchange wallets, exchange netflow, or chain-level stablecoin liquidity pulses. This is distinct from exchange order flow and aggTrades.
+The PUMP master log and repository tree were reviewed. Prior work includes PUMP07/08 trade-size tails, PUMP14/PUMP28 trade-flow/imbalance/activity/whale filters (the PUMP28 volume/activity filter was rejected), PUMP32/35/36 price momentum and contemporaneous relative returns, PUMP37 spot/futures basis (rejected), PUMP42C aggTrade inter-arrival and size bands (not promoted), PUMP41 OI source audit and PUMP09 funding capture blockers. No earlier PUMP test was found for blockchain stablecoin transfers into known exchange wallets split by spot versus derivatives venue, with point-in-time wallet-label history. This is distinct from exchange order-book flow and aggTrades.
 
-## 2. External evidence and limitations
+## 2. Literature review — mixed evidence, not a universal bullish rule
 
-1. Chi, Chu & Hao (revised 18 Aug 2025), *Return and Volatility Forecasting Using On-Chain Flows in Cryptocurrency Markets*: reports intraday 1–6h predictive relationships. USDT net inflows into exchanges positively predict BTC and ETH returns at multiple intervals; ETH net inflows negatively predict ETH returns/volatility. This is a working paper / SSRN, not a direct altcoin-pump validation.
+1. Chi, Chu & Hao (SSRN paper revised 18 Aug 2025; sample 2017–2023): USDT net inflows into exchanges positively forecast BTC and ETH returns at multiple 1–6h intervals; ETH net inflows negatively forecast ETH returns. BTC net inflows generally lack predictive power for BTC returns. This is a working paper and does not test smaller-altcoin +20%/48h events.
    - https://ssrn.com/abstract=4630115
-2. *Does what happens on-chain stays on-chain?* (Journal of International Money and Finance, 2025): reports token usage intensity positively associated with returns, while token flows into exchanges and exchange deposits are negatively associated with returns. It uses Ethereum-based token transaction data; results do not automatically generalize to all USD-M futures contracts.
+2. *Does what happens on-chain stays on-chain?* (Journal of International Money and Finance, 2025; >180m Ethereum token transaction records): higher token usage intensity is positively associated with returns, while token inflows/deposits to exchanges are negatively associated with returns. This concerns token deposits/supply pressure, not stablecoin funding flows.
    - https://doi.org/10.1016/j.jimonfin.2025.103408
-3. CryptoQuant's 2026 descriptive analysis cautions that raw BTC exchange inflow spikes alone are weak predictors; it reports the aggregate spike group was not better than baseline and that persistence/reversal and sender composition matter. This is a provider analysis, not peer-reviewed evidence. Avoid a naive one-day raw-netflow trigger.
-   - https://www.cryptoquant.com/blog/6afe506827da9460d2ae9545-Exchange-Netflow-When-Bitcoin-Inflows-Actually-Matter
+3. CryptoQuant's 2026 descriptive analysis reports that nearly 94% of its tracked stablecoin exchange reserves sit on derivatives venues, mostly as margin collateral; large aggregate inflow spikes did not robustly outperform baseline for BTC at the reported 30d horizon. Spot outflows, not broad inflow spikes, had the clearest negative subsequent BTC result in that analysis. Provider analysis, not peer-reviewed; horizon differs from our pump target.
+   - https://cryptoquant.com/blog/6b045e0525900016f066580a-Stablecoin-Exchange-Reserves-What-the-Buying-Power-on-Exchanges-Really-Signals
+4. CryptoQuant documentation explicitly says its exchange wallet clustering updates periodically and historical stablecoin flow data is not point-in-time accurate.
+   - https://userguide.cryptoquant.com/api/stablecoin-exchange-flows
+5. Glassnode documents immutable append-only PiT exchange netflow endpoints, but requires API access and asset support must be checked.
+   - https://docs.glassnode.com/basic-api/endpoints/pit
+6. Dune's CEX Flows dataset states 300+ named entities across 28 chains, hourly refresh, flows from Aug 2022, and point-in-time labels applied only from the date Dune first served a label; internal and cross-CEX transfers are separately classified. Access/API cost and actual stablecoin coverage need verification.
+   - https://dune.com/data/cex-flows
 
-## 3. Frozen candidate hypothesis
+## 3. Refined hypothesis (not yet tested)
 
-A market-wide increase in stablecoin transfers from investor wallets into known exchange wallets may indicate incoming deployable liquidity, and may precede broad altcoin upside.
-- Primary asset: USDT; USDC secondary only if the exact historical exchange-wallet coverage is independently verifiable.
-- Primary feature: net stablecoin exchange inflow (exchange inflow minus exchange outflow), normalized by its own trailing historical distribution and supply/transfer activity; raw absolute flow alone is not accepted.
-- Primary timing: use only transfers observed on-chain strictly before decision time; evaluate 1h, 3h and 6h fixed horizons separately, with 6h primary because the cited paper reports 1–6h relationships.
-- Outcome: existing +20% maximum high within 48h label for eligible altcoins; measure event recall, false alerts per coin-day, precision/PR-AUC, lead-time, and cross-symbol/chronological consistency.
-- Evaluate whether the signal is market-wide (BTC/ETH/altcoin breadth) or only a BTC/ETH effect. Do not assume an ETH/BTC relationship transfers to smaller altcoins.
+Do not aggregate all exchange destinations. Separate:
+- Spot CEX stablecoin net inflow: candidate deployable spot buying liquidity.
+- Derivatives CEX stablecoin net inflow: collateral/leverage and volatility context, direction ambiguous.
+- Cross-CEX and same-exchange internal movements: exclude from new external liquidity.
+- Mint/burn, bridge/wrapped-token and treasury transfers: identify and exclude or separately label.
 
-## 4. Feasibility and stop gates
+Primary stablecoin: USDT. USDC is secondary only if historical PIT coverage is verified. Prefer Dune PIT labels for the feasibility test; fallback Glassnode PIT only if it supports the required stablecoin/chain/interval. CryptoQuant non-PIT endpoint is not admissible for a strict historical backtest.
 
-Before any feature calculation:
-1. Identify a reproducible historical source with timestamped transfers and versioned exchange-wallet labels.
-2. Verify first-availability/ingestion time, chain coverage, wallet-label provenance, token contract mapping, decimals, bridge/wrapped-token handling, and chain reorganizations.
-3. Build a small feature-blind coverage audit against the existing event/control sample; report exact byte/API cost and missingness before retrieval.
-4. If historical point-in-time data or exchange wallet labels cannot be verified, stop. Do not substitute current dashboards or retrospectively revised labels.
-5. No 911-symbol coverage claim: ERC-20 flow is only valid for the covered Ethereum-token subset. Non-EVM and unsupported tokens remain NA, not zero.
-6. Compare against PUMP32 and PUMP46 only on a common valid sample; keep all sealed holdouts closed. No threshold sweep on holdout.
+Feature candidates fixed in advance:
+- Spot net inflow (USD) / trailing 30d median absolute spot flow, plus robust z-score using only prior data.
+- Number of distinct external source wallets contributing to spot net inflow (breadth).
+- Spot share = spot net inflow / (spot + derivatives positive net inflow), only where denominator is meaningful.
+- Derivatives netflow is context/control, not bullish confirmation by itself.
+Primary timing: completed 1h buckets; assess 1h, 3h, 6h fixed horizons, with 1h primary based on the arXiv version's strongest USDT effect. All data must have been available by decision time.
+Outcome: future maximum high >=+20% within 48h, excluding decision candle. Evaluate recall, false alerts per coin-day, PR-AUC, lead-time, coverage and stability by symbol/chain/time slice. Also test whether signal is market-wide breadth versus focal-coin-specific.
+
+## 4. Feasibility gates
+
+1. Verify historical point-in-time label availability and label first-seen timestamps.
+2. Verify stablecoin contract, chain, token decimals, transfer timestamp versus ingestion timestamp, reorg handling, and exclusion of internal/cross-CEX flows.
+3. Confirm spot/derivatives venue classification at the historical time, not only current venue tags.
+4. Determine whether Dune public dataset/API can provide required raw/aggregated fields without paid access; estimate query credits/bytes before execution. Glassnode requires API key; no key assumed.
+5. Build feature-blind coverage audit on existing PUMP event/control anchors. Report exact coverage and missingness; no replacement based on signal values.
+6. If PIT labels or spot-vs-derivatives classification cannot be reconstructed, stop. Do not use current labels retroactively.
+7. Compare PUMP47 only on common valid anchors with PUMP32 and PUMP46; keep sealed holdouts closed. No threshold sweeps.
 
 ## 5. Decision
 
-**PUMP47 is the higher-priority hypothesis for a feasibility audit, not a proven or tested signal.** It is more directly tied to liquidity deployment than PUMP46's price-only lead–lag feature, and it has relevant 1–6h literature. Its main risks are wallet-label quality, incomplete chain coverage, revised historical data, and transfer flows that may be exchange-internal movements rather than fresh buying power.
+**PUMP47 remains the top feasibility candidate, but the broad all-exchange netflow version is rejected.** The only admissible version is spot-only external stablecoin netflow with derivatives separated and PIT labels. The evidence is mixed and not direct proof of small-altcoin pumps. If the required PIT venue labels are inaccessible, PUMP47 is blocked and PUMP46 becomes next candidate.
 
-No market data was downloaded; no feature/model/threshold test was run; no live scanner, alert or order changed. MEAFLOW72 and default branch untouched.
+No market data downloaded, no feature computed, no performance test run, no live scanner/alert/order change. MEAFLOW72 and default branch untouched.
