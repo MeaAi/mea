@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """PUMP37 authorized exploratory Spot 5m basis test on the HEAD-confirmed partial sample."""
+# Input artifacts are staged by actions/download-artifact; only compact baseline CSV is read.
 import csv, hashlib, io, json, os, time, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
