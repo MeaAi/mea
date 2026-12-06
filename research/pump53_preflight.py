@@ -35,7 +35,7 @@ def main():
             d+=timedelta(days=1)
         # 250 completed daily bars before decision for EMA200 warm-up.
         start_month=(decision-timedelta(days=260)).replace(day=1)
-        end_month=(decision-timedelta(days=1)).replace(day=1)
+        end_month=decision.replace(day=1)
         m=start_month
         while m<=end_month:
             name=f"{symbol}-1d-{m:%Y-%m}.zip"
