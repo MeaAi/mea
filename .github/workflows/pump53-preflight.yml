@@ -26,7 +26,9 @@ jobs:
         run: python research/pump53_preflight.py --cap-bytes 0
       - name: Download exact archives and verify ZIP integrity
         run: python research/pump53_download.py
-      - name: Upload preflight and downloaded market data
+      - name: Run exact PUMP53 frozen-anchor comparison
+        run: python research/pump53_exact_backtest.py --data-root pump53_data --output pump53_results.json
+      - name: Upload preflight, data, and exact results
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -34,6 +36,7 @@ jobs:
           path: |
             pump53_preflight.json
             pump53_data/
+            pump53_results.json
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
