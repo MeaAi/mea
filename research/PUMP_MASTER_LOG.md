@@ -3015,3 +3015,14 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Ön kayıtlı terfi kapısı: OOS Top-5 event precision, PUMP32 aday taban oranına göre >=1.5x lift; en az 30 OOS event; her kronolojik dilimde pozitif lift; false alerts/coin-day raporu; sembol/olay kümeleri arasında purging. Gate sağlanmazsa canlı sıralama yok.
 - Ayrıntılı rapor: `research/PUMP39_RANKING_DATA_INVENTORY_2026-12-06.md`, commit `30a432aa15d3943c4b93793a18d1cf5086960440`.
 - Canlı scanner değiştirilmedi; hiçbir emir/işlem açılmadı. MEAFLOW72 ve ana/default branch değişmedi.
+
+
+### 10.181. PUMP40 PUMP38 skorunun grup-dışı sağlamlık testi — canlıya terfi reddedildi (2026-12-06)
+
+- PUMP38 skorunu yeniden ağırlıklandırmadan sınamak için aynı PUMP36 geliştirme artifact'i 15960815175 (9,170,291 byte) tekrar kullanıldı; yeni piyasa verisi indirilmedi. Bu bağımsız OOS değildir; yalnızca grup-dışı sağlamlık kontrolüdür.
+- 144 anchor satırında PUMP32 kapısı 35 aday üretti (15 event/20 control; 18 benzersiz sembol). Her turda bir PUMP24–PUMP27 grubu dışarıda bırakıldı; percentile dağılımları diğer üç grubun PUMP32 adaylarından öğrenildi ve dış gruba uygulandı. Üç sabit özellik: recovery_18h yüksek, excess_market_12h yüksek, return_3h/return_12h düşük; eşit ağırlık.
+- Grup-dışı top-3: PUMP24 3/3, PUMP25 0/3, PUMP26 3/3, PUMP27 1/3; toplam **7/12 (58.3%)**. Top-5: sırasıyla 4/5, 2/5, 3/5, 1/5; toplam **10/20 (50.0%)**. PUMP25/PUMP27'de zayıflık, PUMP24/PUMP26'da yüksek sonuç görüldü; grup tutarlılığı yok.
+- Aday anchor'lar 18 benzersiz coin'e ait; aynı coin farklı anchor'larda tekrar ediyor. Sembol başına en yüksek skorlu satır tutulduğunda gruplardaki benzersiz aday sayısı 4/4/6/4'e düşüyor ve event/control label çatışması 3/3/2/1 sembolde görülüyor. Bu nedenle anchor Top-K oranı canlı tekil coin Top-K precision'ı değildir.
+- Karar: **FAIL / NO PROMOTION**. PUMP38 skoru canlı sıralamaya eklenmeyecek; aynı 144 satırda yeni ağırlık/eşik araması yapılmayacak. PUMP39 DATA-BLOCKED kararı değişmedi; yeni feature-blind, kronolojik ve symbol/event purged örneklem olmadan sıralama terfi etmeyecek.
+- Ayrıntılı rapor: `research/PUMP40_RANKING_ROBUSTNESS_CHECK_2026-12-06.md`.
+- Canlı scanner ve PUMP32 kuralı değiştirilmedi; holdout'lar kapalı; emir/işlem yok; MEAFLOW72 ve ana/default branch değişmedi.
