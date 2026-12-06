@@ -2867,3 +2867,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 
 - Doğru subgroup filtresiyle son run 47585149736 / job 145878333793 / artifact 15960715339 başarılı. 24/24 olay,120/120 kontrol BTC feature coverage; overall PUMP32 baseline ve BTC-excess>0 sonuçları değişmedi: 15/24 olay,20/120 kontrol.
 - Düzeltilmiş PUMP24–PUMP27 alt grupları: PUMP24 4/4 olay,3/20 kontrol; PUMP25 3/4,5/20; PUMP26 5/8,6/40; PUMP27 3/8,6/40. Önceki raporlama bug'ı tamamen giderildi. PUMP35 BTC-only filtresi reddedilmiş durumda; holdout yok.
+
+
+### 10.167. PUMP36 çoklu-varlık piyasa medyanı PUMP32'ye artımlı fayda sağlamadı (2026-12-06)
+
+- Run 47585202517 / job 145878506794 / artifact 15960815175 başarılı. BTC arşivleri PUMP35 artifact'inden yeniden kullanıldı; ETH/BNB/SOL/XRP/DOGE için 700/700 5m günlük archive HEAD başarılı, toplam yeni veri 9,027,552 byte (9.028 MB); CRC/SHA doğrulandı. Feature coverage 24/24 olay ve 120/120 kontrol.
+- PUMP32 baseline aynı geliştirme satırlarında 15/24 olay (%62.5),20/120 kontrol (%16.7 FPR). Yeni koşul PUMP32 AND (alt_return_12h > median(BTC,ETH,BNB,SOL,XRP,DOGE 12h returns)) yine 15/24 ve20/120 verdi; hiçbir sinyal filtreden geçmedi/elenmedi. Genel excess AUC 0.7705, yalnız PUMP32 pozitif altkümesinde AUC 0.5333; medyan excess event +2.781%, control -0.0454%.
+- PUMP24 4/4 olay,3/20 kontrol; PUMP25 3/4,5/20; PUMP26 5/8,6/40; PUMP27 3/8,6/40. BTC-only PUMP35 ile aynı sonuçlar.
+- Sonuç: **çoklu-varlık piyasa medyanı da PUMP32'ye artımlı değer katmadı; reddedildi.** BTC-only ve geniş sepet benchmark filtreleri PUMP32 için kapatıldı. Aynı feature family için yeni eşik/benchmark varyasyonu açılmayacak. PUMP32/PUMP33/PUMP34 holdout'ları kapalı; canlı alarm/emir yok; MEAFLOW72 değişmedi.
