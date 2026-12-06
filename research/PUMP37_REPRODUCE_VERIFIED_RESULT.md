@@ -5,9 +5,12 @@ Branch: `research/pump14-microstructure-sample`
 
 ## Canonical code
 
-- Script: [research/pump37_spot_basis_exploratory.py](https://github.com/MeaAi/mea/blob/research/pump14-microstructure-sample/research/pump37_spot_basis_exploratory.py)
-- Git blob SHA: `a0dcb2c5a6dcf582933f2eddad53c8643fbd56bb`
-- Original successful GitHub Actions run: [47631027421](https://github.com/MeaAi/mea/actions/runs/47631027421)
+- HEAD coverage/size audit script that produced the screenshot figures: [research/pump37_spot_basis_head_audit.py](https://github.com/MeaAi/mea/blob/research/pump14-microstructure-sample/research/pump37_spot_basis_head_audit.py)
+- HEAD audit Git blob SHA: `2adb8f310e4248b3b34b74fd904ca6e9b888eae7`
+- Original HEAD audit run: [47585698301](https://github.com/MeaAi/mea/actions/runs/47585698301); artifact [15960446243](https://github.com/MeaAi/mea/actions/runs/47585698301/artifacts/15960446243)
+- Basis calculation script (follow-on exploratory test): [research/pump37_spot_basis_exploratory.py](https://github.com/MeaAi/mea/blob/research/pump14-microstructure-sample/research/pump37_spot_basis_exploratory.py)
+- Basis script Git blob SHA: `a0dcb2c5a6dcf582933f2eddad53c8643fbd56bb`
+- Original successful basis-test run: [47631027421](https://github.com/MeaAi/mea/actions/runs/47631027421)
 - Job: `146023361540` (`spot-head-audit`)
 - Output artifact: [pump37-spot-basis-exploratory, artifact 15978934316](https://github.com/MeaAi/mea/actions/runs/47631027421/artifacts/15978934316)
 
