@@ -4,6 +4,7 @@ on:
     branches: [research/pump14-microstructure-sample]
     paths:
       - research/pump42b_h4_7day_extract.py
+      - research/pump42b_h4_7day_head_audit.py
       - .github/workflows/pump42b-h4-7day-extract.yml
   workflow_dispatch:
 permissions:
