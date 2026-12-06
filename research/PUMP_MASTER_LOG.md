@@ -2931,3 +2931,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Same 96 rows PUMP32 baseline: 9/16 event hits (56.25% recall),15/80 control alerts (18.75% FPR). Candidate PUMP32 AND basis_change_3h>0: 2/16 events (12.5% recall),11/80 controls (13.75% FPR). It removes 4 control alerts but loses 7 event hits, failing the preregistered incremental-benefit gate and recall>=60% requirement. Candidate fires 13 total rows (2 events,11 controls).
 - By sample, candidate vs baseline: PUMP24 1/2 events,1/10 controls vs 2/2,1/10; PUMP25 0/2,2/10 vs 1/2,3/10; PUMP26 1/6,2/30 vs 5/6,5/30; PUMP27 0/6,6/30 vs 1/6,6/30.
 - Decision: **PUMP37 basis_change_3h>0 filter REJECTED for PUMP32 development rule.** Do not threshold-tune this same hypothesis on these rows; do not open holdouts. The exploratory available-case result is not independent validation and not live approval. PUMP32/PUMP33/PUMP34 holdouts remain closed; no live alert/order; MEAFLOW72 unchanged.
+
+
+### 10.173. Next PUMP32 development direction after PUMP37 rejection (2026-12-06)
+
+- PUMP37 is closed as a failed incremental filter; no sign inversion, alternate basis horizon, or threshold tuning will be run on the same 16/80 exploratory sample.
+- Prior PUMP09 design identifies H4 trade-size distribution (small/medium size bands and rate composition) as a distinct, not-yet-evaluated diagnostic. This is not a rerun of P95 tail share, OBI/OFI, simple taker imbalance, whale buckets, trade-count/volume acceleration, or jump-clustering H5.
+- Before any H4 test, perform a no-download artifact/source inventory to determine whether the required raw trade-size rows for PUMP24–PUMP27 anchors already exist and can be selectively extracted. Current Actions inventory shows the PUMP32 combined pricepath artifact 15955804299 is 162,307,282 bytes; do not download this whole artifact until contents and a smaller extraction route are verified. Keep raw data ephemeral and avoid repository data files.
+- Any eventual H4 test must use a fixed prior-30-completed-UTC-day per-symbol size-band definition, strict decision-time cutoff, PUMP24–PUMP27 development anchors only, and a single preregistered candidate rule. Report incremental changes against same-row PUMP32 baseline. No holdout, threshold sweep, or live promotion.
+- At this entry, no H4 source was opened/downloaded, no feature computed, and no new market ZIP requested. This is the next data-efficiency gate, not a test result. PUMP32/PUMP33/PUMP34 holdouts closed; no live alerts/orders; MEAFLOW72 unchanged.
