@@ -3037,3 +3037,16 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Karar: **H1 OI BLOCKED / NOT TESTED; H4 trade-size BLOCKED / NOT TESTED.** Bu performans reddi değildir; veri şeması ve point-in-time erişilebilirlik kanıtı eksikliğidir. Yeni indirme 0 byte; feature/model/threshold testi yok.
 - Ayrıntılı rapor: `research/PUMP41_OI_H4_SOURCE_REAUDIT_2026-12-06.md`, commit `1f7f548f51a30baf89de646e89667725369fae63`.
 - PUMP38 skoru PUMP40 FAIL/NO PROMOTION olarak kaldı; canlı PUMP32 scanner değişmedi. PUMP32/PUMP33/PUMP34 holdout'ları kapalı; emir/işlem yok; MEAFLOW72 ve ana/default branch değişmedi.
+
+
+### 10.183. PUMP42 H4 trade-size arşiv denetimi — sınırlı edinim kapısı kuruldu (2026-12-06)
+
+- Kullanıcı, önceki testleri tekrar etmeden araştırmaya devam edilmesini ve canlı tarayıcıda en uygun aday coin'in üstte gösterilmesini istedi. PUMP38/PUMP40 sıralama skoru NO PROMOTION kararında kaldı; canlı PUMP32 scanner değiştirilmedi.
+- PUMP09 H4 hipotezi önceki deneylerle karşılaştırıldı. PUMP07/PUMP08 P95/P99 ve büyük-tail akışı ile PUMP14 buy/sell imbalance, işlem sayısı ve large-trade concentration tekrar edilmeyecek. H4'ün küçük/orta trade-size quantile band dağılımı, bant bazlı count/notional hızları ve inter-arrival dispersion testi ayrı kalıyor.
+- Kaynak örneklem sabitlendi: `research/PUMP35_BTC_RELATIVE_DEV_ANCHORS.csv`; PUMP32 gate (12h return >=1.15%, 3h return < 12h return'ın %50'si, 18h low recovery >=3%) ile beklenen 35 anchor = 15 event +20 control. Kod sayımlar uyuşmazsa durur.
+- Araştırma dalına `research/pump42_h4_size_head_audit.py` ve `.github/workflows/pump42-h4-size-audit.yml` eklendi. Her anchor öncesindeki 30 tamamlanmış UTC gün için sembol/gün aggTrades arşivleri tekilleştirilerek HEAD-only boyut/kapsam denetimi yapılacak. 100,000,000 byte üst sınırı belirlendi; eksik arşiv, bilinmeyen boyut veya limit aşımı indirmeyi durduracak.
+- Bu kayıt anında workflow run sonucu doğrulanmadı; dolayısıyla HEAD denetimi tamamlandı, ZIP indirildi veya H4 feature testi yapıldı denemez. Yeni veri indirme: 0 byte. Durum **IMPLEMENTATION COMMITTED / AUDIT PENDING / FEATURE TEST NOT RUN**.
+- Ayrıntılı rapor: `research/PUMP42_H4_AGGTRADES_BOUNDED_AUDIT_2026-12-06.md`.
+- Sonraki adım: workflow çalışmasını doğrula; yalnızca tam kapsam ve <=100 MB ise ZIP'leri indir, boyut/SHA-256/ZIP CRC kontrolü yap, ardından H4 feature testini uygula. Sonuç yalnızca keşifsel geliştirme kanıtıdır; bağımsız kronolojik ve sembol/olay purged OOS olmadan canlı sıralamaya eklenmeyecek.
+- PUMP32/PUMP33/PUMP34 holdout'ları kapalı; PUMP38/PUMP40 kararları değişmedi; MEAFLOW72 ve ana/default branch değişmedi; canlı emir/işlem yok.
+
