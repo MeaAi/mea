@@ -30,8 +30,15 @@ def parse_csv(blob):
     out=[]
     for r in body:
         if len(r)<=max(ix.values()): continue
-        try:\n            ts=r[ix["timestamp"]].strip()\n            try: stamp=int(float(ts))\n            except ValueError: stamp=int(dt.datetime.strptime(ts,"%Y-%m-%d %H:%M:%S").replace(tzinfo=dt.timezone.utc).timestamp()*1000)\n            out.append((stamp,float(r[ix["percentage"]]),float(r[ix["depth"]]),float(r[ix["notional"]]))))
-        except (ValueError,IndexError): continue
+        try:
+            ts=r[ix["timestamp"]].strip()
+            try:
+                stamp=int(float(ts))
+            except ValueError:
+                stamp=int(dt.datetime.strptime(ts,"%Y-%m-%d %H:%M:%S").replace(tzinfo=dt.timezone.utc).timestamp()*1000)
+            out.append((stamp,float(r[ix["percentage"]]),float(r[ix["depth"]]),float(r[ix["notional"]])))
+        except (ValueError,IndexError):
+            continue
     return out
 
 def main():
