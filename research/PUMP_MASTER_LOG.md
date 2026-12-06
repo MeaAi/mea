@@ -2912,3 +2912,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Ön kayıtlı PUMP37 gate 20/24 event ve100/120 control gerektiriyordu; 16/24 ve80/120 ile geçilmedi. Bu nedenle PUMP37 Spot ZIP'leri indirilmedi ve basis metriği hesaplanmadı. 0.709 MB küçük olsa da, bu mevcut protokol altında yalnızca 16/80 available-case exploratory analizine dönüşebilir; confirmatory kabul veya canlı onay veremez.
 - Kullanıcının önceki partial-coverage tercihiyle uyumlu olabilecek tek devam yolu, protokolü açıkça exploratory 16 event/80 control available-case olarak değiştirmek ve indirme için ayrıca onay almaktır. Bu değişiklik yapılmadan veri indirilmeyecek.
 - PUMP32/PUMP33/PUMP34 holdout'ları kapalı; canlı alarm/emir yok; MEAFLOW72 değişmedi.
+
+
+### 10.171. PUMP37 exploratory partial-coverage scope authorized (2026-12-06)
+
+- User explicitly authorized: record the scope change and continue with the PUMP37 exploratory test using the existing 0.709 MB Spot 5m archive inventory, despite the preregistered 20/24 event + 100/120 control coverage gate not being met.
+- Scope is now strictly available-case exploratory: use only anchors whose required Spot daily ZIP + checksum files were HEAD-confirmed (prior audit: 16/24 events, 80/120 controls; 0.709 MB total ZIP bodies). Do not fabricate/impute missing symbols or lower the original confirmatory gate retroactively.
+- Approved next actions: download only the HEAD-confirmed Spot ZIP/checksum pairs, verify HTTP availability, checksum and ZIP integrity, normalize 2025+ Spot kline timestamps from microseconds to milliseconds, align to completed 5m close_time with <= decision boundaries and <=10-minute staleness, and calculate basis_change_3h=ln(F_end/S_end)-ln(F_start/S_start) for valid available-case rows. Report coverage and metrics separately by PUMP24/PUMP25/PUMP26/PUMP27 and event/control.
+- This exploratory scope does not constitute independent validation, holdout access, threshold tuning, or live trading approval. No holdout data will be opened; no live alert/order; MEAFLOW72 unchanged.
+- At this entry, user approval recorded; artifact body download and basis calculation are authorized but not yet completed.
