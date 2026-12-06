@@ -1,0 +1,31 @@
+name: PUMP44 prospective aggTrades HEAD-only audit
+on:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - research/pump44_prospective_head_audit.py
+      - .github/workflows/pump44-prospective-head-audit.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  head-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m py_compile research/pump44_prospective_head_audit.py
+      - run: python research/pump44_prospective_head_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pump44-head-only-audit
+          path: |
+            pump44_head_audit/head_manifest.csv
+            pump44_head_audit/summary.json
+          retention-days: 90
