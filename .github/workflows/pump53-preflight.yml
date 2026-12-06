@@ -1,0 +1,27 @@
+name: PUMP53 exact combined validation preflight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  head-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: HEAD-only size and availability audit
+        run: python research/pump53_preflight.py --cap-bytes 100000000
+      - name: Upload preflight manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump53-head-preflight
+          path: pump53_preflight.json
+          if-no-files-found: warn
+          retention-days: 14
