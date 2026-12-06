@@ -1,0 +1,42 @@
+name: PUMP37 spot futures basis HEAD-only audit
+
+on:
+  push:
+    branches:
+      - research/pump14-microstructure-sample
+    paths:
+      - .github/workflows/pump37-spot-basis-head.yml
+      - research/pump37_spot_basis_head_audit.py
+      - research/PUMP37_BASIS_FUTURES_ANCHORS.csv
+  workflow_dispatch:
+
+concurrency:
+  group: pump37-spot-basis-head
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  spot-head-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout frozen PUMP37 anchors
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run HEAD-only Spot 5m archive coverage and byte audit
+        run: python research/pump37_spot_basis_head_audit.py
+      - name: Upload metadata audit only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump37-spot-basis-head-audit
+          path: pump37_spot_head_results/
+          retention-days: 90
+          if-no-files-found: warn
