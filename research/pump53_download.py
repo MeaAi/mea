@@ -9,7 +9,7 @@ def main():
     ap.add_argument("--out",default="pump53_data")
     a=ap.parse_args()
     meta=json.loads(Path(a.manifest).read_text())
-    if meta.get("missing_or_unmeasured"): raise SystemExit("Preflight contains missing/unmeasured archives; refusing download")
+    if meta.get("missing_or_unmeasured_required"): raise SystemExit("Preflight contains missing/unmeasured archives; refusing download")
     root=Path(a.out); root.mkdir(parents=True,exist_ok=True)
     records=[]; total=0
     for item in meta["files"]:
