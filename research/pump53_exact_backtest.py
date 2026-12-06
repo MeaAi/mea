@@ -32,13 +32,18 @@ def cooldown(rows):
 def metrics(rows, sigkey):
     sig=[r for r in rows if r[sigkey]]
     kept=cooldown(sig)
+    event_total=sum(r["label"]=="event" for r in rows)
+    control_total=sum(r["label"]=="control" for r in rows)
     def calc(items):
-        ev=[r for r in items if r["label"]=="event"]; co=[r for r in items if r["label"]=="control"]
-        hits=sum(r["target"] for r in ev); false=sum(r["target"] for r in co)
-        n=hits+false
-        return {"event_hits":hits,"event_total":len(ev),"recall":hits/len(ev) if ev else None,
-                "control_false_signals":false,"control_total":len(co),"control_fpr":false/len(co) if co else None,
-                "precision":hits/n if n else 0,"signals":len(items)}
+        event_signals=[r for r in items if r["label"]=="event"]
+        control_signals=[r for r in items if r["label"]=="control"]
+        hits=sum(bool(r["target"]) for r in event_signals)
+        false=len(control_signals)
+        return {"event_hits":hits,"event_signals":len(event_signals),"event_total":event_total,
+                "recall":hits/event_total if event_total else None,
+                "control_false_signals":false,"control_total":control_total,
+                "control_fpr":false/control_total if control_total else None,
+                "precision":hits/len(items) if items else None,"signals":len(items)}
     return {"raw":calc(sig),"after_48h_symbol_cooldown":calc(kept),
             "cooldown_dropped":len(sig)-len(kept)}
 def main():
