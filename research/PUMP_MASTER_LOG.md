@@ -3215,3 +3215,15 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Karar: **PUMP49 LITERATURE BENCHMARK ONLY / FEATURE TEST NOT RUN / DATA COVERAGE BLOCKED**. Sıradaki izinli adım: exact 24 event +120 control anchor symbol/timestamp manifestini dondurmak, seçilen lookback için unique symbol-day listesini üretmek ve yalnız HEAD ile HTTP status/content-length denetimi yapmak. Herhangi bir boyut bilinmiyorsa veya toplam 100,000,000 byte'ı aşarsa indirme yok; eşik/model testi yok.
 - Ayrıntılı rapor: `research/PUMP50_PUMP49_AGGTRADES_COVERAGE_AUDIT_2026-12-06.md`. Yeni market data 0 byte; feature/model/threshold testi yok; holdout açılmadı; canlı scanner/alert/order değişmedi; MEAFLOW72/default branch unchanged.
 
+
+
+### 10.197. PUMP51 — PUMP49 literature microstructure benchmark (2026-12-06)
+
+- PUMP50 HEAD gate passed: 128/128 archive URLs HTTP 200 with known Content-Length; estimated total 90,688,921 bytes (90.689 MB), below the 100 MB cap.
+- PUMP51 downloaded 128 aggTrades daily archives (actual 90,688,921 bytes); all 128 passed Binance .CHECKSUM SHA-256 and ZIP CRC. Raw ZIPs deleted after parsing; compact output artifact only (101,301 bytes). Frozen sample: 144 anchors, 24 events, 120 controls, 24 symbols. Leave-one-symbol-out CV (24 groups), Random Forest 200 trees/max_depth=5, original imbalance, no tuning.
+- ROC-AUC / PR-AUC (AP): price-only baseline **0.7427 / 0.3683**; microstructure 30s/60m **0.5660 / 0.1946**; 25s/7h **0.5434 / 0.1993**; separate fast 5s/35m **0.5208 / 0.2433**. Combined with price features: 30s/60m **0.6955 / 0.2874**; 25s/7h **0.6969 / 0.2715**; 5s/35m **0.6830 / 0.2914**. Thus every rush-microstructure-only configuration underperformed the price-only baseline; adding these features also reduced both ROC-AUC and PR-AUC versus price-only.
+- 5s/35m microstructure-only at diagnostic 0.5 threshold flagged only 3 rows (2 event, 1 control); despite 66.7% point precision, ROC-AUC was 0.5208 and top-20 precision 10%, so not robust. Threshold 0.5 is diagnostic only; 16.7% matched-sample event share is not live prevalence.
+- PUMP32 deterministic rule on the same 144 rows: 35 candidates (15 event/20 control), precision 42.86%, recall 62.50%, control FPR 16.67%. This is a fixed-rule result, not equivalent to the cross-validated model metrics.
+- Decision: **PUMP49 RUSH-ORDER MICROSTRUCTURE NO ADDED VALUE / NO PROMOTION**. No threshold sweep or tuning on the same sample; do not repeat same-ms grouping as novel. The sample is reused PUMP24–PUMP27 development data, not independent OOS; no live scanner/alert/order change.
+- Workflow run 47677881937; result artifact 15999112809. Detailed report: `research/PUMP51_PUMP49_MICROSTRUCTURE_RESULTS_2026-12-06.md`. MEAFLOW72/default branch unchanged.
+
