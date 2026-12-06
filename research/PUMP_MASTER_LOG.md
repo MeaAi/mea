@@ -3133,3 +3133,14 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Durum: **PASS — prototip kod/sentetik test. NOT PASS — gerçek tahmini hedef fiyat modeli.** Canlıda tahminmiş gibi sunulmayacak. Mevcut scanner dosyası üzerine yazılmadı; yeni dosya olarak eklendi.
 - Branch: `research/pump14-microstructure-sample`; commit zinciri scanner `6f27e96db9c02f0de6ab7a94fc2fb0a8c8710bac`, test `11aea75e038820f1beda1327bcd27e06a47a3c0b`, rapor commit'i `9366a871f5e19c6496ef34d90433fc25e47b39d2`. MEAFLOW72 ve default/main branch değişmedi; PUMP32/PUMP33 holdout'ları kapalı.
 
+
+
+### 10.190. PUMP46 — cross-crypto lead–lag spillover hipotezi ön kayıt (2026-12-06)
+
+- Yeni fikir seçilmeden önce PUMP35, PUMP36, PUMP37, PUMP09 H5, PUMP14 ve PUMP42C kayıtları/kodları karşılaştırıldı. PUMP35 BTC ile aynı karar anındaki 12h getiriyi; PUMP36 altcoin ile altı varlığın aynı karar anındaki 12h medyanını kıyaslıyor. PUMP37 basis değişimi; PUMP09 H5 tek coinin kendi içindeki jump clustering; PUMP14/42C ise işlem akışı ve trade-size özellikleri. Bunların hiçbiri sabit lider coinlerin **gecikmeli** getirilerinin başka bir altcoinin sonraki hareketini öngörmesini test etmiyor.
+- Literatür taraması: Guo, Sang, Tu & Wang (Journal of Economic Dynamics and Control, 2024), Binance verisinde diğer coinlerin gecikmeli getirilerinin hedef coin getirileri için tahmin bilgisi taşıdığını, adaptive LASSO/PCA sağlamlık sonuçlarını raporluyor. Bu çalışma organik +20%/48h pump başarısını kanıtlamaz; yalnızca yeni hipotez için gerekçe sağlar. DOI: https://doi.org/10.1016/j.jedc.2024.104863.
+- PUMP46 ön kayıt: sabit liderler BTC/ETH/BNB; tamamlanmış 5m mumlar; birincil pencere karar öncesi 60m; özellik = liderlerin medyan 60m getirisi eksi hedef altcoinin 60m getirisi. 15m ve 180m yalnızca önceden belirlenmiş ikincil tanı ölçümleri; eşik taraması yok. Sonuç etiketi karar sonrasındaki 48h içinde +20% maksimum high.
+- İlk geliştirme değerlendirmesi yalnızca PUMP35'in dondurulmuş 144 anchor'ında (24 event/120 control) yapılabilir; bağımsız OOS diye sunulmayacak. PUMP36'nın mevcut lider fiyat arşivleri yeniden kullanılacak; eksik 5m barlar için önce HEAD/byte audit yapılacak. PUMP32 gate ile tek başına ve pozitif lead–lag spread birleşimi karşılaştırılacak. Kapalı PUMP32/PUMP33/PUMP34 holdout'ları açılmayacak.
+- Durum: **NEW HYPOTHESIS / PLAN ONLY / NOT TESTED**. Bu kayıtta piyasa özelliği hesaplanmadı, indirme yapılmadı, canlı tarayıcı/uyarı/emir değiştirilmedi. Veri kapsamı, zaman hizası veya indirme limiti başarısızsa test duracak; lider seti veya pencere sessizce değiştirilmeyecek.
+- Ayrıntılı plan: `research/PUMP46_CROSS_CRYPTO_LEAD_LAG_PLAN_2026-12-06.md`. Plan commit: 9c619877481d85d11da36ca3099c648f6128f6fc.
+- MEAFLOW72, default branch ve ana strateji değişmedi.
