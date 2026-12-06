@@ -3096,3 +3096,14 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Durum: **PROTOCOL ONLY / NOT TESTED**. Hiçbir workflow deploy edilmedi, aggTrades ZIP indirilmedi, veri toplanmadı. Önce feature-blind symbol/control sampling frame ve HEAD-only boyut/kapsam denetimi yapılmalı; 100,000,000 byte sınırı aşılırsa kullanıcıdan ayrı onay alınmadan indirme yok.
 - Ayrıntılı rapor: `research/PUMP43_PROSPECTIVE_H4_INTERARRIVAL_VALIDATION_PROTOCOL_2026-12-06.md`, commit `3813a15bbf66c623c2fa5829c2cec56eae80498d`.
 - PUMP32 canlı scanner ve sıralama değişmedi; PUMP38/PUMP40 no-promotion; PUMP32/PUMP33/PUMP34 holdout'ları kapalı; ana/default branch ve MEAFLOW72 dokunulmadı; emir/işlem/uyarı yok.
+
+
+### 10.188. PUMP44 — PUMP43 ileriye dönük gözlem evreni sabitlendi (2026-12-06)
+
+- Ana kayıt defteri ve PUMP08/PUMP32 örnek manifestleri tekrar karşılaştırıldı. PUMP08 manifesti 4 eşit-count hourly coverage diliminden SHA-256 ile seçilmiş 16 sembol içeriyor; `feature_values_used: false`. Bu sembol listesi yalnızca ileriye dönük gözlem çerçevesi olarak kullanıldı.
+- Dondurulan evren: Stratum 1 FUSDT/ZKJUSDT/MITOUSDT/ZORAUSDT; Stratum 2 ZEREBROUSDT/PIPPINUSDT/HIVEUSDT/GPSUSDT; Stratum 3 PORTALUSDT/1000PEPEUSDT/ALICEUSDT/PIXELUSDT; Stratum 4 LPTUSDT/STXUSDT/CYBERUSDT/WLDUSDT.
+- Kritik ayrım: PUMP08'in geçmiş 24h olay etiketleri PUMP32 doğal +20%/48h tanımıyla aynı değil. PUMP08 geçmiş event/control etiketleri PUMP43'e taşınmayacak. PUMP24–PUMP27 geliştirme satırları ve kapalı PUMP32/PUMP33/PUMP34 holdout'ları dışarıda.
+- Kontrol karar saatleri, gelecekteki getirilerden bağımsız olarak symbol+UTC-hour+frozen-seed deterministik hash ile seçilecek; aday/olay pencerelerinin 48h çevresi kontrollerden çıkarılacak. Predictor yalnızca 3 tamamlanmış UTC gün quantile geçmişi ve karar anından önceki trailing 6h aggTrades zamanlarını kullanacak. Yetersiz veri NA kalacak.
+- Sonraki adım: 16 sembol x 4 UTC archive date (3 tamamlanmış gün + başlangıç gününün kısmi arşivi), en fazla 64 sembol-gün anahtarı için HEAD-only audit. ZIP indirme yok; toplam >100,000,000 byte veya bilinmeyen/eksik boyut varsa dur.
+- Durum: **FRAME FROZEN / HEAD AUDIT NOT RUN / NO DOWNLOAD**. Workflow deploy edilmedi, veri indirilmedi, canlı scanner değişmedi.
+- Ayrıntılı rapor: `research/PUMP44_PROSPECTIVE_SYMBOL_FRAME_2026-12-06.md`, commit `50c4eeedea46f487ded2470229fa87521c8a23ba`.
