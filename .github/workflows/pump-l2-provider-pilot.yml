@@ -23,5 +23,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: pump-l2-provider-pilot
-          path: l2_pilot/
+          path: l2_48h_pilot/
           retention-days: 14
