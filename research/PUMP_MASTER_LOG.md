@@ -3428,3 +3428,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Toplam sıkıştırılmış bookDepth arşivi tahmini **66,182,851 byte (~66.18 MB decimal)**. Bu yalnızca HEAD tahminidir; indirme henüz yapılmadı.
 - Veri erişim kapısı PASS. Sonraki adım: aynı 166 arşivi indirip ZIP/CSV QA yapmak, her anchor'ın 48h karar-öncesi bookDepth serisini çıkarmak ve önceden kayıtlı depth-depletion özelliklerini hesaplamak. Veri indirme/çıkarma başarısızsa eksikler açıkça raporlanacak; anchor/threshold değiştirilmeyecek.
 - Karar: **DATA ACCESS PASS / DATA NOT DOWNLOADED / FEATURE TEST NOT RUN.**
+
+
+#### 10.213.2. İlk bookDepth veri koşusu — CSV timestamp ayrıştırma hatası; düzeltme gönderildi (2026-12-06)
+
+- İlk feature-test Actions run [47699617890](https://github.com/MeaAi/mea/actions/runs/47699617890) workflow seviyesinde SUCCESS ve 166/166 ZIP indirildi/doğrulandı; sıkıştırılmış veri 66,182,851 byte (~66.18 MB), artifact ID `16008736152` (65,415,905 byte, 14 gün saklama).
+- Ancak rapor QA kapısından geçmedi: `csv_rows=0`, tüm bantlarda geçerli anchor=0 ve tüm AUC=null. Bu nedenle koşu **TEST INVALID / NO PERFORMANCE RESULT** olarak sınıflandırıldı; sıfır AUC veya sinyal başarısızlığı değildir.
+- Kök neden kaynak CSV şemasıyla parser uyuşmazlığı: `timestamp` alanı epoch-ms değil, `YYYY-MM-DD HH:MM:SS` UTC metni. Parser yalnızca sayısal timestamp kabul ettiği için her satırı sessizce atmış. Ek olarak arşivlerde gerçek yüzde bantları -5,-4,-3,-2,-1,+1,+2,+3,+4,+5; ±0.2 bandı yok. Test bandları mevcut veri şemasına göre ±1 ve ±2 olarak daraltıldı; bu, veri kaynağının yayımlamadığı bandı varsaymamak için gerekli şema düzeltmesidir, sonuçlara göre eşik tuning değildir.
+- Düzeltme commit'i: `5abbf90217b94970d90b1bc3938f26ad565b9d52`. Timestamp parser metin zamanı UTC epoch-ms'e dönüştürüyor; ±1/±2 bantları ve ask/bid oranları hesaplanacak. Push-triggered yeni koşu bekleniyor.
+- Dondurulmuş 16 event + 80 control manifesti, 360 dakika lead, 48h lookback ve özellik tanımları (mevcut bantlarda) korunuyor. Ham arşivler GitHub Actions artifact'inde saklandı; repoya 66 MB veri eklenmedi.
+- Karar: **FIRST RUN INVALID DUE TO PARSER BUG / PARSER FIX COMMITTED / RETEST PENDING**. Canlı scanner/alert/order, default/main branch, MEAFLOW72 ve diğer holdout'lar değişmedi.
