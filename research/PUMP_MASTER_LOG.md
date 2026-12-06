@@ -3260,3 +3260,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Decision: **PUMP53 AND-GATE NO IMPROVEMENT / NOT PROMOTED.** Exact next test needs synchronized 1m + daily data, broad PIT universe, fresh chronological event/symbol-purged sample. No threshold tuning, no holdout opened, no live scanner changes. MEAFLOW72/default unchanged.
 - Report: `research/PUMP53_PUMP45_PUMP52_COMBINED_BACKTEST_2026-12-06.md`.
 
+
+
+### 10.201. PUMP53 devamı — mevcut 1m/aggTrades artifact kapsam denetimi (2026-12-06)
+
+- Actions artifact envanteri 442 kayıt üzerinden tarandı. PUMP14 adıyla çok sayıda event/control ve forward-validation artifact'i mevcut; ancak isimleri tek başına PUMP45/PUMP52 birleşik backtest veri kapsamını kanıtlamaz.
+- Artifact 15939447791 `pump14-raw-aggtrades-and-features` indirildi (14,150,848 byte / 14.151 MB; önceden var olan Actions artifact'i, yeni piyasa verisi indirilmedi). ZIP içeriği: 25 sembol-gün; FUS 7 gün, PORTAL 7 gün, ZEREBRO 7 gün, LPT 3 gün. 1m/5m türetilmiş CSV'ler mevcut; raw daily aggTrades ZIP'leri de var.
+- Bu artifact, PUMP45'in 18 saatlik **kesintisiz** Binance 1m kline penceresini birebir sağlamıyor: CSV'ler aggTrades'den türetilmiş ve işlem olmayan dakikaların tam kline dizisi olarak varlığı doğrulanmadı. Ayrıca 4 sembol ve 25 coin-gün, günlük EMA200 + 20 günlük breakout koşulunu güvenilir biçimde hesaplamak için yeterli geçmiş değil. Sembollerin seçilmiş event-anchor çevresindeki günleri olması da evren/örneklem yanlılığı yaratır.
+- Ayrı PUMP14 forward-validation artifact 15950673446 (6,443,265 byte) incelendi: tek sembol SYSUSDT, 24 gün, 34,182 dakika satırı; PUMP-02 event/control eşleştirmesi için hazırlanmış, PUMP32/PUMP52 birleşik testinin geniş evreni değil.
+- Dolayısıyla bu iki artifact, PUMP53'ün eksik kalan gerçek 1m + günlük EMA200 doğrulamasını kapatmıyor. Mevcut 14.151 MB artifact'in 1m CSV'lerini PUMP45 kline verisiymiş gibi kullanmak veya 4 coinlik seçilmiş pencereyi bağımsız doğrulama saymak metodolojik olarak hatalı olur.
+- Karar: **PUMP53 EXACT REPLICATION DATA STILL BLOCKED.** Daha geniş point-in-time sembol evreni ve her sembol için en az 200 günlük günlük OHLCV geçmişi + sinyal öncesi 18 saat kesintisiz 1m kline gereklidir. Bu koşullar olmadan PUMP53/PUMP54 performans iddiası veya eşik optimizasyonu yapılmayacak. Yeni Binance market ZIP'i indirilmedi; canlı scanner/alert/order ve MEAFLOW72/default branch değiştirilmedi.
