@@ -3084,3 +3084,15 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Karar: **H4 3-day exploratory tamamlandı, PROMOTION YOK.** Geliştirme örneklemi PUMP24–PUMP27 tekrar kullanıldı; bağımsız OOS değildir, PUMP39 terfi kapısını (>=30 bağımsız OOS event +150 control, purging, her kronolojik dilimde pozitif lift, top-5 precision >=1.5x base) karşılamaz. PUMP32 canlı tarayıcı değişmedi.
 - Workflow run 47664213789; artifact 15994062122; SHA-256 b2524f1dcf7945e8ee017398ed23fcde3b53e7ae24e6457e41f1cb61b698b233. Ayrıntılı rapor: [PUMP42C H4 3-day test](PUMP42C_H4_3DAY_TEST_2026-12-06.md).
 - PUMP38/PUMP40 no-promotion, kapalı holdout'lar, default branch ve MEAFLOW72 dokunulmadı; emir/işlem/uyarı eklenmedi.
+
+
+### 10.187. PUMP43 — H4 small inter-arrival CV için ileriye dönük doğrulama protokolü (2026-12-06)
+
+- PUMP42C sonucu ve mevcut altyapı yeniden incelendi. PUMP42C small inter-arrival CV AUC 0.653, p=0.1294; ancak 35 geliştirme anchor'ı (15 event/20 control), PUMP24–PUMP27 kökenli ve dilim tutarlılığı zayıf. Bağımsız OOS kanıtı değildir.
+- PUMP12 daily/hourly shadow collector kodları kontrol edildi: dört sabit sembol için hourly kline/hacim topluyor; aggTrades küçük-qty inter-arrival CV üretmiyor. Bu altyapı H4 doğrulaması gibi kullanılamaz.
+- PUMP09 dört sembollü 1m kline panelinin önceki HEAD audit'i 127,939,362 byte (127.94 MB) ölçmüştü; 100 MB sınırının üstünde ve farklı veri/feature ailesi. O denetimde ZIP gövdeleri indirilmemişti. Bu kaynak PUMP43 için uygun/bağımsız aggTrades doğrulaması değildir.
+- Yeni hipotez tekrarları önlendi: PUMP07/PUMP08 P95/P99 tail share ve PUMP14 imbalance/count/large-trade concentration yeniden denenmeyecek. PUMP43 yalnızca küçük-qty inter-arrival CV'nin point-in-time, ileriye dönük bağımsız sınamasını tanımlar.
+- Protokol: önceki 3 tamamlanmış UTC günden quantity band'leri; karar anından önceki trailing 6h aggTrades zaman aralıkları; hem PUMP32 tetiklenen kararlar hem sonuçtan bağımsız ön-kayıtlı kontroller; future 24h/48h yalnız label; timestamp/coverage/NA disiplini; kronolojik split ve symbol/event purging. PUMP39 terfi kapısı (>=30 bağımsız OOS event +150 control, Top-5 precision >=1.5x base, her kronolojik dilimde pozitif lift, false alerts/coin-day) korunuyor.
+- Durum: **PROTOCOL ONLY / NOT TESTED**. Hiçbir workflow deploy edilmedi, aggTrades ZIP indirilmedi, veri toplanmadı. Önce feature-blind symbol/control sampling frame ve HEAD-only boyut/kapsam denetimi yapılmalı; 100,000,000 byte sınırı aşılırsa kullanıcıdan ayrı onay alınmadan indirme yok.
+- Ayrıntılı rapor: `research/PUMP43_PROSPECTIVE_H4_INTERARRIVAL_VALIDATION_PROTOCOL_2026-12-06.md`, commit `3813a15bbf66c623c2fa5829c2cec56eae80498d`.
+- PUMP32 canlı scanner ve sıralama değişmedi; PUMP38/PUMP40 no-promotion; PUMP32/PUMP33/PUMP34 holdout'ları kapalı; ana/default branch ve MEAFLOW72 dokunulmadı; emir/işlem/uyarı yok.
