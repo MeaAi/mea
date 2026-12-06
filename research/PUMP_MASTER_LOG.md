@@ -3026,3 +3026,14 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Karar: **FAIL / NO PROMOTION**. PUMP38 skoru canlı sıralamaya eklenmeyecek; aynı 144 satırda yeni ağırlık/eşik araması yapılmayacak. PUMP39 DATA-BLOCKED kararı değişmedi; yeni feature-blind, kronolojik ve symbol/event purged örneklem olmadan sıralama terfi etmeyecek.
 - Ayrıntılı rapor: `research/PUMP40_RANKING_ROBUSTNESS_CHECK_2026-12-06.md`.
 - Canlı scanner ve PUMP32 kuralı değiştirilmedi; holdout'lar kapalı; emir/işlem yok; MEAFLOW72 ve ana/default branch değişmedi.
+
+
+### 10.182. PUMP41 OI/H4 kaynaklarının yeniden envanteri — veri engeli sürüyor (2026-12-06)
+
+- PUMP40 sonrası, PUMP09 planındaki H1 tarihsel OI/metrics ve H4 küçük-orta trade-size dağılımı için repo ağacı ve mevcut Actions artifact metadata'sı yeniden denetlendi. Yalnız metadata/önceki doğrulanmış raporlar kullanıldı; hiçbir ZIP indirilmedi.
+- H1 OI için küçük ve point-in-time doğrulanmış geçmiş seri artifact'i bulunamadı. 9.24 ve 10.176 kayıtlarındaki engeller geçerli: REST OI yalnızca güncel snapshot; metrics arşivinde alan birimi, ölçüm penceresi, timestamp semantiği ve ilk yayınlanma zamanı çözülmüş değil.
+- H4 kompakt veride küçük/orta trade-size bantları ve inter-arrival raw rows yok. 10.174–10.175'teki 162,307,282 byte birleşik raw artifact ve ~856 MB eski arşivler sırf keşif için indirilmedi.
+- Küçük mevcut PUMP35/PUMP36/PUMP37 artifact'leri OI/aggTrades raw veri seti değildir. PUMP36 zaten PUMP38/PUMP40 geliştirme testlerinde kullanıldı; bağımsız OOS gibi tekrar kullanılamaz. PUMP14 diagnostics da aynı doğal event/control feature paneli olduğu kanıtlanmadığı için karıştırılmadı.
+- Karar: **H1 OI BLOCKED / NOT TESTED; H4 trade-size BLOCKED / NOT TESTED.** Bu performans reddi değildir; veri şeması ve point-in-time erişilebilirlik kanıtı eksikliğidir. Yeni indirme 0 byte; feature/model/threshold testi yok.
+- Ayrıntılı rapor: `research/PUMP41_OI_H4_SOURCE_REAUDIT_2026-12-06.md`, commit `1f7f548f51a30baf89de646e89667725369fae63`.
+- PUMP38 skoru PUMP40 FAIL/NO PROMOTION olarak kaldı; canlı PUMP32 scanner değişmedi. PUMP32/PUMP33/PUMP34 holdout'ları kapalı; emir/işlem yok; MEAFLOW72 ve ana/default branch değişmedi.
