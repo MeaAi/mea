@@ -1,0 +1,29 @@
+name: PUMP42 bounded H4 aggTrades size audit
+on:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - research/pump42_h4_size_head_audit.py
+      - .github/workflows/pump42-h4-size-audit.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pandas
+      - run: python research/pump42_h4_size_head_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pump42-h4-head-audit
+          path: pump42_results/
+          retention-days: 90
