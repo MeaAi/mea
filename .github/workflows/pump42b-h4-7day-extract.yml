@@ -20,10 +20,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install pandas numpy
-      - uses: actions/download-artifact@v4
-        with:
-          name: pump42b-h4-7day-head-audit
-          path: pump42b_results/
+      - run: python research/pump42b_h4_7day_head_audit.py
       - run: python research/pump42b_h4_7day_extract.py
       - uses: actions/upload-artifact@v4
         if: always()
