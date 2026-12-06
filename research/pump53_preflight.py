@@ -61,5 +61,5 @@ def main():
          "files":rows,"market_data_downloaded_bytes":0}
     Path(a.output).write_text(json.dumps(out,indent=2))
     print(json.dumps({k:v for k,v in out.items() if k!="files"},indent=2))
-    if missing or total>a.cap_bytes: raise SystemExit(2)
+    if missing or (a.cap_bytes > 0 and total>a.cap_bytes): raise SystemExit(2)
 if __name__=="__main__": main()
