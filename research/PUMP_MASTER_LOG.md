@@ -3202,3 +3202,16 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - 1m candle verisi 25s/30s mikro yapı özelliklerini üretemez. aggTrades timestamp/ID/qty/price ile aynı-ms rush-order proxy gerekir. PUMP42C'nin 3 günlük/35 anchor kapsamı size-band ve inter-arrival CV testidir; tam rush-order mean/std + 30s/60m veya 25s/7h kombinasyonunu test etmiş sayılmaz. Ancak PUMP14/PUMP28 kodunda aynı-ms aggregation daha önce uygulanmış mı önce doğrulanmalı; teyitsiz tekrar yapılmayacak.
 - Karar: **PUMP49 LITERATURE BENCHMARK ONLY**. En transfer edilebilir aday rush-order microstructure; önce PUMP14/PUMP28 exact code/result audit, sonra full anchor aggTrades coverage/byte audit. Model/threshold testi henüz yok. Önerilen metrikler recall, FPR, precision, PR-AUC, ROC-AUC, lift, false alerts/coin-day, median lead-time, cohort/symbol stability; calibration yalnız natural-prevalence chronological validation'da.
 - Ayrıntılı rapor: `research/PUMP49_LITERATURE_BENCHMARK_CURRENT_DATA_2026-12-06.md`, commit 23e92fd07503b4c44d086620734cc2302355d159. MEAFLOW72/default branch değişmedi.
+
+
+### 10.196. PUMP50 — PUMP49 mevcut aggTrades artifact kapsama denetimi (2026-12-06)
+
+- PUMP49'un 24 event + 120 control örneklemi için mevcut Actions artifact'lerinin gerçek ham aggTrades kapsaması denetlendi.
+- Artifact 15939447791 (`pump14-raw-aggtrades-and-features`), 14,150,848 byte / 14.151 MB. Yalnızca 4 sembol ve 25 sembol-gün içeriyor: FUS 7 gün, PORTAL 7 gün, ZEREBRO 7 gün, LPT 3 gün. İç manifestte raw daily aggTrades ZIP'leri ve 1m/5m türetilmiş CSV'ler var. Bu kapsam PUMP49'un 144 anchor'ı değil.
+- Artifact 15941269218 (`pump14-event-control-aggtrades`), yaklaşık 51.95 MB. ZIP indirilmeden workflow run 47541951755 ve kaynak YAML incelendi: pairs.csv yalnızca FUS/LPT/PORTAL/ZEREBRO için 4 event + 4 control çifti tanımlıyor. PUMP49'un 24+120 örneklemini karşılamıyor.
+- PUMP24–PUMP27/PUMP36'daki 144 satırlık kompakt geliştirme tablosu fiyat/market-basket feature'larıdır; raw aggTrades değildir. PUMP42C'nin 35 anchor / 3 gün raw aggTrades örneği ise small-size/inter-arrival CV çalışmasıdır; PUMP49'un 144 anchor tam mikro yapı geçmişi değildir.
+- Dolayısıyla **PUMP49 için mevcut artifact'lerden tam aggTrades kapsaması doğrulanamadı**. Aynı-ms + aynı aggressor yönü rush proxy PUMP14'te zaten uygulandı; yeniden yeni hipotez gibi sunulmayacak.
+- Yeni Binance market ZIP'i indirilmedi. Yalnızca önceden var olan 14.151 MB Actions artifact'i dosya/manifest incelemesi için indirildi. 51.95 MB artifact indirilmedi. 162.3 MB PUMP24–PUMP27 artifact'i de indirilmedi.
+- Karar: **PUMP49 LITERATURE BENCHMARK ONLY / FEATURE TEST NOT RUN / DATA COVERAGE BLOCKED**. Sıradaki izinli adım: exact 24 event +120 control anchor symbol/timestamp manifestini dondurmak, seçilen lookback için unique symbol-day listesini üretmek ve yalnız HEAD ile HTTP status/content-length denetimi yapmak. Herhangi bir boyut bilinmiyorsa veya toplam 100,000,000 byte'ı aşarsa indirme yok; eşik/model testi yok.
+- Ayrıntılı rapor: `research/PUMP50_PUMP49_AGGTRADES_COVERAGE_AUDIT_2026-12-06.md`. Yeni market data 0 byte; feature/model/threshold testi yok; holdout açılmadı; canlı scanner/alert/order değişmedi; MEAFLOW72/default branch unchanged.
+
