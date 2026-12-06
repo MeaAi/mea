@@ -26,7 +26,7 @@ for label,symbol,day,hour in CASES:
   required={"received_time","event_time","symbol","event_type","side","price","quantity","first_update_id","final_update_id","prev_final_update_id"}
   missing=sorted(required-set(df.columns))
   # One row per received websocket message; preserve first-seen order.
-  msg=df.groupby("received_time",sort=False).agg(event_time=("event_time","first"),
+  msg=df.groupby("received_time",sort=True).agg(event_time=("event_time","first"),
     first_update_id=("first_update_id","first"),final_update_id=("final_update_id","first"),
     prev_final_update_id=("prev_final_update_id","first")).reset_index()
   mismatch=int((msg.prev_final_update_id.iloc[1:].to_numpy()!=msg.final_update_id.iloc[:-1].to_numpy()).sum()) if len(msg)>1 else 0
