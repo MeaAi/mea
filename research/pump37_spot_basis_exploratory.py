@@ -53,12 +53,9 @@ def main():
     anchors=list(csv.DictReader(ANCHORS.open(encoding="utf-8",newline="")))
     if len(anchors)!=144:raise RuntimeError("Frozen PUMP37 anchor count mismatch")
     # Download the compact HEAD audit artifact to use its exact approved 200/200 pairs.
-    tok=os.environ.get("GITHUB_TOKEN")
-    if not tok:raise RuntimeError("GITHUB_TOKEN missing")
-    api=f"https://api.github.com/repos/{REPO}/actions/artifacts/{HEAD_AUDIT_ARTIFACT}/zip"
-    status,_,body=request(api,headers={"Authorization":f"Bearer {tok}","Accept":"application/vnd.github+json"})
-    with zipfile.ZipFile(io.BytesIO(body)) as z:
-        audit=list(csv.DictReader(io.TextIOWrapper(z.open("head_audit.csv"),encoding="utf-8",newline="")))
+    audit_path=Path("pump37_head_source/head_audit.csv")
+    if not audit_path.exists():raise RuntimeError("HEAD audit artifact not downloaded by workflow")
+    audit=list(csv.DictReader(audit_path.open(encoding="utf-8",newline="")))
     available={}
     for r in audit:
         if r["kind"]=="zip" and r["status"]=="200" and r["bytes"]:
@@ -118,11 +115,9 @@ def main():
                      "basis_change_3h":change if not reason else "","valid":not bool(reason),"reason":reason})
     valid=[r for r in rows if r["valid"]]
     # Fetch compact baseline CSV from existing PUMP35 artifact; never use its raw BTC files.
-    arturl=f"https://api.github.com/repos/{REPO}/actions/artifacts/{ARTIFACT_ID}/zip"
-    _,_,art=request(arturl,headers={"Authorization":f"Bearer {tok}","Accept":"application/vnd.github+json"})
-    with zipfile.ZipFile(io.BytesIO(art)) as z:
-        bn="analysis/valid_decisions.csv"
-        baseline=list(csv.DictReader(io.TextIOWrapper(z.open(bn),encoding="utf-8",newline="")))
+    bn=Path("pump35_source/analysis/valid_decisions.csv")
+    if not bn.exists():raise RuntimeError("PUMP35 compact baseline artifact not downloaded by workflow")
+    baseline=list(csv.DictReader(bn.open(encoding="utf-8",newline="")))
     base={}
     for r in baseline:
         key=(r["sample"],r["symbol"],r["kind"],r["decision_time_utc"])
