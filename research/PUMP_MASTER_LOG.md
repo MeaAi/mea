@@ -3612,3 +3612,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - First footer scan run 47947448988 completed its workflow but produced no usable metadata: 0/192 Parquet files opened; all 192 returned PyArrow file-wrapper error "I/O operation on closed file". No range payload bytes were read and no market-data body was downloaded. This is a scanner implementation failure, not a source-data finding.
 - Updated the HTTP range reader to implement Python RawIOBase/readinto semantics while retaining the unbounded-read guard. Fix commit 548c0c899b735c1ffef212681568b6d15623b69d.
 - Corrected rerun [47947654084](https://github.com/MeaAi/mea/actions/runs/47947654084) is still executing the metadata inspection step. No snapshot/checkpoint metadata result is claimed until its artifact is inspected.
+
+
+#### 10.214.18. Sparse-footer reader redesign (2026-12-08)
+
+- The RawIOBase compatibility rerun 47947654084 completed but still produced 0/192 metadata records; all files returned the same "I/O operation on closed file" wrapper error. This confirms that passing a custom Python file object into PyArrow is not a viable approach here. No HTTP range payload bytes were recorded and no full market-data object was downloaded.
+- Replaced the custom seekable-file approach with a sparse in-memory Parquet envelope: the script fetches only the 4-byte PAR1 header, 8-byte trailer, and footer bytes via explicit HTTP Range requests; it then places those bytes at their original offsets in a zero-filled in-memory buffer and calls PyArrow read_metadata. Column chunks are never requested.
+- Redesign commit: 56100cd6dec99c80d6b40023c2635e72febd58c9.
+- Third attempt run [47947907930](https://github.com/MeaAi/mea/actions/runs/47947907930) is executing the metadata scan. It will report exact footer-only bytes and event_type statistics if successful. Until the artifact is inspected, no snapshot/checkpoint finding is asserted.
