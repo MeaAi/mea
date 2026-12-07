@@ -3588,3 +3588,20 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - The scan probes only the 24 hourly objects immediately before each of the 8 eligible symbols' earliest feature-window start (up to 192 unique object keys). It requests byte-range metadata only; it does not download/commit raw data.
 - It records source availability, exact compressed object sizes where the server returns Content-Range, missing objects, unknown sizes/errors, and whether the known total is below 100 MB. It does not start any further raw-data download. This respects that the prior 100 MB waiver was one-time only.
 - Workflow run 47946291964 is in progress. No pre-window checkpoint availability or additional data-size claim until its report is returned.
+
+
+#### 10.214.15. 24h pre-window source-size scan result (2026-12-08)
+
+- Pre-window byte-range scan run [47946291964](https://github.com/MeaAi/mea/actions/runs/47946291964), artifact 16116237369, completed successfully.
+- Eight history-eligible symbols; 24 hours immediately before each symbol's earliest required feature-window start; 192 unique hourly objects probed.
+- All 192/192 objects returned available byte-range metadata. Missing 404: 0; unknown-size/errors: 0.
+- Exact known compressed object-size sum: **163,334,412 bytes (163.334 MB decimal)**. This is metadata only; the scan read byte-range probes, not the market-data bodies.
+- The prior 100 MB exception was explicitly one-time and is consumed. No further raw-data download was started. This scan establishes that the 24h pre-window extension exceeds the old cap; do not download these 192 objects without fresh explicit authorization.
+- Interpretation: pre-window data is present, so the strict QA finding of 44/48 windows with no snapshot inside the 48h feature window does not by itself establish that no earlier checkpoint exists. It remains necessary to test whether an earlier snapshot can be chained through every intervening update. No book state or wall features have been reconstructed.
+
+#### 10.214.16. Parquet footer-only checkpoint metadata scan launched (2026-12-08)
+
+- Added research/pump_l2_precheckpoint_24h_footer_metadata.py and .github/workflows/pump-l2-precheckpoint-24h-footer-metadata.yml on the same research branch; script commit 66cb9384178ef0651d3926f999dad23e17dc83a4, workflow commit fc6a36d6d130e52cfec0b1bafcece118ede97392.
+- The scanner uses HTTP byte-range requests and PyArrow Parquet footer metadata only. It blocks unbounded reads, does not request full object bodies, and records schema, row-group counts, and event_type min/max statistics to test for checkpoint/snapshot evidence in the 192 pre-window files.
+- Workflow run [47947448988](https://github.com/MeaAi/mea/actions/runs/47947448988) is in progress. At launch it was installing PyArrow; no metadata counts or snapshot claim yet.
+- This is a metadata-only diagnostic and does not authorize or perform another raw-data download. Even if footer statistics show snapshot presence, full lifecycle replay still requires strict update-sequence continuity; metadata evidence alone is not a valid reconstructed book.
