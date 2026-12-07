@@ -3564,3 +3564,9 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - First artifact-side QA run 47944863545 failed at `actions/download-artifact@v4` with “Unable to download artifact(s): Not Found”; it did not begin parsing any L2 file and produced no QA or wall result.
 - Diagnosis: the QA workflow token had repository contents read but lacked Actions artifact read permission. Updated workflow permissions to `actions: read` and `contents: read`; new QA run 47945023198 was automatically queued by the workflow-file push.
 - This is an infrastructure/authentication failure only, not evidence about the L2 data or replay validity. Wait for the retry before deriving metrics.
+
+
+#### 10.214.12. Push-trigger input default correction (2026-12-08)
+
+- QA run 47945023198 also stopped at artifact download. The prior correction had added `actions: read`, but the workflow was push-triggered: `inputs.source_run_id` was empty for a push event, despite its `workflow_dispatch` default. Therefore download-artifact received no source run ID and returned Not Found.
+- Updated the expression to use the explicit source run ID 47934618156 when `inputs.source_run_id` is empty. Latest artifact-side QA run: 47945096413. It has passed dependency installation and is currently downloading the 1.04 GB source artifact; replay QA has not started as of this entry.
