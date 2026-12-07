@@ -1,0 +1,28 @@
+name: PUMP L2 pre-checkpoint 24h size scan
+on:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - research/pump_l2_precheckpoint_24h_size_scan.py
+      - .github/workflows/pump-l2-precheckpoint-24h-size-scan.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Probe 24h before earliest eligible windows
+        run: python research/pump_l2_precheckpoint_24h_size_scan.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump-l2-precheckpoint-24h-size-scan
+          path: pump_l2_precheckpoint_24h_size_scan.json
+          retention-days: 14
