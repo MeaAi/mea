@@ -3570,3 +3570,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 
 - QA run 47945023198 also stopped at artifact download. The prior correction had added `actions: read`, but the workflow was push-triggered: `inputs.source_run_id` was empty for a push event, despite its `workflow_dispatch` default. Therefore download-artifact received no source run ID and returned Not Found.
 - Updated the expression to use the explicit source run ID 47934618156 when `inputs.source_run_id` is empty. Latest artifact-side QA run: 47945096413. It has passed dependency installation and is currently downloading the 1.04 GB source artifact; replay QA has not started as of this entry.
+
+
+#### 10.214.13. Full 48-anchor L2 strict replay QA result (2026-12-08)
+
+- Artifact-side QA run 47945096413 completed successfully; QA artifact 16116532520. All 1,353/1,353 hourly Parquet-Zstandard objects downloaded, zero file errors, 48 anchor windows checked (8 event + 40 controls).
+- Result: **0/48 strict replay-valid windows** under the current conservative checkpoint+sequence criteria. All 48 lack a usable snapshot at the first hourly file; only 4/48 contain any snapshots within their 48-hour windows, all four from EPT controls (14–19 snapshot-bearing hours each), but those four also contain sequence mismatches and hour-boundary gaps.
+- Across windows: 33/48 have at least one post-latest-snapshot sequence mismatch; 8/48 have an hour-boundary gap; aggregate per-window mismatch count 122 (same underlying hourly data is reused across overlapping controls, so this is not 122 independent missing packets). 44/48 have zero snapshots anywhere in their feature window.
+- No book state, wall size/lifetime/replenishment/pull metric, or pump-prediction performance was computed. The result is a data/replay integrity blocker, not evidence that liquidity walls fail as a trading hypothesis.
+- Important next technical question: whether a valid earlier snapshot/checkpoint exists before each feature-window start and whether every intervening update can be chained to the first feature timestamp. The current 48-hour artifact does not include those earlier hours. Do not relax sequence validation or infer missing book states. Next step is a bounded, source-availability scan for pre-window checkpoints and a precise byte estimate before any additional large download; the one-time 100 MB waiver is consumed and is not standing authorization.
+- Report artifact: `pump-l2-frozen-sample-strict-qa` (run 47945096413, artifact 16116532520). Raw data remains uncommitted.
