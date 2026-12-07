@@ -3580,3 +3580,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - No book state, wall size/lifetime/replenishment/pull metric, or pump-prediction performance was computed. The result is a data/replay integrity blocker, not evidence that liquidity walls fail as a trading hypothesis.
 - Important next technical question: whether a valid earlier snapshot/checkpoint exists before each feature-window start and whether every intervening update can be chained to the first feature timestamp. The current 48-hour artifact does not include those earlier hours. Do not relax sequence validation or infer missing book states. Next step is a bounded, source-availability scan for pre-window checkpoints and a precise byte estimate before any additional large download; the one-time 100 MB waiver is consumed and is not standing authorization.
 - Report artifact: `pump-l2-frozen-sample-strict-qa` (run 47945096413, artifact 16116532520). Raw data remains uncommitted.
+
+
+#### 10.214.14. Bounded pre-window checkpoint scan launched (2026-12-08)
+
+- Added `research/pump_l2_precheckpoint_24h_size_scan.py` and workflow `.github/workflows/pump-l2-precheckpoint-24h-size-scan.yml` on the same research branch.
+- The scan probes only the 24 hourly objects immediately before each of the 8 eligible symbols' earliest feature-window start (up to 192 unique object keys). It requests byte-range metadata only; it does not download/commit raw data.
+- It records source availability, exact compressed object sizes where the server returns Content-Range, missing objects, unknown sizes/errors, and whether the known total is below 100 MB. It does not start any further raw-data download. This respects that the prior 100 MB waiver was one-time only.
+- Workflow run 47946291964 is in progress. No pre-window checkpoint availability or additional data-size claim until its report is returned.
