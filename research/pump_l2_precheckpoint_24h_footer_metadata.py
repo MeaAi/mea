@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Inspect Parquet footer metadata for pre-window L2 checkpoint evidence using HTTP byte ranges only."""
-import json, urllib.parse, urllib.request, urllib.error, time
+import json, urllib.parse, urllib.request, urllib.error, time, io
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import pyarrow.parquet as pq
