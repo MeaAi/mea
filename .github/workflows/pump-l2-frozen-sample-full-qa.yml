@@ -1,0 +1,37 @@
+name: PUMP frozen L2 artifact QA
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful full-download workflow run ID
+        required: true
+        default: "47934618156"
+jobs:
+  replay-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install parquet audit dependencies
+        run: python -m pip install pandas pyarrow zstandard
+      - name: Download full L2 artifact from source run
+        uses: actions/download-artifact@v4
+        with:
+          name: pump-l2-frozen-sample-full-data-onetime
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: source-data
+      - name: Run strict snapshot and sequence replay QA
+        run: python research/pump_l2_frozen_sample_full_qa.py
+      - name: Upload compact QA report
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump-l2-frozen-sample-strict-qa
+          path: pump_l2_frozen_sample_qa.json
+          retention-days: 14
+          compression-level: 6
