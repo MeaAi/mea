@@ -1,0 +1,30 @@
+name: PUMP one-time frozen-sample L2 full download
+on:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - research/pump_l2_frozen_sample_full_download.py
+      - .github/workflows/pump-l2-frozen-sample-full-download.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  full-download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download exact frozen feature windows
+        run: python research/pump_l2_frozen_sample_full_download.py
+      - name: Upload raw L2 data and report (temporary artifact only)
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump-l2-frozen-sample-full-data-onetime
+          path: |
+            pump_l2_frozen_sample_raw/
+            pump_l2_frozen_sample_download_report.json
+          retention-days: 7
+          compression-level: 0
