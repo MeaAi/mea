@@ -3557,3 +3557,10 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Strict replay rule: checkpoint/snapshot in the first hourly object, zero sequence mismatches after the latest snapshot, and no unresolved hour boundary gaps/unverifiable boundaries. This is deliberately conservative. Invalid windows will not be used for wall features; no book state will be synthesized.
 - Next: retrieve compact QA report from run 47944863545; log exact valid/invalid anchor counts and failure reasons. Only then compute wall lifecycle features and event/control comparisons. No signal rule or profitability claim yet.
 - Scope unchanged: same research branch, no raw data commit, no edits to main/MEAFLOW/live scanner/order execution. The user’s 100 MB waiver was one-time and applies only to the completed download.
+
+
+#### 10.214.11. Cross-run artifact permission fix (2026-12-08)
+
+- First artifact-side QA run 47944863545 failed at `actions/download-artifact@v4` with “Unable to download artifact(s): Not Found”; it did not begin parsing any L2 file and produced no QA or wall result.
+- Diagnosis: the QA workflow token had repository contents read but lacked Actions artifact read permission. Updated workflow permissions to `actions: read` and `contents: read`; new QA run 47945023198 was automatically queued by the workflow-file push.
+- This is an infrastructure/authentication failure only, not evidence about the L2 data or replay validity. Wait for the retry before deriving metrics.
