@@ -3537,3 +3537,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - No artifact was uploaded because cancellation occurred before the upload step. No full L2 bodies were downloaded in this run. Existing 92.3 MB pilot artifact remains diagnostic only.
 - Next decision: do not rerun the full range audit or full download. Create a feature-blind, bounded selection of symbol-hour windows under the 100 MB cap (prefer stratified event/control and symbol coverage), audit only those files, and explicitly label the result as a reduced exploratory subset. Before wall lifecycle features, verify checkpoint and sequence validity; invalid anchors must be excluded by a predeclared QA rule. No wall feature or event/control performance result has yet been computed.
 - Same branch only: research/pump14-microstructure-sample. Frozen original manifest unchanged; no new branch, no raw data commit, no live scanner/order changes, no MEAFLOW changes.
+
+
+#### 10.214.9. User-authorized one-time full L2 data download (2026-12-08)
+
+- User explicitly waived the prior 100,000,000-byte cap for this run only: “bu seferlik için yüz mb altında kalmana gerek yok”. The cap is therefore suspended for the one-time frozen-sample download; do not treat this as a permanent policy change.
+- Range preflight run 47925707602 was cancelled at 1,100/1,353 after identifying 870,367,155 compressed bytes in the processed files, with 0 HTTP errors. It is clear the full set will exceed 100 MB; remaining files were not audited, so exact total is not yet known.
+- Proceed with full GET download of all 1,353 required symbol-hour objects for the 8 history-eligible event groups and their 40 controls, using the original feature-blind frozen manifest and exact decision-time windows (anchor −6h; 48 completed bars anchor −54h through anchor −7h). Store raw files only in an ephemeral GitHub Actions artifact; never commit raw market data to the repository. Use same branch research/pump14-microstructure-sample.
+- After download, verify all expected files, report HTTP failures and byte totals, then audit snapshot/checkpoint and update sequence continuity. Only QA-valid windows may enter wall lifecycle feature analysis. The full original 16+80 manifest remains frozen; 8 pairs excluded by provider-history start remain unavailable. This one-time exception authorizes data size only, not relaxed replay validity or performance claims.
+- Current stage: full download authorized / workflow launch and artifact pending. No wall feature metrics or signal performance result yet.
