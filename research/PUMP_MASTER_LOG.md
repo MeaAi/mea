@@ -3521,3 +3521,10 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Completed run 47919342952 / artifact 16105093763. Its 1,353 HEAD requests all returned HTTP 404; content length was unavailable (0 known bytes). This is **not** treated as proof that 1,353 objects are absent, because prior provider pilot downloaded valid objects via GET.
 - Diagnosis: the HEAD-only preflight is method-incompatible or otherwise not validated for this provider endpoint. Its result is invalid for data availability and byte-size decisions. No L2 body was downloaded in that run; the 100 MB gate remains untouched.
 - Added research/pump_l2_get_probe.py and .github/workflows/pump-l2-get-probe.yml to test three exact GETs: one known EPT pilot object, one EPT hour previously flagged by sequence QA, and one ACX target object. Run 47925548953 is executing at this update. Do not interpret HEAD 404s as exclusions; await GET probe before revising sample availability.
+
+
+#### 10.214.7. GET probe passed; byte-range size preflight launched (2026-12-07)
+
+- GET probe run 47925548953 / artifact 16108001051 returned HTTP 200 for all 3 objects: known EPT pilot object (383,063 bytes), EPT sequence-flagged hour (1,044,207 bytes), and ACX target hour (373,286 bytes). All responses had Content-Type application/zstd and Content-Length. Therefore the provider endpoint is valid with GET; the 1,353 HEAD 404s were a method artifact and must not be used as missing-file evidence.
+- Provider response advertises Accept-Ranges: bytes. Replaced HEAD with Range: bytes=0-0 GET in research/pump_l2_frozen_sample_preflight.py. This requests only a byte-range and reads at most the range body, extracting total compressed object size from Content-Range. Full file bodies are not downloaded in this preflight.
+- New range preflight run 47925707602 is running on the same branch. It will report exact availability and estimated compressed total for 1,353 unique required hours; the 100 MB full-download gate remains in force. No wall features/performance test yet.
