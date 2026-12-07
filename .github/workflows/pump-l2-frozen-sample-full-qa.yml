@@ -31,7 +31,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: pump-l2-frozen-sample-full-data-onetime
-          run-id: ${{ inputs.source_run_id }}
+          run-id: ${{ inputs.source_run_id || '47934618156' }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: source-data
       - name: Run strict snapshot and sequence replay QA
