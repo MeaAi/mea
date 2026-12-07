@@ -3605,3 +3605,10 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - The scanner uses HTTP byte-range requests and PyArrow Parquet footer metadata only. It blocks unbounded reads, does not request full object bodies, and records schema, row-group counts, and event_type min/max statistics to test for checkpoint/snapshot evidence in the 192 pre-window files.
 - Workflow run [47947448988](https://github.com/MeaAi/mea/actions/runs/47947448988) is in progress. At launch it was installing PyArrow; no metadata counts or snapshot claim yet.
 - This is a metadata-only diagnostic and does not authorize or perform another raw-data download. Even if footer statistics show snapshot presence, full lifecycle replay still requires strict update-sequence continuity; metadata evidence alone is not a valid reconstructed book.
+
+
+#### 10.214.17. Footer metadata reader compatibility correction (2026-12-08)
+
+- First footer scan run 47947448988 completed its workflow but produced no usable metadata: 0/192 Parquet files opened; all 192 returned PyArrow file-wrapper error "I/O operation on closed file". No range payload bytes were read and no market-data body was downloaded. This is a scanner implementation failure, not a source-data finding.
+- Updated the HTTP range reader to implement Python RawIOBase/readinto semantics while retaining the unbounded-read guard. Fix commit 548c0c899b735c1ffef212681568b6d15623b69d.
+- Corrected rerun [47947654084](https://github.com/MeaAi/mea/actions/runs/47947654084) is still executing the metadata inspection step. No snapshot/checkpoint metadata result is claimed until its artifact is inspected.
