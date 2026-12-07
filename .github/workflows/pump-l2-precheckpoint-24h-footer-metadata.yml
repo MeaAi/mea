@@ -1,0 +1,26 @@
+name: PUMP L2 precheckpoint footer metadata scan
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "research/pump_l2_precheckpoint_24h_footer_metadata.py"
+      - ".github/workflows/pump-l2-precheckpoint-24h-footer-metadata.yml"
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pyarrow
+      - name: Inspect Parquet footer metadata with byte ranges
+        run: python research/pump_l2_precheckpoint_24h_footer_metadata.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump-l2-precheckpoint-footer-metadata
+          path: pump_l2_precheckpoint_24h_footer_metadata.json
+          retention-days: 14
