@@ -1,0 +1,34 @@
+name: PUMP L2 artifact sequence re-audit
+on:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - research/pump_l2_sequence_audit.py
+      - .github/workflows/pump-l2-sequence-audit.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --disable-pip-version-check pandas pyarrow zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          name: pump-l2-provider-pilot
+          repository: \${{ github.repository }}
+          run-id: 47705506120
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          path: source-artifact
+      - run: python research/pump_l2_sequence_audit.py --input-dir source-artifact --output l2_sequence_audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pump-l2-sequence-audit
+          path: l2_sequence_audit.json
+          retention-days: 14
