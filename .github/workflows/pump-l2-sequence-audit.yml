@@ -22,9 +22,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: pump-l2-provider-pilot
-          repository: \${{ github.repository }}
+          repository: ${{ github.repository }}
           run-id: 47705506120
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           path: source-artifact
       - run: python research/pump_l2_sequence_audit.py --input-dir source-artifact --output l2_sequence_audit.json
       - uses: actions/upload-artifact@v4
