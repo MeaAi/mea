@@ -1,5 +1,10 @@
 name: PUMP frozen L2 artifact QA
 on:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - .github/workflows/pump-l2-frozen-sample-full-qa.yml
+      - research/pump_l2_frozen_sample_full_qa.py
   workflow_dispatch:
     inputs:
       source_run_id:
