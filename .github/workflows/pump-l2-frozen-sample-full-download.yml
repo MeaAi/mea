@@ -20,6 +20,7 @@ jobs:
       - name: Download exact frozen feature windows
         run: python research/pump_l2_frozen_sample_full_download.py
       - name: Upload raw L2 data and report (temporary artifact only)
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: pump-l2-frozen-sample-full-data-onetime
