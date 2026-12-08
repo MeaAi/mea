@@ -29,9 +29,13 @@ def main():
    anchor=dt_ms(ts); decision=anchor-LEAD; start=decision-LOOKBACK
    hrs=[key_for(e["symbol"],start+timedelta(hours=n)) for n in range(48)]
    files.update(hrs)
+   earliest_by_symbol[e["symbol"]]=min(earliest_by_symbol.get(e["symbol"],start),start)
    windows.append({"symbol":e["symbol"],"kind":kind,"anchor":anchor.isoformat(),"decision_time":decision.isoformat(),
     "window_start":start.isoformat(),"window_end":(decision-timedelta(hours=1)).isoformat(),
     "files":[f"{s}/{d}_{h:02d}.parquet.zst" for s,d,h in hrs]})
+ for sym,earliest in earliest_by_symbol.items():
+  for n in range(PREHISTORY_HOURS,0,-1):
+   files.add(key_for(sym,earliest-timedelta(hours=n)))
  OUT.mkdir(parents=True,exist_ok=True)
  results=[];total=0;errors=[]
  for i,(sym,day,hour) in enumerate(sorted(files),1):
