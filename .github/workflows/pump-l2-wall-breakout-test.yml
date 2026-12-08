@@ -42,3 +42,5 @@ jobs:
           path: pump_l2_wall_breakout_results.json
           retention-days: 14
           compression-level: 6
+
+# Authorized source artifact: 48099231724 (temporary raw L2; do not commit)
