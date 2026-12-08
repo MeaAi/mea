@@ -3620,3 +3620,27 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Replaced the custom seekable-file approach with a sparse in-memory Parquet envelope: the script fetches only the 4-byte PAR1 header, 8-byte trailer, and footer bytes via explicit HTTP Range requests; it then places those bytes at their original offsets in a zero-filled in-memory buffer and calls PyArrow read_metadata. Column chunks are never requested.
 - Redesign commit: 56100cd6dec99c80d6b40023c2635e72febd58c9.
 - Third attempt run [47947907930](https://github.com/MeaAi/mea/actions/runs/47947907930) is executing the metadata scan. It will report exact footer-only bytes and event_type statistics if successful. Until the artifact is inspected, no snapshot/checkpoint finding is asserted.
+
+
+#### 10.214.19. Footer scan result: source objects are outer Zstandard streams (2026-12-08)
+
+- Third metadata run [47947907930](https://github.com/MeaAi/mea/actions/runs/47947907930) completed successfully as a workflow, but data scan returned **0/192 Parquet metadata records**.
+- All 192 pre-window objects begin with Zstandard frame magic `28 b5 2f fd`, not Parquet `PAR1`. The provider stores the whole .parquet.zst object as an outer Zstandard stream; Parquet footer byte offsets are not directly addressable from the compressed object.
+- The scanner stopped at the 4-byte header probe per object (768 bytes total) and did not fetch full object bodies or Parquet footers. The previous sparse-Parquet assumption is invalid for these files.
+- To inspect checkpoint events, the 163.334 MB compressed pre-window extension must be downloaded and decompressed (or a provider-side decoded/indexed endpoint must be found). The prior 100 MB permission was one-time and is consumed; no additional raw download was initiated. This L2 experiment is blocked pending a suitable smaller source or fresh explicit authorization.
+
+#### 10.214.20. PUMP53 exact frozen-anchor validation and feature ablation (2026-12-08)
+
+- Exact validation workflow [47947799015](https://github.com/MeaAi/mea/actions/runs/47947799015) completed. Data preflight: 96 anchors; 274 archives downloaded; 8,585,058 compressed bytes; no required archive unmeasured. Minute data valid for 96/96 anchors; daily EMA200 history valid for only 40/96 (5 event + 35 controls). Remaining 56 are excluded from daily comparisons, not counted as negative outcomes.
+- Frozen criteria: PUMP32 signal = 12h return >=1.15%, 3h return < half of 12h, recovery from 18h low >=3%; outcome target = forward 48h high >=+20%. PUMP52 = daily close above prior 20-day high, EMA25 and EMA200.
+- PUMP32 across all 16 event + 80 control anchors: event target hits 3/16 (18.75%); event signal count 5; controls alarmed 13/80 (16.25%); raw precision 3/18=16.7%. After 48h same-symbol cooldown: 3 event hits, 9 control alarms, 14 signals, precision 21.4%; cooldown removed 4 signals.
+- On the common daily-valid cohort (5 events, 35 controls), PUMP32 signaled 2/5 events and 10/35 controls; both signaled events reached the +20% target. Event recall 40%, control false-positive rate 28.6%, hit-based precision 2/12=16.7%.
+- PUMP52 strict confirmation: 0/5 events, 0/35 controls, zero signals. The daily filters separately passed: prior-20 breakout 1/5 events and 0/35 controls; above EMA25 3/5 events and 3/35 controls; above EMA200 0/5 events and 3/35 controls. The EMA200 filter alone eliminated all 5 daily-valid event anchors in this sample.
+- Tested conjunction variants on common daily-valid anchors:
+  - PUMP32 + prior-20 breakout: 0 event signals, 0 controls.
+  - PUMP32 + EMA25: 1 event signal (target hit), 3 control signals; event recall 20% on the 5-event subset, control FPR 8.6%, hit-based precision 25%.
+  - PUMP32 + EMA200: 0 event signals, 1 control signal.
+  - PUMP32 + breakout AND EMA25: 0 signals.
+  - PUMP32 + breakout OR EMA25: same as EMA25-only within PUMP32 (1 event, 3 controls).
+- Conclusion: **PUMP53 hard AND confirmation does not improve this frozen sample; strict PUMP52 suppresses every event.** EMA25-only confirmation reduces control alarms but loses one of the two PUMP32 event hits; it is an exploratory trade-off, not a validated final rule. Small daily-valid event count (n=5) prevents generalization. No PUMP rule is promoted.
+- This run was PUMP32/PUMP52 exact comparison, not the previously described PUMP45-ranking/PUMP52-confirmation design; do not claim PUMP45 has been validated by this run.
