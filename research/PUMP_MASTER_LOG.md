@@ -298,7 +298,6 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - Ön manifest hesaplaması: 140 benzersiz sembol-ay partition'ı ve 280 arşiv/checksum HEAD kontrolü. Bu sayı indirme değildir; gerçek byte toplamı ve erişilebilirlik Actions denetimiyle doğrulanacak.
 - GitHub Actions Run [47202575341](https://github.com/MeaAi/mea/actions/runs/47202575341) başlatıldı; son kayıt anında HEAD denetimi sürüyor. Henüz hiçbir piyasa ZIP arşivi indirilmedi.
 - Sonraki kapı: HEAD denetimi tamamlanınca 404/eksik ayları ve toplam byte maliyetini incelemek. Bütçe/erişilebilirlik uygun değilse veri indirmeden önce manifesti yalnızca önceden tanımlı kapsama/byte kurallarıyla daraltmak; özellik sonuçlarına göre seçim değiştirmemek.- **MEAFLOW72 etkisi:** Yok; ana stratejiye ve ana dala dokunulmadı.
-
 ### 9.11. PUMP-08 aylık arşiv HEAD denetimi — erişim PASS, indirme ertelendi (2026-12-04)
 
 - GitHub Actions Run [47202575341](https://github.com/MeaAi/mea/actions/runs/47202575341) tamamlandı; job `audit` başarılı.
@@ -597,8 +596,7 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 
 - Created `research/PUMP09_MARKET_DATA_TEMPORAL_INTEGRITY_REVIEW_2026-12-04.md`.- Reviewed Binance public-data issues #491 and #513 plus official archive/API documentation.
 - Issue #491 reports USD-M metrics timestamp convention changing on 2026-06-25 and reportedly flipping back on 2026-11-16, with duplicate/conflicting labels and up to 5-minute causal alignment risk. Issue #513 requests unresolved field definitions, measurement timing, first-publication availability and missing-value semantics. Both were open at review time; these are community-reported findings, not official Binance-confirmed corrections.- Decision: historical USD-M metrics/OI/ratios remain BLOCKED for causal prediction until per-file temporal convention and first-availability are validated. Funding settlement history also remains blocked as a pre-settlement predictor until first-publication timing is established.
-- Kline-only analysis remains the lowest-risk candidate, but must use a continuous coin-day panel and source-specific timestamp normalization. Binance README documents Spot timestamps from 2025-01-01 in microseconds while USD-M futures examples use milliseconds.
-- Next step: HEAD-only byte audit for a tiny schema/timing sample bracketing 2026-06-24/25 and 2026-11-15/16 plus one earlier anomalous date. No ZIP download before exact bytes are reported and the smallest sample is justified. If timing cannot be established, exclude metrics from the historical predictor.
+- Kline-only analysis remains the lowest-risk candidate, but must use a continuous coin-day panel and source-specific timestamp normalization. Binance README documents Spot timestamps from 2025-01-01 in microseconds while USD-M futures examples use milliseconds.- Next step: HEAD-only byte audit for a tiny schema/timing sample bracketing 2026-06-24/25 and 2026-11-15/16 plus one earlier anomalous date. No ZIP download before exact bytes are reported and the smallest sample is justified. If timing cannot be established, exclude metrics from the historical predictor.
 - No market ZIP downloaded, no feature test run, no artifact deleted, MEAFLOW72 untouched.
 
 
@@ -897,8 +895,7 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
   - `decline15_volume_p95`: 65 alarm, 147 episode, 17 hit; episode recall **%11,56**, matched-alert precision **%26,15**, 48 eşleşmeyen alarm, **0,0358/coin-gün**, medyan lead **20 saat**.
   - `decline15_recovery_volume`: 38 alarm, 147 episode, 10 hit; episode recall **%6,80**, matched-alert precision **%26,32**, 28 eşleşmeyen alarm, **0,0209/coin-gün**, medyan lead **29 saat**.- 2026 dönemi daha önce incelenmiş olduğundan untouched OOS değildir. Bu tekrar yeni predictive evidence sayılmaz; yalnızca uygulama/regression kontrolüdür.
 - Ayrıntılı rapor: [PUMP12_FROZEN_RULE_HISTORICAL_REGRESSION_2026-12-05.md](PUMP12_FROZEN_RULE_HISTORICAL_REGRESSION_2026-12-05.md), commit `53937e92cd74e273fd79b9fd6122ab1176c6a9cd`.
-- PUMP-12'nin ileriye dönük 180 günlük dönemi **2026-12-06 00:00 UTC'de başlayacak**; henüz başlamadığı için ileri dönem performansı ölçülemedi. Sabit kurallar ve ön kayıt değiştirilmedi.
-- Karar: **PASS** teknik replay; **NO PROMOTION** performans açısından. İki kural da pozitif episode'ların çoğunu kaçırıyor.
+- PUMP-12'nin ileriye dönük 180 günlük dönemi **2026-12-06 00:00 UTC'de başlayacak**; henüz başlamadığı için ileri dönem performansı ölçülemedi. Sabit kurallar ve ön kayıt değiştirilmedi.- Karar: **PASS** teknik replay; **NO PROMOTION** performans açısından. İki kural da pozitif episode'ların çoğunu kaçırıyor.
 - Yeni market ZIP indirme: 0; artifact silme: 0; canlı alarm: kapalı. MEAFLOW72 untouched.
 
 
@@ -1197,7 +1194,6 @@ Durum: Ön kayıt tamamlandı; HEAD denetimi/indirme henüz çalıştırılmadı
 ### 10.7. Dördüncü örneklem — burstiness adayının ön kaydı (2026-12-05)
 
 Birincil aday: trailing 3h rush_quote_share. Birincil karar zamanı gerçek dakika onset'inden 60 dk önce; ikincil ufuklar 30 ve 15 dk. Ölçüt: her eşleşmede olay değeri - kontrol değeri; dördüncü örneklemde en az 3/4 pozitif eşleşme ve medyan fark >0 ise keşif devam edecek. Eşik optimizasyonu yapılmayacak.
-
 | Coin | Olay etiketi UTC | Kontrol etiketi UTC |
 |---|---|---|
 | FUSDT | 2025-09-11 04:00 | 2025-09-18 04:00 |
@@ -1497,7 +1493,6 @@ Run 47553858593 / Artifact 15946524132:
 - Analyzer 5e1764e9b8bfa192382d9d705d6163f96b6600d9 commit'inde düzeltilmiştir. Workflow archive offsetleri (-2,-1,0,1,2) olarak genişletilmiştir; çünkü gerçek onset'in 24h label penceresi, onset öncesi 12h feature ve kontrol sonrası 48h negatiflik kontrolü daha geniş günlük kapsam gerektirir.
 - Yeniden çalıştırma Run 47554162299 ile başlamıştır; önce 50 MB HEAD kapısı, ardından checksum ve düzeltilmiş analyzer çalışacaktır. Bu koşu tamamlanmadan yeni sonuç ilan edilmeyecek.
 - Bu düzeltme hedefi veya feature'ı değiştirmez; yalnızca label/onset zaman hizalamasını PUMP14'ün önceden düzeltilmiş tanımıyla tutarlı hale getirir.
-
 ### 10.27. PUMP-02 gerçek event label semantiği doğrulandı; analiz ikinci kez düzeltildi (2026-12-05)
 
 - `research/pump14_pump02_event_hour_analyze.py` kaynağı doğrudan incelendi. Doğru etiket: `event_time_utc` saatlik mumun OPEN zamanı; referans, 24 saat önce açılan saatlik mumun kapanışı (anchor-23h); önceki saat [anchor-1h,anchor) içinde eşik geçişi olmamalı; olay saati [anchor,anchor+1h) içinde ilk 1m high >=1.20*reference aranmalı.
@@ -1798,7 +1793,6 @@ Sample-19 dört eşleşmenin tamamı geçerli: BDXN, MET, AIO, SKYAI.
 - Bu sample'da B adayı daha tutarlı; A'nın coin-specific baseline normalizasyonu 3/4 pozitif. Yalnızca 4 yeni coin; henüz alarm precision/recall değil. Sample-20 ile bağımsız doğrulama sürecek.
 
 ### 10.60. Sample-20 — yeni coinlerde 72h baseline ve 6h taker-buy doğrulaması (ön kayıt, 2026-12-05)
-
 Parent label evreninden daha önce kullanılmamış 2026 event/control çiftleri, coverage quartile + `PUMP14S20` SHA-256 deterministik seçimiyle feature-blind belirlendi:
 | Coin | Event label UTC | Control label UTC | Coverage rows |
 |---|---|---|---:|
@@ -2097,8 +2091,7 @@ Run 47563878609 / Artifact 15951318299:
 - 13/13 archives HTTP 200; 28.456 MB; checksums verified.
 - PENGU event and all five controls valid; onset +36 minutes.
 - Frozen trailing-12h return >=+1.15% at 6h lead: event return +8.4764%, alert; 0/5 controls alert.
-- Event recall 1/1; control FPR 0%; matched precision 100% for this single episode.
-- PUMP24 interim (BEAT, PUFFER, PENGU): 3/3 event recall; 4/15 controls alert (26.7% FPR); matched precision 42.9%. Positive but small; final Q4 ARKM remains.
+- Event recall 1/1; control FPR 0%; matched precision 100% for this single episode.- PUMP24 interim (BEAT, PUFFER, PENGU): 3/3 event recall; 4/15 controls alert (26.7% FPR); matched precision 42.9%. Positive but small; final Q4 ARKM remains.
 
 ### 10.92. PUMP24 ARKMUSDT holdout and final summary (2026-12-05)
 
@@ -2397,7 +2390,6 @@ Status: Sample-18 timeout audit has been recorded in 10.118. PUMP28 has not yet 
 
 
 ### 10.120. PUMP27 artifact-based exploratory flow/activity filter test (2026-12-05)
-
 After timeout recovery, eight PUMP27 per-episode artifacts were downloaded and the stored `snapshots.csv` files combined. At 6h lead, each event snapshot was deduplicated per symbol (the event row repeats once per matched control); all 40 matched controls retained. This is a reproducible exploratory analysis on PUMP27 only (8 events / 40 controls), not the full PUMP24–PUMP27 development set.
 
 Frozen base signal: trailing-12h return >= +1.15% at 6h lead:
@@ -2697,8 +2689,7 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - PUMP32'nin bağımsız holdout sonucu 10.145'te sabit: 14 olay / 70 kontrol; 8/14 recall (%57,1), 11/70 FPR (%15,7), matched precision %42,1. Q3 FPR %25,0 ve Q4 FPR %26,7. PUMP32, eşik/özellik seçimi için kapalı holdout olarak kalacak; bu veride hiçbir yeni filtre denenmeyecek.
 - OI/funding/premium ve futures-spot basis geçmişi 9. bölümde daha önce incelendi: HEAD metadata erişimi görülmüş olsa da OI metrics şeması, birim, zaman etiketi ve ilk yayınlanma gecikmesi doğrulanmadığı için nokta-zamanlı tahmin özelliği olarak BLOCKED. Bu aile, sırf PUMP32'yi iyileştirmek için doğrudan modele eklenmeyecek.
 - Fiyat-yolu geliştirme seti PUMP24–PUMP27 üzerinde daha önce test edilen ayrı doğrulamalar: relative momentum (10.140), 18h recovery (10.141–10.142), recovery ile relative momentum kesişimi (10.143–10.145), 18h range (10.146–10.147), close-location (10.148), ham 1m path efficiency/süreklilik (10.149). Bunların bağımsız PUMP30–PUMP33 sonuçları başarısız/kararsız; PUMP32 ve PUMP33 kapalı.
-- Yeni ve henüz test edilmemiş tek mantık hipotezi (özellik/threshold icat etmeden): iki-yollu geri çağırma kuralı — `BASE AND (RELATIVE_MOMENTUM OR RECOVERY_18H)`; burada BASE=`return_12h >= +1.15%`, RELATIVE=`return_3h < 0.5*return_12h`, RECOVERY=`recovery_18h_from_low >= 3.0%`. Bu, daha önce tek tek ve AND kesişimi test edilen onayları OR ile birleştirerek katı birleşik kuralın kaçırdığı olayları geri kazanıp kazanmadığını ölçer. Bu henüz deney sonucu değildir; aynı girdilerin yeni Boolean bileşimidir.
-- Ön kayıtlı değerlendirme yolu: yalnızca PUMP24–PUMP27 geliştirme verisinde bu tek kuralı hesapla; BASE, BASE+RELATIVE, BASE+RECOVERY ve BASE+RELATIVE+RECOVERY karşılaştırmalarını aynı 24 olay/120 kontrol satırında raporla. Eşik taraması yapılmayacak. Olay recall artışıyla birlikte FPR ve her PUMP24/25/26/27 alt grubu raporlanacak. Geliştirme sonucu kabul kapılarını karşılamazsa hipotez reddedilecek; PUMP32/PUMP33 verileri açılmayacak.
+- Yeni ve henüz test edilmemiş tek mantık hipotezi (özellik/threshold icat etmeden): iki-yollu geri çağırma kuralı — `BASE AND (RELATIVE_MOMENTUM OR RECOVERY_18H)`; burada BASE=`return_12h >= +1.15%`, RELATIVE=`return_3h < 0.5*return_12h`, RECOVERY=`recovery_18h_from_low >= 3.0%`. Bu, daha önce tek tek ve AND kesişimi test edilen onayları OR ile birleştirerek katı birleşik kuralın kaçırdığı olayları geri kazanıp kazanmadığını ölçer. Bu henüz deney sonucu değildir; aynı girdilerin yeni Boolean bileşimidir.- Ön kayıtlı değerlendirme yolu: yalnızca PUMP24–PUMP27 geliştirme verisinde bu tek kuralı hesapla; BASE, BASE+RELATIVE, BASE+RECOVERY ve BASE+RELATIVE+RECOVERY karşılaştırmalarını aynı 24 olay/120 kontrol satırında raporla. Eşik taraması yapılmayacak. Olay recall artışıyla birlikte FPR ve her PUMP24/25/26/27 alt grubu raporlanacak. Geliştirme sonucu kabul kapılarını karşılamazsa hipotez reddedilecek; PUMP32/PUMP33 verileri açılmayacak.
 - Geliştirme sonucu yeterliyse kural PUMP34 için dondurulup daha önce kullanılmamış sembollerden feature-blind örneklemde bağımsız doğrulanacak. Kabul kapıları: en az 12 geçerli olay; recall >=60%; toplam kontrol FPR <=20%; her coverage quartile kontrol FPR <=40%; tek bir episode/stratum sonucu domine etmemeli.
 - Bu kayıt anında OR-kuralı henüz hesaplanmadı; artifact'ler bu çalışma turunda yeniden indirilmedi. Yeni piyasa verisi indirilmedi. Canlı alarm/emir yok. MEAFLOW72 ana stratejisi ve varsayılan dalı değişmedi.
 
@@ -2998,7 +2989,6 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 
 
 ### 10.181. PUMP40 PUMP38 skorunun grup-dışı sağlamlık testi — canlıya terfi reddedildi (2026-12-06)
-
 - PUMP38 skorunu yeniden ağırlıklandırmadan sınamak için aynı PUMP36 geliştirme artifact'i 15960815175 (9,170,291 byte) tekrar kullanıldı; yeni piyasa verisi indirilmedi. Bu bağımsız OOS değildir; yalnızca grup-dışı sağlamlık kontrolüdür.
 - 144 anchor satırında PUMP32 kapısı 35 aday üretti (15 event/20 control; 18 benzersiz sembol). Her turda bir PUMP24–PUMP27 grubu dışarıda bırakıldı; percentile dağılımları diğer üç grubun PUMP32 adaylarından öğrenildi ve dış gruba uygulandı. Üç sabit özellik: recovery_18h yüksek, excess_market_12h yüksek, return_3h/return_12h düşük; eşit ağırlık.
 - Grup-dışı top-3: PUMP24 3/3, PUMP25 0/3, PUMP26 3/3, PUMP27 1/3; toplam **7/12 (58.3%)**. Top-5: sırasıyla 4/5, 2/5, 3/5, 1/5; toplam **10/20 (50.0%)**. PUMP25/PUMP27'de zayıflık, PUMP24/PUMP26'da yüksek sonuç görüldü; grup tutarlılığı yok.
@@ -3295,7 +3285,6 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Teknik sınırlama: PUMP34 raw arşivi Binance aggTrades'tir, resmi 1m kline değildir. OHLC trade kayıtlarından dakika bazında yeniden kuruldu; işlem olmayan dakikalar forward-fill edildi. Bu, trade-price tabanlı PUMP32 replay'idir; orijinal kline dosyasıyla bit düzeyinde eşitlik iddia edilmez. PUMP34 de önceden seçilmiş event/control anchor paketi olduğundan geniş sürekli evren OOS testi değildir.
 - Karar: **PUMP32 RULE FAILS THE 60% EVENT-RECALL GATE ON THIS REPLAY (35.7%); CONTROL FPR 20.3%; NO PROMOTION.** Bu sonuç önceki PUMP32 8/14 (%57.1) örneklemiyle birleştirilmedi; farklı örneklem/protokol. Yeni eşik araması yapılmadı. Bir sonraki anlamlı test için daha geniş, sürekli ve point-in-time 1m kline evreni gerekir; mevcut artifact bu ihtiyacı karşılamaz.
 - Canlı scanner/alert/order değişmedi; MEAFLOW72/default branch ve ana strateji değiştirilmedi. Ayrıntılı yeniden üretim bu kayıt girdisindeki tanım ve mevcut artifact 15959961165 ile sınırlıdır.
-
 
 
 ### 10.206. PUMP55 — PUMP52 arşivini yeniden indirip bağımsız kod yürütmesiyle tekrar üretme (2026-12-06)
@@ -3597,7 +3586,6 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Redesign commit: 56100cd6dec99c80d6b40023c2635e72febd58c9.
 - Third attempt run [47947907930](https://github.com/MeaAi/mea/actions/runs/47947907930) is executing the metadata scan. It will report exact footer-only bytes and event_type statistics if successful. Until the artifact is inspected, no snapshot/checkpoint finding is asserted.
 
-
 #### 10.214.19. Footer scan result: source objects are outer Zstandard streams (2026-12-08)
 
 - Third metadata run [47947907930](https://github.com/MeaAi/mea/actions/runs/47947907930) completed successfully as a workflow, but data scan returned **0/192 Parquet metadata records**.
@@ -3722,3 +3710,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Replay workflow [48176659876](https://github.com/MeaAi/mea/actions/runs/48176659876), job `147868376565`: dependency installation and cross-run artifact download completed successfully. The 1.798 GB expanded artifact is now on the runner.
 - The frozen replay step is currently `in_progress`; compact results artifact has not yet been uploaded. Therefore signal count, event/control split, target-hit outcomes, and precision remain pending. No result is inferred from workflow duration.
 - No further download was launched. Continue monitoring run `48176659876`; once complete, inspect `pump-l2-wall-breakout-results` and append the exact metrics/decision. Existing raw artifacts remain temporary and uncommitted.
+
+#### 10.214.34. Frozen L2 wall replay completed; result INCONCLUSIVE (2026-12-09)
+
+- Replay run [48176659876](https://github.com/MeaAi/mea/actions/runs/48176659876) completed successfully at the workflow level. Downloaded compact artifact `pump-l2-wall-breakout-results`, artifact ID `16230866668` (878 bytes), SHA-256 `7fd4531cedffc7e478d5da5ffa727b93f8f19b7d83203215f6cf8e0be4f896fd`.
+- Dataset diagnostics: 2,456 hourly files, 8 symbols. Only AI16ZUSDT (665 snapshots, 229 sequence gaps) and EPTUSDT (665 snapshots, 211 sequence gaps) had snapshots; six symbols had zero snapshots. All eight symbols report `valid_at_end=false`. Strict contiguous book coverage was not established.
+- Signal output: 1 candidate, in control window (EPTUSDT, 2025-06-30 07:56:54.624 UTC), initial wall notional $18,011.34 and 32.27× median top-20 level notional. No event-window signal. The candidate's forward candle outcome request returned HTTP 451; `outcome_available=0`. Thus there are no evaluable true/false signals, no target hits or stop counts, and precision is undefined (reported placeholder 0.0 is not a valid measured precision).
+- Decision: **INCONCLUSIVE / DATA-QUALITY FAIL — do not promote or trade this wall signal.** This is not evidence that the liquidity-wall hypothesis works or fails; replay ran, but strict L2 continuity and forward outcomes were not available. The 1 control candidate is unvalidated and cannot be counted as a false alarm without its outcome.
+- Next research step: fix the forward-candle source/request path so it does not return HTTP 451, and obtain/verify snapshot-anchored continuous update-ID windows for eligible symbols. Then rerun the same frozen thresholds on the same PUMP branch; do not tune thresholds based on this invalid sample. Raw L2 stays in temporary artifact; no raw files committed. MEAFLOW and live scanner untouched.
