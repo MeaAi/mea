@@ -3644,3 +3644,16 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
   - PUMP32 + breakout OR EMA25: same as EMA25-only within PUMP32 (1 event, 3 controls).
 - Conclusion: **PUMP53 hard AND confirmation does not improve this frozen sample; strict PUMP52 suppresses every event.** EMA25-only confirmation reduces control alarms but loses one of the two PUMP32 event hits; it is an exploratory trade-off, not a validated final rule. Small daily-valid event count (n=5) prevents generalization. No PUMP rule is promoted.
 - This run was PUMP32/PUMP52 exact comparison, not the previously described PUMP45-ranking/PUMP52-confirmation design; do not claim PUMP45 has been validated by this run.
+
+
+#### 10.214.21. PUMP32 signal outcome sensitivity and EMA25 cooldown (2026-12-08)
+
+- Derived directly from the frozen PUMP53 result artifact; no market data downloaded, no anchors or PUMP32 thresholds changed.
+- For the 18 PUMP32 signals (5 event-labelled, 13 controls), the 48h forward maximum reached:
+  - +10%: 4/5 event signals; 1 control signal also reached +10%.
+  - +15%: 4/5 event signals; 1 control signal also reached +15%.
+  - +20%: 3/5 event signals; no control signal reached +20%.
+  - +30%: 1/5 event signals; no control signal reached +30%.
+  - These are conditional hit rates among PUMP32 event signals; full-manifest event capture is 4/16 at +10/+15, 3/16 at +20, and 1/16 at +30.
+- PUMP32 + EMA25 (daily-valid subset only) had 4 signals: 1 event (which reached +20%) and 3 controls. Applying the already-tested 48h same-symbol cooldown reduced this to 2 signals: 1 event hit + 1 control alarm. On the 5-event/35-control daily-valid cohort this is 20% event capture, 1/35=2.9% control FPR, and 1/2=50% target-hit precision; on the full 16-event manifest the event capture is 1/16=6.25%.
+- This variant reduces alarms in the small daily-valid subset but loses one of the two PUMP32 event signals and is highly sample-limited. It is not promoted or called a validated PUMP53 rule.
