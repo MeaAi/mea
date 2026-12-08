@@ -3682,3 +3682,10 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Frozen signal definition: a near ask-side wall 0.15%–0.8% above mid, at least 4× median top-20 ask-level notional and at least $10,000 notional; signal when that wall is reduced by ≥70% within 180 seconds and mid crosses above its price. Same-symbol 6-hour cooldown.
 - Outcome definition: Binance USD-M 1-minute candles after entry; +10% and +20% high-price targets within 48 hours; -10% adverse excursion before target counted as stop/failure; if target and stop occur in the same minute, resolve conservatively as stop. Candle request coverage was expanded to three 1,500-minute chunks to guarantee the full 48-hour horizon.
 - The replay invalidates state on a sequence mismatch and resumes only at a subsequent snapshot. Signals are counted only inside the frozen event/control feature windows. These are preregistered implementation thresholds for this test, not a promoted PUMP rule. Results remain pending the expanded download and workflow execution.
+
+
+#### 10.214.25. Wall-test workflow trigger correction (2026-12-08)
+
+- Confirmed from GitHub Actions documentation that `workflow_run` will not start a workflow unless its workflow file is on the repository default branch. This research workflow is isolated to the PUMP research branch, so the initial chained trigger is not reliable.
+- Changed the wall-test workflow to a branch push trigger guarded by a specific commit-message phrase, plus manual dispatch. After the expanded downloader finishes, the workflow file will be updated with that successful run ID and pushed with the exact trigger phrase; this will launch the test against the expanded artifact without using the old 48h-only artifact.
+- No replay result or signal count yet.
