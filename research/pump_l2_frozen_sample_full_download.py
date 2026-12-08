@@ -7,7 +7,7 @@ from pathlib import Path
 MANIFEST=Path("research/PUMP32_SAMPLE_MANIFEST_2026-12-06.json")
 SOURCE_START=datetime(2025,6,28,0,0,tzinfo=timezone.utc)
 BASE="https://api.cryptohftdata.com/download?"
-LEAD=timedelta(hours=6); LOOKBACK=timedelta(hours=48)
+LEAD=timedelta(hours=6); LOOKBACK=timedelta(hours=48); PREHISTORY_HOURS=168
 OUT=Path("pump_l2_frozen_sample_raw")
 
 def dt_ms(v): return datetime.fromtimestamp(v/1000,tz=timezone.utc)
@@ -23,7 +23,7 @@ def main():
   bad=[x for x in anchors if dt_ms(x)-LEAD-LOOKBACK<SOURCE_START]
   if bad: excluded.append({"symbol":e["symbol"],"anchors_before_source":len(bad)})
   else: eligible.append(e)
- windows=[];files=set()
+ windows=[];files=set(); earliest_by_symbol={}
  for e in eligible:
   for kind,ts in [("event",e["event_ts"]),*[(f"control_{i+1}",x) for i,x in enumerate(e["controls"])] ]:
    anchor=dt_ms(ts); decision=anchor-LEAD; start=decision-LOOKBACK
@@ -57,7 +57,7 @@ def main():
   if i<len(files):time.sleep(1.05)
  report={"source":"CryptoHFTData Binance USD-M Futures GET",
   "manifest":"PUMP32_SAMPLE_MANIFEST_2026-12-06.json","selection":"feature-blind provider-history eligibility; exact 48h windows at anchor-6h",
-  "user_authorized_one_time_cap_waiver":True,"eligible_event_pairs":len(eligible),
+  "user_authorized_one_time_cap_waiver":True,"prehistory_hours_per_symbol":PREHISTORY_HOURS,\n  "prehistory_symbols":sorted(earliest_by_symbol),"eligible_event_pairs":len(eligible),
   "eligible_symbols":[e["symbol"] for e in eligible],"excluded_pairs":excluded,
   "eligible_anchors":len(windows),"unique_files":len(files),"downloaded_files":sum(x["status"]=="ok" for x in results),
   "error_files":len(errors),"compressed_bytes":total,"full_download":True,
