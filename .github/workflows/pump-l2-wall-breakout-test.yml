@@ -1,8 +1,9 @@
 name: PUMP L2 ask-wall breakout outcome test
 on:
-  workflow_run:
-    workflows: ["PUMP one-time frozen-sample L2 full download"]
-    types: [completed]
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - .github/workflows/pump-l2-wall-breakout-test.yml
   workflow_dispatch:
     inputs:
       source_run_id:
@@ -13,7 +14,7 @@ permissions:
   actions: read
 jobs:
   wall-test:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, 'Run authorized expanded L2 wall test'))
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -29,7 +30,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: pump-l2-frozen-sample-full-data-onetime
-          run-id: ${{ github.event.workflow_run.id || inputs.source_run_id }}
+          run-id: ${{ inputs.source_run_id || '47989029995' }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: source-data
       - name: Replay book and test wall-break signals
