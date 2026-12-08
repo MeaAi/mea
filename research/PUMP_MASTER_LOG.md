@@ -3710,3 +3710,10 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Corrected downloader to preserve partial data/report and configured artifact upload with `if: always()` so unavailable provider objects no longer discard the whole partial dataset. New run [48099231724](https://github.com/MeaAi/mea/actions/runs/48099231724) is underway with this artifact-preservation behavior.
 - While cross-checking the prior strict QA code, found and fixed a replay bug in the wall test: snapshot checkpoint must use `final_update_id` from the grouped update-ID tuple, not a nonexistent `last_update_id`; removed the permissive bridge fallback and now require strict `pu == previous u` chain. The replay accepts partial file sets but still invalidates state at missing hours/gaps until a valid snapshot reanchors.
 - No signal count or performance result yet. The failed 2,456-file attempt is not treated as a completed test.
+
+
+#### 10.214.29. Expanded L2 run monitoring and trigger state (2026-12-08)
+
+- Checked the intended partial-preservation download run [48099231724](https://github.com/MeaAi/mea/actions/runs/48099231724): it remains `in_progress`; its job is at the setup-complete state and the download step is still pending. No artifact is published yet. The duplicate run [48099208466](https://github.com/MeaAi/mea/actions/runs/48099208466) is also still in progress; neither has an artifact. No additional download was launched to avoid multiplying requests.
+- Checked the wall-test trigger run [48099578442](https://github.com/MeaAi/mea/actions/runs/48099578442): it was `skipped` because the push did not satisfy the exact guarded commit-message phrase. This is a workflow trigger issue, not a failed signal test. Once the expanded artifact is available, correct the trigger phrase/path and launch replay against run 48099231724.
+- No valid replay has started and no signal/outcome counts are available. Do not interpret the earlier strict replay 0/48 as the outcome of this expanded wall-breakout test; it was a source-coverage/checkpoint preflight only.
