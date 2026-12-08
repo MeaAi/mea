@@ -57,7 +57,8 @@ def main():
   if i<len(files):time.sleep(1.05)
  report={"source":"CryptoHFTData Binance USD-M Futures GET",
   "manifest":"PUMP32_SAMPLE_MANIFEST_2026-12-06.json","selection":"feature-blind provider-history eligibility; exact 48h windows at anchor-6h",
-  "user_authorized_one_time_cap_waiver":True,"prehistory_hours_per_symbol":PREHISTORY_HOURS,\n  "prehistory_symbols":sorted(earliest_by_symbol),"eligible_event_pairs":len(eligible),
+  "user_authorized_one_time_cap_waiver":True,"prehistory_hours_per_symbol":PREHISTORY_HOURS,
+  "prehistory_symbols":sorted(earliest_by_symbol),"eligible_event_pairs":len(eligible),
   "eligible_symbols":[e["symbol"] for e in eligible],"excluded_pairs":excluded,
   "eligible_anchors":len(windows),"unique_files":len(files),"downloaded_files":sum(x["status"]=="ok" for x in results),
   "error_files":len(errors),"compressed_bytes":total,"full_download":True,
