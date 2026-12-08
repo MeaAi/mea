@@ -1,0 +1,43 @@
+name: PUMP L2 ask-wall breakout outcome test
+on:
+  workflow_run:
+    workflows: ["PUMP one-time frozen-sample L2 full download"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful expanded L2 download run ID
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  wall-test:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install replay dependencies
+        run: python -m pip install --disable-pip-version-check pandas pyarrow zstandard
+      - name: Download expanded L2 history artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: pump-l2-frozen-sample-full-data-onetime
+          run-id: ${{ github.event.workflow_run.id || inputs.source_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: source-data
+      - name: Replay book and test wall-break signals
+        run: python research/pump_l2_wall_breakout_test.py
+      - name: Upload compact results only
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump-l2-wall-breakout-results
+          path: pump_l2_wall_breakout_results.json
+          retention-days: 14
+          compression-level: 6
