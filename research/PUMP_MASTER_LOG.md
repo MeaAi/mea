@@ -3689,3 +3689,10 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Confirmed from GitHub Actions documentation that `workflow_run` will not start a workflow unless its workflow file is on the repository default branch. This research workflow is isolated to the PUMP research branch, so the initial chained trigger is not reliable.
 - Changed the wall-test workflow to a branch push trigger guarded by a specific commit-message phrase, plus manual dispatch. After the expanded downloader finishes, the workflow file will be updated with that successful run ID and pushed with the exact trigger phrase; this will launch the test against the expanded artifact without using the old 48h-only artifact.
 - No replay result or signal count yet.
+
+
+#### 10.214.26. Downloader prehistory inclusion bug found and corrected (2026-12-08)
+
+- Code inspection after launch found that the first 168h extension patch declared `earliest_by_symbol` but did not populate it or add prehistory keys to the file set. Run [47989029995](https://github.com/MeaAi/mea/actions/runs/47989029995) is therefore the original 1,353-file feature-window download only; it is not the expanded checkpoint-history dataset and must not be used for the wall replay test.
+- Corrected the downloader to track each eligible symbol's earliest feature-window start and explicitly add 168 preceding hourly objects. The corrected expanded download is run [47989389208](https://github.com/MeaAi/mea/actions/runs/47989389208). This is the run that must be used for the test.
+- The first run was not cancelled because the connected GitHub action set does not expose workflow cancellation. It is a redundant temporary download; its artifact will not be used. No test results yet.
