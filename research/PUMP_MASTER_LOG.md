@@ -297,8 +297,7 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 - HEAD-only denetim kodu: `research/pump08_p95_size_audit.py`, commit `48c9d9d4a373ea258866b850f36487d1250bb54d`. Workflow: `.github/workflows/pump08-p95-size-audit.yml`, commit `bf9016eb5ef5c7ad29cd980d5ed8f1702ebe77e6`.
 - Ön manifest hesaplaması: 140 benzersiz sembol-ay partition'ı ve 280 arşiv/checksum HEAD kontrolü. Bu sayı indirme değildir; gerçek byte toplamı ve erişilebilirlik Actions denetimiyle doğrulanacak.
 - GitHub Actions Run [47202575341](https://github.com/MeaAi/mea/actions/runs/47202575341) başlatıldı; son kayıt anında HEAD denetimi sürüyor. Henüz hiçbir piyasa ZIP arşivi indirilmedi.
-- Sonraki kapı: HEAD denetimi tamamlanınca 404/eksik ayları ve toplam byte maliyetini incelemek. Bütçe/erişilebilirlik uygun değilse veri indirmeden önce manifesti yalnızca önceden tanımlı kapsama/byte kurallarıyla daraltmak; özellik sonuçlarına göre seçim değiştirmemek.
-- **MEAFLOW72 etkisi:** Yok; ana stratejiye ve ana dala dokunulmadı.
+- Sonraki kapı: HEAD denetimi tamamlanınca 404/eksik ayları ve toplam byte maliyetini incelemek. Bütçe/erişilebilirlik uygun değilse veri indirmeden önce manifesti yalnızca önceden tanımlı kapsama/byte kurallarıyla daraltmak; özellik sonuçlarına göre seçim değiştirmemek.- **MEAFLOW72 etkisi:** Yok; ana stratejiye ve ana dala dokunulmadı.
 
 
 ### 9.11. PUMP-08 aylık arşiv HEAD denetimi — erişim PASS, indirme ertelendi (2026-12-04)
@@ -597,8 +596,7 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 
 ### 9.34. PUMP-09 public market-data temporal integrity review (2026-12-04)
 
-- Created `research/PUMP09_MARKET_DATA_TEMPORAL_INTEGRITY_REVIEW_2026-12-04.md`.
-- Reviewed Binance public-data issues #491 and #513 plus official archive/API documentation.
+- Created `research/PUMP09_MARKET_DATA_TEMPORAL_INTEGRITY_REVIEW_2026-12-04.md`.- Reviewed Binance public-data issues #491 and #513 plus official archive/API documentation.
 - Issue #491 reports USD-M metrics timestamp convention changing on 2026-06-25 and reportedly flipping back on 2026-11-16, with duplicate/conflicting labels and up to 5-minute causal alignment risk. Issue #513 requests unresolved field definitions, measurement timing, first-publication availability and missing-value semantics. Both were open at review time; these are community-reported findings, not official Binance-confirmed corrections.
 - Decision: historical USD-M metrics/OI/ratios remain BLOCKED for causal prediction until per-file temporal convention and first-availability are validated. Funding settlement history also remains blocked as a pre-settlement predictor until first-publication timing is established.
 - Kline-only analysis remains the lowest-risk candidate, but must use a continuous coin-day panel and source-specific timestamp normalization. Binance README documents Spot timestamps from 2025-01-01 in microseconds while USD-M futures examples use milliseconds.
@@ -897,8 +895,7 @@ Karar: **INCONCLUSIVE — kod hazır, otomatik test onayı bekleniyor.** MEAFLOW
 ### 9.59. PUMP-12 sabit kurallar tarihsel regression replay — tamamlandı (2026-12-05)
 
 - Kullanıcı isteğiyle PUMP-12'nin iki sabit kuralı, mevcut PUMP-10 hourly feature artifact'i `15884941676` üzerinden bağımsız kodla tekrar hesaplandı. Yeni piyasa ZIP'i indirilmedi; eşikler veya kurallar değiştirilmedi.
-- Teknik replay **PASS**: 2025/2026 alert, episode, hit, precision, recall, unmatched alert/coin-day ve median lead-time metrikleri kayıtlı PUMP-10 event-level raporuyla eşleşti.
-- 2026 sonuçları:
+- Teknik replay **PASS**: 2025/2026 alert, episode, hit, precision, recall, unmatched alert/coin-day ve median lead-time metrikleri kayıtlı PUMP-10 event-level raporuyla eşleşti.- 2026 sonuçları:
   - `decline15_volume_p95`: 65 alarm, 147 episode, 17 hit; episode recall **%11,56**, matched-alert precision **%26,15**, 48 eşleşmeyen alarm, **0,0358/coin-gün**, medyan lead **20 saat**.
   - `decline15_recovery_volume`: 38 alarm, 147 episode, 10 hit; episode recall **%6,80**, matched-alert precision **%26,32**, 28 eşleşmeyen alarm, **0,0209/coin-gün**, medyan lead **29 saat**.
 - 2026 dönemi daha önce incelenmiş olduğundan untouched OOS değildir. Bu tekrar yeni predictive evidence sayılmaz; yalnızca uygulama/regression kontrolüdür.
@@ -1197,8 +1194,7 @@ Durum: Ön kayıt tamamlandı; HEAD denetimi/indirme henüz çalıştırılmadı
 
 - Run 47543548019 / Artifact 15942458662: 32/32 arşiv HTTP 200; toplam 16.726.471 byte (16,726 MB); gerçek boyutlar doğrulandı.
 - Dört eşleşmenin tamamı geçerli: FUS onset 02:45 (etiket 03:00; 15 dk), LPT 14:40 (etiket 15:00; 20 dk), PORTAL 17:26 (etiket 18:00; 34 dk), ZEREBRO 03:29 (etiket 04:00; 31 dk).
-- Ön kayıtlı 6h rush imbalance birincil hipotezi üçüncü örneklemde 15 dk ufkunda yalnızca 2/4, 30 dk ufkunda 2/4, 60 dk ufkunda 2/4 eşleşmede olay-kontrol farkı pozitifti. Ön kayıt eşiği >=3/4 sağlanmadı; bu aday birincil sinyal olarak reddedildi.
-- Yeni keşif: trailing 3h rush_quote_share (aynı-ms/same-side cluster quote / toplam quote) olay-kontrol farkı üçüncü örneklemde 15/30/60 dk ufuklarının her birinde 4/4 pozitifti. İlk iki örneklemle birleştirildiğinde 60 dk ufkunda 9/10, 30 dk ufkunda 8/10, 15 dk ufkunda 8/10 pozitif fark görüldü.
+- Ön kayıtlı 6h rush imbalance birincil hipotezi üçüncü örneklemde 15 dk ufkunda yalnızca 2/4, 30 dk ufkunda 2/4, 60 dk ufkunda 2/4 eşleşmede olay-kontrol farkı pozitifti. Ön kayıt eşiği >=3/4 sağlanmadı; bu aday birincil sinyal olarak reddedildi.- Yeni keşif: trailing 3h rush_quote_share (aynı-ms/same-side cluster quote / toplam quote) olay-kontrol farkı üçüncü örneklemde 15/30/60 dk ufuklarının her birinde 4/4 pozitifti. İlk iki örneklemle birleştirildiğinde 60 dk ufkunda 9/10, 30 dk ufkunda 8/10, 15 dk ufkunda 8/10 pozitif fark görüldü.
 - Bu özellik de çok sayıda lookback/lead kombinasyonu tarandıktan sonra seçildi; post-hoc keşiftir, istatistiksel doğrulama değildir. Rush proxy gerçek emir ID'si içermez.
 - Karar: yönlü 6h rush imbalance hipotezi reddedildi. 3h rush_quote_share 60 dk ufkunda bir sonraki bağımsız örneklemde sınanmaya değer adaydır; henüz üretim sinyali değildir.
 
@@ -1498,7 +1494,6 @@ Run 47553858593 / Artifact 15946524132:
 - MITOUSDT 2026 ve ZORAUSDT 2026 event anchor'larının ikisi de anchor sonrası 24h içinde +20% high hedefine ulaşmadı; iki kontrol geçerli. 0/2 geçerli eşleşme; feature karşılaştırması yapılamadı.
 - Bu, PUMP-08'in etiketli event zamanları ile bu doğrulamada kullanılan Binance USD-M 1m high / last-close +20% tanımının uyuşmadığına dair bir uyarıdır. Etiket farkı veya veri tutarsızlığı araştırılmalı; bu iki gözlem sinyal negatifliği olarak sayılmamalı.
 - Onuncu örneklem, manifestte daha önce kullanılmamış iki 2025 eşleşmesi: CYBERUSDT (event 2025-10-12 20:00; control 2025-10-01 07:00 UTC), WLDUSDT (event 2025-07-11 00:00; control 2025-08-29 14:00 UTC). Aynı frozen analyzer ve 50 MB kapısı uygulanacak.
-
 ### 10.26. Kritik olay-zamanı hizalama hatası bulundu; önceki yeni örneklem sonuçları geçersiz kılındı (2026-12-05)
 
 - Kod incelemesinde PUMP-08 manifestindeki `event_utc` / `control_utc` alanlarının saatlik panel mum kapanış etiketleri olduğu, gerçek pump başlangıç zamanı olmadığı doğrulandı. `PUMP14_CORRECTED_EVENT_CONTROL_RESULTS_2026-12-05.md` içinde aynı veri ailesi için daha önce düzeltilmiş kural zaten belgelenmişti.
@@ -1797,8 +1792,7 @@ Run 47557751826 / Artifact 15948243815:
 
 Run 47557836632 / Artifact 15948771827:
 - 12/12 arşiv HTTP 200; 7.271.501 byte (7,272 MB); checksum başarılı.
-- AIO event/control 1/1 geçerli; onset +34 dk.
-- 12h lead'de raw 12h rush imbalance farkı +20,03 pp; baseline percentile event 66,7%, control 16,7% (fark +50 pp); robust z farkı +1,41. Aday A desteklendi.
+- AIO event/control 1/1 geçerli; onset +34 dk.- 12h lead'de raw 12h rush imbalance farkı +20,03 pp; baseline percentile event 66,7%, control 16,7% (fark +50 pp); robust z farkı +1,41. Aday A desteklendi.
 - 6h lead'de baseline percentile event 0%, control 50% (negatif); ancak 12h taker-buy imbalance farkı +3,91 pp. Aday B desteklendi.
 - Tek eşleşme; kesin sonuç yok. Sıradaki SKYAIUSDT (2026-08-02 10:00 event; 2026-09-30 18:00 control UTC).
 
@@ -2097,7 +2091,6 @@ Run 47563692170 / Artifact 15950279306:
 - PUMP24 currently one valid event. Next pre-registered Q2 symbol PUFFERUSDT (2026-03-09 04:00 event; five controls unchanged).
 
 ### 10.90. PUMP24 PUFFERUSDT holdout
-
 Run 47563783842 / Artifact 15950629525:
 - 18/18 archives HTTP 200; 6.134 MB; checksums verified.
 - PUFFER event and all five controls valid; onset +58 minutes.
@@ -2397,7 +2390,6 @@ Current project direction is newer than this PUMP14 sample: PUMP27 has been comp
 
 
 ### 10.119. PUMP28 filter gate — previous flow conjunction already failed; do not reuse as candidate (2026-12-05)
-
 Review of Sections 10.77–10.81 confirms the PUMP14 Sample-22 pre-registered A-AND-B flow conjunction has already failed independently:
 - 4 valid event episodes / 20 matched controls.
 - A-AND-B event recall 0/4; control alert rate 3/20=15%.
@@ -2698,7 +2690,6 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Fiyat-yolu ailesinde şimdiye kadar göreli momentum, 18h recovery, 18h range ve kapanış-konumu denendi; PUMP32/PUMP33 holdout'ları kapalıdır. Yeni aşamada aynı özet fiyat ölçülerini yeniden eşikleyerek aramak yerine, ham 1m yol verisi mevcutsa path efficiency / yükseliş sürekliliği gibi önceden tanımlı farklı bir ölçü için veri kapsamı ve indirme maliyeti önce denetlenecek. MEAFLOW72 değişmedi; canlı uyarı/emir yok.
 
 ### 10.149. PUMP24–PUMP27 ham 1m fiyat-yolu sürekliliği taraması (2026-12-06)
-
 - PUMP24–PUMP27 geliştirme örnekleminin 24 episode artifact'i yeniden kullanıldı; toplam artifact ZIP boyutu yaklaşık 211.7 MB. 24 sembol için 14,647,752 aggTrade satırı çözümlendi. Yeni piyasa arşivi indirilmedi; GitHub Actions artifact'leri kullanıldı.
 - Her olay ve eşleştirilmiş kontrol için karar anından geriye 18 saatlik trade verisinden, UTC dakika son işlem fiyatı serisi üretildi. Forward-fill yapılmadı. 24/24 olay ve 120/120 kontrol penceresi mevcut; pencere başı/sonu boşluğu en fazla 1 dakika, ardışık gözlenen dakika kapanışları arasındaki en büyük boşluk 6 dakika.
 - Yeni özellikler: 18h path efficiency = |net log return| / toplam mutlak ardışık dakika log getirileri; directional efficiency; pozitif dakika getiri payı; en uzun kesintisiz pozitif getiri koşusunun pencere uzunluğuna oranı. Referans kural base+relative momentum: 15/24 olay (%62.5), 23/120 kontrol (%19.2 FPR).
@@ -2997,8 +2988,7 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - PUMP32 geliştirme kuralı aynı satırlarda uygulandı: return_12h>=1.15%, return_3h<0.5*return_12h, recovery_18h>=3%. 35 aday anchor oluştu: 15 event +20 control; olay oranı 42.9%.
 - Keşif sıralaması: her PUMP24/PUMP25/PUMP26/PUMP27 tarama grubu içinde üç feature percentile rank'inin eşit ortalaması: yüksek recovery_18h, yüksek excess_market_12h, düşük return_3h/return_12h oranı. Bu bir sıralama skoru; ek filtre değil.
 - Sonuç: grup başına ilk 3 aday 8/12 event (66.7%); ilk 5 aday 10/20 event (50.0%). Grup sonuçları tutarsız: PUMP24 3/3 top-3 ve 4/5 top-5; PUMP25 1/3 ve 2/5; PUMP26 3/3 ve 3/5; PUMP27 1/3 ve 1/5. Tüm 35 PUMP32 adayının taban oranı 15/35=42.9%.
-- Aynı coinler birden fazla anchor'da yer alabilir; 12'lik top-3 seçimi çok küçük ve bağımsız olmayan örneklem. Sonuç **INCONCLUSIVE**, canlı sıralama için PASS değil. Skor canlı tarayıcıya eklenmedi.
-- Rapor: `research/PUMP38_RANKING_PILOT_2026-12-06.md`, commit `fddd8ac1c6bfdeb102d1e7b2e48a3d6341d0dfc8`.
+- Aynı coinler birden fazla anchor'da yer alabilir; 12'lik top-3 seçimi çok küçük ve bağımsız olmayan örneklem. Sonuç **INCONCLUSIVE**, canlı sıralama için PASS değil. Skor canlı tarayıcıya eklenmedi.- Rapor: `research/PUMP38_RANKING_PILOT_2026-12-06.md`, commit `fddd8ac1c6bfdeb102d1e7b2e48a3d6341d0dfc8`.
 - Sonraki adım: yeni veri indirmeden mevcut PUMP14/PUMP24–PUMP27 geliştirme kayıtlarında daha geniş, kronolojik ve sembol-sızıntısı kontrol edilmiş örneklem bulunup bulunmadığını denetle; skor geliştirme bölümü ve sonraki dönem doğrulama bölümü ayrı olsun. Yeterli örneklem yoksa PUMP38 canlıya terfi etmeyecek.
 - MEAFLOW72 ve ana dal değişmedi; holdout'lar kapalı; canlı alarm/emir yok.
 
@@ -3297,7 +3287,6 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 
 
 ### 10.204. PUMP53 devamı — MEAFLOW-72 mevcut veri varlıkları ve yeniden kullanım denetimi (2026-12-06)
-
 - Kullanıcı talebi üzerine PUMP tarafında yeni veri indirmek yerine `MeaAi/mea` deposunun `MEAFLOW-72`, `research/binance-data-pipeline` ve `main` dallarındaki mevcut dosyalar ile Binance veri edinim workflow/QA raporları incelendi.
 - Git ağacı denetimi: `MEAFLOW-72` dalında ve `research/binance-data-pipeline` dalında ortak kalıcı piyasa veri dosyası olarak `ETHUSDT_5m.csv` bulundu; boyutu 23,808,806 byte (~23.81 MB). Dosya başlığı `timestamp,open,high,low,close,volume`; ilk kayıt 2021-12-31 21:00:00. Son timestamp bu denetimde doğrulanamadı. main dalında da aynı tek CSV veri dosyası var. Bu dosya ETHUSDT 5m OHLCV'dir; 1m aggTrades veya geniş sembol evreni değildir.
 - `MEAFLOW-72/.github/workflows/binance-research.yml` ve `research/binance_public_pipeline.py` incelendi. Workflow, Binance Vision USD-M resmi aylık 1m klines + aggTrades arşivlerini ve 30 saniyelik BookDepth verisini edinip feature/QA üretmiş. `qa_report.json` açıkça 2024-05–2024-06, BTCUSDT/ETHUSDT/SOLUSDT kapsamasını doğruluyor. Her sembolde 2 ay 1m klines: Mayıs 44,640 ve Haziran 43,200 satır; tüm 6 sembol-ay için 1m missing-minute gap 0. AggTrades arşivleri aynı sembol-aylarda SHA256 ile doğrulanmış; ancak ham aggTrades boyutları çok büyük (sembol-ay başına yaklaşık 219–549 MB).
@@ -3598,7 +3587,6 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Exact known compressed object-size sum: **163,334,412 bytes (163.334 MB decimal)**. This is metadata only; the scan read byte-range probes, not the market-data bodies.
 - The prior 100 MB exception was explicitly one-time and is consumed. No further raw-data download was started. This scan establishes that the 24h pre-window extension exceeds the old cap; do not download these 192 objects without fresh explicit authorization.
 - Interpretation: pre-window data is present, so the strict QA finding of 44/48 windows with no snapshot inside the 48h feature window does not by itself establish that no earlier checkpoint exists. It remains necessary to test whether an earlier snapshot can be chained through every intervening update. No book state or wall features have been reconstructed.
-
 #### 10.214.16. Parquet footer-only checkpoint metadata scan launched (2026-12-08)
 
 - Added research/pump_l2_precheckpoint_24h_footer_metadata.py and .github/workflows/pump-l2-precheckpoint-24h-footer-metadata.yml on the same research branch; script commit 66cb9384178ef0651d3926f999dad23e17dc83a4, workflow commit fc6a36d6d130e52cfec0b1bafcece118ede97392.
@@ -3732,3 +3720,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Requested the job log for 147593667464; GitHub returned BlobNotFound (no downloadable log stream). This is a stalled/unobservable Actions job state, not evidence that the L2 data or strategy failed.
 - The available GitHub connector exposes read/update and failed-job rerun operations but no workflow dispatch/cancel action. A third duplicate download would not solve the runner/job blockage and was not started. No raw data, replay, or signal outcome exists yet.
 - Next viable recovery is to cancel these two stuck runs in GitHub Actions (Actions → each run → Cancel workflow), then launch a single clean downloader run after runner availability is restored; once its artifact appears, run the frozen wall replay. Until then report no result rather than inventing metrics.
+
+#### 10.214.32. Expanded L2 artifact recovered; frozen wall replay launched (2026-12-09)
+
+- Rechecked previously stalled expanded-download runs. Run [48099231724](https://github.com/MeaAi/mea/actions/runs/48099231724) completed successfully; job [147593667464](https://github.com/MeaAi/mea/actions/runs/48099231724) downloaded the expanded L2 dataset and uploaded artifact `pump-l2-frozen-sample-full-data-onetime`, artifact ID `16204006256`, size `1,798,246,595 bytes` (~1.798 GB), SHA-256 `bc466134c13988e88a560ed0d3b81bf13fe123f8f11f22d8c6e54074496421bc`. It expires 2026-12-15. Run `48099208466` also completed and produced a duplicate artifact `16199304262` of the same size; primary source is `48099231724`, so no second copy is used.
+- Raw L2 remains only in temporary Actions artifacts; no raw data was committed to the repository. This acquisition is covered by the user's one-time L2 test authorization.
+- Updated the existing wall-test workflow on this same branch with the primary source run ID and launched replay run [48176659876](https://github.com/MeaAi/mea/actions/runs/48176659876), job `147868376565`, commit `549a5c5c99d264bae49e5aea5b8af7c6372f0501`. Dependencies installed successfully. At log update, the workflow is downloading the artifact; replay, signal counts, and outcome evaluation are still pending.
+- Frozen protocol and thresholds remain unchanged: near ask wall 0.15%-0.8% above mid, >=4x median top-20 ask-level notional and >=$10,000; wall quantity pulled >=70% within 180s and mid crosses above wall; 6h same-symbol cooldown. Outcomes: 48h +10%/+20% targets, -10% adverse stop, same-minute target/stop resolved as stop.
+- Next step: wait for run `48176659876` to complete, inspect its compact results artifact, then record event/control signal counts, target hits, stops, precision, sequence-gap/snapshot coverage, and PASS/FAIL/INCONCLUSIVE decision. MEAFLOW72 and live scanner remain untouched.
