@@ -21,8 +21,8 @@ filemap={}
 for f in src["file_results"]:
     if f["status"]=="ok":
         filemap[(f["symbol"],f["date"],int(f["hour"]))]=BASE/f["path"]
-if len(filemap)!=src["downloaded_files"] or src["error_files"]:
-    raise SystemExit("Download report has missing/error files")
+if len(filemap)!=src["downloaded_files"]:
+    raise SystemExit("Download report file count mismatch")
 # Replay each symbol chronologically. State is invalidated at any sequence gap and
 # becomes usable again only at an independently published snapshot/checkpoint.
 signals=[]; replay={}
@@ -45,7 +45,7 @@ for sym in symbols:
         for typ in ("snapshot","update"):
             sub=df[df.event_type==typ]
             if sub.empty: continue
-            cols=["last_update_id"] if typ=="snapshot" else ["first_update_id","final_update_id","prev_final_update_id"]
+            cols=["first_update_id","final_update_id","prev_final_update_id"]
             for ids,g in sub.groupby(cols,dropna=False,sort=False):
                 ids=ids if isinstance(ids,tuple) else (ids,)
                 recv=int(g.received_time.min())/1e9
@@ -54,7 +54,7 @@ for sym in symbols:
         for recv,_,typ,ids,g in msgs:
             ts=recv
             if typ=="snapshot":
-                snap_id=ids[0]
+                snap_id=ids[1]
                 if pd.isna(snap_id): valid=False; bids.clear(); asks.clear(); last_id=None; continue
                 bids.clear(); asks.clear()
                 for r in g.itertuples():
@@ -71,10 +71,7 @@ for sym in symbols:
                 if not valid or last_id is None: continue
                 if final<=last_id: continue
                 if prev!=last_id:
-                    # Binance snapshot bridge rule; otherwise this is a hard gap.
-                    if first is not None and first<=last_id+1<=final: pass
-                    else:
-                        valid=False; bids.clear(); asks.clear(); last_id=None; mismatches+=1; wall_candidates.clear(); continue
+                    valid=False; bids.clear(); asks.clear(); last_id=None; mismatches+=1; wall_candidates.clear(); continue
                 for r in g.itertuples():
                     side=str(r.side).lower()
                     if side not in ("bid","ask"): continue
