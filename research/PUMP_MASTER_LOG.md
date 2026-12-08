@@ -3696,3 +3696,9 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Code inspection after launch found that the first 168h extension patch declared `earliest_by_symbol` but did not populate it or add prehistory keys to the file set. Run [47989029995](https://github.com/MeaAi/mea/actions/runs/47989029995) is therefore the original 1,353-file feature-window download only; it is not the expanded checkpoint-history dataset and must not be used for the wall replay test.
 - Corrected the downloader to track each eligible symbol's earliest feature-window start and explicitly add 168 preceding hourly objects. The corrected expanded download is run [47989389208](https://github.com/MeaAi/mea/actions/runs/47989389208). This is the run that must be used for the test.
 - The first run was not cancelled because the connected GitHub action set does not expose workflow cancellation. It is a redundant temporary download; its artifact will not be used. No test results yet.
+
+
+#### 10.214.27. Explicit true/false signal report fields (2026-12-08)
+
+- Updated the wall-test output to report event-window vs control-window signal counts, available outcomes, +20% true signals, no-+20% false/failed signals, and +20% precision explicitly, in addition to +10%/+20% hit and stop counts.
+- This changes reporting only; the frozen wall criteria and outcome thresholds are unchanged. The expanded download run [47989389208](https://github.com/MeaAi/mea/actions/runs/47989389208) remains in progress.
