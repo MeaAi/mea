@@ -3702,3 +3702,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 
 - Updated the wall-test output to report event-window vs control-window signal counts, available outcomes, +20% true signals, no-+20% false/failed signals, and +20% precision explicitly, in addition to +10%/+20% hit and stop counts.
 - This changes reporting only; the frozen wall criteria and outcome thresholds are unchanged. The expanded download run [47989389208](https://github.com/MeaAi/mea/actions/runs/47989389208) remains in progress.
+
+
+#### 10.214.28. Expanded L2 partial-download diagnostics and replay correction (2026-12-08)
+
+- Expanded 2,697-file run [47989389208](https://github.com/MeaAi/mea/actions/runs/47989389208) downloaded 2,456 files (1,796,772,523 compressed bytes) and reported 241 unavailable objects; the downloader exited before artifact upload, so this run cannot be used for replay. Eight of the original 16 event symbols were source-eligible (48 anchors); eight were excluded because requested history predates provider coverage.
+- Corrected downloader to preserve partial data/report and configured artifact upload with `if: always()` so unavailable provider objects no longer discard the whole partial dataset. New run [48099231724](https://github.com/MeaAi/mea/actions/runs/48099231724) is underway with this artifact-preservation behavior.
+- While cross-checking the prior strict QA code, found and fixed a replay bug in the wall test: snapshot checkpoint must use `final_update_id` from the grouped update-ID tuple, not a nonexistent `last_update_id`; removed the permissive bridge fallback and now require strict `pu == previous u` chain. The replay accepts partial file sets but still invalidates state at missing hours/gaps until a valid snapshot reanchors.
+- No signal count or performance result yet. The failed 2,456-file attempt is not treated as a completed test.
