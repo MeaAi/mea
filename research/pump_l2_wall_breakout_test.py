@@ -140,7 +140,7 @@ def get_chunk(sym,start_ms):
 def evaluate(sig):
     t=int(pd.Timestamp(sig["timestamp"]).timestamp()*1000); entry=sig["entry_mid"]
     allc=[]
-    for offset in (0,1500):
+    for offset in (0,1500,3000):
         allc.extend(get_chunk(sig["symbol"],t+offset*60000))
     allc=sorted({x[0]:x for x in allc}.values())
     allc=[x for x in allc if t<=x[0]<t+48*3600*1000]
