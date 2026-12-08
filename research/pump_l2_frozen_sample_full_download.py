@@ -69,5 +69,6 @@ def main():
   "anchor_windows":windows,"file_results":results}
  Path("pump_l2_frozen_sample_download_report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
  print(json.dumps({k:v for k,v in report.items() if k not in ("anchor_windows","file_results")},indent=2))
- if errors: raise SystemExit(f"{len(errors)} files failed; report retained")
+ # Preserve partial dataset and report even when some provider objects are unavailable.
+ if errors: print(f"{len(errors)} files unavailable; partial dataset and report retained",flush=True)
 if __name__=="__main__": main()
