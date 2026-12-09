@@ -3891,3 +3891,10 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Tüm price-level satırları korunur; bid/ask best-price heap'leri ve sıralı ask-price dizisi kullanılır. Strict koşul korunur: duvar pull'u ve mid kırılımı ayrı parent update mesajlarında olmalı; ayrıca önceki mid < wall price <= yeni mid şartı geçerli.
 - Kod commit'leri: `e4953a8` (ilk continuous replay), `25b5321` / `56a3265` / `55cf3d5` (indeks ve previous-mid düzeltmeleri). Son commit `55cf3d5` için workflow run `48278817409` başlatıldı; eski ara commit'lerdeki iki run da paralel olarak tamamlanabilir, ancak nihai değerlendirme yalnızca son kod commit'ini kullanan run üzerinden yapılacak.
 - Bu kayıt anında yeni replay sonucu yok. Veri kapsamı/segment kapsaması raporu görülmeden event capture, control false alarm veya TP20 oranı hesaplanmış kabul edilmeyecek. Eşikler değiştirilmedi; ham veri Git'e eklenmedi.
+
+
+### 10.214.54 — Replay metriklerine tam pencere kapsaması şartı eklendi (2026-12-09)
+- Sembol bazlı replay raporu artık her event/control penceresini yalnızca tek ve kesintisiz L2 segmenti pencerenin başlangıcından sonuna kadar kapsıyorsa geçerli sayıyor. Kapsanmayan pencereler `PARTIAL_OR_GAP` olarak işaretleniyor ve event capture/control false alarm paydalarına dahil edilmiyor.
+- +20% / -10% 60 dakika outcome ölçümü için sinyalden sonra tam 60 dakika aynı doğrulanmış segmentte veri bulunması zorunlu. Ufuk tamamlanmıyorsa `INCOMPLETE_60M` olarak raporlanıyor ve TP20 oranının paydasına dahil edilmiyor.
+- Böylece kısmi L2 veri aralıkları ne sıfır sinyal gibi ne de başarısız fiyat yolu gibi sayılacak. Rapor hem toplam pencere hem tam kapsanan pencere sayılarını ve outcome sample n'ini gösterecek.
+- Kod commit'i `078495247d3839f69427ff6704243eabd0719b7a`; workflow run `48279139505` (run 8) başlatıldı. Sonuç bekleniyor. Eşikler aynı; bu yalnızca kapsama/ölçüm doğruluğu düzeltmesidir.
