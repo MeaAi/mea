@@ -1,0 +1,35 @@
+name: PUMP32 strict L2 ask-wall replay
+on:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - research/pump_l2_pump32_strict_replay.py
+      - .github/workflows/pump-l2-pump32-strict-replay.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pandas pyarrow zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          name: pump-l2-frozen-sample-full-data-onetime
+          repository: MeaAi/mea
+          run-id: 47934618156
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: source-artifact
+      - run: python research/pump_l2_pump32_strict_replay.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pump-l2-pump32-strict-replay
+          path: pump_l2_pump32_strict_report.json
+          retention-days: 7
