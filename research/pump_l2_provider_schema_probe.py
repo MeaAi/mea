@@ -20,7 +20,7 @@ def fetch(sym,day,hour):
  with urllib.request.urlopen(req,timeout=90) as r:
   body=r.read()
   if r.status!=200: raise RuntimeError(f"HTTP {r.status}")
- path=OUT/f"{sym}_{day}_{hour:02d}.parquet";path.write_bytes(body)
+ path=OUT/f"{sym}_{day}_{hour:02d}.parquet";path.write_bytes(zstd.ZstdDecompressor().decompress(body))
  return key,path,len(body)
 
 def probe(sym,day,hour):
