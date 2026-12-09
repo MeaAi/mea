@@ -3727,3 +3727,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Workflow run [48192431813](https://github.com/MeaAi/mea/actions/runs/48192431813) started. At log time the archive download/outcome step was in progress; no result is claimed yet.
 - This retry can only resolve the one candidate's forward candle outcome. It cannot fix the original snapshot sequence gaps (AI16ZUSDT 229; EPTUSDT 211), create missing L2 snapshots for the other six symbols, or turn the test into a valid precision estimate. Keep overall L2 decision **INCONCLUSIVE / DATA-QUALITY FAIL** unless separate continuous L2 windows are obtained and replayed.
 - No raw data committed. No new branch created. MEAFLOW and live scanner untouched.
+
+
+#### 10.214.36. Binance Vision archive retry resolved the sole candidate outcome (2026-12-09)
+
+- Archive retry workflow [48192431813](https://github.com/MeaAi/mea/actions/runs/48192431813) completed successfully. Compact artifact [16231218910](https://github.com/MeaAi/mea/actions/runs/48192431813) reports the official Binance Vision USD-M monthly 1m archives for EPTUSDT June and July 2025 downloaded successfully.
+- The 48h forward window contains exactly 2,880 1-minute candles with continuous timestamps. Entry mid: 0.0045575; +10% threshold: 0.00501325; +20% threshold: 0.005469; -10% stop: 0.00410175.
+- Outcome: **-10% stop touched first** at 2025-07-01 08:22 UTC (Unix ms 1751394120000); neither +10% nor +20% target was hit before the stop. Thus the sole observed candidate had a negative forward outcome, and it was in a preregistered control window, not an event window.
+- This resolves the HTTP 451 candle-data blocker for this candidate. It does not repair the original L2 sequence gaps or create a valid continuous order book; therefore the overall L2 experiment remains **INCONCLUSIVE / DATA-QUALITY FAIL**, with one negative control candidate and no valid event signals. Do not compute or claim strategy precision from this one data-quality-invalid candidate, and do not tune thresholds from it.
+- No raw L2 or candle archive committed; only the compact report artifact is retained temporarily. Same branch only; MEAFLOW and live scanner untouched.
