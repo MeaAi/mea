@@ -1,0 +1,33 @@
+name: PUMP L2 provider schema and sequence probe
+on:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - research/pump_l2_provider_schema_probe.py
+      - .github/workflows/pump-l2-provider-schema-probe.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install parquet reader
+        run: pip install pandas pyarrow
+      - name: Probe selected hourly L2 objects
+        run: python research/pump_l2_provider_schema_probe.py
+      - name: Upload compact diagnostics (provider files temporary only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump-l2-provider-schema-probe
+          path: |
+            pump_l2_provider_probe_report.json
+            pump_l2_provider_probe/
+          retention-days: 7
+          compression-level: 0
