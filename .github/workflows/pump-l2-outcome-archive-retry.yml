@@ -1,0 +1,39 @@
+name: PUMP L2 outcome archive-source retry
+on:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - .github/workflows/pump-l2-outcome-archive-retry.yml
+      - research/pump_l2_outcome_archive_retry.py
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  outcome-retry:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, 'Run PUMP L2 outcome archive retry'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download compact original replay result
+        uses: actions/download-artifact@v4
+        with:
+          name: pump-l2-wall-breakout-results
+          run-id: 48176659876
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: source-result
+      - name: Retry 48h candle outcome from Binance Vision archive
+        run: python research/pump_l2_outcome_archive_retry.py
+      - name: Upload compact archive retry result
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump-l2-outcome-archive-retry
+          path: pump_l2_outcome_archive_retry.json
+          retention-days: 14
+          compression-level: 6
