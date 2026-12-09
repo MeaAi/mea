@@ -3755,3 +3755,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Teşhis betiği düzeltildi: `research/pump_l2_provider_schema_probe.py`, commit `1ee4c4092d93afab0ae8ca73994f320bf6bf90b3`. Artık parent mesajları ID alanlarıyla deduplicate ediyor, message-level `pu/u` sürekliliği ve snapshot-to-first-update anchor uyumunu kontrol ediyor. Endpoint resmi dokümana göre `/v1/download` olarak güncellendi.
 - Workflow `pump-l2-provider-schema-probe.yml` commit ile yeniden tetiklenmeye çalışıldı; GitHub connector'ın commit-SHA run sorgusu yine boş döndürdü. Dolayısıyla betik henüz gerçek dosya çıktısı üretmiş olarak kabul edilmiyor.
 - Karar: Bu yeni bulgu, önceki "sequence gaps" yorumunu geri çekmeye yeter; **veri kalitesi sonucu hâlâ inconclusive**, fakat artık öncelikli doğrulama raw-row gap sayısını message-level olarak yeniden hesaplamak. Eşikler ve sinyal mantığı değişmedi.
+
+
+### 10.214.39 — L2 örnek dosyalarının Zstandard sarmalı tespit edildi; ilk gerçek parser koşusu düzeltildi (2026-12-09)
+- Workflow run `48193310692` başarıyla tetiklendi ancak ilk parser koşusu Parquet magic/footer hatası verdi. Artifact `16233620127` incelendi: altı dosyanın tamamı `28 b5 2f fd` Zstandard frame magic'iyle başlıyor; dosyalar doğrudan Parquet değil, **Zstandard ile sıkıştırılmış Parquet**.
+- İlk decompression düzeltme denemesi de `path.write_bytes(body)` satırını değiştirmediği için ham compressed body'yi yazmaya devam etti. Run `48195602725` bu nedenle aynı Parquet footer hatasıyla başarısız oldu. Bu bir kaynak verisi hatası değil, teşhis betiğindeki decompression çağrısının eksik kalmasıydı.
+- Gerçek düzeltme commit'i: `96acdd371cdffeca266dd4877ef7020eda2df91d`; indirme sonrası `zstd.ZstdDecompressor().decompress(body)` ile decompress edilmiş byte'lar diske yazılıyor. Workflow bağımlılıklarına `zstandard` eklenmişti.
+- Bu kayıt anında son commit için Actions run henüz görünür değildi; dolayısıyla message-level sequence sonuçları henüz elde edilmiş sayılmıyor.
+- Karar: 229/211 row-level gap iddiaları hâlâ geçersiz/teyitsiz. Bir sonraki çalıştırma, decompress edilmiş 6 örnek dosyayı parse ederek event-type dağılımı, benzersiz snapshot/update mesaj sayısı, message-level `pu/u` zinciri ve snapshot anchor uyumunu raporlamalı. Eşikler değişmedi.
