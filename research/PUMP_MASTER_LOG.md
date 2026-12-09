@@ -3736,3 +3736,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Outcome: **-10% stop touched first** at 2025-07-01 08:22 UTC (Unix ms 1751394120000); neither +10% nor +20% target was hit before the stop. Thus the sole observed candidate had a negative forward outcome, and it was in a preregistered control window, not an event window.
 - This resolves the HTTP 451 candle-data blocker for this candidate. It does not repair the original L2 sequence gaps or create a valid continuous order book; therefore the overall L2 experiment remains **INCONCLUSIVE / DATA-QUALITY FAIL**, with one negative control candidate and no valid event signals. Do not compute or claim strategy precision from this one data-quality-invalid candidate, and do not tune thresholds from it.
 - No raw L2 or candle archive committed; only the compact report artifact is retained temporarily. Same branch only; MEAFLOW and live scanner untouched.
+
+
+### 10.214.37 — L2 sağlayıcı şema/süreklilik teşhisi hazırlandı (2026-12-09)
+- Önceki karar: L2 ölçümü hâlâ **INCONCLUSIVE / DATA-QUALITY FAIL**; CryptoHFTData örneklerinde snapshot eksikliği ve sequence kopmaları çözümlenmeden eşik/strateji ayarı yapılmayacak.
+- Bu adımda yalnızca küçük örneklemli sağlayıcı teşhisi hazırlandı; tam 1.8 GB indirme tekrarlanmadı, ham dosyalar repoya eklenmedi.
+- Yeni teşhis betiği: `research/pump_l2_provider_schema_probe.py` (6 saatlik nesne: EPTUSDT, AI16ZUSDT ve snapshot eksikliği görülen iki karşılaştırma sembolü; parquet sütunları, event/type değerleri, snapshot alanları ve sequence alanlarının temel süreklilik özetini çıkarır).
+- Geçici Actions artifact workflow: `.github/workflows/pump-l2-provider-schema-probe.yml`; 7 günlük saklama, kaynak parquet dosyaları yalnızca artifact içinde.
+- Commitler: betik `3c8bf36543460babbefda953a565c31e42577383`; workflow `1f80fcb9e7e1a9b9842b6c5fdf0cd1692e4d4f45`.
+- İlk commit-SHA workflow-run sorgusu sonuç döndürmedi; bu nedenle bu kayıt **betik/Workflow kurulumu** olarak işaretlenmiştir, veri teşhisi çalışmış gibi raporlanmamıştır. Bir sonraki adım: Actions çalışmasını doğrulamak; artifact oluşunca şemayı inceleyip parser/gerçek veri boşluğu ayrımını yapmak.
+- Karar: L2 hipotez eşikleri değiştirilmedi; sonuç/sinyal/precision iddiası yok.
