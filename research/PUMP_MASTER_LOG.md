@@ -3849,3 +3849,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Nihai sınıflandırmada aynı update içindeki olaylar başarılı sinyal sayılmayacak. Replay koduna `pulled_u` eklendi; kırılımın `u > pulled_u` olan daha sonraki ayrı update mesajında gerçekleşmesi şartı getirildi.
 - Düzeltme commit'i `5c1e69e18413f3f886d3bde08b24bb17fd7a57d0`; workflow run `48204573996` (run 16) çalışıyor. Sonuç gelene kadar aynı-update olay **belirsiz**, kesin sinyal sayısı **0** kabul ediliyor.
 - Bu değişiklik eşik optimizasyonu değildir; hipotezin nedensel sıralama şartını doğru uygulamak içindir.
+
+
+### 10.214.49 — Strict pull-then-cross replay tamamlandı: 0 kesin sinyal (2026-12-09)
+- Workflow run `48204573996` (run 16), artifact `16238015928`; kod commit'i `5c1e69e18413f3f886d3bde08b24bb17fd7a57d0`.
+- Strict replay sonuçları: EPTUSDT (58,405 update) 1 aday duvar, 0 sinyal; AI16ZUSDT (66,752) 0 aday/0 sinyal; ACXUSDT (13,570) 4 aday/0 sinyal; 1000WHYUSDT (12,058) 0 aday/0 sinyal.
+- Toplam 150,785 update mesajında 150,785 mid gözlemi üretildi; empty-book/crossed-book atlaması 0. Dondurulmuş koşullarla 5 wall candidate instance bulundu; kesin sinyal 0.
+- EPTUSDT'deki tek pull+cross olayı aynı parent update ID içinde olduğundan strict `u > pulled_u` koşuluyla doğru biçimde elendi. Bu run'da sinyal outcome sample `n=0`; dolayısıyla precision/başarı oranı **hesaplanamaz (0/0)**. "0 sinyalin 0'ı doğru" şeklinde başarı oranı yazılmamalı; doğru ifade, henüz geçerli sinyal yok ve doğruluk ölçülemedi.
+- Bu 8 saatlik replay yalnızca 4 snapshot-anchored aralık ve 5 wall candidate içeriyor; 0 kesin sinyal, hipotezin genel başarısızlığını kanıtlamaz, ancak mevcut örneklemde doğrulanmadığını gösterir.
+- Sonraki iş: aynı eşikleri değiştirmeden daha geniş tarih/sembol evreninde snapshot-anchored L2 replay; pump event ve eşleştirilmiş control pencerelerini aynı yöntemle ölçmek. Eşik tuning veya canlı sinyal kuralı kabulü yok.
