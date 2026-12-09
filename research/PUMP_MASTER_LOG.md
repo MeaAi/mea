@@ -3858,3 +3858,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - EPTUSDT'deki tek pull+cross olayı aynı parent update ID içinde olduğundan strict `u > pulled_u` koşuluyla doğru biçimde elendi. Bu run'da sinyal outcome sample `n=0`; dolayısıyla precision/başarı oranı **hesaplanamaz (0/0)**. "0 sinyalin 0'ı doğru" şeklinde başarı oranı yazılmamalı; doğru ifade, henüz geçerli sinyal yok ve doğruluk ölçülemedi.
 - Bu 8 saatlik replay yalnızca 4 snapshot-anchored aralık ve 5 wall candidate içeriyor; 0 kesin sinyal, hipotezin genel başarısızlığını kanıtlamaz, ancak mevcut örneklemde doğrulanmadığını gösterir.
 - Sonraki iş: aynı eşikleri değiştirmeden daha geniş tarih/sembol evreninde snapshot-anchored L2 replay; pump event ve eşleştirilmiş control pencerelerini aynı yöntemle ölçmek. Eşik tuning veya canlı sinyal kuralı kabulü yok.
+
+
+### 10.214.50 — PUMP32 strict L2 wall replay geniş örneklem başlatıldı (2026-12-09)
+- Manifest `research/PUMP32_SAMPLE_MANIFEST_2026-12-06.json` tekrar okundu: **16 event + 80 control** (96 anchor). Önceki sohbet özetindeki 8+40 sayısı hatalıydı; gerçek manifest bu kayıtta esas alınıyor.
+- Veri, yeni ham indirme yapmadan mevcut tam örneklem artifact'inden kullanılacak: kaynak workflow run `47934618156`, artifact `16115436998` (~1.04 GB, 7 günlük saklama).
+- Strict replay script: `research/pump_l2_pump32_strict_replay.py`; workflow: `.github/workflows/pump-l2-pump32-strict-replay.yml`; branch aynı `research/pump14-microstructure-sample`.
+- Sabit eşikler korunuyor: ask wall +0.15–0.80%, notional ≥$10k ve ≥4× top-20 ask median, ≥70% pull (quantity ≤30%) en geç 180s, sonra ayrı parent update'te mid wall seviyesini geçer. Same-update pull/cross sinyali sayılmaz.
+- Workflow run `48258008741` başladı; son kontrol anında artifact indirme adımındaydı. **Replay sonucu henüz yok; sinyal sayısı/başarı oranı yazılmayacak.**
+- Sonuçlar geldiğinde event capture, control false alarm, window-level precision ve signal-level +20% before -10% 60m outcome ayrı raporlanacak. Ham artifact Git'e eklenmeyecek.
