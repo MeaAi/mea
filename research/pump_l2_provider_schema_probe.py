@@ -7,9 +7,18 @@ import zstandard as zstd
 
 BASE="https://api.cryptohftdata.com/v1/download?"
 SAMPLES=[
+ # Existing schema/sequence anchors
  ("EPTUSDT","2025-06-30",7),("AI16ZUSDT","2025-06-30",7),
  ("EPTUSDT","2025-07-01",8),("AI16ZUSDT","2025-07-01",8),
  ("ACXUSDT","2025-07-01",8),("1000WHYUSDT","2025-07-01",8),
+ # Adjacent hours around the EPT control window and same-date controls
+ ("EPTUSDT","2025-06-30",6),("EPTUSDT","2025-06-30",8),
+ ("AI16ZUSDT","2025-06-30",6),("AI16ZUSDT","2025-06-30",8),
+ ("ACXUSDT","2025-06-30",7),("1000WHYUSDT","2025-06-30",7),
+ ("EPTUSDT","2025-07-01",7),("EPTUSDT","2025-07-01",9),
+ ("AI16ZUSDT","2025-07-01",7),("AI16ZUSDT","2025-07-01",9),
+ ("ACXUSDT","2025-07-01",7),("ACXUSDT","2025-07-01",9),
+ ("1000WHYUSDT","2025-07-01",7),("1000WHYUSDT","2025-07-01",9),
 ]
 OUT=Path("pump_l2_provider_probe");OUT.mkdir(exist_ok=True)
 
