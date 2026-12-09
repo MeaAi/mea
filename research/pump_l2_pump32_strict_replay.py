@@ -40,7 +40,7 @@ def replay_symbol(sym, paths):
     for path in paths:
         df,meta=load_file(path)
         if df is None:
-            file_diag.append({"file":str(path),"status":meta["status"]}); need_reanchor=True; anchored=False; continue
+            file_diag.append({"file":str(path),"status":meta["status"]}); need_reanchor=True; anchored=False; prev_mid=None; continue
         sn=df[df.event_type.astype(str)=="snapshot"].copy()
         up=df[df.event_type.astype(str)=="update"].copy()
         # Distinct parent updates retain every price-level row.
@@ -62,7 +62,8 @@ def replay_symbol(sym, paths):
             if typ=="snapshot":
                 total_snapshots+=1
                 if need_reanchor or not anchored:
-                    book=snapshot_book(g); anchor_id=int(key); prev_u=None
+                    book=snapshot_book(g); anchor_id=int(key); prev_u=None; prev_mid=None
+                    bids=book["bid"]; asks=book["ask"]; ask_prices=sorted(asks); bh=[-p for p in bids]; ah=list(asks); heapq.heapify(bh); heapq.heapify(ah)
                     anchored=True; need_reanchor=False; segment+=1; active.clear()
                     file_anchors+=1
                 continue
