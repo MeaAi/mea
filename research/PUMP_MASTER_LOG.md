@@ -3746,3 +3746,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Commitler: betik `3c8bf36543460babbefda953a565c31e42577383`; workflow `1f80fcb9e7e1a9b9842b6c5fdf0cd1692e4d4f45`.
 - İlk commit-SHA workflow-run sorgusu sonuç döndürmedi; bu nedenle bu kayıt **betik/Workflow kurulumu** olarak işaretlenmiştir, veri teşhisi çalışmış gibi raporlanmamıştır. Bir sonraki adım: Actions çalışmasını doğrulamak; artifact oluşunca şemayı inceleyip parser/gerçek veri boşluğu ayrımını yapmak.
 - Karar: L2 hipotez eşikleri değiştirilmedi; sonuç/sinyal/precision iddiası yok.
+
+
+### 10.214.38 — L2 sıra kopukluğu sayımında olası parser hatası bulundu (2026-12-09)
+- CryptoHFTData'nın resmi Binance Futures wire-format/dataset dokümanları doğrulandı: her L2 satırı bir **price-level** satırıdır; aynı mesajın update ID'leri çok sayıda bid/ask satırında tekrarlanır. Snapshot da birden fazla satıra bölünür; snapshot kimliği `event_time + last_update_id` ile tanımlanmalı. Update zinciri `prev_final_update_id == önceki mesajın final_update_id` koşuluyla, mesaj başına bir kez kontrol edilmelidir.
+- Kaynak: https://www.cryptohftdata.com/docs/wire-format-binance-futures ve https://www.cryptohftdata.com/datasets/binance-orderbook-data (doküman erişimi 2026-12-09).
+- Önceki rapordaki AI16Z 229 / EPT 211 sequence-gap sayıları **raw rows üzerinden sayıldıysa geçersiz olabilir**. Bu sayılar henüz düzeltilmiş ölçüm değildir; kesin yeniden hesaplanana kadar gap sayısı olarak kullanılmayacak.
+- Teşhis betiği düzeltildi: `research/pump_l2_provider_schema_probe.py`, commit `1ee4c4092d93afab0ae8ca73994f320bf6bf90b3`. Artık parent mesajları ID alanlarıyla deduplicate ediyor, message-level `pu/u` sürekliliği ve snapshot-to-first-update anchor uyumunu kontrol ediyor. Endpoint resmi dokümana göre `/v1/download` olarak güncellendi.
+- Workflow `pump-l2-provider-schema-probe.yml` commit ile yeniden tetiklenmeye çalışıldı; GitHub connector'ın commit-SHA run sorgusu yine boş döndürdü. Dolayısıyla betik henüz gerçek dosya çıktısı üretmiş olarak kabul edilmiyor.
+- Karar: Bu yeni bulgu, önceki "sequence gaps" yorumunu geri çekmeye yeter; **veri kalitesi sonucu hâlâ inconclusive**, fakat artık öncelikli doğrulama raw-row gap sayısını message-level olarak yeniden hesaplamak. Eşikler ve sinyal mantığı değişmedi.
