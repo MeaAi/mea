@@ -94,7 +94,45 @@ def main():
  for i,s in enumerate(SAMPLES):
   results.append(probe(*s))
   if i+1<len(SAMPLES):time.sleep(1.1)
+ # Verify continuity across every sampled adjacent-hour boundary per symbol/date.
+ grouped={}
+ for sym,day,hour in SAMPLES:
+  grouped.setdefault((sym,day),[]).append(hour)
+ boundary_checks=[]
+ for (sym,day),hours in sorted(grouped.items()):
+  hours=sorted(set(hours))
+  for h0,h1 in zip(hours,hours[1:]):
+   if h1!=h0+1: continue
+   frames=[]
+   for hh in (h0,h1):
+    p=OUT/f"{sym}_{day}_{hh:02d}.parquet"
+    if not p.exists():
+     frames.append(None); continue
+    q=pd.read_parquet(p)
+    if "event_type" not in q or "final_update_id" not in q:
+     frames.append(None); continue
+    u=q[q.event_type.astype(str)=="update"].drop_duplicates(["first_update_id","final_update_id","prev_final_update_id"],keep="first").copy()
+    for c in ["event_time","transaction_time","received_time","first_update_id","final_update_id","prev_final_update_id"]:
+     if c in u: u[c]=pd.to_numeric(u[c],errors="coerce")
+    u=u.sort_values(["event_time","transaction_time","received_time","first_update_id","final_update_id"],kind="mergesort").reset_index(drop=True)
+    frames.append(u)
+   if any(x is None or len(x)==0 for x in frames):
+    boundary_checks.append({"symbol":sym,"date":day,"from_hour":h0,"to_hour":h1,"status":"NOT_CHECKED","reason":"missing file or no update messages"})
+    continue
+   left,right=frames
+   prev=left.iloc[-1]; nxt=right.iloc[0]
+   pu_match=bool(nxt.prev_final_update_id==prev.final_update_id)
+   boundary_checks.append({"symbol":sym,"date":day,"from_hour":h0,"to_hour":h1,
+    "status":"PASS" if pu_match else "MISMATCH","previous_last_u":int(prev.final_update_id),
+    "next_first_pu":int(nxt.prev_final_update_id),"next_first_U":int(nxt.first_update_id),
+    "next_first_u":int(nxt.final_update_id),"previous_event_time":int(prev.event_time),
+    "next_event_time":int(nxt.event_time),"pu_matches_previous_u":pu_match})
  report={"purpose":"provider schema and message-level continuity only; no strategy thresholds/outcomes",
+  "cross_hour_boundary_checks":boundary_checks,
+  "cross_hour_boundary_summary":{"checked":len([x for x in boundary_checks if x["status"]!="NOT_CHECKED"]),
+   "pass":sum(x["status"]=="PASS" for x in boundary_checks),
+   "mismatch":sum(x["status"]=="MISMATCH" for x in boundary_checks),
+   "not_checked":sum(x["status"]=="NOT_CHECKED" for x in boundary_checks)},
   "endpoint":"CryptoHFTData documented v1 download endpoint","message_grouping":"distinct parent update tuples (U,u,pu), sorted by exchange event time with deterministic tie-breakers",
   "sample_count":len(SAMPLES),"results":results}
  Path("pump_l2_provider_probe_report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
