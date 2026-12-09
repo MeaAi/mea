@@ -120,7 +120,7 @@ def replay_frozen_wall(sym,day,hours):
  bids=book["bid"]; asks=book["ask"]
  bid_heap=[-p for p in bids]; ask_heap=list(asks.keys()); heapq.heapify(bid_heap); heapq.heapify(ask_heap)
  large_asks={p for p,q in asks.items() if p*q>=10000.0}
- up=up.drop_duplicates(["first_update_id","final_update_id","prev_final_update_id"],keep="first")
+ up=up.drop_duplicates(["first_update_id","final_update_id","prev_final_update_id","side","price","quantity"],keep="last")
  up=up.sort_values(["event_time","transaction_time","received_time","first_update_id","final_update_id"],kind="mergesort")
  up=up[up.final_update_id>=sid]
  if up.empty: return {"symbol":sym,"date":day,"status":"NO_ANCHORED_UPDATES","snapshot_id":sid}
@@ -132,6 +132,7 @@ def replay_frozen_wall(sym,day,hours):
  mids=[]
  signals=[]
  candidate_count=0
+ empty_book_skips=0; crossed_book_skips=0
  prev_u=None
  for (U,u,pu),g in groups:
   U=int(U);u=int(u);pu=int(pu)
@@ -158,9 +159,11 @@ def replay_frozen_wall(sym,day,hours):
    if side=="ask": changed_asks.append(p)
   while bid_heap and -bid_heap[0] not in bids: heapq.heappop(bid_heap)
   while ask_heap and ask_heap[0] not in asks: heapq.heappop(ask_heap)
-  if not bid_heap or not ask_heap: continue
+  if not bid_heap or not ask_heap:
+   empty_book_skips+=1; continue
   best_bid=-bid_heap[0]; best_ask=ask_heap[0]
-  if best_bid<=0 or best_ask<=0 or best_ask<=best_bid: continue
+  if best_bid<=0 or best_ask<=0 or best_ask<=best_bid:
+   crossed_book_skips+=1; continue
   mid=(best_bid+best_ask)/2.0
   t=int(g.event_time.iloc[0])
   mids.append((t,mid))
@@ -229,7 +232,7 @@ def replay_frozen_wall(sym,day,hours):
   "snapshot_last_update_id":sid,"snapshot_rows":len(snap_rows),"update_messages_replayed":len(groups),
   "anchor_pass":anchor_ok,"candidate_wall_instances":candidate_count,"signals":len(signals),
   "signals_detail":outcomes,"outcomes_30m":summary(complete30,30),"outcomes_60m":summary(complete60,60),
-  "mid_observations":len(mids),"replay_start_ms":mids[0][0] if mids else None,"replay_end_ms":mids[-1][0] if mids else None}
+  "mid_observations":len(mids),"empty_book_skips":empty_book_skips,"crossed_book_skips":crossed_book_skips,"replay_start_ms":mids[0][0] if mids else None,"replay_end_ms":mids[-1][0] if mids else None}
 
 def main():
  results=[]
