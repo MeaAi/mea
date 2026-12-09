@@ -89,6 +89,134 @@ def probe(sym,day,hour):
   out["error"]=repr(e);print("PROBE_ERROR",sym,day,hour,repr(e),flush=True)
  return out
 
+
+def replay_frozen_wall(sym,day,hours):
+ """Replay the frozen ask-wall pull-through rule from the first valid snapshot.
+    Outcomes are measured on subsequent L2 mid updates; this is not candle execution simulation."""
+ import heapq, statistics
+ frames=[]
+ for hh in hours:
+  p=OUT/f"{sym}_{day}_{hh:02d}.parquet"
+  if p.exists():
+   q=pd.read_parquet(p)
+   q["source_hour"]=hh
+   frames.append(q)
+ if not frames: return {"symbol":sym,"date":day,"status":"NO_FILES"}
+ df=pd.concat(frames,ignore_index=True)
+ sn=df[df.event_type.astype(str)=="snapshot"].copy()
+ up=df[df.event_type.astype(str)=="update"].copy()
+ if sn.empty or up.empty: return {"symbol":sym,"date":day,"status":"NO_SNAPSHOT_OR_UPDATES"}
+ for c in ["event_time","transaction_time","received_time","first_update_id","final_update_id","prev_final_update_id","last_update_id","price","quantity"]:
+  if c in sn: sn[c]=pd.to_numeric(sn[c],errors="coerce")
+  if c in up: up[c]=pd.to_numeric(up[c],errors="coerce")
+ sk=["event_type","event_time","last_update_id"]
+ snap=sn.sort_values(["event_time","last_update_id"],kind="mergesort").iloc[0]
+ snap_rows=sn[(sn.event_time==snap.event_time)&(sn.last_update_id==snap.last_update_id)].copy()
+ sid=int(snap.last_update_id)
+ book={"bid":{},"ask":{}}
+ for r in snap_rows.itertuples(index=False):
+  side=str(r.side).lower(); price=float(r.price); qty=float(r.quantity)
+  if side in book and price>0 and qty>0: book[side][price]=qty
+ bids=book["bid"]; asks=book["ask"]
+ up=up.drop_duplicates(["first_update_id","final_update_id","prev_final_update_id"],keep="first")
+ up=up.sort_values(["event_time","transaction_time","received_time","first_update_id","final_update_id"],kind="mergesort")
+ up=up[up.final_update_id>=sid]
+ if up.empty: return {"symbol":sym,"date":day,"status":"NO_ANCHORED_UPDATES","snapshot_id":sid}
+ first=up.iloc[0]
+ anchor_ok=bool(first.first_update_id<=sid<=first.final_update_id)
+ if not anchor_ok: return {"symbol":sym,"date":day,"status":"ANCHOR_FAIL","snapshot_id":sid,"first_U":int(first.first_update_id),"first_u":int(first.final_update_id)}
+ groups=list(up.groupby(["first_update_id","final_update_id","prev_final_update_id"],sort=False))
+ active={}
+ mids=[]
+ signals=[]
+ candidate_count=0
+ prev_u=None
+ for (U,u,pu),g in groups:
+  U=int(U);u=int(u);pu=int(pu)
+  if prev_u is not None and pu!=prev_u:
+   return {"symbol":sym,"date":day,"status":"SEQUENCE_BREAK_DURING_REPLAY","prev_u":prev_u,"next_pu":pu}
+  prev_u=u
+  changed_asks=[]
+  for r in g.itertuples(index=False):
+   side=str(r.side).lower()
+   if side not in book: continue
+   p=float(r.price);q=float(r.quantity)
+   if p<=0: continue
+   if q<=0: book[side].pop(p,None)
+   else: book[side][p]=q
+   if side=="ask": changed_asks.append(p)
+  if not bids or not asks: continue
+  best_bid=max(bids); best_ask=min(asks)
+  if best_bid<=0 or best_ask<=0 or best_ask<=best_bid: continue
+  mid=(best_bid+best_ask)/2.0
+  t=int(g.event_time.iloc[0])
+  mids.append((t,mid))
+  top_asks=heapq.nsmallest(20,asks.keys())
+  if not top_asks: continue
+  top_not=[p*asks[p] for p in top_asks if p in asks and asks[p]>0]
+  if not top_not: continue
+  med=statistics.median(top_not)
+  threshold=max(10000.0,4.0*med)
+  # Candidate wall levels are re-evaluated against the frozen 0.15%-0.80% band.
+  for p,q in list(asks.items()):
+   if mid*1.0015<=p<=mid*1.008 and p*q>=threshold and p not in active:
+    active[p]={"base_qty":q,"first_seen":t,"pulled_at":None}
+    candidate_count+=1
+  for p,st in list(active.items()):
+   if t-st["first_seen"]>180000:
+    active.pop(p,None); continue
+   q=asks.get(p,0.0)
+   if q<=st["base_qty"]*0.30:
+    if st["pulled_at"] is None: st["pulled_at"]=t
+   else:
+    st["pulled_at"]=None
+   if st["pulled_at"] is not None and q<=st["base_qty"]*0.30 and mid>=p and t>=st["pulled_at"]:
+    signals.append({"time_ms":t,"wall_price":p,"mid_at_signal":mid,"initial_qty":st["base_qty"],"remaining_qty":q,
+      "pull_pct":100.0*(1.0-q/st["base_qty"]),"wall_age_sec":(t-st["first_seen"])/1000.0,
+      "pull_to_cross_sec":(t-st["pulled_at"])/1000.0})
+    active.pop(p,None)
+ # Evaluate first-touch +10% / -10% and MFE/MAE on available L2 mids for 30m and 60m.
+ outcomes=[]
+ times=[x[0] for x in mids]
+ prices=[x[1] for x in mids]
+ for s in signals:
+  idx=next((i for i,(tt,_) in enumerate(mids) if tt>=s["time_ms"]),None)
+  row=dict(s)
+  for horizon in (30,60):
+   if idx is None: row[f"{horizon}m_status"]="NO_POST_SIGNAL_DATA"; continue
+   end=s["time_ms"]+horizon*60000
+   fut=[p for tt,p in mids[idx+1:] if tt<=end]
+   if not fut:
+    row[f"{horizon}m_status"]="INCOMPLETE"; continue
+   entry=s["mid_at_signal"]
+   hi=max(fut);lo=min(fut)
+   row[f"{horizon}m_mfe_pct"]=(hi/entry-1)*100
+   row[f"{horizon}m_mae_pct"]=(lo/entry-1)*100
+   path=[(tt,p) for tt,p in mids[idx+1:] if tt<=end]
+   tp=next((tt for tt,p in path if p>=entry*1.10),None)
+   sl=next((tt for tt,p in path if p<=entry*0.90),None)
+   if tp is not None and (sl is None or tp<sl): label="TP10_FIRST"
+   elif sl is not None and (tp is None or sl<tp): label="SL10_FIRST"
+   elif tp is not None and sl is not None and tp==sl: label="SAME_UPDATE"
+   else: label="NEITHER"
+   row[f"{horizon}m_first_touch"]=label
+   row[f"{horizon}m_observations"]=len(fut)
+  outcomes.append(row)
+ complete30=[x for x in outcomes if x.get("30m_status")!="INCOMPLETE" and "30m_first_touch" in x]
+ complete60=[x for x in outcomes if x.get("60m_status")!="INCOMPLETE" and "60m_first_touch" in x]
+ def summary(arr,h):
+  return {"n":len(arr),"tp10_first":sum(x[f"{h}m_first_touch"]=="TP10_FIRST" for x in arr),
+   "sl10_first":sum(x[f"{h}m_first_touch"]=="SL10_FIRST" for x in arr),
+   "neither":sum(x[f"{h}m_first_touch"]=="NEITHER" for x in arr),
+   "same_update":sum(x[f"{h}m_first_touch"]=="SAME_UPDATE" for x in arr),
+   "median_mfe_pct":statistics.median([x[f"{h}m_mfe_pct"] for x in arr]) if arr else None,
+   "median_mae_pct":statistics.median([x[f"{h}m_mae_pct"] for x in arr]) if arr else None}
+ return {"symbol":sym,"date":day,"hours":hours,"status":"REPLAYED","snapshot_event_time":int(snap.event_time),
+  "snapshot_last_update_id":sid,"snapshot_rows":len(snap_rows),"update_messages_replayed":len(groups),
+  "anchor_pass":anchor_ok,"candidate_wall_instances":candidate_count,"signals":len(signals),
+  "signals_detail":outcomes,"outcomes_30m":summary(complete30,30),"outcomes_60m":summary(complete60,60),
+  "mid_observations":len(mids),"replay_start_ms":mids[0][0] if mids else None,"replay_end_ms":mids[-1][0] if mids else None}
+
 def main():
  results=[]
  for i,s in enumerate(SAMPLES):
@@ -127,7 +255,12 @@ def main():
     "next_first_pu":int(nxt.prev_final_update_id),"next_first_U":int(nxt.first_update_id),
     "next_first_u":int(nxt.final_update_id),"previous_event_time":int(prev.event_time),
     "next_event_time":int(nxt.event_time),"pu_matches_previous_u":pu_match})
- report={"purpose":"provider schema and message-level continuity only; no strategy thresholds/outcomes",
+ # Frozen ask-wall strategy replay only on snapshot-anchored June 30 ranges.
+ replay_specs=[("EPTUSDT","2025-06-30",[6,7,8]),("AI16ZUSDT","2025-06-30",[6,7,8]),
+  ("ACXUSDT","2025-06-30",[7]),("1000WHYUSDT","2025-06-30",[7])]
+ wall_replays=[replay_frozen_wall(*spec) for spec in replay_specs]
+ report={"purpose":"provider schema, message-level continuity, and frozen ask-wall L2 replay",
+  "frozen_wall_replays":wall_replays,
   "cross_hour_boundary_checks":boundary_checks,
   "cross_hour_boundary_summary":{"checked":len([x for x in boundary_checks if x["status"]!="NOT_CHECKED"]),
    "pass":sum(x["status"]=="PASS" for x in boundary_checks),
