@@ -34,7 +34,7 @@ def snapshot_book(rows):
     return book
 
 def replay_symbol(sym, paths):
-    book=None; anchored=False; need_reanchor=True; anchor_id=None
+    book=None; anchored=False; need_reanchor=True; anchor_id=None; anchor_type=None; warmup_until=0
     prev_u=None; prev_mid=None; segment=0; active={}; signals=[]; mids=[]
     file_diag=[]; total_msgs=0; total_snapshots=0; pu_breaks=0
     for path in paths:
@@ -44,35 +44,40 @@ def replay_symbol(sym, paths):
         sn=df[df.event_type.astype(str)=="snapshot"].copy()
         up=df[df.event_type.astype(str)=="update"].copy()
         # Distinct parent updates retain every price-level row.
-        up=up.drop_duplicates(["first_update_id","final_update_id","prev_final_update_id","side","price","quantity"],keep="last")
-        sort=["event_time"]+(["transaction_time"] if "transaction_time" in up else [])+(["received_time"] if "received_time" in up else [])+["first_update_id","final_update_id"]
-        up=up.sort_values(sort,kind="mergesort")
+        # Preserve provider parquet row order: rows from one parent update are contiguous.
+        up=up.copy(); up["_row_order"]=up.index
         groups=[]
         for key,g in up.groupby(["first_update_id","final_update_id","prev_final_update_id"],sort=False):
-            groups.append(("update",int(g.event_time.iloc[0]),key,g))
-        # Snapshot messages are full-book anchors, grouped by snapshot lastUpdateId.
+            groups.append((int(g["_row_order"].min()),"update",int(g.event_time.iloc[0]),key,g))
+        # Snapshot halves are grouped by event_time + last_update_id as specified by provider.
         if not sn.empty:
-            ss=sn.sort_values(["event_time","last_update_id"],kind="mergesort")
-            for sid,g in ss.groupby(["event_time","last_update_id"],sort=False):
-                groups.append(("snapshot",int(sid[0]),int(sid[1]),g))
-        groups.sort(key=lambda x:(x[1],0 if x[0]=="snapshot" else 1,
-                                  int(x[2]) if x[0]=="snapshot" else int(x[2][1])))
+            sn=sn.copy(); sn["_row_order"]=sn.index
+            for sid,g in sn.groupby(["event_time","last_update_id"],sort=False):
+                groups.append((int(g["_row_order"].min()),"snapshot",int(sid[0]),int(sid[1]),g))
+        groups.sort(key=lambda x:x[0])
         file_start_msgs=total_msgs; file_breaks=0; file_anchors=0
-        for typ,t,key,g in groups:
+        for _,typ,t,key,g in groups:
             if typ=="snapshot":
                 total_snapshots+=1
-                if need_reanchor or not anchored:
-                    book=snapshot_book(g); anchor_id=int(key); prev_u=None; prev_mid=None
-                    bids=book["bid"]; asks=book["ask"]; ask_prices=sorted(asks); bh=[-p for p in bids]; ah=list(asks); heapq.heapify(bh); heapq.heapify(ah)
-                    anchored=True; need_reanchor=False; segment+=1; active.clear()
-                    file_anchors+=1
+                # Any genuine snapshot replaces an update-only reconstructed book.
+                book=snapshot_book(g); anchor_id=int(key); anchor_type="snapshot"
+                prev_u=None; prev_mid=None
+                bids=book["bid"]; asks=book["ask"]; ask_prices=sorted(asks); bh=[-p for p in bids]; ah=list(asks); heapq.heapify(bh); heapq.heapify(ah)
+                anchored=True; need_reanchor=False; warmup_until=t; segment+=1; active.clear()
+                file_anchors+=1
                 continue
             U,u,pu=map(int,key)
-            if not anchored or need_reanchor: continue
-            if u<anchor_id: continue
-            if prev_u is None:
+            # Some hourly Binance files contain only updates. Reconstruct the touched
+            # levels from an empty book, then discard a conservative 10-minute warm-up.
+            if not anchored or need_reanchor:
+                book={"bid":{},"ask":{}}
+                bids=book["bid"]; asks=book["ask"]; ask_prices=[]; bh=[]; ah=[]
+                anchor_id=None; anchor_type="empty"
+                prev_u=None; prev_mid=None; anchored=True; need_reanchor=False
+                warmup_until=t+600000; segment+=1; active.clear()
+            if anchor_type=="snapshot" and prev_u is None:
                 if not (U<=anchor_id<=u): continue
-            elif pu!=prev_u:
+            elif prev_u is not None and pu!=prev_u:
                 pu_breaks+=1; file_breaks+=1
                 need_reanchor=True; anchored=False; book=None; prev_u=None; active.clear()
                 continue
@@ -101,6 +106,9 @@ def replay_symbol(sym, paths):
             bb=-bh[0]; ba=ah[0]
             if ba<=bb: continue
             mid=(bb+ba)/2; mids.append((t,mid,segment))
+            if t < warmup_until:
+                prev_mid=mid
+                continue
             top=heapq.nsmallest(20,asks)
             vals=[p*asks[p] for p in top if asks.get(p,0)>0]
             if not vals: continue
@@ -124,7 +132,7 @@ def replay_symbol(sym, paths):
                     active.pop(p,None)
             prev_mid=mid
         file_diag.append({"file":str(path),"status":"OK","rows":len(df),"snapshot_messages":len(sn.groupby(["event_time","last_update_id"])) if not sn.empty else 0,
-                          "update_messages":sum(1 for x in groups if x[0]=="update"),"replayed_messages":total_msgs-file_start_msgs,
+                          "update_messages":sum(1 for x in groups if x[1]=="update"),"replayed_messages":total_msgs-file_start_msgs,
                           "anchors_started":file_anchors,"pu_breaks":file_breaks,"book_carried_in":not need_reanchor and file_start_msgs>0})
     return {"signals":signals,"mids":mids,"diagnostics":file_diag,
             "summary":{"update_messages_replayed":total_msgs,"snapshot_messages_seen":total_snapshots,"pu_breaks":pu_breaks,
