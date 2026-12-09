@@ -32,36 +32,48 @@ def probe(sym,day,hour):
   out.update({"source_key":key,"bytes":nbytes,"rows":len(df),"columns":list(df.columns),
    "missing_expected_columns":missing,"event_type_rows":df.get("event_type",pd.Series(dtype=str)).astype(str).value_counts().to_dict(),
    "side_rows":df.get("side",pd.Series(dtype=str)).astype(str).value_counts().to_dict()})
-  # Each price-level row repeats its parent message's IDs. Count unique messages,
-  # not raw rows; preserve first appearance (published message order).
+  # Price-level rows repeat their parent message IDs. Parent identity is
+  # the update tuple (U,u,pu), independent of per-level row timestamps/order.
   if not missing:
-   snap=df[df.event_type.astype(str)=="snapshot"]
-   upd=df[df.event_type.astype(str)=="update"]
+   snap=df[df.event_type.astype(str)=="snapshot"].copy()
+   upd=df[df.event_type.astype(str)=="update"].copy()
    snapkeys=["event_type","event_time","last_update_id"]
-   upkeys=["event_type","received_time","event_time","first_update_id","final_update_id","prev_final_update_id"]
-   snaps=snap.drop_duplicates([c for c in snapkeys if c in snap.columns],keep="first")
-   updates=upd.drop_duplicates([c for c in upkeys if c in upd.columns],keep="first")
+   snaps=snap.drop_duplicates(snapkeys,keep="first").sort_values(["event_time","last_update_id"])
+   upkeys=["first_update_id","final_update_id","prev_final_update_id"]
+   updates=upd.drop_duplicates(upkeys,keep="first").copy()
+   for c in ["event_time","transaction_time","received_time","first_update_id","final_update_id","prev_final_update_id"]:
+    if c in updates: updates[c]=pd.to_numeric(updates[c],errors="coerce")
+   # Exchange event time is the primary chronology; transaction/receive times
+   # and IDs are deterministic tie-breakers. Never trust parquet row order.
+   updates=updates.sort_values(["event_time","transaction_time","received_time","first_update_id","final_update_id"],kind="mergesort").reset_index(drop=True)
    out["message_counts"]={"snapshot_messages":len(snaps),"update_messages":len(updates),
-    "snapshot_id_examples":snaps[[c for c in snapkeys if c in snaps.columns]].head(5).to_dict("records")}
-   # Continuity is checked once per update message, in source row order.
-   ids=updates[["first_update_id","final_update_id","prev_final_update_id"]].copy()
-   for c in ids: ids[c]=pd.to_numeric(ids[c],errors="coerce")
-   ids=ids.dropna(subset=["final_update_id"]).reset_index(drop=True)
+    "snapshot_id_examples":snaps[snapkeys].head(5).to_dict("records"),
+    "duplicate_parent_id_rows_collapsed":int(len(upd)-len(updates))}
+   ids=updates[["event_time","transaction_time","received_time","first_update_id","final_update_id","prev_final_update_id"]].dropna(subset=["final_update_id"]).reset_index(drop=True)
    pu_mismatch=0;nonincreasing=0;gap_pairs=[]
    for i in range(1,len(ids)):
     prev_u=ids.loc[i-1,"final_update_id"];pu=ids.loc[i,"prev_final_update_id"]
     if pd.notna(pu) and pu!=prev_u:
      pu_mismatch+=1
-     if len(gap_pairs)<8:gap_pairs.append({"prev_u":int(prev_u),"next_pu":int(pu),"next_U":None if pd.isna(ids.loc[i,"first_update_id"]) else int(ids.loc[i,"first_update_id"]),"next_u":int(ids.loc[i,"final_update_id"])})
+     if len(gap_pairs)<8:gap_pairs.append({"prev_u":int(prev_u),"next_pu":int(pu),"next_U":None if pd.isna(ids.loc[i,"first_update_id"]) else int(ids.loc[i,"first_update_id"]),"next_u":int(ids.loc[i,"final_update_id"]),"prev_event_time":int(ids.loc[i-1,"event_time"]),"next_event_time":int(ids.loc[i,"event_time"])})
     if ids.loc[i,"final_update_id"]<=prev_u:nonincreasing+=1
-   out["message_sequence"]={"messages_with_final_id":len(ids),"adjacent_pu_mismatches":pu_mismatch,
+   out["message_sequence"]={"ordering":"event_time, transaction_time, received_time, U, u","messages_with_final_id":len(ids),"adjacent_pu_mismatches":pu_mismatch,
     "nonincreasing_final_id_steps":nonincreasing,"sample_mismatches":gap_pairs}
-   # snapshot anchor compatibility with first update in the hour
+   # Test every snapshot against the first exchange update at/after its time.
+   # USD-M initial synchronization: lastUpdateId must be within [U,u].
+   anchors=[]
    if len(snaps) and len(ids):
-    sid=pd.to_numeric(snaps["last_update_id"],errors="coerce").dropna()
-    first=ids.iloc[0]
-    out["snapshot_anchor"]={"snapshot_ids":int(len(sid)),"first_update_U":None if pd.isna(first.first_update_id) else int(first.first_update_id),
-     "first_update_u":int(first.final_update_id),"compatible_any":bool(any((first.first_update_id<=v<=first.final_update_id) or (first.prev_final_update_id==v) for v in sid))}
+    for _,sr in snaps.iterrows():
+     sid=pd.to_numeric(pd.Series([sr.last_update_id]),errors="coerce").iloc[0]
+     later=ids[ids.event_time>=sr.event_time]
+     if len(later):
+      ev=later.iloc[0]
+      anchors.append({"snapshot_event_time":int(sr.event_time),"lastUpdateId":int(sid),
+       "first_later_U":None if pd.isna(ev.first_update_id) else int(ev.first_update_id),
+       "first_later_u":int(ev.final_update_id),
+       "compatible_U_le_id_le_u":bool(ev.first_update_id<=sid<=ev.final_update_id)})
+   out["snapshot_anchor"]={"snapshots_checked":len(anchors),"compatible_count":sum(a["compatible_U_le_id_le_u"] for a in anchors),
+    "examples":anchors[:8]}
   print("PROBE",sym,day,hour,json.dumps(out.get("message_counts",out.get("error",{}))),flush=True)
  except Exception as e:
   out["error"]=repr(e);print("PROBE_ERROR",sym,day,hour,repr(e),flush=True)
@@ -73,7 +85,7 @@ def main():
   results.append(probe(*s))
   if i+1<len(SAMPLES):time.sleep(1.1)
  report={"purpose":"provider schema and message-level continuity only; no strategy thresholds/outcomes",
-  "endpoint":"CryptoHFTData documented v1 download endpoint","message_grouping":"distinct parent messages; not raw price-level rows",
+  "endpoint":"CryptoHFTData documented v1 download endpoint","message_grouping":"distinct parent update tuples (U,u,pu), sorted by exchange event time with deterministic tie-breakers",
   "sample_count":len(SAMPLES),"results":results}
  Path("pump_l2_provider_probe_report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
  print("PROBE_REPORT",json.dumps([{k:v for k,v in r.items() if k not in ("columns","sample_mismatches","snapshot_id_examples")} for r in results],indent=2),flush=True)
