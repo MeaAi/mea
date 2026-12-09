@@ -3763,3 +3763,17 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Gerçek düzeltme commit'i: `96acdd371cdffeca266dd4877ef7020eda2df91d`; indirme sonrası `zstd.ZstdDecompressor().decompress(body)` ile decompress edilmiş byte'lar diske yazılıyor. Workflow bağımlılıklarına `zstandard` eklenmişti.
 - Bu kayıt anında son commit için Actions run henüz görünür değildi; dolayısıyla message-level sequence sonuçları henüz elde edilmiş sayılmıyor.
 - Karar: 229/211 row-level gap iddiaları hâlâ geçersiz/teyitsiz. Bir sonraki çalıştırma, decompress edilmiş 6 örnek dosyayı parse ederek event-type dağılımı, benzersiz snapshot/update mesaj sayısı, message-level `pu/u` zinciri ve snapshot anchor uyumunu raporlamalı. Eşikler değişmedi.
+
+
+### 10.214.40 — Zstandard açılımı başarılı; mesaj sıralama kontrolü henüz geçerli değil (2026-12-09)
+- Doğrulama workflow run: `48195741820` (success); artifact: `16233297101` (16,934,514 byte; 7 gün saklama). Altı dosyanın tamamı decompress edilip Parquet olarak okundu; beklenen alanların hiçbiri eksik değil.
+- Örnek dosya özeti (satır / benzersiz mesaj):
+  - EPTUSDT 2025-06-30 07: 323,854 satır; 12 snapshot / 56,481 update mesajı.
+  - AI16ZUSDT 2025-06-30 07: 389,019 satır; 12 snapshot / 67,404 update mesajı.
+  - EPTUSDT 2025-07-01 08: 50,554 satır; 0 snapshot / 14,623 update mesajı.
+  - AI16ZUSDT 2025-07-01 08: 115,313 satır; 0 snapshot / 22,634 update mesajı.
+  - ACXUSDT 2025-07-01 08: 30,515 satır; 0 snapshot / 13,165 update mesajı.
+  - 1000WHYUSDT 2025-07-01 08: 26,450 satır; 0 snapshot / 13,382 update mesajı.
+- Önemli metodoloji hatası: probe betiği benzersiz mesajları koruduktan sonra sequence kontrolünü kaynak satır sırasına göre yaptı; zaman alanına göre sıralamadı. Bu nedenle raporlanan `pu` uyuşmazlıkları (EPT 30 Haziran 37,654; AI16Z 30 Haziran 44,936; diğer saat dosyalarında 8,300–16,606) **geçerli gap sayısı değildir** ve veri bozukluğu kanıtı olarak kullanılamaz. Ayrıca snapshot anchor kontrolü de ilk kaynak-sıra update'ine göre yapıldığı için geçerli senkronizasyon testi değildir.
+- Karar: Sıkıştırma/parser engeli çözüldü; L2 verisi henüz PASS/FAIL olarak sınıflandırılmadı. Bir sonraki düzeltme: benzersiz parent mesajları `event_time` ve `received_time` ilişkisini inceleyerek kronolojik sıralamak; aynı update kimlikli olası tekrarları ayıklamak; Binance USD-M diff-depth senkronizasyon kuralını (snapshot `lastUpdateId`, ilk event `U/u`, sonraki `pu == önceki u`) resmi protokole göre uygulamak. Bu doğrulama tamamlanana kadar eski EPT kontrol penceresi adayı ve tüm L2 performans sonuçları inconclusive kalır.
+- L2 eşikleri dondurulmuş olarak kaldı: ask wall mid'in %0.15–0.80 üstünde; notional >=$10k ve top-20 ask medyanının >=4x'i; 180 saniyede >=%70 çekilme ve ardından mid'in wall seviyesini aşması. Yeni strateji sonucu veya eşik optimizasyonu yapılmadı.
