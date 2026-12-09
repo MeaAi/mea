@@ -82,18 +82,28 @@ def replay_symbol(sym, paths):
                 if side not in book: continue
                 p=float(r.price); q=float(r.quantity)
                 if p<=0: continue
-                if q<=0: book[side].pop(p,None)
-                else: book[side][p]=q
+                existed=p in book[side]
+                if q<=0:
+                    book[side].pop(p,None)
+                    if side=="ask" and existed:
+                        j=bisect.bisect_left(ask_prices,p)
+                        if j<len(ask_prices) and ask_prices[j]==p: ask_prices.pop(j)
+                else:
+                    if not existed:
+                        if side=="bid": heapq.heappush(bh,-p)
+                        else: heapq.heappush(ah,p); bisect.insort(ask_prices,p)
+                    book[side][p]=q
             prev_u=u; total_msgs+=1
-            if not bids or not asks: continue
-            bb=max(bids); ba=min(asks)
+            while bh and -bh[0] not in bids: heapq.heappop(bh)
+            while ah and ah[0] not in asks: heapq.heappop(ah)
+            if not bh or not ah: continue
+            bb=-bh[0]; ba=ah[0]
             if ba<=bb: continue
             mid=(bb+ba)/2; mids.append((t,mid,segment))
             top=heapq.nsmallest(20,asks)
             vals=[p*asks[p] for p in top if asks.get(p,0)>0]
             if not vals: continue
             threshold=max(10000,4*statistics.median(vals))
-            ask_prices=sorted(asks)
             lo=bisect.bisect_left(ask_prices,mid*1.0015); hi=bisect.bisect_right(ask_prices,mid*1.008)
             for p in ask_prices[lo:hi]:
                 q=asks.get(p,0)
@@ -111,6 +121,7 @@ def replay_symbol(sym, paths):
                                     "pull_pct":100*(1-q/st["q0"]),"wall_age_sec":(t-st["seen"])/1000,
                                     "pull_to_cross_sec":(t-st["pull_t"])/1000,"segment":segment})
                     active.pop(p,None)
+            prev_mid=mid
         file_diag.append({"file":str(path),"status":"OK","rows":len(df),"snapshot_messages":len(sn.groupby(["event_time","last_update_id"])) if not sn.empty else 0,
                           "update_messages":sum(1 for x in groups if x[0]=="update"),"replayed_messages":total_msgs-file_start_msgs,
                           "anchors_started":file_anchors,"pu_breaks":file_breaks,"book_carried_in":not need_reanchor and file_start_msgs>0})
