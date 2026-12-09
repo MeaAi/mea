@@ -3803,3 +3803,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Önceki altı örneğe ek olarak EPTUSDT/AI16ZUSDT için 30 Haziran 06:00 ve 08:00; ACXUSDT/1000WHYUSDT için 30 Haziran 07:00; dört sembol için 1 Temmuz 07:00 ve 09:00 saatleri taramaya eklendi. Amaç, EPT kontrol adayı çevresinde komşu saatlerin snapshot bulunurluğunu ve update ID zincirinin sürekliliğini kontrol etmek.
 - Bu kayıt anında Actions kurulumu devam ediyor; probe sonucu henüz alınmadı. Sağlayıcıda bulunmayan dosyalar hata olarak raporlanacak; veri yokluğu geçerli sıfır mesaj sayısı gibi yorumlanmayacak.
 - Eşikler değişmedi; performans replay'i henüz başlatılmadı.
+
+
+### 10.214.44 — 20 saatlik L2 örneklemesi genişletildi; dosya içi zincir ve snapshot anchor PASS (2026-12-09)
+- Genişletilmiş workflow run `48202009409` (run 10) başarıyla tamamlandı; artifact `16235318681` (57,733,453 byte; 7 gün saklama), commit `373bed30e09eb447835a1b5fbf17a100ef0f3939`.
+- Örneklem 20 saatlik dosyadan oluşuyor: EPTUSDT ve AI16ZUSDT için 30 Haziran 06/07/08; ACXUSDT ve 1000WHYUSDT için 30 Haziran 07; dört sembolün tamamı için 1 Temmuz 07/08/09.
+- Sonuç: **20/20 dosya** indirildi ve parse edildi; toplam **3,241,822 satır**, **347,257 benzersiz update mesajı**, **96 snapshot mesajı**. Snapshot bulunan sekiz dosyadaki anchor kontrolü **96/96** geçti. Her dosyada message-level `pu == önceki u` kontrolünde **0 kopukluk**, final update ID gerilemesinde **0** bulundu.
+- Önemli sayım düzeltmesi: 10.214.43 ara raporundan sonraki kullanıcı yanıtında 339,075 update ve 120/120 anchor yazılmıştı; artifact JSON'un yeniden toplanması doğru değerleri 347,257 ve 96/96 olarak doğruladı. Bu kayıt doğru sayıları esas alır.
+- Sınır: dosya içi PASS, saatler arası sınırın PASS olduğu anlamına gelmez. 1 Temmuz 07/08/09 dosyalarında snapshot yoktur; bunlar için anchor testi yapılamadı. Bu nedenle tüm 20 dosyanın zinciri henüz kesintisiz ilan edilmedi.
+- Sonraki kontrol için commit `fa9f8a2b4ad3a98d288f173cdf1f284037e3c915`, workflow run `48202436278` (run 11) başlatıldı. Yeni sürüm aynı sembol/tarihte örneklenmiş ardışık saatlerin son `u` değeri ile sonraki saatin ilk `pu` değerini karşılaştırıyor; sonuç bekleniyor.
+- L2 hipotez eşikleri dondurulmuş durumda: ask wall mid'in %0.15–0.80 üstünde; notional >=$10k ve top-20 ask medyanının >=4x'i; 180 saniyede >=%70 çekilme ve ardından mid'in wall seviyesini aşması. Bu kayıt bir strateji performans testi değildir; sinyal başarı/precision sonucu çıkarılmaz.
