@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install parquet reader
-        run: pip install pandas pyarrow
+        run: pip install pandas pyarrow zstandard
       - name: Probe selected hourly L2 objects
         run: python research/pump_l2_provider_schema_probe.py
       - name: Upload compact diagnostics (provider files temporary only)
