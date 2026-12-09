@@ -134,6 +134,7 @@ def replay_frozen_wall(sym,day,hours):
  candidate_count=0
  empty_book_skips=0; crossed_book_skips=0
  prev_u=None
+ previous_mid=None
  for (U,u,pu),g in groups:
   U=int(U);u=int(u);pu=int(pu)
   if prev_u is not None and pu!=prev_u:
@@ -187,11 +188,12 @@ def replay_frozen_wall(sym,day,hours):
     if st["pulled_at"] is None: st["pulled_at"]=t
    else:
     st["pulled_at"]=None
-   if st["pulled_at"] is not None and q<=st["base_qty"]*0.30 and mid>=p and t>=st["pulled_at"]:
+   if st["pulled_at"] is not None and q<=st["base_qty"]*0.30 and previous_mid is not None and previous_mid<p<=mid and t>=st["pulled_at"]:
     signals.append({"time_ms":t,"wall_price":p,"mid_at_signal":mid,"initial_qty":st["base_qty"],"remaining_qty":q,
       "pull_pct":100.0*(1.0-q/st["base_qty"]),"wall_age_sec":(t-st["first_seen"])/1000.0,
       "pull_to_cross_sec":(t-st["pulled_at"])/1000.0})
     active.pop(p,None)
+  previous_mid=mid
  # Evaluate first-touch +10% / -10% and MFE/MAE on available L2 mids for 30m and 60m.
  outcomes=[]
  times=[x[0] for x in mids]
