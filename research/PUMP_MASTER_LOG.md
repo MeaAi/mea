@@ -3821,3 +3821,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Kontroller EPTUSDT ve AI16ZUSDT 30 Haziran 06→07→08; EPTUSDT, AI16ZDT, ACXUSDT ve 1000WHYUSDT 1 Temmuz 07→08→09 aralıklarını kapsıyor. (Sembol adı: AI16ZUSDT.)
 - Böylece örneklenen aralıklarda hem dosya içi `pu/u` sürekliliği hem de saatler arası devamlılık doğrulandı. 1 Temmuz dosyalarında snapshot bulunmadığından bu üç saatlik akışın başlangıç anchor'ı ayrı olarak kanıtlanmış değildir; 30 Haziran 06-08 EPT/AI16Z ve 30 Haziran 07 ACX/WHY snapshot'ları anchor'lıdır.
 - Bu sonuç veri kalitesi PASS'idir; likidite duvarı sinyalinin performansı değildir. Sonraki aşama, snapshot ile order book'u yeniden kurup dondurulmuş ask-wall eşiklerini gerçek replay'de uygulamaktır. Eşikler değişmedi.
+
+
+### 10.214.46 — İlk L2 replay denemesi geçersiz bulundu; price-level satır koruma hatası düzeltildi (2026-12-09)
+- İlk gerçek replay workflow run `48202982328` (run 12), artifact `16236408277`; script commit'i `09d65b44b34441f5c65e9e1f76c4c48b6b9ceaae`.
+- İlk çıktı dört sembolde 0 wall candidate / 0 signal gösterdi; ancak EPT replay'de 58,405 update mesajından yalnızca 395 geçerli mid gözlemi üretildi ve replay 3 saatlik pencerenin ilk yaklaşık 130 saniyesinde kaldı. Bu, piyasa davranışı değil, replay uygulaması hatası olduğuna işaret etti.
+- Kök neden: mesaj zinciri için doğru olan `(U,u,pu)` parent-level dedup, order-book replay'de de kullanılmış; böylece bir update mesajının farklı `side/price/quantity` level satırları silinmişti. Book state eksik kaldı ve crossed-book filtreleri mesajların çoğunu dışladı.
+- Karar: run 12'nin **0 candidate / 0 signal** sonucu strateji başarısızlığı olarak kullanılmayacak; performans karşılaştırmasına dahil edilmeyecek.
+- Düzeltme: replay artık `(U,u,pu,side,price,quantity)` seviyesinde yalnızca gerçek mükerrer satırları ayıklıyor ve mesajın tüm price-level değişikliklerini uyguluyor. Best bid/ask ve büyük ask seviyeleri için heap/set tabanlı hızlandırma eklendi. Kod commit'i `2662cf64e6d714b0a2c5aa098da84fd5341d743b`; doğrulanmış yeniden replay workflow run `48203649608` (run 14) başladı.
+- Dondurulmuş eşikler değişmedi. Geçerli replay sonucu gelmeden sinyal performansı hakkında hüküm verilmeyecek.
