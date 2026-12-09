@@ -31,3 +31,5 @@ jobs:
             pump_l2_provider_probe/
           retention-days: 7
           compression-level: 0
+
+# Triggered as a separate branch push after initial workflow registration.
