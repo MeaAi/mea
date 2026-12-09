@@ -141,19 +141,29 @@ def main():
         all_signals[sym]=result["signals"]; all_mids[sym]=result["mids"]
         all_diag.extend(result["diagnostics"]); summaries[sym]=result["summary"]
         print(f"{sym}: files={len(ordered)} updates={result['summary']['update_messages_replayed']} anchors={result['summary']['segments_anchored']} pu_breaks={result['summary']['pu_breaks']} signals={len(result['signals'])}",flush=True)
+    segment_ranges={}
+    for sym,mm in all_mids.items():
+        ranges={}
+        for t,p,seg in mm:
+            if seg not in ranges: ranges[seg]=[t,t]
+            else: ranges[seg][0]=min(ranges[seg][0],t); ranges[seg][1]=max(ranges[seg][1],t)
+        segment_ranges[sym]=ranges
     windows=[]
     for w in dl.get("anchor_windows",[]):
         sym=w["symbol"]; a=to_ms(w["window_start"]); b=to_ms(w["window_end"])
-        ss=[x for x in all_signals.get(sym,[]) if a<=x["time_ms"]<=b]
+        covered=next((seg for seg,(lo,hi) in segment_ranges.get(sym,{}).items() if lo<=a and hi>=b),None)
+        ss=[x for x in all_signals.get(sym,[]) if covered is not None and x["segment"]==covered and a<=x["time_ms"]<=b]
         windows.append({"symbol":sym,"kind":w["kind"],"signal_count":len(ss),"signal_times":[x["time_ms"] for x in ss],
-                        "window_start":w["window_start"],"window_end":w["window_end"]})
+                        "window_start":w["window_start"],"window_end":w["window_end"],
+                        "coverage_status":"FULL" if covered is not None else "PARTIAL_OR_GAP","coverage_segment":covered})
     sigout=[]
     for sym,ss in all_signals.items():
         mm=sorted(all_mids.get(sym,[]),key=lambda x:x[0])
         for s in ss:
             fut=[(t,p) for t,p,seg in mm if s["time_ms"]<t<=s["time_ms"]+3600000 and seg==s["segment"]]
             row=dict(s)
-            if not fut: row["outcome"]="NO_FORWARD_DATA"
+            full_60m=bool(fut) and fut[-1][0]>=s["time_ms"]+3600000
+            if not full_60m: row["outcome"]="INCOMPLETE_60M"
             else:
                 tp=next((t for t,p in fut if p>=s["mid"]*1.20),None)
                 sl=next((t for t,p in fut if p<=s["mid"]*.90),None)
@@ -161,19 +171,21 @@ def main():
                 row["mfe60_pct"]=(max(p for t,p in fut)/s["mid"]-1)*100
                 row["mae60_pct"]=(min(p for t,p in fut)/s["mid"]-1)*100
             sigout.append(row)
-    ev=[x for x in windows if x["kind"]=="event"]; co=[x for x in windows if x["kind"].startswith("control")]
+    ev_all=[x for x in windows if x["kind"]=="event"]; co_all=[x for x in windows if x["kind"].startswith("control")]
+    ev=[x for x in ev_all if x["coverage_status"]=="FULL"]; co=[x for x in co_all if x["coverage_status"]=="FULL"]
     ea=sum(x["signal_count"]>0 for x in ev); ca=sum(x["signal_count"]>0 for x in co)
-    outcomes={k:sum(x.get("outcome")==k for x in sigout) for k in ["TP20_FIRST","SL10_FIRST","NEITHER_60M","NO_FORWARD_DATA"]}
+    outcomes={k:sum(x.get("outcome")==k for x in sigout) for k in ["TP20_FIRST","SL10_FIRST","NEITHER_60M","INCOMPLETE_60M"]}
+    evaluated=outcomes["TP20_FIRST"]+outcomes["SL10_FIRST"]+outcomes["NEITHER_60M"]
     report={"source_run":47934618156,"source_artifact":16115436998,
             "manifest_events":len(manifest["events"]),"manifest_controls":sum(len(x["controls"]) for x in manifest["events"]),
             "eligible_events":dl.get("eligible_event_pairs"),"eligible_anchors":dl.get("eligible_anchors"),
             "unique_hour_files":sum(len(v) for v in by_symbol.values()),
             "valid_hour_files":sum(x.get("status")=="OK" for x in all_diag),
             "invalid_or_missing_hour_files":sum(x.get("status")!="OK" for x in all_diag),
-            "symbol_replay_summary":summaries,"event_windows":len(ev),"events_with_signal":ea,
+            "symbol_replay_summary":summaries,"event_windows_total":len(ev_all),"event_windows_covered":len(ev),"events_with_signal":ea,
             "event_capture":ea/len(ev) if ev else None,"control_windows":len(co),"controls_with_signal":ca,
-            "control_false_alarm":ca/len(co) if co else None,"window_precision":ea/(ea+ca) if ea+ca else None,
-            "signals":len(sigout),"outcomes_60m":outcomes,"tp20_first_rate":outcomes["TP20_FIRST"]/len(sigout) if sigout else None,
+            "control_windows_total":len(co_all),"control_windows_covered":len(co),"control_false_alarm":ca/len(co) if co else None,"window_precision":ea/(ea+ca) if ea+ca else None,
+            "signals":len(sigout),"outcomes_60m":outcomes,"outcome_sample_n":evaluated,"tp20_first_rate":outcomes["TP20_FIRST"]/evaluated if evaluated else None,
             "windows_detail":windows,"signals_detail":sigout,"hour_diagnostics":all_diag}
     Path("pump_l2_pump32_strict_report.json").write_text(json.dumps(report,indent=2))
     print(json.dumps({k:v for k,v in report.items() if k not in ["windows_detail","signals_detail","hour_diagnostics"]},indent=2))
