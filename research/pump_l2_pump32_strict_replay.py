@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import io,json,heapq,statistics,zstandard as zstd
+import io,json,heapq,statistics,bisect,zstandard as zstd
 from pathlib import Path
 from datetime import datetime
 import pandas as pd
@@ -23,7 +23,7 @@ def hour_replay(path):
  for r in sr.itertuples(index=False):
   side=str(r.side).lower();p=float(r.price);q=float(r.quantity)
   if side in book and p>0 and q>0:book[side][p]=q
- bids,asks=book["bid"],book["ask"];bh=[-p for p in bids];ah=list(asks);heapq.heapify(bh);heapq.heapify(ah)
+ bids,asks=book["bid"],book["ask"];ask_prices=sorted(asks);bh=[-p for p in bids];ah=list(asks);heapq.heapify(bh);heapq.heapify(ah)
  up=up.drop_duplicates(["first_update_id","final_update_id","prev_final_update_id","side","price","quantity"],keep="last")
  sort=["event_time"]+([ "transaction_time"] if "transaction_time" in up else [])+([ "received_time"] if "received_time" in up else [])+["first_update_id","final_update_id"]
  up=up.sort_values(sort,kind="mergesort");msgs=up.drop_duplicates(["first_update_id","final_update_id","prev_final_update_id"]).sort_values(sort,kind="mergesort")
@@ -42,11 +42,15 @@ def hour_replay(path):
    if side not in book:continue
    p=float(r.price);q=float(r.quantity)
    if p<=0:continue
-   if q<=0:book[side].pop(p,None)
+   if q<=0:
+    book[side].pop(p,None)
+    if side=="ask":
+     j=bisect.bisect_left(ask_prices,p)
+     if j<len(ask_prices) and ask_prices[j]==p:ask_prices.pop(j)
    else:
     if p not in book[side]:
      if side=="bid":heapq.heappush(bh,-p)
-     else:heapq.heappush(ah,p)
+     else:heapq.heappush(ah,p);bisect.insort(ask_prices,p)
     book[side][p]=q
   while bh and -bh[0] not in bids:heapq.heappop(bh)
   while ah and ah[0] not in asks:heapq.heappop(ah)
@@ -57,8 +61,10 @@ def hour_replay(path):
   top=heapq.nsmallest(20,asks);vals=[p*asks[p] for p in top if asks.get(p,0)>0]
   if not vals:continue
   thresh=max(10000,4*statistics.median(vals))
-  for p,q in list(asks.items()):
-   if mid*1.0015<=p<=mid*1.008 and p*q>=thresh and p*q>=10000 and p not in active:
+  lo=bisect.bisect_left(ask_prices,mid*1.0015);hi=bisect.bisect_right(ask_prices,mid*1.008)
+  for p in ask_prices[lo:hi]:
+   q=asks.get(p,0)
+   if p*q>=thresh and p*q>=10000 and p not in active:
     active[p]={"q0":q,"seen":t,"pull_t":None,"pull_u":None};wall_count+=1
   for p,st in list(active.items()):
    if t-st["seen"]>180000:active.pop(p,None);continue
@@ -76,11 +82,12 @@ def main():
  for w in dl.get("anchor_windows",[]):
   for f in w.get("files",[]):paths.add(RAW/f)
  statuses=[];signals={};mids={}
- for p in sorted(paths):
+ for file_index,p in enumerate(sorted(paths),1):
   if not p.exists():statuses.append({"file":str(p),"status":"MISSING"});continue
   sym=p.parent.name;st,ss,mm=hour_replay(p);statuses.append({"file":str(p),**st})
   if st.get("status")=="OK":
    signals.setdefault(sym,[]).extend(ss);mids.setdefault(sym,[]).extend(mm)
+  if file_index%50==0:print(f"Replay progress {file_index}/{len(paths)} hours; signals {sum(len(v) for v in signals.values())}",flush=True)
  for sym in mids:mids[sym].sort()
  for sym in signals:signals[sym].sort(key=lambda x:x["time_ms"])
  windows=[]
