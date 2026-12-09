@@ -178,20 +178,21 @@ def replay_frozen_wall(sym,day,hours):
   for p in list(large_asks):
    q=asks.get(p,0.0)
    if q>0 and mid*1.0015<=p<=mid*1.008 and p*q>=threshold and p not in active:
-    active[p]={"base_qty":q,"first_seen":t,"pulled_at":None}
+    active[p]={"base_qty":q,"first_seen":t,"pulled_at":None,"pulled_u":None}
     candidate_count+=1
   for p,st in list(active.items()):
    if t-st["first_seen"]>180000:
     active.pop(p,None); continue
    q=asks.get(p,0.0)
    if q<=st["base_qty"]*0.30:
-    if st["pulled_at"] is None: st["pulled_at"]=t
+    if st["pulled_at"] is None:
+     st["pulled_at"]=t; st["pulled_u"]=u
    else:
-    st["pulled_at"]=None
-   if st["pulled_at"] is not None and q<=st["base_qty"]*0.30 and previous_mid is not None and previous_mid<p<=mid and t>=st["pulled_at"]:
+    st["pulled_at"]=None; st["pulled_u"]=None
+   if st["pulled_at"] is not None and q<=st["base_qty"]*0.30 and previous_mid is not None and previous_mid<p<=mid and u>st["pulled_u"]:
     signals.append({"time_ms":t,"wall_price":p,"mid_at_signal":mid,"initial_qty":st["base_qty"],"remaining_qty":q,
       "pull_pct":100.0*(1.0-q/st["base_qty"]),"wall_age_sec":(t-st["first_seen"])/1000.0,
-      "pull_to_cross_sec":(t-st["pulled_at"])/1000.0})
+      "pull_to_cross_sec":(t-st["pulled_at"])/1000.0,"pull_update_id":st["pulled_u"],"cross_update_id":u})
     active.pop(p,None)
   previous_mid=mid
  # Evaluate first-touch +10% / -10% and MFE/MAE on available L2 mids for 30m and 60m.
