@@ -2,7 +2,7 @@
 """Targeted CryptoHFTData Binance Futures L2 schema + message-level sequence probe."""
 import json,time,urllib.parse,urllib.request
 from pathlib import Path
-import pandas as pd
+import pandas as pd\nimport zstandard as zstd
 
 BASE="https://api.cryptohftdata.com/v1/download?"
 SAMPLES=[
