@@ -3842,3 +3842,10 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Karşılaştırma: bu olay, daha önce kontrol penceresi olarak incelenen EPTUSDT 2025-06-30 07:56:54.624 civarındaki olaya yaklaşık 122 ms uzaklıkta. Önceki Binance 1m kline kontrolünde aynı kontrol penceresinde +10% hedef öncesi -10% stop görülmüştü; bu nedenle erken pump başarısı lehine kanıt değildir.
 - Sonraki düzeltme: pull update ID'si kaydedilip kırılımın **daha sonraki ayrı update ID** içinde gerçekleşmesi şartı getirildi. Kod commit'i `5c1e69e18413f3f886d3bde08b24bb17fd7a57d0`; workflow run `48204573996` (run 16) sonuç bekliyor.
 - Karar: Eşikler değiştirilmedi. Bu örneklemde L2 hipotezi henüz başarılı sinyal göstermedi; örneklem kontrol ağırlıklı ve sınırlı olduğu için nihai ret kararı da verilmedi. Bir sonraki aşama, kesin tetik çıkarsa aynı kuralla daha fazla tarih/sembolde PUMP event ve control pencerelerini test etmek.
+
+
+### 10.214.48 — Aynı update içindeki pull/kırılım olayları kesin sinyalden çıkarılıyor (2026-12-09)
+- Run 15 replay'inde bulunan tek EPTUSDT olayı, wall quantity'nin sıfıra indiği ve mid'in wall seviyesini aştığı **aynı parent update ID** içinde gerçekleşti. Bu nedenle bu iki olayın sırasını L2 kaydından ayırt etmek mümkün değil.
+- Nihai sınıflandırmada aynı update içindeki olaylar başarılı sinyal sayılmayacak. Replay koduna `pulled_u` eklendi; kırılımın `u > pulled_u` olan daha sonraki ayrı update mesajında gerçekleşmesi şartı getirildi.
+- Düzeltme commit'i `5c1e69e18413f3f886d3bde08b24bb17fd7a57d0`; workflow run `48204573996` (run 16) çalışıyor. Sonuç gelene kadar aynı-update olay **belirsiz**, kesin sinyal sayısı **0** kabul ediliyor.
+- Bu değişiklik eşik optimizasyonu değildir; hipotezin nedensel sıralama şartını doğru uygulamak içindir.
