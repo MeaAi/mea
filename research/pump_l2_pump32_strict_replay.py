@@ -44,23 +44,33 @@ def replay_symbol(sym, paths):
         sn=df[df.event_type.astype(str)=="snapshot"].copy()
         up=df[df.event_type.astype(str)=="update"].copy()
         # Distinct parent updates retain every price-level row.
-        # Preserve provider parquet row order: rows from one parent update are contiguous.
+        # Group parent updates, then replay in deterministic exchange-time order.
         up=up.copy(); up["_row_order"]=up.index
         groups=[]
         for key,g in up.groupby(["first_update_id","final_update_id","prev_final_update_id"],sort=False):
-            groups.append((int(g["_row_order"].min()),"update",int(g.event_time.iloc[0]),key,g))
-        # Snapshot halves are grouped by event_time + last_update_id as specified by provider.
+            # Parent updates are ordered by exchange event/transaction/receive
+            # timestamps, not parquet row position. Provider probe showed row-order
+            # replay creates artificial PU breaks in this frozen sample.
+            et=int(g.event_time.iloc[0])
+            tt=int(g.transaction_time.iloc[0]) if "transaction_time" in g else et
+            rt=int(g.received_time.iloc[0]) if "received_time" in g else tt
+            groups.append((et,tt,rt,0,"update",tuple(map(int,key)),int(g["_row_order"].min()),g))
+        # Snapshot halves are grouped by event_time + last_update_id. On a tie,
+        # process snapshot before updates, then use deterministic update IDs.
         if not sn.empty:
             sn=sn.copy(); sn["_row_order"]=sn.index
             for sid,g in sn.groupby(["event_time","last_update_id"],sort=False):
-                groups.append((int(g["_row_order"].min()),"snapshot",int(sid[0]),int(sid[1]),g))
-        groups.sort(key=lambda x:x[0])
+                et=int(sid[0])
+                tt=int(g.transaction_time.iloc[0]) if "transaction_time" in g else et
+                rt=int(g.received_time.iloc[0]) if "received_time" in g else tt
+                groups.append((et,tt,rt,0,"snapshot",(int(sid[1]),),int(g["_row_order"].min()),g))
+        groups.sort(key=lambda x:(x[0],x[1],x[2],0 if x[4]=="snapshot" else 1,x[5],x[6]))
         file_start_msgs=total_msgs; file_breaks=0; file_anchors=0
-        for _,typ,t,key,g in groups:
+        for t,tt,rt,_,typ,key,_,g in groups:
             if typ=="snapshot":
                 total_snapshots+=1
                 # Any genuine snapshot replaces an update-only reconstructed book.
-                book=snapshot_book(g); anchor_id=int(key); anchor_type="snapshot"
+                book=snapshot_book(g); anchor_id=int(key[0]); anchor_type="snapshot"
                 prev_u=None; prev_mid=None
                 bids=book["bid"]; asks=book["ask"]; ask_prices=sorted(asks); bh=[-p for p in bids]; ah=list(asks); heapq.heapify(bh); heapq.heapify(ah)
                 anchored=True; need_reanchor=False; warmup_until=t; segment+=1; active.clear()
