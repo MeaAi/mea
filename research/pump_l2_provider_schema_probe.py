@@ -118,6 +118,8 @@ def replay_frozen_wall(sym,day,hours):
   side=str(r.side).lower(); price=float(r.price); qty=float(r.quantity)
   if side in book and price>0 and qty>0: book[side][price]=qty
  bids=book["bid"]; asks=book["ask"]
+ bid_heap=[-p for p in bids]; ask_heap=list(asks.keys()); heapq.heapify(bid_heap); heapq.heapify(ask_heap)
+ large_asks={p for p,q in asks.items() if p*q>=10000.0}
  up=up.drop_duplicates(["first_update_id","final_update_id","prev_final_update_id"],keep="first")
  up=up.sort_values(["event_time","transaction_time","received_time","first_update_id","final_update_id"],kind="mergesort")
  up=up[up.final_update_id>=sid]
@@ -142,11 +144,22 @@ def replay_frozen_wall(sym,day,hours):
    if side not in book: continue
    p=float(r.price);q=float(r.quantity)
    if p<=0: continue
-   if q<=0: book[side].pop(p,None)
-   else: book[side][p]=q
+   if q<=0:
+    book[side].pop(p,None)
+    if side=="ask": large_asks.discard(p)
+   else:
+    if p not in book[side]:
+     if side=="bid": heapq.heappush(bid_heap,-p)
+     else: heapq.heappush(ask_heap,p)
+    book[side][p]=q
+    if side=="ask":
+     if p*q>=10000.0: large_asks.add(p)
+     else: large_asks.discard(p)
    if side=="ask": changed_asks.append(p)
-  if not bids or not asks: continue
-  best_bid=max(bids); best_ask=min(asks)
+  while bid_heap and -bid_heap[0] not in bids: heapq.heappop(bid_heap)
+  while ask_heap and ask_heap[0] not in asks: heapq.heappop(ask_heap)
+  if not bid_heap or not ask_heap: continue
+  best_bid=-bid_heap[0]; best_ask=ask_heap[0]
   if best_bid<=0 or best_ask<=0 or best_ask<=best_bid: continue
   mid=(best_bid+best_ask)/2.0
   t=int(g.event_time.iloc[0])
@@ -158,8 +171,9 @@ def replay_frozen_wall(sym,day,hours):
   med=statistics.median(top_not)
   threshold=max(10000.0,4.0*med)
   # Candidate wall levels are re-evaluated against the frozen 0.15%-0.80% band.
-  for p,q in list(asks.items()):
-   if mid*1.0015<=p<=mid*1.008 and p*q>=threshold and p not in active:
+  for p in list(large_asks):
+   q=asks.get(p,0.0)
+   if q>0 and mid*1.0015<=p<=mid*1.008 and p*q>=threshold and p not in active:
     active[p]={"base_qty":q,"first_seen":t,"pulled_at":None}
     candidate_count+=1
   for p,st in list(active.items()):
