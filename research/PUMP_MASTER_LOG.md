@@ -3796,3 +3796,10 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Düzeltme: 10.214.41 kaydındaki toplam update mesaj sayısı ve önceki ara yanıttaki toplam sayım hatalı yazılmıştı. Doğru toplam **105,099** (18,827 + 22,468 + 14,623 + 22,634 + 13,165 + 13,382); 108,099 değil.
 - Sınır: 1 Temmuz 08 dosyalarının dördünde snapshot bulunmadığından bu dosyalar için anchor testi yapılamadı. Bu test yalnızca seçilen örnek saatleri doğrular; tüm 2,456 dosyaya genellenemez.
 - Karar: Örneklenen dosyalar için L2 mesaj zinciri ve mevcut snapshot anchor'ları **PASS**. Veri kümesinin tamamı için genel PASS henüz verilmedi. Sonraki aşama, gerçek EPT kontrol penceresini ve aday pump/event pencerelerini kapsayan komşu saatleri dahil ederek saatler arası zinciri ve snapshot mevcudiyetini kontrol etmek; ardından sadece doğrulanmış aralıkta likidite duvarı replay'i yapmak. L2 eşikleri değişmedi; yeni performans sonucu yok.
+
+
+### 10.214.43 — Komşu saatler için genişletilmiş L2 kalite taraması başlatıldı (2026-12-09)
+- Genişletme commit'i `373bed30e09eb447835a1b5fbf17a100ef0f3939`; workflow run `48202009409` (run 10).
+- Önceki altı örneğe ek olarak EPTUSDT/AI16ZUSDT için 30 Haziran 06:00 ve 08:00; ACXUSDT/1000WHYUSDT için 30 Haziran 07:00; dört sembol için 1 Temmuz 07:00 ve 09:00 saatleri taramaya eklendi. Amaç, EPT kontrol adayı çevresinde komşu saatlerin snapshot bulunurluğunu ve update ID zincirinin sürekliliğini kontrol etmek.
+- Bu kayıt anında Actions kurulumu devam ediyor; probe sonucu henüz alınmadı. Sağlayıcıda bulunmayan dosyalar hata olarak raporlanacak; veri yokluğu geçerli sıfır mesaj sayısı gibi yorumlanmayacak.
+- Eşikler değişmedi; performans replay'i henüz başlatılmadı.
