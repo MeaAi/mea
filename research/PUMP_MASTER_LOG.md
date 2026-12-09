@@ -3787,3 +3787,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Düzeltme commit'i `64feedf2dedbc2bddcd4688aafa1df88165aaf19`; workflow run `48201769807` (run 9) bu anchor düzeltmesini çalıştırıyor. Bu kayıt anında kurulum adımı tamamlandı, probe adımı bekleniyor; yeni anchor sonuçları henüz mevcut değil.
 - Yorum: örneklenen altı saatte update zincirinin `pu/u` sürekliliği güçlü biçimde doğrulandı. Ancak iki sembolde 30 Haziran dosyasında snapshot mevcut; 1 Temmuz dosyalarında snapshot yok. Dolayısıyla tüm tarih aralığı için snapshot senkronizasyonu henüz kanıtlanmadı. Veri kalitesi genel PASS ilan edilmedi; tam L2 replay öncesi snapshot anchor ve saatler arası zincir devamlılığı doğrulanacak.
 - Strateji eşikleri değiştirilmedi; henüz yeni performans metriği veya başarılı sinyal iddiası yok.
+
+
+### 10.214.42 — Düzeltilmiş snapshot anchor testi 24/24 geçti (2026-12-09)
+- Workflow run `48201769807` (success), artifact `16236776511`; kod commit'i `64feedf2dedbc2bddcd4688aafa1df88165aaf19`.
+- Binance senkronizasyon prosedürüne uygun olarak her snapshot için `u < lastUpdateId` olan update mesajları atlandı; ilk `u >= lastUpdateId` mesajı seçilip `U <= lastUpdateId <= u` kontrol edildi.
+- Sonuç: snapshot bulunan iki örnek dosyada EPTUSDT **12/12**, AI16ZUSDT **12/12** anchor uyumu; toplam **24/24**. Altı dosyanın tamamında update zinciri `pu` kopuğu **0**, final ID gerilemesi **0**.
+- Düzeltme: 10.214.41 kaydındaki toplam update mesaj sayısı ve önceki ara yanıttaki toplam sayım hatalı yazılmıştı. Doğru toplam **105,099** (18,827 + 22,468 + 14,623 + 22,634 + 13,165 + 13,382); 108,099 değil.
+- Sınır: 1 Temmuz 08 dosyalarının dördünde snapshot bulunmadığından bu dosyalar için anchor testi yapılamadı. Bu test yalnızca seçilen örnek saatleri doğrular; tüm 2,456 dosyaya genellenemez.
+- Karar: Örneklenen dosyalar için L2 mesaj zinciri ve mevcut snapshot anchor'ları **PASS**. Veri kümesinin tamamı için genel PASS henüz verilmedi. Sonraki aşama, gerçek EPT kontrol penceresini ve aday pump/event pencerelerini kapsayan komşu saatleri dahil ederek saatler arası zinciri ve snapshot mevcudiyetini kontrol etmek; ardından sadece doğrulanmış aralıkta likidite duvarı replay'i yapmak. L2 eşikleri değişmedi; yeni performans sonucu yok.
