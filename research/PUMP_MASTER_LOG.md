@@ -3830,3 +3830,15 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Karar: run 12'nin **0 candidate / 0 signal** sonucu strateji başarısızlığı olarak kullanılmayacak; performans karşılaştırmasına dahil edilmeyecek.
 - Düzeltme: replay artık `(U,u,pu,side,price,quantity)` seviyesinde yalnızca gerçek mükerrer satırları ayıklıyor ve mesajın tüm price-level değişikliklerini uyguluyor. Best bid/ask ve büyük ask seviyeleri için heap/set tabanlı hızlandırma eklendi. Kod commit'i `2662cf64e6d714b0a2c5aa098da84fd5341d743b`; doğrulanmış yeniden replay workflow run `48203649608` (run 14) başladı.
 - Dondurulmuş eşikler değişmedi. Geçerli replay sonucu gelmeden sinyal performansı hakkında hüküm verilmeyecek.
+
+
+### 10.214.47 — İlk tam order-book replay: tek duvar çekilmesi bulundu, fakat pull/kırılım aynı update mesajında (2026-12-09)
+- Workflow run `48203875665` (run 15), artifact `16236649150`; kod commit'i `81c393057b4de937c511b39a9c8e5711c86965f4`.
+- Veri kalite sonuçları: 20/20 saatlik dosya, 3,241,822 satır, 347,257 benzersiz update mesajı; 96/96 snapshot anchor PASS; 12/12 komşu saat sınırı PASS; dosya içi pu kopuğu 0 ve ID gerilemesi 0.
+- Replay dört snapshot-anchored aralığı kapsadı: EPTUSDT 3 saat (58,405 update), AI16ZUSDT 3 saat (66,752), ACXUSDT 1 saat (13,570), 1000WHYUSDT 1 saat (12,058). Toplam 150,785 update mesajının 150,785'inde geçerli mid üretildi; empty-book/crossed-book atlaması 0.
+- Dondurulmuş eşiklerle 5 aday duvar bulundu: EPTUSDT 1, ACXUSDT 4, AI16ZUSDT 0, 1000WHYUSDT 0. Pull + mid crossing koşulunu karşılayan **tek tetik** EPTUSDT'de oluştu.
+- EPTUSDT tetik ayrıntısı: 2025-06-30 07:56:54.502 UTC; duvar 0.004538; sinyal mid 0.0045575; başlangıç miktarı 3,960,639; kalan 0 (100% çekilme); duvar yaşı 134.799 saniye. 30 dakikada MFE +3.16%, MAE -0.022%; 60 dakikada MFE +3.52%, MAE -0.022%. Her iki ufukta da +10% hedef ve -10% stop görülmedi (NEITHER).
+- Kritik sıralama sınırlaması: pull ve mid'in duvarı aşması **aynı update mesajında** gerçekleşti; aynı mesaj içindeki mikro-sıra kanıtlanamaz. Bu tetik kesin "önce çekilme, sonraki mesajda kırılım" olarak sınıflandırılmayacak. Dolayısıyla bu kayıtla başarılı sinyal sayısı henüz **0 kesin sinyal**; bir belirsiz/same-update olay var.
+- Karşılaştırma: bu olay, daha önce kontrol penceresi olarak incelenen EPTUSDT 2025-06-30 07:56:54.624 civarındaki olaya yaklaşık 122 ms uzaklıkta. Önceki Binance 1m kline kontrolünde aynı kontrol penceresinde +10% hedef öncesi -10% stop görülmüştü; bu nedenle erken pump başarısı lehine kanıt değildir.
+- Sonraki düzeltme: pull update ID'si kaydedilip kırılımın **daha sonraki ayrı update ID** içinde gerçekleşmesi şartı getirildi. Kod commit'i `5c1e69e18413f3f886d3bde08b24bb17fd7a57d0`; workflow run `48204573996` (run 16) sonuç bekliyor.
+- Karar: Eşikler değiştirilmedi. Bu örneklemde L2 hipotezi henüz başarılı sinyal göstermedi; örneklem kontrol ağırlıklı ve sınırlı olduğu için nihai ret kararı da verilmedi. Bir sonraki aşama, kesin tetik çıkarsa aynı kuralla daha fazla tarih/sembolde PUMP event ve control pencerelerini test etmek.
