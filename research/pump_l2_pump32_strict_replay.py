@@ -35,7 +35,7 @@ def snapshot_book(rows):
 
 def replay_symbol(sym, paths):
     book=None; anchored=False; need_reanchor=True; anchor_id=None
-    prev_u=None; segment=0; active={}; signals=[]; mids=[]
+    prev_u=None; prev_mid=None; segment=0; active={}; signals=[]; mids=[]
     file_diag=[]; total_msgs=0; total_snapshots=0; pu_breaks=0
     for path in paths:
         df,meta=load_file(path)
