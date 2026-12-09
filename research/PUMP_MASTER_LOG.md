@@ -3813,3 +3813,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Sınır: dosya içi PASS, saatler arası sınırın PASS olduğu anlamına gelmez. 1 Temmuz 07/08/09 dosyalarında snapshot yoktur; bunlar için anchor testi yapılamadı. Bu nedenle tüm 20 dosyanın zinciri henüz kesintisiz ilan edilmedi.
 - Sonraki kontrol için commit `fa9f8a2b4ad3a98d288f173cdf1f284037e3c915`, workflow run `48202436278` (run 11) başlatıldı. Yeni sürüm aynı sembol/tarihte örneklenmiş ardışık saatlerin son `u` değeri ile sonraki saatin ilk `pu` değerini karşılaştırıyor; sonuç bekleniyor.
 - L2 hipotez eşikleri dondurulmuş durumda: ask wall mid'in %0.15–0.80 üstünde; notional >=$10k ve top-20 ask medyanının >=4x'i; 180 saniyede >=%70 çekilme ve ardından mid'in wall seviyesini aşması. Bu kayıt bir strateji performans testi değildir; sinyal başarı/precision sonucu çıkarılmaz.
+
+
+### 10.214.45 — 12 ardışık saat sınırında L2 update zinciri kesintisiz (2026-12-09)
+- Workflow run `48202436278` (run 11), artifact `16237102696`; kod commit'i `fa9f8a2b4ad3a98d288f173cdf1f284037e3c915`.
+- 20 saatlik örnek içinde aynı sembol/tarih için ardışık saat bulunan **12 sınırın 12'sinde** önceki saatin son `final_update_id` değeri, sonraki saatin ilk `prev_final_update_id` değeriyle birebir eşleşti: **12/12 PASS, 0 mismatch, 0 not-checked**.
+- Kontroller EPTUSDT ve AI16ZUSDT 30 Haziran 06→07→08; EPTUSDT, AI16ZDT, ACXUSDT ve 1000WHYUSDT 1 Temmuz 07→08→09 aralıklarını kapsıyor. (Sembol adı: AI16ZUSDT.)
+- Böylece örneklenen aralıklarda hem dosya içi `pu/u` sürekliliği hem de saatler arası devamlılık doğrulandı. 1 Temmuz dosyalarında snapshot bulunmadığından bu üç saatlik akışın başlangıç anchor'ı ayrı olarak kanıtlanmış değildir; 30 Haziran 06-08 EPT/AI16Z ve 30 Haziran 07 ACX/WHY snapshot'ları anchor'lıdır.
+- Bu sonuç veri kalitesi PASS'idir; likidite duvarı sinyalinin performansı değildir. Sonraki aşama, snapshot ile order book'u yeniden kurup dondurulmuş ask-wall eşiklerini gerçek replay'de uygulamaktır. Eşikler değişmedi.
