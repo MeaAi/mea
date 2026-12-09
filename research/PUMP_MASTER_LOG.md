@@ -3867,3 +3867,10 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Sabit eşikler korunuyor: ask wall +0.15–0.80%, notional ≥$10k ve ≥4× top-20 ask median, ≥70% pull (quantity ≤30%) en geç 180s, sonra ayrı parent update'te mid wall seviyesini geçer. Same-update pull/cross sinyali sayılmaz.
 - Workflow run `48258008741` başladı; son kontrol anında artifact indirme adımındaydı. **Replay sonucu henüz yok; sinyal sayısı/başarı oranı yazılmayacak.**
 - Sonuçlar geldiğinde event capture, control false alarm, window-level precision ve signal-level +20% before -10% 60m outcome ayrı raporlanacak. Ham artifact Git'e eklenmeyecek.
+
+
+### 10.214.51 — Strict replay performans düzeltmesi (2026-12-09)
+- İlk geniş replay run `48258008741` artifact'i başarıyla indirdi ve replay adımına geçti. İlk sürüm her update mesajında tüm ask seviyelerini taradığı için gereksiz yüksek hesaplama maliyeti oluşturuyordu.
+- Eşik veya sinyal tanımı değiştirilmeden aday duvar taraması yalnızca mid'in +0.15%–+0.80% bandındaki ask fiyat seviyelerine daraltıldı; fiyat seviyesi indeksi `bisect` ile tutuluyor ve 50 dosyada bir ilerleme yazdırılıyor.
+- Optimize edilmiş aynı test ikinci workflow run olarak başlatıldı: `48258239019`. İlk run `48258008741` de iptal edilemediği için halen paralel olabilir.
+- Bu kayıt anında iki run da sonuç artifact'ini yayımlamamıştı; sinyal metrikleri henüz yok. Ham veri ve MEAFLOW değişmedi.
