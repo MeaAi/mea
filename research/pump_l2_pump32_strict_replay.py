@@ -1,120 +1,168 @@
 #!/usr/bin/env python3
-import io,json,heapq,statistics,bisect,zstandard as zstd
+import io,json,heapq,statistics,bisect
 from pathlib import Path
 from datetime import datetime
+from collections import defaultdict
 import pandas as pd
-SRC=Path("source-artifact");RAW=SRC/"pump_l2_frozen_sample_raw"
+import zstandard as zstd
+
+SRC=Path("source-artifact"); RAW=SRC/"pump_l2_frozen_sample_raw"
 dl=json.loads((SRC/"pump_l2_frozen_sample_download_report.json").read_text())
 manifest=json.loads(Path("research/PUMP32_SAMPLE_MANIFEST_2026-12-06.json").read_text())
 D=zstd.ZstdDecompressor()
-def to_ms(s): return int(datetime.fromisoformat(s.replace("Z","+00:00")).timestamp()*1000)
-def hour_replay(path):
- try: df=pd.read_parquet(io.BytesIO(D.decompress(path.read_bytes())))
- except Exception as e:return {"status":"READ_FAIL","error":repr(e)},[],[]
- need=["event_type","event_time","first_update_id","final_update_id","prev_final_update_id","last_update_id","side","price","quantity"]
- if any(c not in df for c in need):return {"status":"SCHEMA_FAIL"},[],[]
- for c in ["event_time","transaction_time","received_time","first_update_id","final_update_id","prev_final_update_id","last_update_id","price","quantity"]:
-  if c in df:df[c]=pd.to_numeric(df[c],errors="coerce")
- sn=df[df.event_type.astype(str)=="snapshot"];up=df[df.event_type.astype(str)=="update"].copy()
- if sn.empty or up.empty:return {"status":"NO_SNAPSHOT"},[],[]
- s=sn.sort_values(["event_time","last_update_id"],kind="mergesort").iloc[0];sid=int(s.last_update_id)
- sr=sn[(sn.event_time==s.event_time)&(sn.last_update_id==s.last_update_id)]
- book={"bid":{},"ask":{}}
- for r in sr.itertuples(index=False):
-  side=str(r.side).lower();p=float(r.price);q=float(r.quantity)
-  if side in book and p>0 and q>0:book[side][p]=q
- bids,asks=book["bid"],book["ask"];ask_prices=sorted(asks);bh=[-p for p in bids];ah=list(asks);heapq.heapify(bh);heapq.heapify(ah)
- up=up.drop_duplicates(["first_update_id","final_update_id","prev_final_update_id","side","price","quantity"],keep="last")
- sort=["event_time"]+([ "transaction_time"] if "transaction_time" in up else [])+([ "received_time"] if "received_time" in up else [])+["first_update_id","final_update_id"]
- up=up.sort_values(sort,kind="mergesort");msgs=up.drop_duplicates(["first_update_id","final_update_id","prev_final_update_id"]).sort_values(sort,kind="mergesort")
- msgs=msgs[msgs.final_update_id>=sid]
- if msgs.empty:return {"status":"NO_ANCHOR"},[],[]
- f=msgs.iloc[0]
- if not f.first_update_id<=sid<=f.final_update_id:return {"status":"ANCHOR_FAIL"},[],[]
- groups=list(up[up.final_update_id>=sid].groupby(["first_update_id","final_update_id","prev_final_update_id"],sort=False))
- active={};signals=[];mids=[];prev_u=None;prev_mid=None;wall_count=0
- for (U,u,pu),g in groups:
-  U,u,pu=int(U),int(u),int(pu)
-  if prev_u is not None and pu!=prev_u:return {"status":"PU_BREAK"},[],[]
-  prev_u=u
-  for r in g.itertuples(index=False):
-   side=str(r.side).lower()
-   if side not in book:continue
-   p=float(r.price);q=float(r.quantity)
-   if p<=0:continue
-   if q<=0:
-    book[side].pop(p,None)
-    if side=="ask":
-     j=bisect.bisect_left(ask_prices,p)
-     if j<len(ask_prices) and ask_prices[j]==p:ask_prices.pop(j)
-   else:
-    if p not in book[side]:
-     if side=="bid":heapq.heappush(bh,-p)
-     else:heapq.heappush(ah,p);bisect.insort(ask_prices,p)
-    book[side][p]=q
-  while bh and -bh[0] not in bids:heapq.heappop(bh)
-  while ah and ah[0] not in asks:heapq.heappop(ah)
-  if not bh or not ah:continue
-  bb,ba=-bh[0],ah[0]
-  if ba<=bb:continue
-  mid=(bb+ba)/2;t=int(g.event_time.iloc[0]);mids.append((t,mid))
-  top=heapq.nsmallest(20,asks);vals=[p*asks[p] for p in top if asks.get(p,0)>0]
-  if not vals:continue
-  thresh=max(10000,4*statistics.median(vals))
-  lo=bisect.bisect_left(ask_prices,mid*1.0015);hi=bisect.bisect_right(ask_prices,mid*1.008)
-  for p in ask_prices[lo:hi]:
-   q=asks.get(p,0)
-   if p*q>=thresh and p*q>=10000 and p not in active:
-    active[p]={"q0":q,"seen":t,"pull_t":None,"pull_u":None};wall_count+=1
-  for p,st in list(active.items()):
-   if t-st["seen"]>180000:active.pop(p,None);continue
-   q=asks.get(p,0)
-   if q<=.3*st["q0"]:
-    if st["pull_t"] is None:st["pull_t"]=t;st["pull_u"]=u
-   else:st["pull_t"]=None;st["pull_u"]=None
-   if st["pull_t"] is not None and q<=.3*st["q0"] and prev_mid is not None and prev_mid<p<=mid and u>st["pull_u"]:
-    signals.append({"time_ms":t,"wall_price":p,"mid":mid,"pull_pct":100*(1-q/st["q0"]),"wall_age_sec":(t-st["seen"])/1000,"pull_to_cross_sec":(t-st["pull_t"])/1000})
-    active.pop(p,None)
-  prev_mid=mid
- return {"status":"OK","messages":len(groups),"candidate_walls":wall_count,"signals":len(signals)},signals,mids
+
+def to_ms(s):
+    return int(datetime.fromisoformat(s.replace("Z","+00:00")).timestamp()*1000)
+
+def load_file(path):
+    try:
+        df=pd.read_parquet(io.BytesIO(D.decompress(path.read_bytes())))
+    except Exception as e:
+        return None, {"status":"READ_FAIL","error":repr(e)}
+    need=["event_type","event_time","first_update_id","final_update_id","prev_final_update_id","last_update_id","side","price","quantity"]
+    if any(c not in df for c in need):
+        return None, {"status":"SCHEMA_FAIL"}
+    for c in ["event_time","transaction_time","received_time","first_update_id","final_update_id","prev_final_update_id","last_update_id","price","quantity"]:
+        if c in df: df[c]=pd.to_numeric(df[c],errors="coerce")
+    return df, {"status":"LOADED","rows":len(df)}
+
+def snapshot_book(rows):
+    book={"bid":{},"ask":{}}
+    for r in rows.itertuples(index=False):
+        side=str(r.side).lower(); p=float(r.price); q=float(r.quantity)
+        if side in book and p>0 and q>0: book[side][p]=q
+    return book
+
+def replay_symbol(sym, paths):
+    book=None; anchored=False; need_reanchor=True; anchor_id=None
+    prev_u=None; segment=0; active={}; signals=[]; mids=[]
+    file_diag=[]; total_msgs=0; total_snapshots=0; pu_breaks=0
+    for path in paths:
+        df,meta=load_file(path)
+        if df is None:
+            file_diag.append({"file":str(path),"status":meta["status"]}); need_reanchor=True; anchored=False; continue
+        sn=df[df.event_type.astype(str)=="snapshot"].copy()
+        up=df[df.event_type.astype(str)=="update"].copy()
+        # Distinct parent updates retain every price-level row.
+        up=up.drop_duplicates(["first_update_id","final_update_id","prev_final_update_id","side","price","quantity"],keep="last")
+        sort=["event_time"]+(["transaction_time"] if "transaction_time" in up else [])+(["received_time"] if "received_time" in up else [])+["first_update_id","final_update_id"]
+        up=up.sort_values(sort,kind="mergesort")
+        groups=[]
+        for key,g in up.groupby(["first_update_id","final_update_id","prev_final_update_id"],sort=False):
+            groups.append(("update",int(g.event_time.iloc[0]),key,g))
+        # Snapshot messages are full-book anchors, grouped by snapshot lastUpdateId.
+        if not sn.empty:
+            ss=sn.sort_values(["event_time","last_update_id"],kind="mergesort")
+            for sid,g in ss.groupby(["event_time","last_update_id"],sort=False):
+                groups.append(("snapshot",int(sid[0]),int(sid[1]),g))
+        groups.sort(key=lambda x:(x[1],0 if x[0]=="snapshot" else 1,
+                                  int(x[2]) if x[0]=="snapshot" else int(x[2][1])))
+        file_start_msgs=total_msgs; file_breaks=0; file_anchors=0
+        for typ,t,key,g in groups:
+            if typ=="snapshot":
+                total_snapshots+=1
+                if need_reanchor or not anchored:
+                    book=snapshot_book(g); anchor_id=int(key); prev_u=None
+                    anchored=True; need_reanchor=False; segment+=1; active.clear()
+                    file_anchors+=1
+                continue
+            U,u,pu=map(int,key)
+            if not anchored or need_reanchor: continue
+            if u<anchor_id: continue
+            if prev_u is None:
+                if not (U<=anchor_id<=u): continue
+            elif pu!=prev_u:
+                pu_breaks+=1; file_breaks+=1
+                need_reanchor=True; anchored=False; book=None; prev_u=None; active.clear()
+                continue
+            # Apply every level row in the parent update.
+            bids=book["bid"]; asks=book["ask"]
+            for r in g.itertuples(index=False):
+                side=str(r.side).lower()
+                if side not in book: continue
+                p=float(r.price); q=float(r.quantity)
+                if p<=0: continue
+                if q<=0: book[side].pop(p,None)
+                else: book[side][p]=q
+            prev_u=u; total_msgs+=1
+            if not bids or not asks: continue
+            bb=max(bids); ba=min(asks)
+            if ba<=bb: continue
+            mid=(bb+ba)/2; mids.append((t,mid,segment))
+            top=heapq.nsmallest(20,asks)
+            vals=[p*asks[p] for p in top if asks.get(p,0)>0]
+            if not vals: continue
+            threshold=max(10000,4*statistics.median(vals))
+            ask_prices=sorted(asks)
+            lo=bisect.bisect_left(ask_prices,mid*1.0015); hi=bisect.bisect_right(ask_prices,mid*1.008)
+            for p in ask_prices[lo:hi]:
+                q=asks.get(p,0)
+                if p*q>=threshold and p not in active:
+                    active[p]={"q0":q,"seen":t,"pull_t":None,"pull_u":None}; 
+            for p,st in list(active.items()):
+                if t-st["seen"]>180000: active.pop(p,None); continue
+                q=asks.get(p,0)
+                if q<=.3*st["q0"]:
+                    if st["pull_t"] is None: st["pull_t"]=t; st["pull_u"]=u
+                else:
+                    st["pull_t"]=None; st["pull_u"]=None
+                if st["pull_t"] is not None and q<=.3*st["q0"] and p<=mid and u>st["pull_u"]:
+                    signals.append({"symbol":sym,"time_ms":t,"wall_price":p,"mid":mid,
+                                    "pull_pct":100*(1-q/st["q0"]),"wall_age_sec":(t-st["seen"])/1000,
+                                    "pull_to_cross_sec":(t-st["pull_t"])/1000,"segment":segment})
+                    active.pop(p,None)
+        file_diag.append({"file":str(path),"status":"OK","rows":len(df),"snapshot_messages":len(sn.groupby(["event_time","last_update_id"])) if not sn.empty else 0,
+                          "update_messages":sum(1 for x in groups if x[0]=="update"),"replayed_messages":total_msgs-file_start_msgs,
+                          "anchors_started":file_anchors,"pu_breaks":file_breaks,"book_carried_in":not need_reanchor and file_start_msgs>0})
+    return {"signals":signals,"mids":mids,"diagnostics":file_diag,
+            "summary":{"update_messages_replayed":total_msgs,"snapshot_messages_seen":total_snapshots,"pu_breaks":pu_breaks,
+                       "segments_anchored":segment}}
+
 def main():
- paths=set()
- for w in dl.get("anchor_windows",[]):
-  for f in w.get("files",[]):paths.add(RAW/f)
- statuses=[];signals={};mids={}
- for file_index,p in enumerate(sorted(paths),1):
-  if not p.exists():statuses.append({"file":str(p),"status":"MISSING"});continue
-  sym=p.parent.name;st,ss,mm=hour_replay(p);statuses.append({"file":str(p),**st})
-  if st.get("status")=="OK":
-   signals.setdefault(sym,[]).extend(ss);mids.setdefault(sym,[]).extend(mm)
-  if file_index%50==0:print(f"Replay progress {file_index}/{len(paths)} hours; signals {sum(len(v) for v in signals.values())}",flush=True)
- for sym in mids:mids[sym].sort()
- for sym in signals:signals[sym].sort(key=lambda x:x["time_ms"])
- windows=[]
- for w in dl.get("anchor_windows",[]):
-  sym=w["symbol"];a=to_ms(w["window_start"]);b=to_ms(w["window_end"])
-  ss=[x for x in signals.get(sym,[]) if a<=x["time_ms"]<=b]
-  windows.append({"symbol":sym,"kind":w["kind"],"signal_count":len(ss),"signal_times":[x["time_ms"] for x in ss],"window_start":w["window_start"],"window_end":w["window_end"]})
- sigout=[]
- for sym,ss in signals.items():
-  mm=mids.get(sym,[]);tt=[x[0] for x in mm]
-  for s in ss:
-   i=next((i for i,t in enumerate(tt) if t>=s["time_ms"]),None);row={"symbol":sym,**s}
-   fut=[] if i is None else [(t,p) for t,p in mm[i+1:] if t<=s["time_ms"]+3600000]
-   if not fut:row["outcome"]="NO_FORWARD_DATA"
-   else:
-    tp=next((t for t,p in fut if p>=s["mid"]*1.20),None);sl=next((t for t,p in fut if p<=s["mid"]*.90),None)
-    row["outcome"]="TP20_FIRST" if tp is not None and (sl is None or tp<sl) else ("SL10_FIRST" if sl is not None and (tp is None or sl<tp) else "NEITHER_60M")
-    row["mfe60_pct"]=(max(p for t,p in fut)/s["mid"]-1)*100;row["mae60_pct"]=(min(p for t,p in fut)/s["mid"]-1)*100
-   sigout.append(row)
- ev=[x for x in windows if x["kind"]=="event"];co=[x for x in windows if x["kind"].startswith("control")]
- ea=sum(x["signal_count"]>0 for x in ev);ca=sum(x["signal_count"]>0 for x in co)
- counts={k:sum(x.get("outcome")==k for x in sigout) for k in ["TP20_FIRST","SL10_FIRST","NEITHER_60M","NO_FORWARD_DATA"]}
- report={"source_run":47934618156,"source_artifact":16115436998,"manifest_events":len(manifest["events"]),"manifest_controls":sum(len(x["controls"]) for x in manifest["events"]),
- "eligible_events":dl.get("eligible_event_pairs"),"eligible_anchors":dl.get("eligible_anchors"),"unique_hour_files":len(paths),"valid_hour_files":sum(x.get("status")=="OK" for x in statuses),"invalid_or_missing_hour_files":sum(x.get("status")!="OK" for x in statuses),
- "event_windows":len(ev),"events_with_signal":ea,"event_capture":ea/len(ev) if ev else None,"control_windows":len(co),"controls_with_signal":ca,"control_false_alarm":ca/len(co) if co else None,
- "window_precision":ea/(ea+ca) if ea+ca else None,"signals":len(sigout),"outcomes_60m":counts,"tp20_first_rate":counts["TP20_FIRST"]/len(sigout) if sigout else None,
- "windows_detail":windows,"signals_detail":sigout,"hour_diagnostics":statuses}
- Path("pump_l2_pump32_strict_report.json").write_text(json.dumps(report,indent=2))
- print(json.dumps({k:v for k,v in report.items() if k not in ["windows_detail","signals_detail","hour_diagnostics"]},indent=2))
-if __name__=="__main__":main()
+    by_symbol=defaultdict(set)
+    for w in dl.get("anchor_windows",[]):
+        for f in w.get("files",[]): by_symbol[w["symbol"]].add(RAW/f)
+    all_signals={}; all_mids={}; all_diag=[]; summaries={}
+    for sym,paths in sorted(by_symbol.items()):
+        ordered=sorted(paths,key=lambda p:p.name)
+        result=replay_symbol(sym,ordered)
+        all_signals[sym]=result["signals"]; all_mids[sym]=result["mids"]
+        all_diag.extend(result["diagnostics"]); summaries[sym]=result["summary"]
+        print(f"{sym}: files={len(ordered)} updates={result['summary']['update_messages_replayed']} anchors={result['summary']['segments_anchored']} pu_breaks={result['summary']['pu_breaks']} signals={len(result['signals'])}",flush=True)
+    windows=[]
+    for w in dl.get("anchor_windows",[]):
+        sym=w["symbol"]; a=to_ms(w["window_start"]); b=to_ms(w["window_end"])
+        ss=[x for x in all_signals.get(sym,[]) if a<=x["time_ms"]<=b]
+        windows.append({"symbol":sym,"kind":w["kind"],"signal_count":len(ss),"signal_times":[x["time_ms"] for x in ss],
+                        "window_start":w["window_start"],"window_end":w["window_end"]})
+    sigout=[]
+    for sym,ss in all_signals.items():
+        mm=sorted(all_mids.get(sym,[]),key=lambda x:x[0])
+        for s in ss:
+            fut=[(t,p) for t,p,seg in mm if s["time_ms"]<t<=s["time_ms"]+3600000 and seg==s["segment"]]
+            row=dict(s)
+            if not fut: row["outcome"]="NO_FORWARD_DATA"
+            else:
+                tp=next((t for t,p in fut if p>=s["mid"]*1.20),None)
+                sl=next((t for t,p in fut if p<=s["mid"]*.90),None)
+                row["outcome"]="TP20_FIRST" if tp is not None and (sl is None or tp<sl) else ("SL10_FIRST" if sl is not None and (tp is None or sl<tp) else "NEITHER_60M")
+                row["mfe60_pct"]=(max(p for t,p in fut)/s["mid"]-1)*100
+                row["mae60_pct"]=(min(p for t,p in fut)/s["mid"]-1)*100
+            sigout.append(row)
+    ev=[x for x in windows if x["kind"]=="event"]; co=[x for x in windows if x["kind"].startswith("control")]
+    ea=sum(x["signal_count"]>0 for x in ev); ca=sum(x["signal_count"]>0 for x in co)
+    outcomes={k:sum(x.get("outcome")==k for x in sigout) for k in ["TP20_FIRST","SL10_FIRST","NEITHER_60M","NO_FORWARD_DATA"]}
+    report={"source_run":47934618156,"source_artifact":16115436998,
+            "manifest_events":len(manifest["events"]),"manifest_controls":sum(len(x["controls"]) for x in manifest["events"]),
+            "eligible_events":dl.get("eligible_event_pairs"),"eligible_anchors":dl.get("eligible_anchors"),
+            "unique_hour_files":sum(len(v) for v in by_symbol.values()),
+            "valid_hour_files":sum(x.get("status")=="OK" for x in all_diag),
+            "invalid_or_missing_hour_files":sum(x.get("status")!="OK" for x in all_diag),
+            "symbol_replay_summary":summaries,"event_windows":len(ev),"events_with_signal":ea,
+            "event_capture":ea/len(ev) if ev else None,"control_windows":len(co),"controls_with_signal":ca,
+            "control_false_alarm":ca/len(co) if co else None,"window_precision":ea/(ea+ca) if ea+ca else None,
+            "signals":len(sigout),"outcomes_60m":outcomes,"tp20_first_rate":outcomes["TP20_FIRST"]/len(sigout) if sigout else None,
+            "windows_detail":windows,"signals_detail":sigout,"hour_diagnostics":all_diag}
+    Path("pump_l2_pump32_strict_report.json").write_text(json.dumps(report,indent=2))
+    print(json.dumps({k:v for k,v in report.items() if k not in ["windows_detail","signals_detail","hour_diagnostics"]},indent=2))
+if __name__=="__main__": main()
