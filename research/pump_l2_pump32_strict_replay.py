@@ -106,7 +106,7 @@ def replay_symbol(sym, paths):
                     if st["pull_t"] is None: st["pull_t"]=t; st["pull_u"]=u
                 else:
                     st["pull_t"]=None; st["pull_u"]=None
-                if st["pull_t"] is not None and q<=.3*st["q0"] and p<=mid and u>st["pull_u"]:
+                if st["pull_t"] is not None and q<=.3*st["q0"] and prev_mid is not None and prev_mid<p<=mid and u>st["pull_u"]:
                     signals.append({"symbol":sym,"time_ms":t,"wall_price":p,"mid":mid,
                                     "pull_pct":100*(1-q/st["q0"]),"wall_age_sec":(t-st["seen"])/1000,
                                     "pull_to_cross_sec":(t-st["pull_t"])/1000,"segment":segment})
