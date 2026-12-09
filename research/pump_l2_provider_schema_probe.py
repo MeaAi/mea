@@ -59,18 +59,19 @@ def probe(sym,day,hour):
     if ids.loc[i,"final_update_id"]<=prev_u:nonincreasing+=1
    out["message_sequence"]={"ordering":"event_time, transaction_time, received_time, U, u","messages_with_final_id":len(ids),"adjacent_pu_mismatches":pu_mismatch,
     "nonincreasing_final_id_steps":nonincreasing,"sample_mismatches":gap_pairs}
-   # Test every snapshot against the first exchange update at/after its time.
-   # USD-M initial synchronization: lastUpdateId must be within [U,u].
+   # Binance snapshot sync rule: discard buffered events while u < lastUpdateId;
+   # the first remaining event must satisfy U <= lastUpdateId <= u. Select by
+   # update-ID chronology, not wall-clock timestamp relative to snapshot fetch.
    anchors=[]
    if len(snaps) and len(ids):
     for _,sr in snaps.iterrows():
      sid=pd.to_numeric(pd.Series([sr.last_update_id]),errors="coerce").iloc[0]
-     later=ids[ids.event_time>=sr.event_time]
-     if len(later):
-      ev=later.iloc[0]
+     eligible=ids[ids.final_update_id>=sid]
+     if len(eligible):
+      ev=eligible.iloc[0]
       anchors.append({"snapshot_event_time":int(sr.event_time),"lastUpdateId":int(sid),
-       "first_later_U":None if pd.isna(ev.first_update_id) else int(ev.first_update_id),
-       "first_later_u":int(ev.final_update_id),
+       "first_eligible_U":None if pd.isna(ev.first_update_id) else int(ev.first_update_id),
+       "first_eligible_u":int(ev.final_update_id),
        "compatible_U_le_id_le_u":bool(ev.first_update_id<=sid<=ev.final_update_id)})
    out["snapshot_anchor"]={"snapshots_checked":len(anchors),"compatible_count":sum(a["compatible_U_le_id_le_u"] for a in anchors),
     "examples":anchors[:8]}
