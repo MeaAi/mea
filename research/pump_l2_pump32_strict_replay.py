@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import io,json,heapq,statistics,bisect
+import io,json,heapq,statistics,bisect,os
 from pathlib import Path
 from datetime import datetime
 from collections import defaultdict
@@ -156,6 +156,11 @@ def main():
     by_symbol=defaultdict(set)
     for w in dl.get("anchor_windows",[]):
         for f in w.get("files",[]): by_symbol[w["symbol"]].add(RAW/f)
+    selected={x.strip().upper() for x in os.environ.get("PUMP_SYMBOLS","").split(",") if x.strip()}
+    if selected:
+        by_symbol=defaultdict(set,{k:v for k,v in by_symbol.items() if k.upper() in selected})
+    if not by_symbol:
+        raise SystemExit("No symbols selected; check PUMP_SYMBOLS")
     all_signals={}; all_mids={}; all_diag=[]; summaries={}
     for sym,paths in sorted(by_symbol.items()):
         ordered=sorted(paths,key=lambda p:p.name)
@@ -232,6 +237,7 @@ def main():
             "control_windows_total":len(co_all),"control_windows_covered":len(co),"control_false_alarm":ca/len(co) if co else None,"window_precision":ea/(ea+ca) if ea+ca else None,
             "signals":len(sigout),"outcomes_60m":outcomes,"outcome_sample_n":evaluated,"tp20_first_rate":outcomes["TP20_FIRST"]/evaluated if evaluated else None,
             "windows_detail":windows,"signals_detail":sigout,"hour_diagnostics":all_diag}
-    Path("pump_l2_pump32_strict_report.json").write_text(json.dumps(report,indent=2))
+    out=os.environ.get("PUMP_REPORT_PATH","pump_l2_pump32_strict_report.json")
+    Path(out).write_text(json.dumps(report,indent=2))
     print(json.dumps({k:v for k,v in report.items() if k not in ["windows_detail","signals_detail","hour_diagnostics"]},indent=2))
 if __name__=="__main__": main()
