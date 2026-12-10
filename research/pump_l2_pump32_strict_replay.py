@@ -164,12 +164,22 @@ def main():
         all_diag.extend(result["diagnostics"]); summaries[sym]=result["summary"]
         print(f"{sym}: files={len(ordered)} updates={result['summary']['update_messages_replayed']} anchors={result['summary']['segments_anchored']} pu_breaks={result['summary']['pu_breaks']} signals={len(result['signals'])}",flush=True)
     segment_ranges={}
+    segment_diagnostics={}
     for sym,mm in all_mids.items():
         ranges={}
         for t,p,seg in mm:
-            if seg not in ranges: ranges[seg]=[t,t]
-            else: ranges[seg][0]=min(ranges[seg][0],t); ranges[seg][1]=max(ranges[seg][1],t)
+            if seg not in ranges: ranges[seg]=[t,t,1]
+            else: ranges[seg][0]=min(ranges[seg][0],t); ranges[seg][1]=max(ranges[seg][1],t); ranges[seg][2]+=1
         segment_ranges[sym]=ranges
+        durations=sorted(max(0,(v[1]-v[0])/60000) for v in ranges.values())
+        segment_diagnostics[sym]={"segments_with_mid":len(ranges),
+            "segments_ge_60m":sum(x>=60 for x in durations),
+            "segments_ge_30m":sum(x>=30 for x in durations),
+            "duration_min":min(durations) if durations else None,
+            "duration_median":statistics.median(durations) if durations else None,
+            "duration_p90":durations[min(len(durations)-1,int(.9*(len(durations)-1)))] if durations else None,
+            "duration_max":max(durations) if durations else None,
+            "mid_observations":len(mm)}
     windows=[]
     for w in dl.get("anchor_windows",[]):
         sym=w["symbol"]; a=to_ms(w["window_start"]); b=to_ms(w["window_end"])
@@ -179,12 +189,23 @@ def main():
                         "window_start":w["window_start"],"window_end":w["window_end"],
                         "coverage_status":"FULL" if covered is not None else "PARTIAL_OR_GAP","coverage_segment":covered})
     sigout=[]
+    outcome_coverage_diag={"same_segment_full_60m":0,"any_segment_full_60m":0,
+                           "signals_with_any_future_mid":0,"signals_total":sum(map(len,all_signals.values()))}
     for sym,ss in all_signals.items():
         mm=sorted(all_mids.get(sym,[]),key=lambda x:x[0])
+        mt=[x[0] for x in mm]
         for s in ss:
-            fut=[(t,p) for t,p,seg in mm if s["time_ms"]<t<=s["time_ms"]+3600000 and seg==s["segment"]]
+            end=s["time_ms"]+3600000
+            l=bisect.bisect_right(mt,s["time_ms"]); r=bisect.bisect_right(mt,end)
+            all_fut=mm[l:r]
+            fut=[x for x in all_fut if x[2]==s["segment"]]
             row=dict(s)
-            full_60m=bool(fut) and fut[-1][0]>=s["time_ms"]+3600000
+            if all_fut: outcome_coverage_diag["signals_with_any_future_mid"]+=1
+            any_full=bool(all_fut) and all_fut[-1][0]>=end
+            same_full=bool(fut) and fut[-1][0]>=end
+            if any_full: outcome_coverage_diag["any_segment_full_60m"]+=1
+            if same_full: outcome_coverage_diag["same_segment_full_60m"]+=1
+            full_60m=same_full
             if not full_60m: row["outcome"]="INCOMPLETE_60M"
             else:
                 tp=next((t for t,p in fut if p>=s["mid"]*1.20),None)
@@ -204,7 +225,9 @@ def main():
             "unique_hour_files":sum(len(v) for v in by_symbol.values()),
             "valid_hour_files":sum(x.get("status")=="OK" for x in all_diag),
             "invalid_or_missing_hour_files":sum(x.get("status")!="OK" for x in all_diag),
-            "symbol_replay_summary":summaries,"event_windows_total":len(ev_all),"event_windows_covered":len(ev),"events_with_signal":ea,
+            "symbol_replay_summary":summaries,"segment_diagnostics":segment_diagnostics,
+            "outcome_coverage_diagnostic_nonvalidated_cross_segment":outcome_coverage_diag,
+            "event_windows_total":len(ev_all),"event_windows_covered":len(ev),"events_with_signal":ea,
             "event_capture":ea/len(ev) if ev else None,"control_windows":len(co),"controls_with_signal":ca,
             "control_windows_total":len(co_all),"control_windows_covered":len(co),"control_false_alarm":ca/len(co) if co else None,"window_precision":ea/(ea+ca) if ea+ca else None,
             "signals":len(sigout),"outcomes_60m":outcomes,"outcome_sample_n":evaluated,"tp20_first_rate":outcomes["TP20_FIRST"]/evaluated if evaluated else None,
