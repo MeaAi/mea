@@ -13,6 +13,21 @@ jobs:
   replay:
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: acx_ai16z
+            symbols: ACXUSDT,AI16ZUSDT
+          - group: aria_cudis
+            symbols: ARIAUSDT,CUDISUSDT
+          - group: ept_fxs
+            symbols: EPTUSDT,FXSUSDT
+          - group: open_velvet
+            symbols: OPENUSDT,VELVETUSDT
+    env:
+      PUMP_SYMBOLS: ${{ matrix.symbols }}
+      PUMP_REPORT_PATH: pump_l2_pump32_strict_report_${{ matrix.group }}.json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,6 +45,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pump-l2-pump32-strict-replay
-          path: pump_l2_pump32_strict_report.json
+          name: pump-l2-pump32-strict-replay-${{ matrix.group }}
+          path: pump_l2_pump32_strict_report_${{ matrix.group }}.json
           retention-days: 7
