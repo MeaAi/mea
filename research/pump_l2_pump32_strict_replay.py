@@ -52,8 +52,10 @@ def replay_symbol(sym, paths):
             # timestamps, not parquet row position. Provider probe showed row-order
             # replay creates artificial PU breaks in this frozen sample.
             et=int(g.event_time.iloc[0])
-            tt=int(g.transaction_time.iloc[0]) if "transaction_time" in g else et
-            rt=int(g.received_time.iloc[0]) if "received_time" in g else tt
+            tx=g.transaction_time.iloc[0] if "transaction_time" in g else et
+            rx=g.received_time.iloc[0] if "received_time" in g else tx
+            tt=int(tx) if pd.notna(tx) else et
+            rt=int(rx) if pd.notna(rx) else tt
             groups.append((et,tt,rt,0,"update",tuple(map(int,key)),int(g["_row_order"].min()),g))
         # Snapshot halves are grouped by event_time + last_update_id. On a tie,
         # process snapshot before updates, then use deterministic update IDs.
@@ -61,8 +63,10 @@ def replay_symbol(sym, paths):
             sn=sn.copy(); sn["_row_order"]=sn.index
             for sid,g in sn.groupby(["event_time","last_update_id"],sort=False):
                 et=int(sid[0])
-                tt=int(g.transaction_time.iloc[0]) if "transaction_time" in g else et
-                rt=int(g.received_time.iloc[0]) if "received_time" in g else tt
+                tx=g.transaction_time.iloc[0] if "transaction_time" in g else et
+                rx=g.received_time.iloc[0] if "received_time" in g else tx
+                tt=int(tx) if pd.notna(tx) else et
+                rt=int(rx) if pd.notna(rx) else tt
                 groups.append((et,tt,rt,0,"snapshot",(int(sid[1]),),int(g["_row_order"].min()),g))
         groups.sort(key=lambda x:(x[0],x[1],x[2],0 if x[4]=="snapshot" else 1,x[5],x[6]))
         file_start_msgs=total_msgs; file_breaks=0; file_anchors=0
