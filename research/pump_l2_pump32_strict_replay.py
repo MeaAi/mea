@@ -241,3 +241,5 @@ def main():
     Path(out).write_text(json.dumps(report,indent=2))
     print(json.dumps({k:v for k,v in report.items() if k not in ["windows_detail","signals_detail","hour_diagnostics"]},indent=2))
 if __name__=="__main__": main()
+
+# Run 14 fix validation trigger: report range tuples contain start, end, and observation count.
