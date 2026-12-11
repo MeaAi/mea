@@ -3978,3 +3978,10 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Mevcut GitHub bağlantısında workflow dispatch veya Actions write/dispatch aracı bulunmuyor; görünen `fetch` aracı GET-only. Bu nedenle bu oturumdan `workflow_dispatch` çağrısı yapılamadı. Workflow YAML'de `workflow_dispatch` zaten etkin.
 - Bilimsel durum değişmedi: 535 ham sinyal performans sonucu değildir; dört JSON raporu henüz yok; event/control tam kapsaması ve same-segment 60m TP20/SL10 outcome henüz hesaplanmadı. Kaynak artifact `16115436998` korunuyor, yeni ham veri indirilmedi ve eşikler değiştirilmedi.
 - Sonraki zorunlu adım: GitHub Actions sayfasında **PUMP32 strict L2 ask-wall replay** workflow'unu `Run workflow` ile `research/pump14-microstructure-sample` dalında manuel başlatmak. Sonra bu yeni run'ın dört job/artifact'ini doğrula; başarılı değilse logları incele. Bu işlem yapılmadan performans sonucu veya başarı iddiası yok.
+
+
+### 10.214.65 — Run 18 başlatıldı: tuple düzeltmesi sonrası dört parçalı L2 replay (2026-12-11)
+- Düzeltme sonrası script dosyasına yalnızca doğrulama tetikleyici yorum satırı eklendi; çalışma mantığı değişmedi. Push commit: `b372c90a70b92be67a48c8e69628e2bf0709e8ca`.
+- GitHub Actions Run 18 oluşturuldu: https://github.com/MeaAi/mea/actions/runs/48871010620 . Workflow dört matrix job'a ayrıldı; ilk durum sorgusunda ACX/AI16Z, ARIA/CUDIS ve EPT/FXS `in_progress`, OPEN/VELVET `queued`.
+- Bu, Run 14'teki üç alanlı segment aralığı unpack düzeltmesinin gerçek workflow doğrulamasıdır. Kaynak artifact `16115436998` ve sabit sinyal eşikleri kullanılmaya devam ediyor; ham veri yeniden indirme talebi yok.
+- Run 18 henüz tamamlanmadı; bu aşamada sinyal başarı/precision/TP20/SL10 sonucu raporlanamaz. Dört job tamamlanıp JSON artifact'leri doğrulanınca tam pencere kapsaması, segment süreleri ve same-segment 60m outcome hesaplanacak.
