@@ -3962,3 +3962,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Düzeltme: script'e `PUMP_SYMBOLS` ile sembol filtresi ve `PUMP_REPORT_PATH` ile ayrı çıktı dosyası eklendi. Workflow dört bağımsız iki-sembollü matrix job'a bölünüyor: ACX/AI16Z, ARIA/CUDIS, EPT/FXS, OPEN/VELVET. `fail-fast: false` ve job başına 360 dakika korunuyor; her job kendi JSON raporunu ayrı artifact olarak yükleyecek. Böylece her parça bağımsız tamamlanıp saklanabilecek.
 - Bilimsel sınırlar değişmedi: PUMP32 ask-wall eşikleri sabit; aynı segmentte tam 60m olmadan TP20/SL10 sonucu sınıflanmayacak. Segmentler arası mid birleştirme yalnızca kapsama teşhisi. Ham veri artifact'i aynı; yeni branch yok.
 - Sonraki adım: parçalı replay'i çalıştır, dört artifact'i doğrula, sembol raporlarını birleştirerek segment süreleri ve outcome kapsama teşhisini hesapla; ardından bu sonucu PUMP master log'a ekle. Henüz pozitif sinyal başarısı iddia edilmiyor.
+
+
+
+### 10.214.63 — Run 14 rapor hatası düzeltmesi ve araştırma dalı doğrulaması (2026-12-11)
+- Run 14'ün dört grubunda ortak olan rapor aşaması tuple-unpack hatası doğrulandı. Segment aralığı üç değer `[start_ms, end_ms, mid_count]` içerdiğinden coverage döngüsü üçüncü elemanı da karşılayacak şekilde düzeltildi: `for seg,(lo,hi,_) ...`. Sinyal/coverage/outcome kuralları ve eşikler değişmedi.
+- Düzeltme script'i `research/pump14-microstructure-sample` araştırma dalına da uygulandı; script content SHA `6fbd2bb6aaab44f1941cfe0209b5f1f88dfbde3e`. Ana stratejiye dokunulmadı.
+- Workflow yalnızca bu araştırma dalındaki ilgili dosya push'larında otomatik çalışır; düzeltme sonrası run henüz doğrulanmadı. Aynı frozen kaynak artifact `16115436998` kullanılacak; yeni ham veri indirme yok.
+- Run 14'ün sekiz sembolde ürettiği toplam 535 ham sinyal başarı sayılmaz. Yeni run tamamlanınca dört JSON artifact, tam pencere kapsaması ve same-segment 60m outcome birlikte değerlendirilecek.
