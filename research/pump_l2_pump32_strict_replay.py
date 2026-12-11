@@ -188,7 +188,7 @@ def main():
     windows=[]
     for w in dl.get("anchor_windows",[]):
         sym=w["symbol"]; a=to_ms(w["window_start"]); b=to_ms(w["window_end"])
-        covered=next((seg for seg,(lo,hi) in segment_ranges.get(sym,{}).items() if lo<=a and hi>=b),None)
+        covered=next((seg for seg,(lo,hi,_) in segment_ranges.get(sym,{}).items() if lo<=a and hi>=b),None)
         ss=[x for x in all_signals.get(sym,[]) if covered is not None and x["segment"]==covered and a<=x["time_ms"]<=b]
         windows.append({"symbol":sym,"kind":w["kind"],"signal_count":len(ss),"signal_times":[x["time_ms"] for x in ss],
                         "window_start":w["window_start"],"window_end":w["window_end"],
