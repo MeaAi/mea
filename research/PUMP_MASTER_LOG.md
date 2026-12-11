@@ -3970,3 +3970,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Düzeltme script'i `research/pump14-microstructure-sample` araştırma dalına da uygulandı; script content SHA `6fbd2bb6aaab44f1941cfe0209b5f1f88dfbde3e`. Ana stratejiye dokunulmadı.
 - Workflow yalnızca bu araştırma dalındaki ilgili dosya push'larında otomatik çalışır; düzeltme sonrası run henüz doğrulanmadı. Aynı frozen kaynak artifact `16115436998` kullanılacak; yeni ham veri indirme yok.
 - Run 14'ün sekiz sembolde ürettiği toplam 535 ham sinyal başarı sayılmaz. Yeni run tamamlanınca dört JSON artifact, tam pencere kapsaması ve same-segment 60m outcome birlikte değerlendirilecek.
+
+
+### 10.214.64 — Düzeltme sonrası workflow tetikleme kontrolü (2026-12-11)
+- Araştırma dalında workflow dosyasına yalnızca açıklama satırı eklenerek ilgili path-filter'ı karşılayan yeni push commit'i oluşturuldu: `87a8e6268d3abb5cadd3d54653fd04400ecdce8b`. Dal HEAD bu commit olarak doğrulandı; workflow GitHub API'de `active`.
+- Bu commit için `push` event'li workflow run sorgusu boş döndü. Dolayısıyla yeni replay'in başladığına dair kanıt yok; Run 14'ün eski hatalı commit'ini rerun etmek doğru değil.
+- Mevcut GitHub bağlantısında workflow dispatch veya Actions write/dispatch aracı bulunmuyor; görünen `fetch` aracı GET-only. Bu nedenle bu oturumdan `workflow_dispatch` çağrısı yapılamadı. Workflow YAML'de `workflow_dispatch` zaten etkin.
+- Bilimsel durum değişmedi: 535 ham sinyal performans sonucu değildir; dört JSON raporu henüz yok; event/control tam kapsaması ve same-segment 60m TP20/SL10 outcome henüz hesaplanmadı. Kaynak artifact `16115436998` korunuyor, yeni ham veri indirilmedi ve eşikler değiştirilmedi.
+- Sonraki zorunlu adım: GitHub Actions sayfasında **PUMP32 strict L2 ask-wall replay** workflow'unu `Run workflow` ile `research/pump14-microstructure-sample` dalında manuel başlatmak. Sonra bu yeni run'ın dört job/artifact'ini doğrula; başarılı değilse logları incele. Bu işlem yapılmadan performans sonucu veya başarı iddiası yok.
