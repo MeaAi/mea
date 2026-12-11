@@ -1,4 +1,5 @@
 name: PUMP32 strict L2 ask-wall replay
+# Re-trigger validation after fixing three-field segment_ranges unpacking.
 on:
   push:
     branches: [research/pump14-microstructure-sample]
