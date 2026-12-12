@@ -43,6 +43,12 @@ def write_jsonl(path, rows):
     tmp.write_text("".join(json.dumps(x,sort_keys=True,separators=(",",":"))+"\n" for x in rows),encoding="utf-8")
     tmp.replace(path)
 
+def append_jsonl(path, rows):
+    if not rows: return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a",encoding="utf-8") as f:
+        for row in rows: f.write(json.dumps(row,sort_keys=True,separators=(",",":"))+"\\n")
+
 
 def calculate_features(symbol, rows, scan_ms, open_interest=None, premium=None, btc_context=None):
     closed=[r for r in rows if int(r[6]) < scan_ms]
@@ -68,7 +74,7 @@ def calculate_features(symbol, rows, scan_ms, open_interest=None, premium=None, 
     return {
       "scan_time_utc":utc(scan_ms),"scan_time_ms":scan_ms,"bar_close_time_utc":utc(int(w[-1][6])),
       "symbol":symbol,"close":c[-1],"return_5m_pct":ret(5),"return_15m_pct":ret(15),
-      "return_1h_pct":ret(60),"return_3h_pct":ret(180),"return_6h_pct":ret(360),
+      "return_1h_pct":ret(60),"return_3h_pct":ret(180),"return_4h_pct":ret(240),"return_6h_pct":ret(360),
       "return_12h_pct":ret(720),"return_18h_pct":ret(1080-1),
       "rsi14":rsi(),"atr14_pct":atr/c[-1]*100,
       "realized_vol_1h_pct":(sum((c[i]/c[i-1]-1)**2 for i in range(len(c)-60,len(c)))**0.5)*100,
@@ -163,7 +169,7 @@ def main():
     signals=read_jsonl(sig_path); known={x["signal_id"] for x in signals}
     deadline=time.time()+a.minutes*60
     scans=0
-    feature_rows=read_jsonl(feature_path)
+    feature_rows_total=len(read_jsonl(feature_path))
     while time.time()<deadline:
         cycle_start=time.time(); now_ms=int(cycle_start*1000); errors=[]
         try:
@@ -189,7 +195,7 @@ def main():
                 feat=calculate_features(symbol,rows,now_ms,oi,premium_map.get(symbol),btc_context)
                 if feat:
                     per_symbol_rows.append(feat)
-                    if symbol=="BTCUSDT": btc_context={"btc_return_1h_pct":feat["return_1h_pct"],"btc_return_4h_pct":feat["return_6h_pct"],"btc_rsi14":feat["rsi14"],"btc_atr14_pct":feat["atr14_pct"]}
+                    if symbol=="BTCUSDT": btc_context={"btc_return_1h_pct":feat["return_1h_pct"],"btc_return_4h_pct":feat["return_4h_pct"],"btc_rsi14":feat["rsi14"],"btc_atr14_pct":feat["atr14_pct"]}
                 if sig and sig["signal_id"] not in known:
                     signals.append(sig); known.add(sig["signal_id"]); new.append(sig)
             except Exception as e: errors.append(symbol+":"+repr(e))
@@ -199,7 +205,8 @@ def main():
             fr["signal_now"]=any(s["symbol"]==fr["symbol"] and s["signal_time_ms"]==int(fr["bar_close_time_utc"].replace("-","").replace(":","").replace("+00:00","")) for s in [])
         signal_symbols={s["symbol"] for s in new}
         for fr in per_symbol_rows: fr["signal_now"]=fr["symbol"] in signal_symbols
-        feature_rows.extend(per_symbol_rows)
+        append_jsonl(feature_path,per_symbol_rows)
+        feature_rows_total += len(per_symbol_rows)
         validations=0
         for sig in signals:
             if sig["status"]=="OPEN":
@@ -212,18 +219,18 @@ def main():
               "closed_signals":sum(x["status"]=="CLOSED" for x in signals),
               "validation_updates":validations,"errors":errors}
         old=read_jsonl(scan_path); old.append(scan)
-        write_jsonl(sig_path,signals); write_jsonl(scan_path,old); write_jsonl(feature_path,feature_rows)
+        write_jsonl(sig_path,signals); write_jsonl(scan_path,old)
         print(json.dumps(scan,sort_keys=True),flush=True)
         sleep=max(0,a.interval-(time.time()-cycle_start))
         if time.time()+sleep<deadline: time.sleep(sleep)
     write_jsonl(sig_path,signals)
-    write_jsonl(scan_path,read_jsonl(scan_path)); write_jsonl(feature_path,feature_rows)
+    write_jsonl(scan_path,read_jsonl(scan_path))
     counts={}
     for x in signals:
         if x["status"]=="CLOSED": counts[x["outcome"]]=counts.get(x["outcome"],0)+1
     report={"mode":"BINANCE_PUBLIC_READ_ONLY_PUMP32_FORWARD_VALIDATION","started_session_utc":utc(int((deadline-a.minutes*60)*1000)),
             "finished_session_utc":utc(),"session_minutes":a.minutes,"scans":scans,
-            "symbols_per_scan":a.max_symbols,"feature_rows_total":len(feature_rows),"features_file":str(feature_path),"total_signals":len(signals),
+            "symbols_per_scan":a.max_symbols,"feature_rows_total":feature_rows_total,"features_file":str(feature_path),"total_signals":len(signals),
             "open_signals":sum(x["status"]=="OPEN" for x in signals),
             "closed_outcomes":counts,"signals_file":str(sig_path),"scans_file":str(scan_path),
             "note":"+20% is the historical event threshold, not a forecast. No orders placed."}
