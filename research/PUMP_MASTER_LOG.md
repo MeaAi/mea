@@ -4057,3 +4057,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Veri sınırlaması: depth20@100ms hâlâ kısmi derinlik snapshot'ıdır; tam diff-depth/order-ID akışı değildir. Taker-buy oranı 1m kline taker-buy quote alanından türetilir; trade-level aggressor stream değildir.
 - Test durumu: kaynak güncellemesi ve Actions koşusu başlatılmadan önce kod/çalışma zamanı QA kapısı beklemede. Özellik performansı hakkında henüz sonuç yok.
 - MEAFLOW etkisi: yok; yalnızca `research/pump14-microstructure-sample` dalı.
+
+
+### 10.214.74 — canlı özellik dosyası append optimizasyonu ve BTC ufku düzeltmesi (2026-12-12T14:47:57.537Z)
+- İlk güncellemede özellik dosyası her taramada belleğe alınıp bütünüyle yeniden yazılıyordu. 6 saatlik üst sınırda gereksiz kümülatif disk yazımını önlemek için özellik satırları artık JSONL'e append edilir; toplam satır sayısı oturum başında bir kez okunup sayaçla ilerletilir.
+- BTC rejim bağlamındaki 4h getiri alanı 6h serisine yanlış bağlanmıştı; ayrı 4h getiri hesaplanarak düzeltildi.
+- Bu değişiklik veri karar eşiklerini değiştirmez; PUMP32 kuralı hâlâ dondurulmuştur.
+- Yeni kaynak commit'i ile concurrency `cancel-in-progress: true` aynı gruptaki önceki güncellenmiş koşuyu iptal edip son sürümü başlatmalıdır. Önceki güncellenmiş koşunun iptal ve yeni koşunun başlangıç durumu Actions üzerinden ayrıca doğrulanacak.
+- Henüz performans sonucu yok; bu kayıt yalnızca veri toplama altyapısı düzeltmesidir.
