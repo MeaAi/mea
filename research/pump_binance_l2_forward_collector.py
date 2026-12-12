@@ -49,6 +49,7 @@ def features(symbol, data, received_ms):
       "ts_utc":utc(int(data.get("E",received_ms))),"received_ts_utc":utc(received_ms),
       "symbol":symbol,"event_time_ms":int(data.get("E",received_ms)),
       "last_update_id":data.get("lastUpdateId"),
+      "depth_bids":bids,"depth_asks":asks,
       "best_bid":bb,"best_ask":ba,"mid":mid,"spread_bps":(ba-bb)/mid*10000,
       "bid_notional_top5":total(bn,5),"ask_notional_top5":total(an,5),
       "bid_notional_top10":total(bn,10),"ask_notional_top10":total(an,10),
