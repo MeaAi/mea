@@ -4065,3 +4065,6 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Bu değişiklik veri karar eşiklerini değiştirmez; PUMP32 kuralı hâlâ dondurulmuştur.
 - Yeni kaynak commit'i ile concurrency `cancel-in-progress: true` aynı gruptaki önceki güncellenmiş koşuyu iptal edip son sürümü başlatmalıdır. Önceki güncellenmiş koşunun iptal ve yeni koşunun başlangıç durumu Actions üzerinden ayrıca doğrulanacak.
 - Henüz performans sonucu yok; bu kayıt yalnızca veri toplama altyapısı düzeltmesidir.
+
+
+- Ek QA düzeltmesi: JSONL append satır sonu ayıracı kontrol edilip gerçek newline olarak düzeltildi (commit `6baab6f3dc6beb047eb79521550322341c61c256`). Özellik dosyası satırları artık tek tek geçerli JSONL kayıtları olarak yazılır.
