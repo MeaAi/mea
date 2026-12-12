@@ -51,13 +51,14 @@ jobs:
           echo "validator_status=$VALIDATOR_STATUS l2_status=$L2_STATUS"
           test "$VALIDATOR_STATUS" -eq 0
           test "$L2_STATUS" -eq 0
+          if [ -f paper-results/pump_live_l2_1s.jsonl ]; then gzip -f paper-results/pump_live_l2_1s.jsonl; fi
       - name: Publish live signal and validation records
         if: always()
         run: |
           if [ -d paper-results ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add paper-results/pump_live_signals.jsonl paper-results/pump_live_scans.jsonl paper-results/pump_live_summary.json paper-results/pump_live_l2_1s.jsonl paper-results/pump_live_l2_collector.log
+            git add paper-results/pump_live_signals.jsonl paper-results/pump_live_scans.jsonl paper-results/pump_live_summary.json paper-results/pump_live_l2_1s.jsonl.gz paper-results/pump_live_l2_collector.log
             git commit -m "Record Binance PUMP live forward validation" || echo "No report changes"
             git fetch origin research/pump14-microstructure-sample
             git rebase origin/research/pump14-microstructure-sample
