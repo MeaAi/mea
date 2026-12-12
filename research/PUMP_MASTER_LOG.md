@@ -4136,3 +4136,15 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Sonuç: sorun yalnızca REST rate-limit değil; GitHub-hosted runner -> Binance USD-M REST erişimi bölgesel/politika engeline takılıyor. Ancak WebSocket market ve depth kanalları erişilebilir. Eski L2 collector'ın URL'si de güncel /public stream route'una geçirilmelidir.
 - Uygulanabilir yol: REST bağımlılığını kaldıran WebSocket tabanlı scanner. 24h ticker WS ile sembol evreni seçilebilir; 1m kline WS ile PUMP32 için 18 saatlik kapalı mum geçmişi oluşturulabilir. Ancak ilk geçerli sinyal hesaplaması için 1080 dakikalık (18 saat) kesintisiz mum geçmişi gerekir. GitHub-hosted tek job üst sınırı 6 saat olduğundan bu warm-up'ın oturumlar arasında güvenilir biçimde sürdürülmesi ve boşlukların doğrulanması ayrıca tasarlanmalıdır; aksi halde sinyal üretildiği iddia edilmeyecek.
 - Bu nedenle şu anda gerçek PUMP sinyal taraması hâlâ çalışmıyor; yalnızca bağlantı preflight'ı başarılı. Bir sonraki uygulama adımı WebSocket-only scanner + kalıcı candle buffer ve kesinti QA'sıdır. PUMP32 eşikleri değiştirilmedi, emir yok, MEAFLOW'a dokunulmadı.
+
+
+## 10.214.82 — Gerçek PUMP32 WebSocket sinyal tarayıcısına geçiş (2026-12-12)
+
+- Kullanıcı talimatı netleştirildi: yalnızca bağlantı preflight'ı değil, gerçek sinyal aranacak. Önceki 5 dakikalık preflight workflow'u gerçek tarayıcı ile değiştirildi.
+- Yeni dosya: `research/pump_binance_ws_signal_scanner.py`; commit `1ef92febcf9a1d9f94f3d0bb830b1972c8940372`. Workflow commit'i `d0824e445288fdb82b1c073512fb602d6002184c`.
+- Tarayıcı Binance USD-M Futures'in erişilebilir `/market/stream` WebSocket kanalından `!ticker@arr` ile en yüksek 24h quote-volume'lü USDT sembollerini seçer; ardından seçilen sembollerin `@kline_1m` akışlarına bağlanır. Sadece kapanmış 1 dakikalık mumlar değerlendirilir. REST ve API anahtarı kullanılmaz; emir gönderimi yoktur.
+- PUMP32 koşulları değişmedi: 12h getiri >=1.15%; 3h getiri < 12h getirisinin yarısı; 18h dipten toparlanma >=3%. Her sembolde 1080 kesintisiz kapalı mum gereklidir. Mum boşluğu tespit edilirse ilgili sembolün tamponu sıfırlanır; boşluk üzerinden sinyal hesaplanmaz.
+- Workflow varsayılan 360 dakika (GitHub-hosted runner'ın izin verdiği azami süre) ve 20 sembol tarayacak; sinyaller, tarama heartbeat kayıtları, özet ve sıkıştırılmış mum tamponu aynı PUMP dalına yayınlanır.
+- Önemli sınırlama: yeni oturum boş mum tamponuyla başlar. İlk 18 saatlik warm-up bu 6 saatlik job içinde tamamlanamaz; dolayısıyla bu ilk oturumda PUMP32 sinyali üretilebilmesi beklenmez. Bu oturumun amacı canlı veri akışını gerçekten almak, sembol bazında mum sürekliliğini ölçmek ve tamponu oluşturmaktır. Oturumlar arasında süreklilik doğrulanmadan saklanan tampon otomatik olarak geçerli kabul edilmeyecek.
+- Uygulama/test durumu: scanner ve workflow GitHub'a yazıldı; Actions run henüz bu kayıt anında doğrulanmadı. Bu nedenle henüz sinyal bulunduğu veya taramanın başarılı veri topladığı iddia edilmiyor. Sonraki kontrol Actions job logları ve `pump_ws_summary.json` üzerinden yapılacak.
+- PUMP32 eşikleri değiştirilmedi; MEAFLOW ana sürümüne dokunulmadı; PUMP dışı dal açılmadı.
