@@ -4079,3 +4079,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Yeni run varsayılan 60 dakika, 20 likit USDT perpetual + BTC bağlamı, PUMP32 ileri sonuç doğrulaması ve L2 partial-depth örneklemesi kullanır.
 - Kapsam sınırı: bu sürüm RSI/ATR/volatilite/hacim/taker-buy/OI seviyesi/funding/mark-index primi ve BTC rejim alanlarını kaydeder. OI değişim geçmişi, liquidation stream'i ve tam trade-level aggTrade akışı henüz yoktur; L2 de tam diff-depth değil, 1s örneklenmiş top-20 partial-depth'tir. Bu alanlar sonradan veri gereksinimine göre eklenebilir; mevcut kayıtlar silinmez.
 - PUMP32 sinyal eşiği değişmedi; yeni özellikler önce veri toplama ve sonradan olay/kontrol karşılaştırması içindir. Performans sonucu henüz yok.
+
+
+### 10.214.76 — PUMP32 canlı koşu sonucu: Binance erişim engeli (2026-12-12)
+- Run `48987593239` tamamlandı; conclusion `failure`. [GitHub Actions](https://github.com/MeaAi/mea/actions/runs/48987593239)
+- 60 dakikalık oturumda 2.195 tarama döngüsü çalıştı; ancak her döngüde universe endpoint isteği `HTTPError 451` ile reddedildi.
+- Özet: `symbols_scanned=0`, `total_signals=0`, `open_signals=0`, `feature_rows_total=0`. Dolayısıyla canlı PUMP32 hiç sinyal üretmedi; fakat bu, piyasa koşullarında sinyal oluşmadığı anlamına gelmez. Binance API'ye erişilemediği için hiçbir coin taranmadı.
+- L2 collector exit status `1`; canlı L2 verisi de doğrulanamadı. Rapor yayınlama adımı ayrıca özellik dosyası hiç oluşmadığı için `git add paper-results/pump_live_features.jsonl` pathspec hatası verdi.
+- Kök neden: GitHub-hosted runner'dan Binance USD-M API'ye HTTP 451 erişim reddi. Bu, strateji eşiği veya sinyal performans problemi değildir; ortam/erişim engelidir.
+- Test durumu: başarısız altyapı denemesi; performans örneklemine dahil edilmeyecek. Sıfır sinyal = sıfır piyasa gözlemi.
+- Sonraki gerekli iş: Binance'e erişebilen Türkiye dışı/uygun bir VPS veya başka yetkili çalışma ortamında aynı read-only collector'ı çalıştırmak; ayrıca sıfır veri durumunda özellik dosyası yoksa publish adımının hata vermemesini sağlamak. PUMP32 eşikleri değiştirilmeyecek.
