@@ -4185,3 +4185,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 ### 10.214.85 ek doğrulama
 - Yanlış dosyayı çalıştıran eski Actions run `49020997735`, workflow düzeltmesinden sonra `cancelled` durumuna geçti. Job `150782442534`; scanner adımı iptal edildi. Bu koşu sonuç havuzuna alınmadı.
 - Düzeltme commit'inin ardından yeni push tetiklemesi ayrıca kontrol edilecek; yeni run tamamlanmadan canlı veri veya sinyal başarısı iddia edilmeyecek.
+
+
+## 10.214.86 — PUMP32 sinyal doğrulama ve canlı tarama yeniden başlatıldı (2026-12-12)
+
+- Kullanıcının talimatı: sinyal üreten PUMP32'yi GitHub üzerinden çalıştır; hata çıkarsa düzelt ve çalışmayı sürdür.
+- Dondurulmuş PUMP32 birleşik kuralı için tarihsel örnek doğrulama workflow'u tetiklendi: run `49023802805`, workflow `pump32-combined-pricepath.yml`. Kaynak PUMP02 artifact `15701271584` mevcut ve süresi dolmamış olarak doğrulandı. Bu test 16 olay / 80 kontrol manifestini, Binance USD-M aggTrades arşivlerini, veri bütünlüğünü ve PUMP32 birleşik sinyalini değerlendirir.
+- Aynı anda bağımsız canlı WebSocket scanner run `49023413919` çalışmaya devam ediyor. Bu canlı koşu yerel `pump32_live_signal_logger.py` dosyasını çalıştırmaz; yalnızca `pump_binance_ws_signal_scanner.py` kullanır.
+- Tarihsel doğrulama ve canlı tarama farklı amaçlardır: ilk çalışma PUMP32 kuralının dondurulmuş örnek üzerindeki sinyal yakalama/yanlış alarm performansını ölçer; ikinci çalışma gerçek zamanlı piyasa akışında sinyal arar. Sonuçlar birbiri yerine kullanılmayacak.
+- PUMP32 eşikleri değiştirilmedi; otomatik emir yok; yerel dosya GitHub iş akışına bağlanmadı; yalnızca mevcut PUMP dalı kullanıldı.
