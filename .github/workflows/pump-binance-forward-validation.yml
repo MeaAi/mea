@@ -1,22 +1,19 @@
-name: PUMP Binance connectivity preflight
-# Expanded per-symbol feature capture; PUMP32 thresholds remain frozen.
+name: PUMP Binance WebSocket signal scanner
 on:
   push:
     branches: [research/pump14-microstructure-sample]
     paths:
-      - "research/pump_binance_forward_validator.py"
-      - "research/pump_binance_l2_forward_collector.py"
-      - "research/pump_binance_connectivity_probe.py"
+      - "research/pump_binance_ws_signal_scanner.py"
       - ".github/workflows/pump-binance-forward-validation.yml"
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Live observation duration (1-360 minutes)"
+        description: "Live scan duration (1-360 minutes)"
         required: true
-        default: "60"
+        default: "360"
         type: string
       max_symbols:
-        description: "Top USDT perpetual symbols by 24h quote volume"
+        description: "Top USDT perpetual-like symbols by 24h quote volume"
         required: true
         default: "20"
         type: string
@@ -26,11 +23,11 @@ concurrency:
   group: pump-binance-forward-validation
   cancel-in-progress: true
 jobs:
-  forward-validation:
+  websocket-signal-scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 360
     env:
-      DURATION: ${{ github.event.inputs.minutes || '60' }}
+      DURATION: ${{ github.event.inputs.minutes || '360' }}
       MAX_SYMBOLS: ${{ github.event.inputs.max_symbols || '20' }}
     steps:
       - uses: actions/checkout@v6
@@ -39,26 +36,27 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install L2 websocket dependency
+      - name: Install WebSocket client
         run: python -m pip install websockets==15.0.1
-      - name: Probe Binance USD-M REST and current WebSocket routes
-        run: python research/pump_binance_connectivity_probe.py
-      - name: Publish live signal and validation records
+      - name: Run live PUMP32 signal scanner (read-only, no orders)
+        run: |
+          python research/pump_binance_ws_signal_scanner.py \
+            --minutes "$DURATION" \
+            --max-symbols "$MAX_SYMBOLS"
+      - name: Publish scanner records
         if: always()
         run: |
           if [ -d paper-results ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             for f in \
-              paper-results/pump_live_signals.jsonl \
-              paper-results/pump_live_scans.jsonl \
-              paper-results/pump_live_summary.json \
-              paper-results/pump_live_features.jsonl \
-              paper-results/pump_live_l2_1s.jsonl.gz \
-              paper-results/pump_live_l2_collector.log; do
+              paper-results/pump_ws_signals.jsonl \
+              paper-results/pump_ws_scans.jsonl \
+              paper-results/pump_ws_summary.json \
+              paper-results/pump_ws_candles.json.gz; do
               if [ -f "$f" ]; then git add -- "$f"; fi
             done
-            git commit -m "Record Binance PUMP live forward validation" || echo "No report changes"
+            git commit -m "Record PUMP32 WebSocket signal scan" || echo "No report changes"
             git fetch origin research/pump14-microstructure-sample
             git rebase origin/research/pump14-microstructure-sample
             git push origin HEAD:research/pump14-microstructure-sample
