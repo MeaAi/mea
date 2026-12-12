@@ -214,11 +214,11 @@ def main():
             full_60m=same_full
             if not full_60m: row["outcome"]="INCOMPLETE_60M"
             else:
-                tp=next((t for t,p in fut if p>=s["mid"]*1.20),None)
-                sl=next((t for t,p in fut if p<=s["mid"]*.90),None)
+                tp=next((x[0] for x in fut if x[1]>=s["mid"]*1.20),None)
+                sl=next((x[0] for x in fut if x[1]<=s["mid"]*.90),None)
                 row["outcome"]="TP20_FIRST" if tp is not None and (sl is None or tp<sl) else ("SL10_FIRST" if sl is not None and (tp is None or sl<tp) else "NEITHER_60M")
-                row["mfe60_pct"]=(max(p for t,p in fut)/s["mid"]-1)*100
-                row["mae60_pct"]=(min(p for t,p in fut)/s["mid"]-1)*100
+                row["mfe60_pct"]=(max(x[1] for x in fut)/s["mid"]-1)*100
+                row["mae60_pct"]=(min(x[1] for x in fut)/s["mid"]-1)*100
             sigout.append(row)
     ev_all=[x for x in windows if x["kind"]=="event"]; co_all=[x for x in windows if x["kind"].startswith("control")]
     ev=[x for x in ev_all if x["coverage_status"]=="FULL"]; co=[x for x in co_all if x["coverage_status"]=="FULL"]
