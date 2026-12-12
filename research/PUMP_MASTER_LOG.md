@@ -4089,3 +4089,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Kök neden: GitHub-hosted runner'dan Binance USD-M API'ye HTTP 451 erişim reddi. Bu, strateji eşiği veya sinyal performans problemi değildir; ortam/erişim engelidir.
 - Test durumu: başarısız altyapı denemesi; performans örneklemine dahil edilmeyecek. Sıfır sinyal = sıfır piyasa gözlemi.
 - Sonraki gerekli iş: Binance'e erişebilen Türkiye dışı/uygun bir VPS veya başka yetkili çalışma ortamında aynı read-only collector'ı çalıştırmak; ayrıca sıfır veri durumunda özellik dosyası yoksa publish adımının hata vermemesini sağlamak. PUMP32 eşikleri değiştirilmeyecek.
+
+
+### 10.214.77 — Binance REST endpoint failover ve rapor yayınlama hatasının düzeltilmesi (2026-12-12)
+- 10.214.76'daki 451 hatasının ardından aynı PUMP dalında iki altyapı düzeltmesi yapıldı; PUMP32 sinyal eşikleri ve outcome tanımları değiştirilmedi.
+- research/pump_binance_forward_validator.py ve research/pump_binance_l2_forward_collector.py: USD-M public REST istekleri artık Binance'in resmi fapi.binance.com ile fapi1–fapi4 alternatif hostlarını sırayla dener. Her host başarısız olursa hata açıkça raporlanır; sessizce boş veri/sinyal üretilmez.
+- .github/workflows/pump-binance-forward-validation.yml: olmayan opsiyonel JSONL/L2 dosyalarına doğrudan git add çağrısı kaldırıldı; yalnızca mevcut dosyalar stage edilir. Böylece 451 nedeniyle dosya oluşmaması asıl hata sonrasında ikinci bir publish hatasına dönüşmez. Yinelenen path filtresi de temizlendi.
+- Commitler: validator f257e9812a5304b6549d0627ff171213a8855313; L2 collector 789a743c81df9483c6192afcf644731fa644adf3; workflow ddfc49e9f5b349633e428934dc2725bc096ee5fd.
+- Bu commitler push ile yeni Actions koşusunu tetikler. Sonraki doğrulama kapısı: runner'ın hangi REST hostuna erişebildiği, gerçek taranan sembol sayısı, feature satırları, L2 snapshot sayısı ve 451/diğer hata sayısı. Henüz başarılı canlı veri alındığı iddia edilmez.
+- Sınır: alternatif REST hostları da aynı coğrafi erişim politikasına takılırsa GitHub-hosted runner sorunu çözülmüş sayılmaz; bu durumda Binance erişimi doğrulanmış bir self-hosted VPS/runner gerekir. Kullanıcı onayı olmadan ücretli sunucu satın alınmaz veya kurulmuş gibi gösterilmez.
