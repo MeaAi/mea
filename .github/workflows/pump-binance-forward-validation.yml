@@ -3,7 +3,7 @@ on:
   push:
     branches: [research/pump14-microstructure-sample]
     paths:
-      - "research/pump32_live_signal_logger.py"
+      - "research/pump_binance_ws_signal_scanner.py"
       - ".github/workflows/pump-binance-forward-validation.yml"
   workflow_dispatch:
     inputs:
@@ -13,7 +13,7 @@ on:
         default: "360"
         type: string
       max_symbols:
-        description: "Top USDT perpetual-like symbols by 24h quote volume"
+        description: "Top USDT perpetual symbols by 24h quote volume"
         required: true
         default: "20"
         type: string
@@ -38,9 +38,9 @@ jobs:
           python-version: "3.12"
       - name: Install WebSocket client
         run: python -m pip install websockets==15.0.1
-      - name: Run live PUMP32 signal scanner (read-only, no orders)
+      - name: Run independent GitHub WebSocket PUMP32 scanner (read-only, no orders)
         run: |
-          python research/pump32_live_signal_logger.py \
+          python research/pump_binance_ws_signal_scanner.py \
             --minutes "$DURATION" \
             --max-symbols "$MAX_SYMBOLS"
       - name: Publish scanner records
@@ -51,13 +51,12 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             for f in \
               paper-results/pump_ws_signals.jsonl \
-              paper-results/PUMP32_LIVE_SIGNALS.log \
               paper-results/pump_ws_scans.jsonl \
               paper-results/pump_ws_summary.json \
               paper-results/pump_ws_candles.json.gz; do
               if [ -f "$f" ]; then git add -- "$f"; fi
             done
-            git commit -m "Record PUMP32 WebSocket signal scan" || echo "No report changes"
+            git commit -m "Record independent PUMP32 WebSocket scan" || echo "No report changes"
             git fetch origin research/pump14-microstructure-sample
             git rebase origin/research/pump14-microstructure-sample
             git push origin HEAD:research/pump14-microstructure-sample
