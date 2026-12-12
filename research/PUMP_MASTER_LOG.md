@@ -4106,3 +4106,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - `pump_live_summary.json` oturum aralığını 2026-12-12 17:35:41–18:35:42 UTC olarak doğruluyor. `pump_live_scans.jsonl` kayıtlarında tüm Binance USD-M REST hostları için boş/JSON olmayan yanıt (`JSONDecodeError`) ve oturum sonunda `HTTP 429 Too Many Requests` hataları görülüyor. L2 collector da exchangeInfo isteğinde başarısız.
 - Sonuç yorumu: sıfır sinyal, PUMP32 eşiklerinin piyasada karşılanmadığını göstermez; sıfır sembol tarandığı için bu oturum piyasa performansı örneklemine alınmayacak. Sinyal yokluğu veri erişim engelinden kaynaklanıyor.
 - PUMP32 eşikleri değiştirilmedi; emir/işlem yürütülmedi. Bir sonraki geçerli canlı test için Binance public REST erişimi çalışan bir runner/ortam gerekir.
+
+
+## 10.214.79 — Railway ertelendi; GitHub Actions üzerinde devam kararı (2026-12-12)
+
+- Kullanıcı tercihi: Şimdilik Railway/VPS dağıtımı yapılmayacak; PUMP çalışmaları mevcut GitHub Actions altyapısında sürdürülecek.
+- Doğrulanan workflow: `.github/workflows/pump-binance-forward-validation.yml`, aynı `research/pump14-microstructure-sample` dalında.
+- Workflow tetikleyicileri yalnızca ilgili dosyalara `push` ve manuel `workflow_dispatch`; `schedule` tetikleyicisi bulunmuyor. Dolayısıyla şu an kendi kendine sürekli/7-24 tarama yapmıyor.
+- Önceki doğrulanmış 60 dakikalık çalışma 49004687026, Binance REST erişim/429 hataları nedeniyle sıfır sembol taramıştı. Bu nedenle yeni piyasa sinyali hakkında sonuç üretmedi.
+- Karar: Railway'e geçiş yok. PUMP32 eşikleri sabit kalacak; GitHub Actions tarafında Binance erişim/429 sorunu giderilmeden başarısız aynı koşuyu tekrarlamak anlamlı değil. Bir sonraki iş, GitHub runner üzerinden erişim ve istek sıklığı sorununu çözmek; ardından kontrollü doğrulama çalıştırmak. Otomatik emir yok, MEAFLOW ana stratejisine etki yok.
