@@ -47,7 +47,7 @@ def append_jsonl(path, rows):
     if not rows: return
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a",encoding="utf-8") as f:
-        for row in rows: f.write(json.dumps(row,sort_keys=True,separators=(",",":"))+"\\n")
+        for row in rows: f.write(json.dumps(row,sort_keys=True,separators=(",",":"))+"\n")
 
 
 def calculate_features(symbol, rows, scan_ms, open_interest=None, premium=None, btc_context=None):
