@@ -4180,3 +4180,8 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Önceki yanlış workflow run `49020997735` / job `150782442534`, bu kayıt sırasında hâlâ çalışıyordu. Bu koşudan sinyal veya başarılı canlı tarama sonucu kabul edilmeyecek.
 - Bağımsız scanner'ın bilinen kısıtı değişmedi: ilk çalışmada boş tamponla başlar ve sembol başına 1080 kesintisiz kapanmış 1m mum ister. 6 saatlik GitHub job süresi içinde tek başına 18 saatlik warm-up tamamlanamaz. Bu nedenle geçmiş mumları REST'siz ve doğrulanabilir şekilde temin etme/oturumlar arası devamlılık çözülmeden geçerli PUMP32 sinyali beklenmemeli; heartbeat ve veri sürekliliği gerçek sonuç olarak raporlanacak.
 - PUMP32 eşikleri sabit; otomatik emir yok; yerel dosya ile GitHub canlı tarayıcısı ayrı; MEAFLOW'a dokunulmadı; yeni dal açılmadı.
+
+
+### 10.214.85 ek doğrulama
+- Yanlış dosyayı çalıştıran eski Actions run `49020997735`, workflow düzeltmesinden sonra `cancelled` durumuna geçti. Job `150782442534`; scanner adımı iptal edildi. Bu koşu sonuç havuzuna alınmadı.
+- Düzeltme commit'inin ardından yeni push tetiklemesi ayrıca kontrol edilecek; yeni run tamamlanmadan canlı veri veya sinyal başarısı iddia edilmeyecek.
