@@ -4038,3 +4038,9 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Workflow commit'i: `0cc9bcd273cf12cf66ac1dd0ee2b6647005ef1cb`; oturum sonunda ham örneklenmiş JSONL gzip ile sıkıştırılıp `paper-results/pump_live_l2_1s.jsonl.gz` olarak saklanacak. Bu, Git depolama maliyetini düşürür; 1s örnekleme yine de 100ms akışındaki tüm ara değişimleri saklamaz.
 - Canlı L2 kapsamı: Binance USD-M partial-depth top-20 stream; tam depth-diff zinciri, tüm emir seviyeleri veya bireysel emir kimliği değildir. 1 saniyelik top-20 snapshots ile duvarların sürekliliği/çekilmesi yaklaşık olarak ölçülebilir; 100ms altı olaylar kaçabilir.
 - Yeni kodun gerçek çalışma kanıtı henüz yok; en son workflow run tamamlanıp L2 gzip dosyası, satır/symbol sayısı, reconnect ve veri boşluğu QA'sı doğrulanacak. PUMP32 eşikleri değişmedi.
+
+
+### 10.214.72 — L2 collector sıfır-veri koruması ve workflow tetikleyicisi (2026-12-12)
+- Collector, oturum sonunda alınan geçerli L2 snapshot sayısını döndürür; sıfır kayıt alınırsa non-zero exit ile workflow'u başarısız yapar. Böylece yalnızca websocket bağlantı denemesi başarılıymış gibi raporlanmaz. Commit `916e32b59370adcdcf5ba48a89af9d04205b1359`.
+- Workflow push path filtresine L2 collector dosyası eklendi; collector kodundaki sonraki düzeltmeler de canlı doğrulamayı tetikleyecek. Commit `eed114661e25101e265c70f45c2e6005bc0d0be1`.
+- Güncel workflow run yeni commit sonrası kuyruğa alınır; önceki eski sürüm run'ı aynı concurrency grubunu kullanıyorsa yeni run onun bitmesini bekleyebilir. L2 toplama henüz gerçek run log'u ve dosyasıyla doğrulanmış değildir.
