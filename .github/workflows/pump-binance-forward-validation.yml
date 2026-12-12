@@ -1,4 +1,5 @@
 name: PUMP Binance live forward validation
+# Expanded per-symbol feature capture; PUMP32 thresholds remain frozen.
 on:
   push:
     branches: [research/pump14-microstructure-sample]
