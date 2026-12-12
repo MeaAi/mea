@@ -1,0 +1,14 @@
+{
+  "mode": "BINANCE_PUBLIC_READ_ONLY_PUMP32_FORWARD_VALIDATION",
+  "started_session_utc": "2026-12-12T13:24:01+00:00",
+  "finished_session_utc": "2026-12-12T14:24:01+00:00",
+  "session_minutes": 60,
+  "scans": 1204,
+  "symbols_per_scan": 20,
+  "total_signals": 0,
+  "open_signals": 0,
+  "closed_outcomes": {},
+  "signals_file": "paper-results/pump_live_signals.jsonl",
+  "scans_file": "paper-results/pump_live_scans.jsonl",
+  "note": "+20% is the historical event threshold, not a forecast. No orders placed."
+}
