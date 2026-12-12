@@ -4030,3 +4030,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Bu commit'ler canlı L2 verisinin gerçekten alındığını henüz kanıtlamaz. Yeni Actions run'ın WebSocket bağlantısı, kayıt satır sayısı, sembol kapsamı ve hata/reconnect sayısı doğrulanacak. Önceki run `48979421762` eski kodla başlamış olduğundan L2 topladığı varsayılmayacak.
 - Bilimsel plan: L2 kayıtları PUMP32 sinyal zamanlarına sembol/zaman üzerinden bağlanacak; sinyal öncesi 1m/5m/15m L2 özellikleri, sinyal sonrası gerçek Binance fiyat sonucu ve aynı evrendeki sinyal üretmeyen kontrol anları karşılaştırılacak. OBI/OFI ve basit imbalance geçmişte olumsuz test edildiğinden yeniden adlandırılarak başarı adayı yapılmayacak; yeni L2 hipotezleri duvar boyutu/mesafesi, duvar çekilmesi, spread ve derinlik rejimi gibi ayrı ölçülebilir değişkenler olacak.
 - Durum: kod ve workflow güncellendi; canlı veri toplama sonucu henüz bekleniyor. Eşikler henüz optimize edilmedi; mevcut PUMP32 kuralı frozen kalıyor. Performans artışı iddiası yok.
+
+
+### 10.214.71 — L2 örneklerinde ham top-20 seviyeleri saklama ve sıkıştırma (2026-12-12)
+- 10.214.70'teki collector'ın ilk sürümü L2 snapshot'lardan türetilen özellikleri kaydediyor, bid/ask fiyat-miktar seviyelerini saklamıyordu. Sonradan duvarın çekilmesi/yer değiştirmesi ve alternatif özellikleri yeniden hesaplayabilmek için her 1 saniyelik örnekte top-20 bid ve top-20 ask `[price, quantity]` seviyeleri de JSONL'e eklendi.
+- Collector commit'i: `91358761fca28e2cf4a2b729158cd064a8d93458`.
+- Workflow commit'i: `0cc9bcd273cf12cf66ac1dd0ee2b6647005ef1cb`; oturum sonunda ham örneklenmiş JSONL gzip ile sıkıştırılıp `paper-results/pump_live_l2_1s.jsonl.gz` olarak saklanacak. Bu, Git depolama maliyetini düşürür; 1s örnekleme yine de 100ms akışındaki tüm ara değişimleri saklamaz.
+- Canlı L2 kapsamı: Binance USD-M partial-depth top-20 stream; tam depth-diff zinciri, tüm emir seviyeleri veya bireysel emir kimliği değildir. 1 saniyelik top-20 snapshots ile duvarların sürekliliği/çekilmesi yaklaşık olarak ölçülebilir; 100ms altı olaylar kaçabilir.
+- Yeni kodun gerçek çalışma kanıtı henüz yok; en son workflow run tamamlanıp L2 gzip dosyası, satır/symbol sayısı, reconnect ve veri boşluğu QA'sı doğrulanacak. PUMP32 eşikleri değişmedi.
