@@ -4194,3 +4194,9 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Aynı anda bağımsız canlı WebSocket scanner run `49023413919` çalışmaya devam ediyor. Bu canlı koşu yerel `pump32_live_signal_logger.py` dosyasını çalıştırmaz; yalnızca `pump_binance_ws_signal_scanner.py` kullanır.
 - Tarihsel doğrulama ve canlı tarama farklı amaçlardır: ilk çalışma PUMP32 kuralının dondurulmuş örnek üzerindeki sinyal yakalama/yanlış alarm performansını ölçer; ikinci çalışma gerçek zamanlı piyasa akışında sinyal arar. Sonuçlar birbiri yerine kullanılmayacak.
 - PUMP32 eşikleri değiştirilmedi; otomatik emir yok; yerel dosya GitHub iş akışına bağlanmadı; yalnızca mevcut PUMP dalı kullanıldı.
+
+
+### 10.214.86 ek: ilk çalıştırmada veri ayrıştırıcı hatası bulundu ve düzeltildi
+- `pump32_runner.py` içindeki 18h recovery arşiv okuyucusu `transact_time` adlı CSV alanını bekliyordu. Binance USD-M aggTrades günlük CSV'si ve mevcut PUMP14 doğrulayıcı ise 6. alanı `timestamp` olarak okuyor. Bu alan uyuşmazlığı gerçek veri indirme sonrasında recovery hesaplamasını durdurabilirdi.
+- Kod, aynı dalda canonical PUMP14 CSV ayrıştırma düzeniyle düzeltildi: ilk 7 kolon okunuyor, `timestamp` ve `price` sayısala çevriliyor, geçerli satırlar kullanılıyor. Eşik veya sinyal tanımı değiştirilmedi.
+- Düzeltme commit'i: `711ad950ffa7571bc86a22a24c6782e3458aef0b`. Yeni doğrulama run'ı: `49023882012`. İlk run `49023802805` ayrı izleniyor; eski sürümün hata sonucu, düzeltilmiş run'ın sonucu yerine kullanılmayacak.
