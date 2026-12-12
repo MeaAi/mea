@@ -4148,3 +4148,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Önemli sınırlama: yeni oturum boş mum tamponuyla başlar. İlk 18 saatlik warm-up bu 6 saatlik job içinde tamamlanamaz; dolayısıyla bu ilk oturumda PUMP32 sinyali üretilebilmesi beklenmez. Bu oturumun amacı canlı veri akışını gerçekten almak, sembol bazında mum sürekliliğini ölçmek ve tamponu oluşturmaktır. Oturumlar arasında süreklilik doğrulanmadan saklanan tampon otomatik olarak geçerli kabul edilmeyecek.
 - Uygulama/test durumu: scanner ve workflow GitHub'a yazıldı; Actions run henüz bu kayıt anında doğrulanmadı. Bu nedenle henüz sinyal bulunduğu veya taramanın başarılı veri topladığı iddia edilmiyor. Sonraki kontrol Actions job logları ve `pump_ws_summary.json` üzerinden yapılacak.
 - PUMP32 eşikleri değiştirilmedi; MEAFLOW ana sürümüne dokunulmadı; PUMP dışı dal açılmadı.
+
+
+## 10.214.83 — WebSocket sinyal tarama koşusu başlatıldı (2026-12-12T19:38Z)
+
+- Scanner workflow run `49017269675`: https://github.com/MeaAi/mea/actions/runs/49017269675
+- Job `150770240770`: checkout, Python kurulumu ve websockets bağımlılığı başarılı; gerçek `pump_binance_ws_signal_scanner.py` adımı çalışır durumda. Henüz tamamlanmadı; job log endpoint'i çalışma sırasında henüz indirilebilir değildi.
+- Bu nedenle henüz canlı mum sayısı, sinyal adedi veya sinyal başarısı raporlanamaz. Sinyal bulunduğu iddia edilmiyor.
+- Kritik mühendislik kısıtı tekrar not edildi: tarayıcı her oturuma boş tamponla başlıyor; 1080 kesintisiz kapalı mum (18 saat) gereksinimi tek 6 saatlik GitHub-hosted job'da tamamlanamaz. Bu koşu canlı akışı doğrulayıp tampon oluşturabilir; tek başına geçerli PUMP32 sinyali üretemez. Geçerli sinyal araması için REST'siz tarihsel mum backfill'i veya oturumlar arası kesintisiz veri devamlılığı ayrıca çözülmelidir.
+- PUMP32 kuralı değişmedi; bu oturumdaki hiçbir boş/veri eksik durumu başarısız sinyal olarak sayılmayacak.
