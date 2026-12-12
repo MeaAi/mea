@@ -4068,3 +4068,14 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 
 
 - Ek QA düzeltmesi: JSONL append satır sonu ayıracı kontrol edilip gerçek newline olarak düzeltildi (commit `6baab6f3dc6beb047eb79521550322341c61c256`). Özellik dosyası satırları artık tek tek geçerli JSONL kayıtları olarak yazılır.
+
+
+### 10.214.75 — iptal ve güncel canlı koşunun doğrulanması (2026-12-12)
+- Eski run `48981147625` tamamlandı: `cancelled`. İptal, workflow concurrency grubunda `cancel-in-progress: true` ile güncel sürüm push'u üzerinden gerçekleşti.
+- Ara düzeltmeler sırasında açılan run'lar `48987404695` ve `48987524548` de daha yeni commit'ler tarafından iptal edildi; bunlar veri toplama sonucu sayılmaz.
+- Son kaynak ve workflow SHA: `0456174c86c3bc475903818c11350d97a47b7766` (workflow); scanner son düzeltmesi `6baab6f3dc6beb047eb79521550322341c61c256`.
+- Güncel canlı run: [48987593239](https://github.com/MeaAi/mea/actions/runs/48987593239), branch `research/pump14-microstructure-sample`, status `in_progress`. Checkout, Python kurulumu ve websockets kurulumu başarılı; canlı collector/validator adımı çalışıyor.
+- Kodun Python başlatma aşamasına ulaştığı doğrulandı; gerçek Binance kayıtları, L2 satırları ve özellik dosyası ancak çalışma ilerledikçe/oturum sonunda kontrol edilecek.
+- Yeni run varsayılan 60 dakika, 20 likit USDT perpetual + BTC bağlamı, PUMP32 ileri sonuç doğrulaması ve L2 partial-depth örneklemesi kullanır.
+- Kapsam sınırı: bu sürüm RSI/ATR/volatilite/hacim/taker-buy/OI seviyesi/funding/mark-index primi ve BTC rejim alanlarını kaydeder. OI değişim geçmişi, liquidation stream'i ve tam trade-level aggTrade akışı henüz yoktur; L2 de tam diff-depth değil, 1s örneklenmiş top-20 partial-depth'tir. Bu alanlar sonradan veri gereksinimine göre eklenebilir; mevcut kayıtlar silinmez.
+- PUMP32 sinyal eşiği değişmedi; yeni özellikler önce veri toplama ve sonradan olay/kontrol karşılaştırması içindir. Performans sonucu henüz yok.
