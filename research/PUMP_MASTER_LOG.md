@@ -4200,3 +4200,15 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - `pump32_runner.py` içindeki 18h recovery arşiv okuyucusu `transact_time` adlı CSV alanını bekliyordu. Binance USD-M aggTrades günlük CSV'si ve mevcut PUMP14 doğrulayıcı ise 6. alanı `timestamp` olarak okuyor. Bu alan uyuşmazlığı gerçek veri indirme sonrasında recovery hesaplamasını durdurabilirdi.
 - Kod, aynı dalda canonical PUMP14 CSV ayrıştırma düzeniyle düzeltildi: ilk 7 kolon okunuyor, `timestamp` ve `price` sayısala çevriliyor, geçerli satırlar kullanılıyor. Eşik veya sinyal tanımı değiştirilmedi.
 - Düzeltme commit'i: `711ad950ffa7571bc86a22a24c6782e3458aef0b`. Yeni doğrulama run'ı: `49023882012`. İlk run `49023802805` ayrı izleniyor; eski sürümün hata sonucu, düzeltilmiş run'ın sonucu yerine kullanılmayacak.
+
+
+## 10.214.87 — PUMP32 tarihsel doğrulama tamamlandı; canlı tarayıcı izleniyor (2026-12-12)
+
+- Düzeltilmiş tarihsel doğrulama run `49023882012` başarıyla tamamlandı; job `150791689574`. Binance USD-M aggTrades arşiv CSV zaman damgası ayrıştırma hatası giderildikten sonra 167/167 arşiv erişilebilir/indirilebilir bulundu; sıkıştırılmış toplam veri 162.062 MB.
+- Kaynak örnek: 16 olay / 80 kontrol. Etiket/örnek geçerlilik filtresi sonrası 14 olay ve 70 kontrol değerlendirmeye girdi; 10 olay ve 10 kontrol çifti geçersiz etiket eşleşmesi nedeniyle dışlandı. Özellik verisi eksik olay/kontrol yok.
+- Dondurulmuş PUMP32 temel kuralı: olay yakalama 10/14 (%71.43); kontrol alarmı 23/70 (%32.86 FPR).
+- Dondurulmuş birleşik aday (temel + 3h return < 0.5×12h return + 18h dipten toparlanma >=3%): olay yakalama 8/14 (%57.14); kontrol alarmı 11/70 (%15.71 FPR); eşleştirilmiş precision %42.11. Bu precision, doğal piyasadaki deployment precision değildir. Kural kabul edilmiş/final ilan edilmedi.
+- Dilim sonuçları: Q1 olay 1/4, kontrol 1/20 (FPR %5); Q2 olay 2/3, kontrol 1/15 (FPR %6.67); Q3 olay 4/4, kontrol 5/20 (FPR %25); Q4 olay 1/3, kontrol 4/15 (FPR %26.67). Dengesizlik/örneklem küçüklüğü nedeniyle ek doğrulama gerekir.
+- Artifact: `pump32-combined-pricepath-validation`, ID `16638047004`, 162,307,282 bytes; 90 gün saklama.
+- Ayrı canlı WebSocket tarayıcı run `49023413919`, job `150790270147`, bu kayıt anında hâlâ `in_progress`; scanner adımı çalışıyor, yayın/artifact adımı henüz başlamadı. Bu nedenle canlı sinyal bulunduğu doğrulanmadı. İlk tarayıcı boş mum tamponuyla başlıyor; 18h/1080 kapalı mum geçmişi sağlanmadan PUMP32 canlı sinyali üretilemez. Kullanıcının sinyal geldiği anda token, canlı fiyat ve hedef fiyat/yüzde artışını loglama talebi korunuyor; tarayıcı çıktısı geldiğinde ayrıca denetlenecek.
+- Yerel `pump32_live_signal_logger.py` GitHub Actions içinde çalıştırılmadı; MEAFLOW'a dokunulmadı; yeni dal açılmadı; otomatik emir yok; PUMP32 eşikleri değişmedi.
