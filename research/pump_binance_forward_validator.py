@@ -84,6 +84,9 @@ def advance_signal(sig, now_ms):
     for r in rows:
         open_ms=int(r[0])
         if open_ms<=int(sig["last_checked_open_ms"]): continue
+        # Only classify outcomes on fully closed 1m candles; never use a still-forming bar.
+        if int(r[6]) >= int(now_ms):
+            continue
         high,low=float(r[2]),float(r[3])
         sig["max_high"]=max(float(sig["max_high"]),high)
         sig["min_low"]=min(float(sig["min_low"]),low)
