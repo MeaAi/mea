@@ -4044,3 +4044,16 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Collector, oturum sonunda alınan geçerli L2 snapshot sayısını döndürür; sıfır kayıt alınırsa non-zero exit ile workflow'u başarısız yapar. Böylece yalnızca websocket bağlantı denemesi başarılıymış gibi raporlanmaz. Commit `916e32b59370adcdcf5ba48a89af9d04205b1359`.
 - Workflow push path filtresine L2 collector dosyası eklendi; collector kodundaki sonraki düzeltmeler de canlı doğrulamayı tetikleyecek. Commit `eed114661e25101e265c70f45c2e6005bc0d0be1`.
 - Güncel workflow run yeni commit sonrası kuyruğa alınır; önceki eski sürüm run'ı aynı concurrency grubunu kullanıyorsa yeni run onun bitmesini bekleyebilir. L2 toplama henüz gerçek run log'u ve dosyasıyla doğrulanmış değildir.
+
+
+## 10.214.73 — kapsamlı canlı özellik kaydı ve mevcut koşunun yenilenmesi (2026-12-12T14:46:41.340Z)
+
+- Kullanıcı talimatı: mevcut canlı çalışmayı durdurup eksik karar verilerini eklemek ve güncellenmiş sistemi yeniden başlatmak.
+- Ön kontrol: Run 48981147625, branch `research/pump14-microstructure-sample`, SHA `eed114661e25101e265c70f45c2e6005bc0d0be1`, durum `in_progress`; işin canlı toplama adımı çalışıyordu.
+- Eski PUMP32 kuralı aynen donduruldu: 12h >=1.15%, 3h < 12h getirisinin yarısı, 18h dipten toparlanma >=3%. Yeni veriler henüz sinyal kararına bağlanmadı.
+- Scanner güncellemesi: her taramada her sembol için (sinyal ve sinyal dışı) özellik satırı; RSI14, ATR14%, 1h/4h gerçekleşen volatilite, 5m hacim ve önceki 30m ortalamasına oranı, 5m quote hacim ivmesi, 1h quote hacim, taker-buy quote oranı, OI, funding, mark/index primi, 1m kapanış zamanı ve BTC rejim bağlamı.
+- Yeni çıktı: `paper-results/pump_live_features.jsonl`; sinyal, tarama özeti ve L2 snapshot dosyaları korunur. OI çağrısı sembol başına yapılır; hata/missing değerler sessizce doldurulmaz, tarama hata listesine yazılır.
+- Workflow değişikliği: yeni özellik dosyasını commit eder; concurrency `cancel-in-progress: true` yapılarak aynı grup için yeni koşunun eski koşuyu iptal etmesi amaçlandı. Bu GitHub bağlantısında ayrı bir cancel/dispatch yazma eylemi sunulmadığından iptal, güncelleme push'u ile tetiklenecek concurrency davranışına bağlıdır.
+- Veri sınırlaması: depth20@100ms hâlâ kısmi derinlik snapshot'ıdır; tam diff-depth/order-ID akışı değildir. Taker-buy oranı 1m kline taker-buy quote alanından türetilir; trade-level aggressor stream değildir.
+- Test durumu: kaynak güncellemesi ve Actions koşusu başlatılmadan önce kod/çalışma zamanı QA kapısı beklemede. Özellik performansı hakkında henüz sonuç yok.
+- MEAFLOW etkisi: yok; yalnızca `research/pump14-microstructure-sample` dalı.
