@@ -4098,3 +4098,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Commitler: validator f257e9812a5304b6549d0627ff171213a8855313; L2 collector 789a743c81df9483c6192afcf644731fa644adf3; workflow ddfc49e9f5b349633e428934dc2725bc096ee5fd.
 - Bu commitler push ile yeni Actions koşusunu tetikler. Sonraki doğrulama kapısı: runner'ın hangi REST hostuna erişebildiği, gerçek taranan sembol sayısı, feature satırları, L2 snapshot sayısı ve 451/diğer hata sayısı. Henüz başarılı canlı veri alındığı iddia edilmez.
 - Sınır: alternatif REST hostları da aynı coğrafi erişim politikasına takılırsa GitHub-hosted runner sorunu çözülmüş sayılmaz; bu durumda Binance erişimi doğrulanmış bir self-hosted VPS/runner gerekir. Kullanıcı onayı olmadan ücretli sunucu satın alınmaz veya kurulmuş gibi gösterilmez.
+
+
+### 10.214.78 — PUMP32 canlı doğrulama sonucu: sinyal yok, veri erişimi başarısız (2026-12-12)
+- Run `49004687026` tamamlandı; conclusion `failure`. [GitHub Actions](https://github.com/MeaAi/mea/actions/runs/49004687026).
+- 60 dakikalık oturum: 91 tarama döngüsü, her döngü için hedef 20 sembol; fakat gerçekte `symbols_scanned=0`, `feature_rows_total=0`, `total_signals=0`, `open_signals=0`.
+- `pump_live_summary.json` oturum aralığını 2026-12-12 17:35:41–18:35:42 UTC olarak doğruluyor. `pump_live_scans.jsonl` kayıtlarında tüm Binance USD-M REST hostları için boş/JSON olmayan yanıt (`JSONDecodeError`) ve oturum sonunda `HTTP 429 Too Many Requests` hataları görülüyor. L2 collector da exchangeInfo isteğinde başarısız.
+- Sonuç yorumu: sıfır sinyal, PUMP32 eşiklerinin piyasada karşılanmadığını göstermez; sıfır sembol tarandığı için bu oturum piyasa performansı örneklemine alınmayacak. Sinyal yokluğu veri erişim engelinden kaynaklanıyor.
+- PUMP32 eşikleri değiştirilmedi; emir/işlem yürütülmedi. Bir sonraki geçerli canlı test için Binance public REST erişimi çalışan bir runner/ortam gerekir.
