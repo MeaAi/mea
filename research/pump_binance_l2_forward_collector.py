@@ -107,6 +107,7 @@ async def collect(symbols, minutes, out_path):
           print(json.dumps({"event":"reconnect","error":repr(e),"count":reconnects,"at":utc(int(time.time()*1000))}),flush=True)
           await asyncio.sleep(min(10,max(1,deadline-time.monotonic())))
     print(json.dumps({"event":"finished","symbols":symbols,"records":count,"reconnects":reconnects,"file":str(out_path)}),flush=True)
+    return count
 
 def main():
     p=argparse.ArgumentParser()
@@ -117,6 +118,8 @@ def main():
     if not 1<=a.minutes<=360 or a.max_symbols<1: p.error("minutes must be 1..360 and max-symbols >=1")
     symbols=universe(a.max_symbols)
     print(json.dumps({"event":"universe","count":len(symbols),"symbols":symbols}),flush=True)
-    asyncio.run(collect(symbols,a.minutes,Path(a.output)))
+    records=asyncio.run(collect(symbols,a.minutes,Path(a.output)))
+    if records < 1:
+        raise SystemExit("L2 collector received zero valid depth snapshots")
 
 if __name__=="__main__": main()
