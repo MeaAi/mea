@@ -1,0 +1,54 @@
+name: PUMP Binance live forward validation
+on:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - "research/pump_binance_forward_validator.py"
+      - ".github/workflows/pump-binance-forward-validation.yml"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Live observation duration (1-360 minutes)"
+        required: true
+        default: "60"
+        type: string
+      max_symbols:
+        description: "Top USDT perpetual symbols by 24h quote volume"
+        required: true
+        default: "20"
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: pump-binance-forward-validation
+  cancel-in-progress: false
+jobs:
+  forward-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      DURATION: ${{ github.event.inputs.minutes || '60' }}
+      MAX_SYMBOLS: ${{ github.event.inputs.max_symbols || '20' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: research/pump14-microstructure-sample
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run Binance public-data forward validator
+        run: |
+          python research/pump_binance_forward_validator.py \
+            --minutes "$DURATION" --max-symbols "$MAX_SYMBOLS" --interval 60
+      - name: Publish live signal and validation records
+        if: always()
+        run: |
+          if [ -d paper-results ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add paper-results/pump_live_signals.jsonl paper-results/pump_live_scans.jsonl paper-results/pump_live_summary.json
+            git commit -m "Record Binance PUMP live forward validation" || echo "No report changes"
+            git fetch origin research/pump14-microstructure-sample
+            git rebase origin/research/pump14-microstructure-sample
+            git push origin HEAD:research/pump14-microstructure-sample
+          fi
