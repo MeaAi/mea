@@ -37,8 +37,17 @@ def recovery18(symbol, decision_iso):
             with zipfile.ZipFile(target) as outer:
                 csvname=outer.namelist()[0]
                 with outer.open(csvname) as f:
-                    frame=pd.read_csv(f,usecols=["price","transact_time"])
-            DAY_CACHE[key]=(frame["transact_time"].to_numpy(dtype=np.int64),frame["price"].to_numpy(dtype=np.float64))
+                    # Binance USD-M aggTrades archive columns use "timestamp" (column 5),
+                    # not "transact_time". Match the canonical parser in pump14_forward24h_analyze.py.
+                    frame=pd.read_csv(f,header=0)
+            if frame.shape[1] < 6:
+                return (None,None,None,"aggtrades_schema_lt_6_columns")
+            frame=frame.iloc[:,:7].copy()
+            frame.columns=["agg_id","price","qty","first_id","last_id","timestamp","buyer_is_maker"]
+            ts=pd.to_numeric(frame["timestamp"],errors="coerce")
+            px=pd.to_numeric(frame["price"],errors="coerce")
+            valid=ts.notna() & px.notna()
+            DAY_CACHE[key]=(ts[valid].to_numpy(dtype=np.int64),px[valid].to_numpy(dtype=np.float64))
         ts,px=DAY_CACHE[key]
         mask=(ts>=start_ms)&(ts<=decision_ms)
         if mask.any(): chunks.append((ts[mask],px[mask]))
