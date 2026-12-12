@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-BASE = "https://fapi.binance.com"
+BASES = ("https://fapi.binance.com", "https://fapi1.binance.com", "https://fapi2.binance.com", "https://fapi3.binance.com", "https://fapi4.binance.com")
 TARGET_PCT = 0.20
 STOP_PCT = -0.10
 HORIZON_MS = 48 * 60 * 60 * 1000
@@ -23,10 +23,16 @@ def utc(ms=None):
     return dt.isoformat(timespec="seconds")
 
 def api(path, params=None, timeout=20):
-    url = BASE + path + (("?" + urlencode(params)) if params else "")
-    req = Request(url, headers={"User-Agent":"PUMP-forward-validator/1.0"})
-    with urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8"))
+    last_error = None
+    for base in BASES:
+        url = base + path + (("?" + urlencode(params)) if params else "")
+        req = Request(url, headers={"User-Agent":"PUMP-forward-validator/1.0"})
+        try:
+            with urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as exc:
+            last_error = exc
+    raise RuntimeError(f"all Binance USD-M REST hosts failed for {path}: {last_error!r}")
 
 def read_jsonl(path):
     if not path.exists(): return []
