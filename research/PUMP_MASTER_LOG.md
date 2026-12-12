@@ -4169,3 +4169,14 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Kullanım: `python -m pip install websockets==15.0.1` ardından `python pump32_live_signal_logger.py --minutes 360 --max-symbols 20`. Çıktılar `paper-results/` altında; sinyaller oluştuğu anda `PUMP32_LIVE_SIGNALS.log` içine yazılır.
 - Test durumu: Python dosyası yerel ortamda `py_compile` ile sözdizimi kontrolünden geçti. Bu kayıt anında yeni GitHub Actions koşusunun sinyal bulduğu henüz doğrulanmadı; herhangi bir gerçek sinyal bulunduğu iddia edilmiyor. GitHub tarafında REST backfill'in HTTP 451 nedeniyle çalışmaması beklenebilir; ilk job sonucu ayrıca incelenecek.
 - PUMP32 eşikleri değişmedi; otomatik emir yok; MEAFLOW'a dokunulmadı; yeni PUMP dalı açılmadı.
+
+
+## 10.214.85 — GitHub canlı tarayıcı ile yerel dosyanın ayrıştırılması (2026-12-12)
+
+- Kullanıcı netleştirdi: kendi bilgisayarında çalıştırması için verilen Python dosyası GitHub Actions içinde çalıştırılmayacak; GitHub araştırması ayrı olarak devam edecek.
+- Önceki workflow'un yanlışlıkla `research/pump32_live_signal_logger.py` dosyasını çalıştırdığı tespit edildi. Bu dosya artık GitHub Actions workflow'unun tetikleyicisi veya çalıştırdığı komut değil.
+- Workflow düzeltildi: yalnızca `research/pump_binance_ws_signal_scanner.py` bağımsız GitHub WebSocket tarayıcısı çalıştırılacak. Sinyal/scan/summary/candle çıktıları aynı PUMP dalında tutulacak. Yerel logger'ın okunabilir log dosyası GitHub workflow yayın adımlarından çıkarıldı.
+- Düzeltme workflow commit'i: 6f0da2699cec2e07e81456cae6e2841dcdacc174. Aynı concurrency grubu `cancel-in-progress: true` olduğundan yeni push ile eski, yanlış komutu çalıştıran workflow'un iptal edilmesi beklenir; iptal durumu ayrıca doğrulanacaktır.
+- Önceki yanlış workflow run `49020997735` / job `150782442534`, bu kayıt sırasında hâlâ çalışıyordu. Bu koşudan sinyal veya başarılı canlı tarama sonucu kabul edilmeyecek.
+- Bağımsız scanner'ın bilinen kısıtı değişmedi: ilk çalışmada boş tamponla başlar ve sembol başına 1080 kesintisiz kapanmış 1m mum ister. 6 saatlik GitHub job süresi içinde tek başına 18 saatlik warm-up tamamlanamaz. Bu nedenle geçmiş mumları REST'siz ve doğrulanabilir şekilde temin etme/oturumlar arası devamlılık çözülmeden geçerli PUMP32 sinyali beklenmemeli; heartbeat ve veri sürekliliği gerçek sonuç olarak raporlanacak.
+- PUMP32 eşikleri sabit; otomatik emir yok; yerel dosya ile GitHub canlı tarayıcısı ayrı; MEAFLOW'a dokunulmadı; yeni dal açılmadı.
