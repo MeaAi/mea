@@ -13,17 +13,23 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 import websockets
 
-BASE = "https://fapi.binance.com"
+BASES = ("https://fapi.binance.com", "https://fapi1.binance.com", "https://fapi2.binance.com", "https://fapi3.binance.com", "https://fapi4.binance.com")
 WS_BASE = "wss://fstream.binance.com/stream"
 
 def utc(ms):
     return datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat(timespec="milliseconds")
 
 def api(path, params=None):
-    url = BASE + path + (("?" + urlencode(params)) if params else "")
-    req = Request(url, headers={"User-Agent":"PUMP-L2-forward-collector/1.0"})
-    with urlopen(req, timeout=20) as r:
-        return json.loads(r.read().decode("utf-8"))
+    last_error = None
+    for base in BASES:
+        url = base + path + (("?" + urlencode(params)) if params else "")
+        req = Request(url, headers={"User-Agent":"PUMP-L2-forward-collector/1.0"})
+        try:
+            with urlopen(req, timeout=20) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as exc:
+            last_error = exc
+    raise RuntimeError(f"all Binance USD-M REST hosts failed for {path}: {last_error!r}")
 
 def universe(max_symbols):
     info=api("/fapi/v1/exchangeInfo")
