@@ -4115,3 +4115,14 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Workflow tetikleyicileri yalnızca ilgili dosyalara `push` ve manuel `workflow_dispatch`; `schedule` tetikleyicisi bulunmuyor. Dolayısıyla şu an kendi kendine sürekli/7-24 tarama yapmıyor.
 - Önceki doğrulanmış 60 dakikalık çalışma 49004687026, Binance REST erişim/429 hataları nedeniyle sıfır sembol taramıştı. Bu nedenle yeni piyasa sinyali hakkında sonuç üretmedi.
 - Karar: Railway'e geçiş yok. PUMP32 eşikleri sabit kalacak; GitHub Actions tarafında Binance erişim/429 sorunu giderilmeden başarısız aynı koşuyu tekrarlamak anlamlı değil. Bir sonraki iş, GitHub runner üzerinden erişim ve istek sıklığı sorununu çözmek; ardından kontrollü doğrulama çalıştırmak. Otomatik emir yok, MEAFLOW ana stratejisine etki yok.
+
+
+## 10.214.80 — GitHub runner için Binance erişim preflight'ı (2026-12-12)
+
+- Kullanıcı talimatı: Binance erişim sorununu çöz ve tarayıcıyı çalıştır.
+- Son başarısız canlı run 49004687026 logları yeniden incelendi: her döngüde /fapi/v1/exchangeInfo çağrısı önce JSON olmayan yanıt, ardından HTTP 429 aldı; 91 döngüde symbols_scanned=0, feature_rows_total=0. L2 collector da REST universe çağrısında kaldı. Daha önce 10.214.76'da aynı GitHub-hosted runner ortamı için HTTP 451 erişim reddi kaydedilmişti.
+- Önemli protokol bulgusu: Binance, USD-M Futures WebSocket yollarını 2026'da /public ve /market olarak ayırdı; mevcut L2 collector eski kök /stream URL'sini kullanıyor. Resmî market stream örnekleri wss://fstream.binance.com/market/stream, depth stream örnekleri wss://fstream.binance.com/public/stream biçiminde. Kaynak: Binance USD-M Futures WebSocket migration duyurusu (2026-03-06) ve Market Streams dokümanı.
+- Test amacıyla yalnızca aynı PUMP dalında kısa bağlantı preflight'ı eklendi: research/pump_binance_connectivity_probe.py. REST exchangeInfo, güncel market ticker WebSocket ve public depth WebSocket ayrı ayrı sınanacak. Probe, REST başarısızsa REST'e bağlı taramayı başlatmayacak; böylece 60 dakika boyunca sıfır sembol döngüsü tekrarlanmayacak.
+- Workflow geçici olarak 5 dakikalık connectivity preflight'a çevrildi; gerçek sinyal taraması bu tanılama koşusunda çalıştırılmıyor. Push commit'i 4e468049cb8f75766413707dcd08ecc7e7c4f544; probe dosyası commit'i c456b159e995db034ff577e182bb9ad975804a4a.
+- Bu aşama henüz Binance erişiminin düzeldiği anlamına gelmez. Sonraki adım, Actions preflight loglarından REST/market WS/depth WS erişimlerini ayrı ayrı doğrulamak. WS erişimi varsa REST bağımlılığını kaldıran stream-temelli scanner tasarlanabilir; ikisi de erişilemiyorsa GitHub-hosted runner'da Binance kaynağıyla canlı tarama mümkün değildir ve izinli başka çalışma ortamı/veri kaynağı gerekir.
+- PUMP32 eşikleri aynen sabit; otomatik emir yok; MEAFLOW'a dokunulmadı.
