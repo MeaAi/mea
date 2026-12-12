@@ -4126,3 +4126,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Workflow geçici olarak 5 dakikalık connectivity preflight'a çevrildi; gerçek sinyal taraması bu tanılama koşusunda çalıştırılmıyor. Push commit'i 4e468049cb8f75766413707dcd08ecc7e7c4f544; probe dosyası commit'i c456b159e995db034ff577e182bb9ad975804a4a.
 - Bu aşama henüz Binance erişiminin düzeldiği anlamına gelmez. Sonraki adım, Actions preflight loglarından REST/market WS/depth WS erişimlerini ayrı ayrı doğrulamak. WS erişimi varsa REST bağımlılığını kaldıran stream-temelli scanner tasarlanabilir; ikisi de erişilemiyorsa GitHub-hosted runner'da Binance kaynağıyla canlı tarama mümkün değildir ve izinli başka çalışma ortamı/veri kaynağı gerekir.
 - PUMP32 eşikleri aynen sabit; otomatik emir yok; MEAFLOW'a dokunulmadı.
+
+
+## 10.214.81 — Binance GitHub runner bağlantı testi sonucu (2026-12-12T19:34Z)
+
+- Connectivity preflight run 49016888318 başarıyla tamamlandı: https://github.com/MeaAi/mea/actions/runs/49016888318
+- Runner bölgesi westus. Binance USD-M REST exchangeInfo isteği HTTP 451 döndürdü (erişim reddi); bu nedenle REST tabanlı PUMP32 validator bu runner üzerinde başlatılmadı.
+- Aynı runner'dan yeni Binance WebSocket yolları erişilebilir: USD-M market ticker stream başarılı, tek mesajda 163 ticker kaydı; USD-M public depth stream başarılı, BTCUSDT için top-20 bid/ask toplam 40 seviye.
+- Sonuç: sorun yalnızca REST rate-limit değil; GitHub-hosted runner -> Binance USD-M REST erişimi bölgesel/politika engeline takılıyor. Ancak WebSocket market ve depth kanalları erişilebilir. Eski L2 collector'ın URL'si de güncel /public stream route'una geçirilmelidir.
+- Uygulanabilir yol: REST bağımlılığını kaldıran WebSocket tabanlı scanner. 24h ticker WS ile sembol evreni seçilebilir; 1m kline WS ile PUMP32 için 18 saatlik kapalı mum geçmişi oluşturulabilir. Ancak ilk geçerli sinyal hesaplaması için 1080 dakikalık (18 saat) kesintisiz mum geçmişi gerekir. GitHub-hosted tek job üst sınırı 6 saat olduğundan bu warm-up'ın oturumlar arasında güvenilir biçimde sürdürülmesi ve boşlukların doğrulanması ayrıca tasarlanmalıdır; aksi halde sinyal üretildiği iddia edilmeyecek.
+- Bu nedenle şu anda gerçek PUMP sinyal taraması hâlâ çalışmıyor; yalnızca bağlantı preflight'ı başarılı. Bir sonraki uygulama adımı WebSocket-only scanner + kalıcı candle buffer ve kesinti QA'sıdır. PUMP32 eşikleri değiştirilmedi, emir yok, MEAFLOW'a dokunulmadı.
