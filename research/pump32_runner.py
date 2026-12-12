@@ -179,3 +179,5 @@ def main():
     ev.to_csv(OUT/"event_decisions.csv",index=False); d.to_csv(OUT/"pair_decisions.csv",index=False)
     print("\n".join(summary))
 if __name__=="__main__": main()
+
+# GitHub execution trigger: run the frozen PUMP32 combined-signal validation; no rule changes.
