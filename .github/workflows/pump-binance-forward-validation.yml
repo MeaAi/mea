@@ -1,4 +1,4 @@
-name: PUMP Binance live forward validation
+name: PUMP Binance connectivity preflight
 # Expanded per-symbol feature capture; PUMP32 thresholds remain frozen.
 on:
   push:
@@ -6,6 +6,7 @@ on:
     paths:
       - "research/pump_binance_forward_validator.py"
       - "research/pump_binance_l2_forward_collector.py"
+      - "research/pump_binance_connectivity_probe.py"
       - ".github/workflows/pump-binance-forward-validation.yml"
   workflow_dispatch:
     inputs:
@@ -27,7 +28,7 @@ concurrency:
 jobs:
   forward-validation:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 5
     env:
       DURATION: ${{ github.event.inputs.minutes || '60' }}
       MAX_SYMBOLS: ${{ github.event.inputs.max_symbols || '20' }}
@@ -40,20 +41,8 @@ jobs:
           python-version: "3.12"
       - name: Install L2 websocket dependency
         run: python -m pip install websockets==15.0.1
-      - name: Start Binance L2 collector and PUMP32 validator together
-        run: |
-          python research/pump_binance_l2_forward_collector.py --minutes "$DURATION" --max-symbols "$MAX_SYMBOLS" --output paper-results/pump_live_l2_1s.jsonl > paper-results/pump_live_l2_collector.log 2>&1 &
-          L2_PID=$!
-          set +e
-          python research/pump_binance_forward_validator.py --minutes "$DURATION" --max-symbols "$MAX_SYMBOLS" --interval 60
-          VALIDATOR_STATUS=$?
-          wait "$L2_PID"
-          L2_STATUS=$?
-          set -e
-          echo "validator_status=$VALIDATOR_STATUS l2_status=$L2_STATUS"
-          test "$VALIDATOR_STATUS" -eq 0
-          test "$L2_STATUS" -eq 0
-          if [ -f paper-results/pump_live_l2_1s.jsonl ]; then gzip -f paper-results/pump_live_l2_1s.jsonl; fi
+      - name: Probe Binance USD-M REST and current WebSocket routes
+        run: python research/pump_binance_connectivity_probe.py
       - name: Publish live signal and validation records
         if: always()
         run: |
