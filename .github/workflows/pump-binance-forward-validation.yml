@@ -5,15 +5,16 @@ on:
     paths:
       - "research/pump_binance_ws_signal_scanner.py"
       - ".github/workflows/pump-binance-forward-validation.yml"
+      - "paper-results/pump_ws_candles.json.gz"
   workflow_dispatch:
     inputs:
       minutes:
-        description: "Live scan duration (1-360 minutes)"
+        description: "Live scan duration (1-359 minutes)"
         required: true
-        default: "360"
+        default: "359"
         type: string
       max_symbols:
-        description: "Top USDT perpetual symbols by 24h quote volume"
+        description: "Top USDT perpetual symbols by 24h quote volume (used only when no valid state exists)"
         required: true
         default: "20"
         type: string
@@ -21,13 +22,13 @@ permissions:
   contents: write
 concurrency:
   group: pump-binance-forward-validation
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   websocket-signal-scan:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
-      DURATION: ${{ github.event.inputs.minutes || '360' }}
+      DURATION: ${{ github.event.inputs.minutes || '359' }}
       MAX_SYMBOLS: ${{ github.event.inputs.max_symbols || '20' }}
     steps:
       - uses: actions/checkout@v6
@@ -43,7 +44,7 @@ jobs:
           python research/pump_binance_ws_signal_scanner.py \
             --minutes "$DURATION" \
             --max-symbols "$MAX_SYMBOLS"
-      - name: Publish scanner records
+      - name: Publish scanner records and candle checkpoint
         if: always()
         run: |
           if [ -d paper-results ]; then
@@ -56,7 +57,7 @@ jobs:
               paper-results/pump_ws_candles.json.gz; do
               if [ -f "$f" ]; then git add -- "$f"; fi
             done
-            git commit -m "Record independent PUMP32 WebSocket scan" || echo "No report changes"
+            git commit -m "Checkpoint independent PUMP32 WebSocket scan" || echo "No report changes"
             git fetch origin research/pump14-microstructure-sample
             git rebase origin/research/pump14-microstructure-sample
             git push origin HEAD:research/pump14-microstructure-sample
