@@ -4230,3 +4230,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Önemli sınır: runner geçişinde 1 dakikalık mum kaçarsa katı kontrol tamponu sıfırlar. Dolayısıyla bu değişiklik veri kaybını gizlemez ve tek başına 18 saat kesintisiz geçmiş garantisi vermez; ilk yeni run ve ardışık handoff loglarıyla gerçek devamlılık doğrulanacak. Sinyal yalnızca 1080 ardışık kapanmış mum olduğunda üretilebilir.
 - Kod ve workflow commit'leri: scanner `a7ed0a646aa8e8d7016d88a7d5b9c9f58b72042b`; workflow `66ae2e4caf9ff3e5568f0b3dd3ffe6b16fd77fa7`. İki dosya yalnızca `research/pump14-microstructure-sample` dalında değiştirildi. PUMP32 eşikleri aynı; otomatik emir yok; yerel logger GitHub workflow'una bağlanmadı; MEAFLOW ana dalına dokunulmadı.
 - Sonraki adım: push tetiklemeli yeni Actions run'ın `STATE_EMPTY_NEW_UNIVERSE` veya `STATE_RESTORED` başlangıcını, heartbeat `ready_symbols`/buffer uzunluklarını, checkpoint commit'ini ve sonraki koşuda gap-reset sayısını incelemek. İlk 1080-bar hazır sembol oluşmadan canlı sinyal başarısı raporlanmayacak.
+
+
+## 10.214.89 — Checkpoint düzeltmesi sonrası ilk Actions denemesi ve yeniden başlatma (2026-12-13)
+
+- Scanner düzeltmesinden sonra ilk push tetiklemeli run `49100139849`, workflow dosyası güncellemesinden önceki eski workflow tanımını yakaladığı için `DURATION=360` ile başladı; yeni scanner'ın güvenli üst sınırı 359 olduğundan argüman doğrulamasında hemen başarısız oldu. Bu bir piyasa/veri hatası değildir.
+- Workflow güncellemesinin ardından yeni run `49100142896` başladı. Job `151036198377`; checkout, Python kurulumu ve websockets bağımlılığı başarılı; scanner adımı şu anda çalışıyor. Bu koşu 359 dakikalık süreyi kullanır; henüz canlı mum veya sinyal sonucu yok.
+- Kod/workflow değişiklikleri önceki kayıtta belirtilen commit'lerde duruyor: scanner `a7ed0a646aa8e8d7016d88a7d5b9c9f58b72042b`, workflow `66ae2e4caf9ff3e5568f0b3dd3ffe6b16fd77fa7`. İlk başarısız run `49100139849`; geçerli takip run'ı `49100142896`.
+- Sıradaki doğrulama: run `49100142896` logunda `STATE_EMPTY_NEW_UNIVERSE` / `STATE_RESTORED`, heartbeat ve 30 saniyelik checkpoint davranışı; normal bitişte publish adımının checkpoint'i dala yazması. Sonraki push tetiklemeli koşuda `STATE_RESTORED` ve mum zamanlarının tam +60.000 ms devam etmesi ayrıca doğrulanacak. Bir dakikalık boşlukta buffer sıfırlanması beklenen korumadır.
+- PUMP32 eşikleri değişmedi; henüz canlı sinyal yok; otomatik emir yok; MEAFLOW ana dalı değişmedi.
