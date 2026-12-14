@@ -20,16 +20,19 @@ on:
         type: string
 permissions:
   contents: write
+  actions: write
 concurrency:
-  group: pump-binance-forward-validation
+  group: pump-binance-forward-validation-${{ github.run_id }}
   cancel-in-progress: false
 jobs:
   websocket-signal-scan:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
-      DURATION: ${{ github.event.inputs.minutes || '359' }}
+      DURATION: ${{ github.event.inputs.minutes || (github.event_name == 'push' && '5') || '359' }}
       MAX_SYMBOLS: ${{ github.event.inputs.max_symbols || '20' }}
+      BRANCH: research/pump14-microstructure-sample
+      HANDOFF_LEAD_MINUTES: ${{ github.event_name == 'push' && '2' || '3' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -39,26 +42,72 @@ jobs:
           python-version: "3.12"
       - name: Install WebSocket client
         run: python -m pip install websockets==15.0.1
-      - name: Run independent GitHub WebSocket PUMP32 scanner (read-only, no orders)
+      - name: Run scanner and overlap the next runner before timeout
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python research/pump_binance_ws_signal_scanner.py \
-            --minutes "$DURATION" \
-            --max-symbols "$MAX_SYMBOLS"
-      - name: Publish scanner records and candle checkpoint
+          set -euo pipefail
+          python research/pump_binance_ws_signal_scanner.py \\
+            --minutes "$DURATION" \\
+            --max-symbols "$MAX_SYMBOLS" &
+          SCANNER_PID=$!
+
+          HANDOFF_SECONDS=$(( (DURATION - HANDOFF_LEAD_MINUTES) * 60 ))
+          if [ "$HANDOFF_SECONDS" -gt 0 ]; then
+            sleep "$HANDOFF_SECONDS"
+            if ! kill -0 "$SCANNER_PID" 2>/dev/null; then
+              wait "$SCANNER_PID"
+              exit $?
+            fi
+
+            # The scanner writes an atomic gzip checkpoint every 30 seconds.
+            # Wait for a fresh checkpoint, then publish it while this scanner
+            # remains connected. The next run starts before this one exits.
+            DEADLINE=$((SECONDS + 120))
+            while true; do
+              AGE=$(python -c 'import os,time; p="paper-results/pump_ws_candles.json.gz"; print(int(time.time()-os.path.getmtime(p)) if os.path.exists(p) else -1)')
+              if [ "$AGE" -ge 0 ] && [ "$AGE" -le 45 ]; then
+                break
+              fi
+              if [ "$SECONDS" -ge "$DEADLINE" ]; then
+                echo "HANDOFF_ABORTED: no checkpoint fresher than 45 seconds"
+                wait "$SCANNER_PID"
+                exit $?
+              fi
+              sleep 5
+            done
+
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- paper-results/pump_ws_candles.json.gz
+            git commit -m "Publish fresh PUMP32 overlap handoff checkpoint" || echo "Checkpoint unchanged"
+            git push origin "HEAD:$BRANCH"
+
+            # workflow_dispatch is explicitly permitted to create a new run
+            # with GITHUB_TOKEN; push-based recursion is not relied upon.
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/pump-binance-forward-validation.yml/dispatches" \\
+              -f "ref=$BRANCH" \\
+              -f "inputs[minutes]=359" \\
+              -f "inputs[max_symbols]=$MAX_SYMBOLS"
+            echo "HANDOFF_DISPATCHED: next 359-minute runner requested while current WebSocket remains live."
+          fi
+
+          wait "$SCANNER_PID"
+      - name: Publish scanner records and final candle checkpoint
         if: always()
         run: |
           if [ -d paper-results ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            for f in \
-              paper-results/pump_ws_signals.jsonl \
-              paper-results/pump_ws_scans.jsonl \
-              paper-results/pump_ws_summary.json \
+            for f in \\
+              paper-results/pump_ws_signals.jsonl \\
+              paper-results/pump_ws_scans.jsonl \\
+              paper-results/pump_ws_summary.json \\
               paper-results/pump_ws_candles.json.gz; do
               if [ -f "$f" ]; then git add -- "$f"; fi
             done
             git commit -m "Checkpoint independent PUMP32 WebSocket scan" || echo "No report changes"
-            git fetch origin research/pump14-microstructure-sample
-            git rebase origin/research/pump14-microstructure-sample
-            git push origin HEAD:research/pump14-microstructure-sample
+            git fetch origin "$BRANCH"
+            git rebase "origin/$BRANCH"
+            git push origin "HEAD:$BRANCH"
           fi
