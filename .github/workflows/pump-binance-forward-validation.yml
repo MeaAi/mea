@@ -47,8 +47,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python research/pump_binance_ws_signal_scanner.py \\
-            --minutes "$DURATION" \\
+          python research/pump_binance_ws_signal_scanner.py \
+            --minutes "$DURATION" \
             --max-symbols "$MAX_SYMBOLS" &
           SCANNER_PID=$!
 
@@ -91,9 +91,9 @@ jobs:
 
             # workflow_dispatch is explicitly permitted to create a new run
             # with GITHUB_TOKEN; push-based recursion is not relied upon.
-            gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/pump-binance-forward-validation.yml/dispatches" \\
-              -f "ref=$BRANCH" \\
-              -f "inputs[minutes]=359" \\
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/pump-binance-forward-validation.yml/dispatches" \
+              -f "ref=$BRANCH" \
+              -f "inputs[minutes]=359" \
               -f "inputs[max_symbols]=$MAX_SYMBOLS"
             echo "HANDOFF_DISPATCHED: next 359-minute runner requested while current WebSocket remains live."
           fi
@@ -105,10 +105,10 @@ jobs:
           if [ -d paper-results ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            for f in \\
-              paper-results/pump_ws_signals.jsonl \\
-              paper-results/pump_ws_scans.jsonl \\
-              paper-results/pump_ws_summary.json \\
+            for f in \
+              paper-results/pump_ws_signals.jsonl \
+              paper-results/pump_ws_scans.jsonl \
+              paper-results/pump_ws_summary.json \
               paper-results/pump_ws_candles.json.gz; do
               if [ -f "$f" ]; then git add -- "$f"; fi
             done
