@@ -25,6 +25,15 @@ concurrency:
   group: pump-binance-forward-validation-${{ github.run_id }}
   cancel-in-progress: false
 jobs:
+  cancel-duplicate-bootstrap:
+    if: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, 'PUMP32_CANCEL:') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cancel duplicate short bootstrap run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/runs/49354708225/cancel"
   websocket-signal-scan:
     if: ${{ github.event_name != 'push' || startsWith(github.event.head_commit.message, 'PUMP32_START:') }}
     runs-on: ubuntu-latest
