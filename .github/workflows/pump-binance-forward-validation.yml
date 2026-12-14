@@ -77,11 +77,17 @@ jobs:
               sleep 5
             done
 
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -- paper-results/pump_ws_candles.json.gz
-            git commit -m "Publish fresh PUMP32 overlap handoff checkpoint" || echo "Checkpoint unchanged"
-            git push origin "HEAD:$BRANCH"
+            # Use a detached worktree so the scanner can keep writing its
+            # JSONL files while the handoff checkpoint is committed.
+            git fetch origin "$BRANCH"
+            git worktree add --detach /tmp/pump-handoff "origin/$BRANCH"
+            mkdir -p /tmp/pump-handoff/paper-results
+            cp paper-results/pump_ws_candles.json.gz /tmp/pump-handoff/paper-results/pump_ws_candles.json.gz
+            git -C /tmp/pump-handoff config user.name "github-actions[bot]"
+            git -C /tmp/pump-handoff config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C /tmp/pump-handoff add -- paper-results/pump_ws_candles.json.gz
+            git -C /tmp/pump-handoff commit -m "Publish fresh PUMP32 overlap handoff checkpoint" || echo "Checkpoint unchanged"
+            git -C /tmp/pump-handoff push origin "HEAD:$BRANCH"
 
             # workflow_dispatch is explicitly permitted to create a new run
             # with GITHUB_TOKEN; push-based recursion is not relied upon.
