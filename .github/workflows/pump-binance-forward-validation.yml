@@ -26,6 +26,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   websocket-signal-scan:
+    if: \${{ github.event_name != 'push' || startsWith(github.event.head_commit.message, 'PUMP32_START:') }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
@@ -95,6 +96,7 @@ jobs:
               -f "ref=$BRANCH" \
               -f "inputs[minutes]=359" \
               -f "inputs[max_symbols]=$MAX_SYMBOLS"
+            echo "HANDOFF_DONE=true" >> "$GITHUB_ENV"
             echo "HANDOFF_DISPATCHED: next 359-minute runner requested while current WebSocket remains live."
           fi
 
@@ -112,6 +114,7 @@ jobs:
               paper-results/pump_ws_candles.json.gz; do
               if [ -f "$f" ]; then git add -- "$f"; fi
             done
+            if [ "${HANDOFF_DONE:-false}" != "true" ] && [ -f paper-results/pump_ws_candles.json.gz ]; then git add -- paper-results/pump_ws_candles.json.gz; fi
             git commit -m "Checkpoint independent PUMP32 WebSocket scan" || echo "No report changes"
             git fetch origin "$BRANCH"
             git rebase "origin/$BRANCH"
