@@ -4239,3 +4239,14 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Kod/workflow değişiklikleri önceki kayıtta belirtilen commit'lerde duruyor: scanner `a7ed0a646aa8e8d7016d88a7d5b9c9f58b72042b`, workflow `66ae2e4caf9ff3e5568f0b3dd3ffe6b16fd77fa7`. İlk başarısız run `49100139849`; geçerli takip run'ı `49100142896`.
 - Sıradaki doğrulama: run `49100142896` logunda `STATE_EMPTY_NEW_UNIVERSE` / `STATE_RESTORED`, heartbeat ve 30 saniyelik checkpoint davranışı; normal bitişte publish adımının checkpoint'i dala yazması. Sonraki push tetiklemeli koşuda `STATE_RESTORED` ve mum zamanlarının tam +60.000 ms devam etmesi ayrıca doğrulanacak. Bir dakikalık boşlukta buffer sıfırlanması beklenen korumadır.
 - PUMP32 eşikleri değişmedi; henüz canlı sinyal yok; otomatik emir yok; MEAFLOW ana dalı değişmedi.
+
+
+## 10.214.90 — İlk checkpoint'li canlı oturum tamamlandı; 18h geçmiş henüz hazır değil (2026-12-14 kontrolü)
+
+- GitHub Actions run `49100142896` tamamlandı: job `151036198377`, sonuç `success`; scanner 359 dakika çalıştı ve publish adımı başarılı oldu.
+- Yayınlanan `paper-results/pump_ws_summary.json`: 20 sembol, 663.323 WebSocket mesajı, 7.180 kapanmış kline olayı; her sembolde 359 mum; `ready_symbols=0`; `gap_events=0`; `signals_detected=0`. Sinyal JSONL dosyası oluşmamış; doğrulanmış canlı PUMP32 sinyali yok.
+- `paper-results/pump_ws_candles.json.gz` gerçekten branch'e yazıldı (298.345 byte); `pump_ws_scans.jsonl` de yayımlandı. Son heartbeat 2026-12-13 16:46:02 UTC: 20 sembolde tampon 359'a ulaşıyor, hazır sembol 0.
+- Job ve veri toplama başarılı; fakat bu yalnızca ilk 359 dakikalık mum geçmişini oluşturdu. 1080 ardışık mum gereksinimi nedeniyle henüz PUMP32 hesaplaması yapılabilecek seviyeye gelinmedi.
+- Önemli handoff problemi: workflow dosyası `cancel-in-progress: false` olsa da GitHub Actions'ın `GITHUB_TOKEN` ile workflow içinden yaptığı checkpoint commit/push, yeni bir `push` workflow çalışması tetiklemez. Dolayısıyla checkpoint branch'e yazılmış olsa da otomatik ikinci koşu başlamadı. Ayrıca mevcut katı +60.000 ms devam kontrolü, yeni runner açılana kadar en az bir mum aralığı kaçarsa tamponu sıfırlar; bu durumda 359 mum korunamaz. Bu, mevcut tasarımın çözülmemiş noktasıdır.
+- Bu nedenle `STATE_RESTORED` ve ardışık 1080 mum henüz doğrulanmış değildir. Bir sonraki adım, oturumlar arasında boşluk oluşmadan runner handoff veya doğrulanabilir eksik mum backfill mekanizması tasarlamak; mevcut haliyle sıradan ardışık 6h job'ların 18h geçmişi biriktirdiğini iddia etmemektir.
+- PUMP32 eşikleri değiştirilmedi; 0 sinyal, piyasanın sinyal vermediği anlamına gelmez çünkü tarayıcı hiçbir sembolde 1080 mum hazır hale gelmedi. Otomatik emir yok; MEAFLOW ana sürümüne dokunulmadı; aynı PUMP dalı kullanılıyor.
