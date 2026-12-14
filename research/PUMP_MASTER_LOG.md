@@ -4273,3 +4273,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Workflow güncellemesi sırasında yanlışlıkla başlayan kısa duplicate run `49354708225`, tek seferlik cancel job run `49354922390` ile başarıyla iptal edildi. Cancel job başarılı; duplicate uzun oturum başlatılmadı.
 - Uzun run `49354000224` hâlâ çalışıyor. Bu run, final-publish düzeltmesinden önceki workflow tanımıyla başlamış olduğundan kendi final publish aşamasında aynı eski-checkpoint çakışmasını yaşaması olası; buna rağmen bir sonraki handoff'u başlatma adımı çalışırsa zincir devam edebilir. Bir sonraki workflow_dispatch run, güncel workflow tanımını kullanacak.
 - Yeni uzun run'ın başlangıç logları iş sürerken API'den okunamadı; bu nedenle `STATE_RESTORED`, ilk mum devamlılığı ve 18h/1080 mum eşiğine ilerleme henüz doğrulanmış değil. Şu ana kadar doğrulanmış canlı PUMP32 sinyali yok.
+
+
+### 10.214.91 son kontrol — duplicate iptali ve güncel workflow korumaları
+
+- Duplicate bootstrap run `49354708225` iptal edildi; iptal işi `49354922390` başarıyla tamamlandı. Böylece ikinci bir gereksiz 359 dakikalık zincir oluşmadı.
+- Güncel workflow commit'i `9c658f670d90b1d98cd94817ecf56772c1af4a02`: özel `PUMP32_CANCEL:` mesajıyla yalnızca bir defalık duplicate-cancel işi çalıştırılabiliyor; normal push olayları `PUMP32_START:` mesajı taşımıyorsa scanner job'ı atlanıyor. Workflow_dispatch zinciri bu koşuldan etkilenmiyor.
+- Final publish düzeltmesi commit'i `833408257cfa726f6c49ec05d9bf4fb09aebb7e8`: handoff başarılıysa eski runner final candle checkpoint'ini yeniden commit etmiyor. Böylece bir sonraki runner'ın daha güncel gzip checkpoint'i korunuyor. Bu workflow sürümü mevcut run `49354000224` başladıktan sonra commit edildi; dolayısıyla mevcut run eski workflow snapshot'ını kullanır. Ondan sonra dispatch edilecek run güncel sürümü alacaktır.
+- Son durum: run `49354000224` event=`workflow_dispatch`, job `151882721386`; checkout, Python kurulumu ve WebSocket istemcisi kurulumu başarılı, scanner/handoff adımı `in_progress`. Çalışan job logları henüz indirilebilir olmadığından `STATE_RESTORED` ve ilk yeni mumun +60.000 ms devamı teyit edilmedi.
+- Şu ana kadarki tek tamamlanmış kısa piyasa akışı smoke testinde 20 sembol, 8.712 WS mesajı, 100 kapanmış kline, 20 beklenen stale-checkpoint gap reset'i, sembol başına 5 mum ve 0 sinyal vardı. Bu sonuç canlı sinyal performansı olarak yorumlanmayacak.
