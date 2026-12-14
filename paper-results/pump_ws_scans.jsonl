@@ -360,3 +360,4 @@
 {"closed_klines":7137,"event":"SCAN_HEARTBEAT","gap_events":0,"max_buffer":357,"messages":658086,"min_buffer":356,"ready_symbols":0,"signals_session":0,"symbols":20,"utc":"2026-12-13T16:44:01+00:00"}
 {"closed_klines":7159,"event":"SCAN_HEARTBEAT","gap_events":0,"max_buffer":358,"messages":659977,"min_buffer":357,"ready_symbols":0,"signals_session":0,"symbols":20,"utc":"2026-12-13T16:45:01+00:00"}
 {"closed_klines":7180,"event":"SCAN_HEARTBEAT","gap_events":0,"max_buffer":359,"messages":661986,"min_buffer":359,"ready_symbols":0,"signals_session":0,"symbols":20,"utc":"2026-12-13T16:46:02+00:00"}
+{"closed_klines":1,"event":"SCAN_HEARTBEAT","gap_events":21,"max_buffer":3,"messages":1318,"min_buffer":1,"ready_symbols":0,"signals_session":0,"symbols":20,"utc":"2026-12-14T18:01:00+00:00"}
