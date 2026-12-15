@@ -117,7 +117,7 @@ jobs:
         run: |
           set -euo pipefail
           RUN_DIR="paper-results/runs/${GITHUB_RUN_ID}"
-          mkdir -p "/tmp/pump-run-artifacts/$RUN_DIR"
+          mkdir -p /tmp/pump-run-artifacts/paper-results
           for f in \
             paper-results/pump_ws_signals.jsonl \
             paper-results/pump_ws_scans.jsonl \
