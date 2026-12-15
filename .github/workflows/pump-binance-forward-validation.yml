@@ -110,21 +110,48 @@ jobs:
           fi
 
           wait "$SCANNER_PID"
-      - name: Publish scanner records and final candle checkpoint
+      - name: Publish run-isolated scanner records
         if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -d paper-results ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            for f in \
-              paper-results/pump_ws_signals.jsonl \
-              paper-results/pump_ws_scans.jsonl \
-              paper-results/pump_ws_summary.json; do
-              if [ -f "$f" ]; then git add -- "$f"; fi
-            done
-            if [ "${HANDOFF_DONE:-false}" != "true" ] && [ -f paper-results/pump_ws_candles.json.gz ]; then git add -- paper-results/pump_ws_candles.json.gz; fi
-            git commit -m "Checkpoint independent PUMP32 WebSocket scan" || echo "No report changes"
-            git fetch origin "$BRANCH"
-            git rebase "origin/$BRANCH"
-            git push origin "HEAD:$BRANCH"
+          set -euo pipefail
+          RUN_DIR="paper-results/runs/${GITHUB_RUN_ID}"
+          mkdir -p "/tmp/pump-run-artifacts/$RUN_DIR"
+          for f in \
+            paper-results/pump_ws_signals.jsonl \
+            paper-results/pump_ws_scans.jsonl \
+            paper-results/pump_ws_summary.json; do
+            if [ -f "$f" ]; then
+              mkdir -p "/tmp/pump-run-artifacts/$(dirname "$f")"
+              cp "$f" "/tmp/pump-run-artifacts/$f"
+            fi
+          done
+          if [ "${HANDOFF_DONE:-false}" != "true" ] && [ -f paper-results/pump_ws_candles.json.gz ]; then
+            cp paper-results/pump_ws_candles.json.gz /tmp/pump-run-artifacts/paper-results/pump_ws_candles.json.gz
           fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$BRANCH"
+          git worktree add --detach /tmp/pump-publish "origin/$BRANCH"
+          for attempt in 1 2 3 4 5; do
+            git -C /tmp/pump-publish fetch origin "$BRANCH"
+            git -C /tmp/pump-publish reset --hard "origin/$BRANCH"
+            mkdir -p "/tmp/pump-publish/$RUN_DIR"
+            cp -a /tmp/pump-run-artifacts/paper-results/. "/tmp/pump-publish/$RUN_DIR/"
+            git -C /tmp/pump-publish add -- "$RUN_DIR"
+            if git -C /tmp/pump-publish diff --cached --quiet; then
+              echo "No run artifacts to publish."
+              exit 0
+            fi
+            git -C /tmp/pump-publish commit -m "Publish isolated PUMP32 scanner run $GITHUB_RUN_ID"
+            if git -C /tmp/pump-publish push origin "HEAD:$BRANCH"; then
+              echo "RUN_ARTIFACTS_PUBLISHED=$RUN_DIR"
+              exit 0
+            fi
+            echo "Publish race on attempt $attempt; refreshing branch and retrying."
+            sleep 3
+          done
+          echo "Could not publish run-isolated artifacts after 5 attempts."
+          exit 1
