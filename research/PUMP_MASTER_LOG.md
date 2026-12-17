@@ -4387,3 +4387,14 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Ek doğrulama başlatıldı: `research/pump32_history_source_probe.py` artık CryptoHFTData trade'lerinden yeniden kurulan 60 dakikalık OHLC'yi aynı gün/saatin resmî Binance Vision USD-M 1m kline arşiviyle birebir karşılaştıracak. Bu testin yeni Actions run'ı henüz sonuçlanmadı.
 - PUMP32 Binance canlı scanner run `50110749788` (#40) 6 saatlik sınır öncesi handoff yaptı; sonraki run `50180107712` (#41) başladı. Aktif job logları bu kontrolde okunamadı. Run #40'ın sonuç summary'si henüz alınmadı; yeni bir doğrulanmış sinyal bildirilmedi.
 - Sonraki adım: OHLC karşılaştırmasında 60/60 dakika birebir eşleşme aranacak. Eşleşme ve 20 sembollük dosya erişimi doğrulanırsa, aynı branch içinde ayrı bir CryptoHFTData-backfill + Binance-WebSocket scanner varyantı hazırlanacak. Bu varyant mevcut Binance scanner'ı silmeyecek; PUMP32 eşikleri, 1080 mum şartı ve signal-only ilkesi aynı kalacak.
+
+
+## 10.215.0 — 18 Aralık 2026 23:10 UTC Binance trade→OHLC doğrulaması
+
+- Run `50180215794` (#6) başarıyla tamamlandı; rapor artifact'i `17174068304` olarak yüklendi.
+- 18 saatlik BTCUSDT Binance Futures trade arşivi sonucu tekrar doğrulandı: 18 saatlik 18 Parquet dosyası, 30.718.409 bayt, 4.831.703 geçerli işlem satırı, 1.080 dakika kovası ve `contiguous_1080=true`.
+- En önemli kontrol: CryptoHFTData trade satırlarından oluşturulan OHLC, Binance Public Data'nın aynı gün/saat BTCUSDT USD-M 1m resmî kline arşiviyle karşılaştırıldı. 60 resmî dakika, 60/60 birebir OHLC eşleşmesi; 0 mismatch. Trade arşivinde 61 dakika kovası vardı; karşılaştırılan resmî saat aralığında tam 60 dakika eşleşti.
+- Bu sonuç, aynı Binance Futures işlem kayıtlarından gerçek 1m OHLC üretilebildiğini ve örnek saat için resmî Binance kline değerleriyle birebir örtüştüğünü kanıtlıyor. Ancak güncel pencere hâlâ yaklaşık 70 dakika geride; saatlik veri yayımlama gecikmesi nedeniyle bu arşiv tek başına canlıya anında bağlanmıyor.
+- Yeni scanner tasarımı: önce Binance WebSocket'e bağlanıp kapanan mumları canlı tamponda tutmak; başlatıldığı saatin CryptoHFTData trade dosyası yayımlanana kadar akışı kesmeden beklemek; sonra 18 saatlik 1.080 dakikayı aynı Binance trade arşivinden oluşturmak; yayımlanan saat ile canlı WS'nin örtüştüğü dakikalarda OHLC'yi karşılaştırmak; yalnızca eşleşme ve tam +60.000 ms devamlılık doğrulanırsa tarihsel ve canlı tamponu birleştirmek. Eksik dakikada sembol reddedilecek; sentetik mum yok.
+- Bu scanner ayrı bir PUMP32 altyapı varyantı olarak aynı branch'te geliştirilecek; mevcut Binance WS scanner korunacak. PUMP32 eşikleri ve signal-only çalışma değişmeyecek.
+- Diğer semboller için 18h dosya kapsaması ve canlı overlap henüz test edilmedi. Yeni varyantın ilk koşusu bu nedenle altyapı/validasyon testi sayılacak; sinyal performansı ancak gerçek sinyaller üretildiğinde raporlanacak.
