@@ -4361,3 +4361,17 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Run-specific raporlama iki son tamamlanmış run için başarılı; PUMP32 strateji performans testi hâlâ örnek üretemedi. 0 sinyal, kuralların başarısızlığı olarak yorumlanamaz; 1080 mum şartına erişilmedi.
 - PUMP32 eşikleri sabit: 12h return >=1.15%, 3h return <0.5×12h return, 18h dipten toparlanma >=3%; 1080 ardışık kapanmış 1m mum. Sentetik mum yok, otomatik emir yok, aynı PUMP dalı, MEAFLOW ana sürümüne dokunulmadı.
 - Sonraki adım: run `50110749788` tamamlanınca run-specific summary/scans/checkpoint'i incelemek; 1080 sürekliliği ve gap olaylarının kaynağına ilişkin kanıt aramak. Sinyal çıkarsa entry/target/stop ve 48 saatlik sonuç takibi yapılacak.
+
+
+## 10.214.98 — 18 Aralık 2026 23:08 UTC alternatif 18h veri kaynağı araştırması
+
+- PUMP32 Binance canlı taraması run `50110749788` (#40) aynı branch üzerinde hâlâ `in_progress`; scanner/handoff adımı çalışıyor. Aktif job log arşivi 404/BlobNotFound verdiği için anlık buffer/sinyal sayısı doğrulanamıyor. Run #39'un son doğrulanmış sonucu değişmedi: 359 dakika, 20 sembol, 7.180 kapanmış kline, 248 gap, 0 hazır sembol, 0 sinyal.
+- Binance USD-M REST için GitHub runner üzerinden `fapi.binance.com` tekrar 451 döndürdü. `fapi1/2/3.binance.com` adresleri kullanılabilir JSON yanıtı vermedi. Bybit linear kline REST de GitHub runner'dan 403 döndürdü; bu kaynak şimdilik reddedildi.
+- İki farklı Binance veri kaynağı erişim testini geçti:
+  1. Resmî Binance Public Data `data.binance.vision`: BTCUSDT USD-M 1m günlük ZIP indirildi; HTTP 200, ZIP geçerli, 1.441 CSV satırı (başlık + 1.440 mum). Bu arşiv tamamlanmış günler için kullanılabilir; güncel günün son dakikalarını tek başına sağlamaz.
+  2. CryptoHFTData `binance_futures` saatlik trades Parquet: BTCUSDT 2026-12-17 21:00 UTC dosyası HTTP 200 ile indirildi; 905.613 bayt ve Parquet magic doğrulandı. Dokümantasyon saatlik dosyaların kapanıştan yaklaşık 15 dakika sonra yayımlandığını belirtiyor.
+- Bu kaynakları karıştırmadan, aynı Binance Futures işlem kayıtlarından OHLC mumları üretme olasılığı inceleniyor. Gerçek işlem olmayan `NA` kayıtları hariç tutulmalı; her dakika için gerçek işlem bulunmalı; 1.080 dakika eksiksiz ve sıralı değilse sembol seed'i reddedilmeli. Canlı WebSocket ile örtüşme/son dakika devamlılığı ayrıca kanıtlanmalı. Boş dakikaya sentetik mum eklenmeyecek.
+- 18 saatlik (1.080 dakika) Binance Futures trade arşivini Parquet'ten okuyup dakika kapsamasını ölçen probe eklendi. Run `50180013076` (#5) 23:08 UTC itibarıyla çalışıyor; pyarrow kurulumu tamamlandı, 18 saatlik dosya/continuity testi sürüyor. Sonuç henüz doğrulanmadı.
+- Probe dosyaları aynı PUMP dalına eklendi: `research/pump32_history_source_probe.py` ve `.github/workflows/pump32-history-source-probe.yml`. Bu yalnızca kaynak/altyapı teşhisidir; PUMP32 Binance scanner kodu ve eşikleri değiştirilmedi, yeni dal açılmadı.
+- Sonraki adım: 18h Parquet probe sonucunu almak; 1.080 dakika kapsaması ve son saatin gecikmesi doğrulanırsa aynı Binance trade verisinden tarihsel mum seed'i üretip canlı WS tamponuyla kesintisiz birleştiren ayrı bir PUMP32 scanner varyantını aynı dalda çalıştırmak. Başarısızsa sembolü seed'e hazır saymamak.
+- Şu ana kadar doğrulanmış yeni PUMP32 sinyali yok. Veri kaynağı probe sonucu, sinyal/strateji performansı olarak raporlanmayacak.
