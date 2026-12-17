@@ -88,6 +88,45 @@ except Exception as e:
     bybit["error"]=repr(e)
 results["sources"].append(bybit)
 
+# Measure 18h Binance Futures trade-history coverage and minute-bucket continuity.
+coverage={"source":"cryptohftdata_binance_futures_18h_trade_rebuild","symbol":SYMBOL}
+try:
+    import pyarrow.parquet as pq
+    import io
+    current_hour=datetime.now(timezone.utc).replace(minute=0,second=0,microsecond=0)
+    hours=[current_hour-timedelta(hours=h) for h in range(2,20)]
+    minute_buckets=set(); total_bytes=0; total_rows=0; file_results=[]
+    for hour in hours:
+        path=f"binance_futures/{hour:%Y-%m-%d}/{hour:%H}/{SYMBOL}_trades.parquet"
+        url="https://api.cryptohftdata.com/v1/download?"+urllib.parse.urlencode({"file":path})
+        status,headers,body=get(url,timeout=40)
+        total_bytes+=len(body)
+        table=pq.read_table(io.BytesIO(body))
+        data=table.to_pydict()
+        times=data.get("trade_time",[])
+        prices=data.get("price",[])
+        types=data.get("order_type",["MARKET"]*len(times))
+        rows_here=0
+        for t,p,typ in zip(times,prices,types):
+            if typ=="NA" or p is None or float(p)<=0:
+                continue
+            minute_buckets.add(int(t)//60000)
+            rows_here+=1
+        total_rows+=rows_here
+        file_results.append({"hour":hour.isoformat(),"rows":rows_here,"bytes":len(body)})
+    ordered_minutes=sorted(minute_buckets)
+    contiguous=len(ordered_minutes)==1080 and all(ordered_minutes[i]-ordered_minutes[i-1]==1 for i in range(1,len(ordered_minutes)))
+    coverage.update(hours_requested=len(hours),files_downloaded=len(file_results),
+                    total_rows=total_rows,total_bytes=total_bytes,minute_buckets=len(ordered_minutes),
+                    contiguous_1080=contiguous,
+                    first_minute_ms=ordered_minutes[0]*60000 if ordered_minutes else None,
+                    last_minute_ms=ordered_minutes[-1]*60000 if ordered_minutes else None,
+                    latest_closed_age_ms=(NOW-(ordered_minutes[-1]+1)*60000) if ordered_minutes else None,
+                    file_details=file_results)
+except Exception as e:
+    coverage["error"]=repr(e)
+results["sources"].append(coverage)
+
 results["usable_exact_binance_seed"]=any(x.get("usable_seed") for x in results["sources"])
 results["note"]="No source is accepted unless 1080 consecutive Binance USD-M 1m candles end within 3 minutes of now. Archive/trade-file access alone does not prove a gap-free live handoff."
 print(json.dumps(results,indent=2,sort_keys=True))
