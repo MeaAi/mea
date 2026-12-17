@@ -365,3 +365,5 @@ if __name__=="__main__":
     main()
 
 # History bootstrap is intentionally separate from the legacy Binance-only scanner.
+
+# Keep one push-triggered bootstrap; workflow-dispatch handoffs overlap intentionally.
