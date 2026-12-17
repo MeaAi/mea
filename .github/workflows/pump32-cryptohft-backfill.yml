@@ -1,0 +1,120 @@
+name: PUMP32 CryptoHFTData backfill + Binance live scanner
+on:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - "research/pump32_cryptohft_backfill_scanner.py"
+      - ".github/workflows/pump32-cryptohft-backfill.yml"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Live scan duration (1-359 minutes)"
+        required: true
+        default: "359"
+        type: string
+      max_symbols:
+        description: "Top Binance USD-M USDT perpetual symbols"
+        required: true
+        default: "20"
+        type: string
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: pump32-cryptohft-backfill-\${{ github.run_id }}
+  cancel-in-progress: false
+jobs:
+  scanner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      DURATION: \${{ github.event.inputs.minutes || (github.event_name == 'push' && '120') || '359' }}
+      MAX_SYMBOLS: \${{ github.event.inputs.max_symbols || '20' }}
+      BRANCH: research/pump14-microstructure-sample
+      HANDOFF_LEAD_MINUTES: "85"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: research/pump14-microstructure-sample
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install scanner dependencies
+        run: python -m pip install websockets==15.0.1 pyarrow==26.0.1 numpy
+      - name: Run scanner and overlap next runner before timeout
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          set -euo pipefail
+          python research/pump32_cryptohft_backfill_scanner.py \
+            --minutes "$DURATION" \
+            --max-symbols "$MAX_SYMBOLS" \
+            --archive-wait-minutes 100 \
+            --download-workers 8 &
+          SCANNER_PID=$!
+
+          HANDOFF_SECONDS=$(( (DURATION - HANDOFF_LEAD_MINUTES) * 60 ))
+          if [ "$HANDOFF_SECONDS" -gt 0 ]; then
+            sleep "$HANDOFF_SECONDS"
+            if ! kill -0 "$SCANNER_PID" 2>/dev/null; then
+              wait "$SCANNER_PID"
+              exit $?
+            fi
+            gh api --method POST "repos/\${GITHUB_REPOSITORY}/actions/workflows/pump32-cryptohft-backfill.yml/dispatches" \
+              -f "ref=$BRANCH" \
+              -f "inputs[minutes]=359" \
+              -f "inputs[max_symbols]=$MAX_SYMBOLS"
+            echo "HANDOFF_DISPATCHED: next runner bootstraps independently from Binance Futures trade history."
+          fi
+          wait "$SCANNER_PID"
+      - name: Stage run-isolated scanner outputs
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pump32-crypto-output
+          for f in \
+            paper-results/pump32_crypto_signals.jsonl \
+            paper-results/pump32_crypto_scans.jsonl \
+            paper-results/pump32_crypto_summary.json; do
+            if [ -f "$f" ]; then cp "$f" /tmp/pump32-crypto-output/; fi
+          done
+      - name: Upload scanner outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump32-cryptohft-run-\${{ github.run_id }}
+          path: /tmp/pump32-crypto-output/
+          if-no-files-found: warn
+      - name: Publish run-isolated outputs to PUMP branch
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -z "$(find /tmp/pump32-crypto-output -type f -print -quit)" ]; then
+            echo "No scanner outputs were produced."
+            exit 0
+          fi
+          RUN_DIR="paper-results/runs/\${GITHUB_RUN_ID}/cryptohft"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$BRANCH"
+          git worktree add --detach /tmp/pump32-publish "origin/$BRANCH"
+          for attempt in 1 2 3 4 5; do
+            git -C /tmp/pump32-publish fetch origin "$BRANCH"
+            git -C /tmp/pump32-publish reset --hard "origin/$BRANCH"
+            mkdir -p "/tmp/pump32-publish/$RUN_DIR"
+            cp -a /tmp/pump32-crypto-output/. "/tmp/pump32-publish/$RUN_DIR/"
+            git -C /tmp/pump32-publish add -- "$RUN_DIR"
+            if git -C /tmp/pump32-publish diff --cached --quiet; then
+              echo "No new run-specific output to publish."
+              exit 0
+            fi
+            git -C /tmp/pump32-publish commit -m "Publish PUMP32 CryptoHFTData run \${GITHUB_RUN_ID}"
+            if git -C /tmp/pump32-publish push origin "HEAD:$BRANCH"; then
+              echo "PUMP32_CRYPTO_RUN_PUBLISHED=$RUN_DIR"
+              exit 0
+            fi
+            echo "Branch advanced during publish; retry $attempt."
+            sleep 3
+          done
+          echo "Could not publish run-specific output after 5 attempts."
+          exit 1
