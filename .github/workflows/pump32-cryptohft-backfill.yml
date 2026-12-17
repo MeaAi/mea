@@ -31,7 +31,7 @@ jobs:
       DURATION: ${{ github.event.inputs.minutes || (github.event_name == 'push' && '120') || '359' }}
       MAX_SYMBOLS: ${{ github.event.inputs.max_symbols || '20' }}
       BRANCH: research/pump14-microstructure-sample
-      HANDOFF_LEAD_MINUTES: "85"
+      HANDOFF_LEAD_MINUTES: "100"
     steps:
       - uses: actions/checkout@v6
         with:
