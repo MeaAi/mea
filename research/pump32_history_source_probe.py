@@ -11,7 +11,7 @@ results={"checked_utc":datetime.now(timezone.utc).isoformat(),"symbol":SYMBOL,
          "window_start_ms":START,"window_end_ms":END,"sources":[]}
 
 def get(url, timeout=25):
-    req=urllib.request.Request(url,headers={"User-Agent":"PUMP32-history-source-probe/1.0"})
+    req=urllib.request.Request(url,headers={"User-Agent":"PUMP32-history-source-probe/1.1"})
     with urllib.request.urlopen(req,timeout=timeout) as r:
         return r.status,r.headers, r.read()
 
