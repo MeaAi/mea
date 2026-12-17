@@ -363,3 +363,5 @@ def main():
     asyncio.run(scan(a))
 if __name__=="__main__":
     main()
+
+# History bootstrap is intentionally separate from the legacy Binance-only scanner.
