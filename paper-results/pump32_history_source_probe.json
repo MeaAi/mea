@@ -1,0 +1,45 @@
+{
+  "checked_utc": "2026-12-17T23:06:47.433725+00:00",
+  "note": "No source is accepted unless 1080 consecutive Binance USD-M 1m candles end within 3 minutes of now. Archive/trade-file access alone does not prove a gap-free live handoff.",
+  "sources": [
+    {
+      "error": "<HTTPError 451: ''>",
+      "host": "https://fapi.binance.com",
+      "source": "binance_usdm_rest"
+    },
+    {
+      "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')",
+      "host": "https://fapi1.binance.com",
+      "source": "binance_usdm_rest"
+    },
+    {
+      "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')",
+      "host": "https://fapi2.binance.com",
+      "source": "binance_usdm_rest"
+    },
+    {
+      "error": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')",
+      "host": "https://fapi3.binance.com",
+      "source": "binance_usdm_rest"
+    },
+    {
+      "archive_valid": true,
+      "bytes": 64145,
+      "csv_rows": 1441,
+      "http_status": 200,
+      "source": "binance_vision_usdm_daily",
+      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2026-12-16.zip"
+    },
+    {
+      "bytes": 905613,
+      "file": "binance_futures/2026-12-17/21/BTCUSDT_trades.parquet",
+      "http_status": 200,
+      "parquet_magic": true,
+      "source": "cryptohftdata_binance_futures_trades"
+    }
+  ],
+  "symbol": "BTCUSDT",
+  "usable_exact_binance_seed": false,
+  "window_end_ms": 1797548747433,
+  "window_start_ms": 1797483947433
+}
