@@ -127,6 +127,53 @@ except Exception as e:
     coverage["error"]=repr(e)
 results["sources"].append(coverage)
 
+# Cross-check reconstructed trade OHLC against Binance's official 1m futures archive.
+cross={"source":"cryptohftdata_vs_binance_vision_ohlc_crosscheck","symbol":SYMBOL}
+try:
+    import csv
+    test_day=datetime.now(timezone.utc).date()-timedelta(days=1)
+    hour=datetime.combine(test_day,datetime.min.time(),timezone.utc).replace(hour=21)
+    path=f"binance_futures/{hour:%Y-%m-%d}/{hour:%H}/{SYMBOL}_trades.parquet"
+    url="https://api.cryptohftdata.com/v1/download?"+urllib.parse.urlencode({"file":path})
+    status,headers,trade_body=get(url,timeout=40)
+    table=pq.read_table(io.BytesIO(trade_body))
+    data=table.to_pydict()
+    grouped={}
+    for t,p,typ,tid in zip(data["trade_time"],data["price"],data.get("order_type",["MARKET"]*len(data["trade_time"])),data.get("trade_id",range(len(data["trade_time"])))):
+        if typ=="NA" or p is None or float(p)<=0: continue
+        m=int(t)//60000
+        grouped.setdefault(m,[]).append((int(t),int(tid),float(p)))
+    for m in grouped: grouped[m].sort(key=lambda x:(x[0],x[1]))
+    archive_url=f"https://data.binance.vision/data/futures/um/daily/klines/{SYMBOL}/1m/{SYMBOL}-1m-{test_day:%Y-%m-%d}.zip"
+    status,headers,archive_body=get(archive_url,timeout=40)
+    with zipfile.ZipFile(io.BytesIO(archive_body)) as z:
+        name=next(n for n in z.namelist() if n.endswith(".csv"))
+        raw=list(csv.reader(io.TextIOWrapper(z.open(name),encoding="utf-8")))
+    official={}
+    for row in raw:
+        try:
+            op=int(row[0])
+            if hour.timestamp()*1000<=op<(hour.timestamp()+3600)*1000:
+                official[op//60000]=[float(row[1]),float(row[2]),float(row[3]),float(row[4])]
+        except (ValueError,IndexError):
+            continue
+    matches=0; mismatches=[]
+    for m,ohlc in official.items():
+        trades=grouped.get(m,[])
+        if not trades:
+            mismatches.append({"minute":m,"reason":"no_trade_bucket"}); continue
+        calc=[trades[0][2],max(x[2] for x in trades),min(x[2] for x in trades),trades[-1][2]]
+        if all(abs(a-b)<=max(1e-10,abs(b)*1e-10) for a,b in zip(calc,ohlc)):
+            matches+=1
+        else:
+            mismatches.append({"minute":m,"trade_ohlc":calc,"official_ohlc":ohlc})
+    cross.update(official_minutes=len(official),trade_minutes=len(grouped),
+                 exact_ohlc_matches=matches,mismatch_count=len(mismatches),
+                 mismatches=mismatches[:5],all_60_minutes_match=(len(official)==60 and matches==60))
+except Exception as e:
+    cross["error"]=repr(e)
+results["sources"].append(cross)
+
 results["usable_exact_binance_seed"]=any(x.get("usable_seed") for x in results["sources"])
 results["note"]="No source is accepted unless 1080 consecutive Binance USD-M 1m candles end within 3 minutes of now. Archive/trade-file access alone does not prove a gap-free live handoff."
 print(json.dumps(results,indent=2,sort_keys=True))
