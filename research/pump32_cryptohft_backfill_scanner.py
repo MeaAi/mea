@@ -232,6 +232,7 @@ async def scan(args):
     reader_task=asyncio.create_task(reader())
     started=time.time()
     ready={}; rejected={}; overlap_counts={}; total_bytes=0; total_trades=0
+    fatal_error=None
     try:
         prefetched,archive_ready_time=await wait_for_sentinel(symbols,target_hour,args.archive_wait_minutes)
         print(json.dumps({"event":"HOURLY_ARCHIVE_READY","utc":utc(),
@@ -260,6 +261,9 @@ async def scan(args):
             buf=deque(archive,maxlen=HORIZON)
             archive_end=archive[-1]["open_time"]
             post_live=[live_copy[m] for m in sorted(live_copy) if m>archive_end]
+            if not post_live:
+                rejected[sym]="no_live_candle_after_archive_end"
+                continue
             last=archive_end
             continuity_ok=True
             for bar in post_live:
@@ -320,13 +324,16 @@ async def scan(args):
                         "max_buffer":max((len(b) for b in buffers.values()),default=0),
                         "min_buffer":min((len(b) for b in buffers.values()),default=0)}
                 write_jsonl(scans_path,status); print(json.dumps(status,sort_keys=True),flush=True)
+    except Exception as exc:
+        fatal_error=repr(exc)
+        print(json.dumps({"event":"SCANNER_ABORTED","utc":utc(),"error":fatal_error},sort_keys=True),flush=True)
     finally:
         stop_reader=True
         reader_task.cancel()
         try: await reader_task
         except BaseException: pass
 
-    summary={"mode":"PUMP32_CRYPT OHFTDATA_BACKFILL_BINANCE_WS_SIGNAL_ONLY",
+    summary={"mode":"PUMP32_CRYPTOHFTDATA_BACKFILL_BINANCE_WS_SIGNAL_ONLY",
              "finished_utc":utc(),"requested_minutes":args.minutes,"symbols":symbols,
              "history_source":"CryptoHFTData Binance Futures public trades -> 1m OHLC",
              "live_source":"Binance USD-M Futures market WebSocket kline_1m",
@@ -334,11 +341,12 @@ async def scan(args):
              "ready":ready,"rejected":rejected,"overlap_minutes":overlap_counts,
              "archive_bytes":total_bytes,"trade_rows":total_trades,
              "signals_detected":len(signals_seen),"gap_events":len(gap_events),
-             "rule":RULE,"history_minutes_required":HORIZON,
+             "rule":RULE,"history_minutes_required":HORIZON,"fatal_error":fatal_error,
              "continuity":"No synthetic bars. Each history minute must contain real trades; archive OHLC must match overlapping Binance live kline OHLC; post-archive timestamps must be exactly +60000 ms."}
     summary_path.parent.mkdir(parents=True,exist_ok=True)
     summary_path.write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({"event":"SESSION_SUMMARY",**summary},sort_keys=True),flush=True)
+    if fatal_error: raise SystemExit(2)
 
 def main():
     p=argparse.ArgumentParser()
