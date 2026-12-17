@@ -61,6 +61,33 @@ except Exception as e:
     item["error"]=repr(e)
 results["sources"].append(item)
 
+# Independent venue fallback: Bybit linear perpetual 1m candles, fetched in two pages.
+bybit={"source":"bybit_linear_rest","symbol":SYMBOL}
+try:
+    start=(NOW//60_000)*60_000-1080*60_000
+    end=(NOW//60_000)*60_000-60_000
+    rows=[]
+    for lo,hi in [(start,start+999*60_000),(start+1000*60_000,end)]:
+        q=urllib.parse.urlencode({"category":"linear","symbol":SYMBOL,"interval":"1",
+                                  "start":lo,"end":hi,"limit":1000})
+        status,headers,body=get("https://api.bybit.com/v5/market/kline?"+q)
+        payload=json.loads(body)
+        if payload.get("retCode")!=0:
+            raise RuntimeError(f"Bybit retCode={payload.get('retCode')} retMsg={payload.get('retMsg')}")
+        rows.extend(payload.get("result",{}).get("list",[]))
+    dedup={int(x[0]):x for x in rows}
+    ordered=sorted(dedup.values(),key=lambda x:int(x[0]))
+    opens=[int(x[0]) for x in ordered]
+    contiguous=len(opens)==1080 and all(opens[i]-opens[i-1]==60000 for i in range(1,len(opens)))
+    latest_age=(NOW-(opens[-1]+60_000)) if opens else None
+    bybit.update(rows=len(ordered),contiguous=contiguous,
+                 first_open_ms=opens[0] if opens else None,last_open_ms=opens[-1] if opens else None,
+                 latest_closed_age_ms=latest_age,
+                 usable_seed=bool(contiguous and latest_age is not None and latest_age<=180_000))
+except Exception as e:
+    bybit["error"]=repr(e)
+results["sources"].append(bybit)
+
 results["usable_exact_binance_seed"]=any(x.get("usable_seed") for x in results["sources"])
 results["note"]="No source is accepted unless 1080 consecutive Binance USD-M 1m candles end within 3 minutes of now. Archive/trade-file access alone does not prove a gap-free live handoff."
 print(json.dumps(results,indent=2,sort_keys=True))
