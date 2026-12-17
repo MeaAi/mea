@@ -1,0 +1,33 @@
+name: PUMP32 independent history source probe
+on:
+  push:
+    branches: [research/pump14-microstructure-sample]
+    paths:
+      - "research/pump32_history_source_probe.py"
+      - ".github/workflows/pump32-history-source-probe.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: research/pump14-microstructure-sample
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Probe independent history providers
+        run: python research/pump32_history_source_probe.py | tee paper-results/pump32_history_source_probe.json
+      - name: Publish probe report to PUMP branch
+        env:
+          BRANCH: research/pump14-microstructure-sample
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add paper-results/pump32_history_source_probe.json
+          git commit -m "Record PUMP32 independent history source probe"
+          git push origin "HEAD:$BRANCH"
