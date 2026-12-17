@@ -4375,3 +4375,15 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Probe dosyaları aynı PUMP dalına eklendi: `research/pump32_history_source_probe.py` ve `.github/workflows/pump32-history-source-probe.yml`. Bu yalnızca kaynak/altyapı teşhisidir; PUMP32 Binance scanner kodu ve eşikleri değiştirilmedi, yeni dal açılmadı.
 - Sonraki adım: 18h Parquet probe sonucunu almak; 1.080 dakika kapsaması ve son saatin gecikmesi doğrulanırsa aynı Binance trade verisinden tarihsel mum seed'i üretip canlı WS tamponuyla kesintisiz birleştiren ayrı bir PUMP32 scanner varyantını aynı dalda çalıştırmak. Başarısızsa sembolü seed'e hazır saymamak.
 - Şu ana kadar doğrulanmış yeni PUMP32 sinyali yok. Veri kaynağı probe sonucu, sinyal/strateji performansı olarak raporlanmayacak.
+
+
+## 10.214.99 — 18 Aralık 2026 23:09 UTC BTCUSDT 18h trade arşivi continuity sonucu
+
+- Run `50180013076` (#5) başarıyla tamamlandı. CryptoHFTData'dan BTCUSDT Binance Futures için 18 ardışık saatlik Parquet dosyası indirildi ve pyarrow ile okundu.
+- Ölçüm: 18/18 dosya indirildi; toplam 30.718.409 bayt; 4.831.703 geçerli trade satırı; 1.080 ayrı dakika kovası bulundu. Dakika kovaları eksiksiz ve ardışık: `contiguous_1080=true`. Pencere 2026-12-17 04:00–21:59 UTC.
+- Bu, Binance Futures trade arşivinden BTCUSDT için gerçek işlemler kullanılarak 18 saatlik 1m OHLC serisinin üretilebileceğine dair ilk olumlu veri-kapsama kanıtıdır. Hiçbir boş dakikaya sentetik mum eklenmedi.
+- Önemli sınırlama: test anında son arşiv dakikası 21:59 UTC, güncel saate göre yaklaşık 68 dakika gerideydi. CryptoHFTData saatlik dosyaları gecikmeli yayımlandığı için bu 18h blok tek başına canlı akışa anında bağlanamaz. Çözüm tasarımı: WebSocket'i önce başlatıp canlı mumları tamponlamak; ilgili saatlik trade dosyası yayımlandığında arşiv OHLC'yi canlı tamponla örtüştürerek doğrulamak; sonrasında yalnızca ardışık zaman damgaları olan birleştirilmiş pencereyi kabul etmek.
+- Aynı run'da Binance USD-M REST 451, Bybit REST 403 ve alternatif fapi hostları başarısız kaldı. Binance Vision günlük arşivi erişilebilir; fakat tamamlanmış günler için olduğundan tek başına güncel pencereyi tamamlamıyor.
+- Ek doğrulama başlatıldı: `research/pump32_history_source_probe.py` artık CryptoHFTData trade'lerinden yeniden kurulan 60 dakikalık OHLC'yi aynı gün/saatin resmî Binance Vision USD-M 1m kline arşiviyle birebir karşılaştıracak. Bu testin yeni Actions run'ı henüz sonuçlanmadı.
+- PUMP32 Binance canlı scanner run `50110749788` (#40) 6 saatlik sınır öncesi handoff yaptı; sonraki run `50180107712` (#41) başladı. Aktif job logları bu kontrolde okunamadı. Run #40'ın sonuç summary'si henüz alınmadı; yeni bir doğrulanmış sinyal bildirilmedi.
+- Sonraki adım: OHLC karşılaştırmasında 60/60 dakika birebir eşleşme aranacak. Eşleşme ve 20 sembollük dosya erişimi doğrulanırsa, aynı branch içinde ayrı bir CryptoHFTData-backfill + Binance-WebSocket scanner varyantı hazırlanacak. Bu varyant mevcut Binance scanner'ı silmeyecek; PUMP32 eşikleri, 1080 mum şartı ve signal-only ilkesi aynı kalacak.
