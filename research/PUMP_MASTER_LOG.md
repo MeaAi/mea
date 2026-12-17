@@ -4350,3 +4350,14 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Run #37'de run-specific rapor yayımlama başarılı; run #38'in canlı logları henüz indirilemiyor. Gap olaylarının duplicate/out-of-order kaynaklı olup olmadığına dair timestamp sınıflandırması hâlâ yok; reset mantığına müdahale edilmedi.
 - PUMP32 eşikleri ve 1080 ardışık kapanmış 1m mum koşulu aynen korundu: 12h >=1.15%, 3h < 0.5×12h, 18h dipten toparlanma >=3%. Sentetik mum yok, otomatik emir yok, yalnızca sinyal taraması. MEAFLOW ana sürümüne dokunulmadı; yeni branch açılmadı.
 - Sonraki adım: run `49982810816` için tamamlanma/handoff ve run-specific raporları yeniden kontrol etmek; canlı loglar erişilebilir olduğunda checkpoint restore ve heartbeat verisini doğrulamak. Sinyal üretilirse entry/target/stop ve 48h hedef takibi yapılacak.
+
+
+## 10.214.97 — 18 Aralık 2026 23:02 UTC PUMP32 durum kontrolü
+
+- Branch `research/pump14-microstructure-sample` Actions listesinde en yeni tarama run `50110749788` (#40), 2026-12-17 17:12:31 UTC'de başladı ve 18 Aralık 2026 23:02 UTC kontrolünde `in_progress`. Ana job `154506780117` çalışıyor; yinelenen-bootstrap job'ı skipped. Aktif job log arşivi BlobNotFound/404 verdi; canlı heartbeat, restore ve sinyal sayısı doğrulanamadı. Run-specific summary dosyası henüz bulunamadı.
+- Son tamamlanan run `50040192816` (#39), 359 dakika, 20 sembol, 720.875 WS mesajı, 7.180 kapanmış kline, `ready_symbols=0`, `signals_detected=0`, `gap_events=248`. BTCUSDT final buffer 715 mum, diğer sembollerin çoğu 359; 1080 ardışık mum şartına ulaşan sembol yok. Son heartbeat 17:15 UTC'de `ready_symbols=0`, `max_buffer=715`, `min_buffer=358`, gap 248.
+- Önceki tamamlanan run `49982810816` (#38): 359 dakika, 20 sembol, 610.457 WS mesajı, 7.180 kapanmış kline, `ready_symbols=0`, 0 sinyal, 229 gap. XRPUSDT 716 mum; diğerleri çoğunlukla 359. 1080'e ulaşan sembol yok.
+- Gap/reset sayısı son iki koşuda 229 ve 248'e çıktı; süreklilik engeli devam ediyor. Duplicate/out-of-order mesajların bu gap'lere neden olduğu hipotezi timestamp olay kayıtlarıyla doğrulanmadı. Reset koduna müdahale edilmedi.
+- Run-specific raporlama iki son tamamlanmış run için başarılı; PUMP32 strateji performans testi hâlâ örnek üretemedi. 0 sinyal, kuralların başarısızlığı olarak yorumlanamaz; 1080 mum şartına erişilmedi.
+- PUMP32 eşikleri sabit: 12h return >=1.15%, 3h return <0.5×12h return, 18h dipten toparlanma >=3%; 1080 ardışık kapanmış 1m mum. Sentetik mum yok, otomatik emir yok, aynı PUMP dalı, MEAFLOW ana sürümüne dokunulmadı.
+- Sonraki adım: run `50110749788` tamamlanınca run-specific summary/scans/checkpoint'i incelemek; 1080 sürekliliği ve gap olaylarının kaynağına ilişkin kanıt aramak. Sinyal çıkarsa entry/target/stop ve 48 saatlik sonuç takibi yapılacak.
