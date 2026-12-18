@@ -306,12 +306,14 @@ async def scan(args):
         while True:
             try: pending.append(queue.get_nowait())
             except asyncio.QueueEmpty: break
+        queued_count=len(pending)
         pending=[(s,b) for s,b in pending if s in last_processed and b["open_time"]>last_processed[s]]
+        discarded_count=queued_count-len(pending)
         pending.sort(key=lambda item:(item[0],item[1]["open_time"]))
         for item in pending:
             try: queue.put_nowait(item)
             except asyncio.QueueFull: break
-        print(json.dumps({"event":"BOOTSTRAP_QUEUE_SYNCHRONIZED","discarded":len([1 for s,b in []]),"retained":queue.qsize(),"utc":utc()},sort_keys=True),flush=True)
+        print(json.dumps({"event":"BOOTSTRAP_QUEUE_SYNCHRONIZED","discarded":discarded_count,"retained":queue.qsize(),"utc":utc()},sort_keys=True),flush=True)
 
         deadline=time.time()+args.minutes*60
         last_report=0
