@@ -169,30 +169,38 @@ def same_ohlc(a,b):
         if abs(x-y)>max(1e-9,abs(y)*1e-9): return False
     return True
 
-def make_signal(symbol,bar,buf,signal_path,signals_seen):
+def make_signal(symbol,bar,buf,signal_path,signals_seen,active_episodes):
     if len(buf)<HORIZON: return None
     rows=list(buf)
     if any(rows[i]["open_time"]-rows[i-1]["open_time"]!=60000 for i in range(1,len(rows))):
+        active_episodes.discard(symbol)
         return None
     closes=[x["close"] for x in rows]; lows=[x["low"] for x in rows]
     px=closes[-1]
     r12=px/closes[-721]-1.0
     r3=px/closes[-181]-1.0
     recovery=px/min(lows)-1.0
+    qualifies=(r12>=0.0115 and r3<0.5*r12 and recovery>=0.03)
+    if not qualifies:
+        active_episodes.discard(symbol)
+        return None
+    # One event per uninterrupted qualifying episode, not one alert per minute.
+    if symbol in active_episodes:
+        return None
+    active_episodes.add(symbol)
     sid=f"{symbol}:{bar['open_time']+59999}"
-    if r12>=0.0115 and r3<0.5*r12 and recovery>=0.03 and sid not in signals_seen:
-        signals_seen.add(sid)
-        sig={"signal_id":sid,"symbol":symbol,"signal_time_utc":utc(bar["open_time"]+59999),
-             "signal_time_ms":bar["open_time"]+59999,"entry_price":px,
-             "target_price":px*1.20,"stop_price":px*0.90,"target_pct":20.0,
-             "stop_pct":-10.0,"horizon_hours":48,"return_12h_pct":r12*100,
-             "return_3h_pct":r3*100,"recovery_18h_pct":recovery*100,
-             "rule":RULE,"status":"UNVALIDATED",
-             "history_source":"CryptoHFTData Binance Futures trades, OHLC matched against live Binance klines"}
-        write_jsonl(signal_path,sig)
-        print(json.dumps({"event":"PUMP32_SIGNAL","signal":sig},sort_keys=True),flush=True)
-        return sig
-    return None
+    if sid in signals_seen: return None
+    signals_seen.add(sid)
+    sig={"signal_id":sid,"symbol":symbol,"signal_time_utc":utc(bar["open_time"]+59999),
+         "signal_time_ms":bar["open_time"]+59999,"entry_price":px,
+         "target_price":px*1.20,"stop_price":px*0.90,"target_pct":20.0,
+         "stop_pct":-10.0,"horizon_hours":48,"return_12h_pct":r12*100,
+         "return_3h_pct":r3*100,"recovery_18h_pct":recovery*100,
+         "rule":RULE,"status":"UNVALIDATED",
+         "history_source":"CryptoHFTData Binance Futures trades, OHLC matched against live Binance klines"}
+    write_jsonl(signal_path,sig)
+    print(json.dumps({"event":"PUMP32_SIGNAL","signal":sig},sort_keys=True),flush=True)
+    return sig
 
 async def scan(args):
     signals_path=Path(args.signals); scans_path=Path(args.scans); summary_path=Path(args.summary)
@@ -200,7 +208,7 @@ async def scan(args):
     target_hour=target_hour_for_start()
     live={s:{} for s in symbols}
     queue=asyncio.Queue(maxsize=20000)
-    gap_events=[]; signals_seen=set(); buffers={}; last_processed={}
+    gap_events=[]; signals_seen=set(); active_episodes=set(); buffers={}; last_processed={}
     ws_streams="/".join(f"{s.lower()}@kline_1m" for s in symbols)
     ws_url=MARKET+"?streams="+urllib.parse.quote(ws_streams,safe="@/")
     stop_reader=False
@@ -274,7 +282,7 @@ async def scan(args):
                     continuity_ok=False
                     break
                 buf.append(bar); last=op
-                make_signal(sym,bar,buf,signals_path,signals_seen)
+                make_signal(sym,bar,buf,signals_path,signals_seen,active_episodes)
             if not continuity_ok:
                 rejected[sym]="live_post_archive_gap"
                 continue
@@ -292,6 +300,19 @@ async def scan(args):
         if not ready:
             raise RuntimeError("no symbol passed 1080-minute history and live-overlap validation")
 
+        # Drop bootstrap-era queue entries already represented by the seeded/live snapshot.
+        # Keep only strictly newer events and preserve per-symbol timestamp order.
+        pending=[]
+        while True:
+            try: pending.append(queue.get_nowait())
+            except asyncio.QueueEmpty: break
+        pending=[(s,b) for s,b in pending if s in last_processed and b["open_time"]>last_processed[s]]
+        pending.sort(key=lambda item:(item[0],item[1]["open_time"]))
+        for item in pending:
+            try: queue.put_nowait(item)
+            except asyncio.QueueFull: break
+        print(json.dumps({"event":"BOOTSTRAP_QUEUE_SYNCHRONIZED","discarded":len([1 for s,b in []]),"retained":queue.qsize(),"utc":utc()},sort_keys=True),flush=True)
+
         deadline=time.time()+args.minutes*60
         last_report=0
         while time.time()<deadline:
@@ -304,7 +325,7 @@ async def scan(args):
                 if op>prev:
                     if op==prev+60000:
                         buffers[sym].append(bar); last_processed[sym]=op
-                        make_signal(sym,bar,buffers[sym],signals_path,signals_seen)
+                        make_signal(sym,bar,buffers[sym],signals_path,signals_seen,active_episodes)
                     elif op>prev+60000:
                         gap_events.append({"symbol":sym,"previous_open_ms":prev,"current_open_ms":op,
                                            "gap_minutes":(op-prev)//60000-1,"utc":utc()})
