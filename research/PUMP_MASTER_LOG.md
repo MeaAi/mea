@@ -4434,3 +4434,8 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - PUMP32 eşikleri ve 1.080 ardışık gerçek 1m mum şartı değiştirilmedi. Otomatik emir yok, sentetik mum yok, yalnızca aynı PUMP branch'i kullanıldı.
 - Önceki 7 BLESSUSDT dakikalık alarm kaydı tek alarm epizodu olarak değerlendirilmeye devam ediyor; hiçbiri hedef/stop bakımından doğrulanmış başarı sayılmıyor.
 - Sonraki adım: run `50379228443` derleme ve scanner başlangıç adımlarını kontrol etmek; bootstrap tamamlanırsa ready/gap/heartbeat değerlerini, sinyal epizot sayısını ve summary artifact'ini doğrulamak. Aktif loglar yine okunamazsa artifact/summary beklenmeden sonuç iddia edilmeyecek.
+
+
+### 10.215.3 ek kontrol — 20:13 UTC
+- Run `50379228443` artık `in_progress`. Checkout, Python kurulumu, bağımlılıklar ve `Compile scanner` adımı başarılı; ana scanner adımı çalışıyor.
+- Job log endpoint'i bu kontrol sırasında yine BlobNotFound/404 verdi. Bu nedenle henüz bootstrap ready/gap/sinyal değerleri görülemiyor. Kod derleme kontrolü geçti; canlı davranış testi sürüyor.
