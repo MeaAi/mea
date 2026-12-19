@@ -4454,3 +4454,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 ### 10.215.4 ek kontrol — 19 Aralık 2026 09:59 UTC
 - Düzeltme sonrası run `50473505222` artık `in_progress`; checkout, Python kurulumu, bağımlılıklar ve `Compile scanner` başarılı. Ana scanner adımı çalışıyor.
 - Aktif job log URL'si bu kontrolde BlobNotFound/404 verdi. Bootstrap sonucu henüz görünür değil; ready/sinyal sayısı hakkında iddia yok.
+
+
+## 10.215.5 — 19 Aralık 2026 23:53 TRT PUMP32 canlı GitHub kontrolü
+
+- Aynı PUMP branch'inde güncel Actions kontrolü: run `50512729429` (PUMP Binance WebSocket signal scanner) 16:43:40 UTC'de başladı ve 20:53:xx UTC kontrolünde hâlâ `in_progress`. Ana `websocket-signal-scan` adımı çalışıyor; checkout, Python kurulumu ve WebSocket bağımlılık adımları başarılı. Aktif job log indirme endpoint'i BlobNotFound/404 verdiği için bu koşunun o anki heartbeat/ready/sinyal değerleri doğrulanamadı.
+- Önceki tamamlanmış run `50478016858` 16:46:42 UTC'de başarıyla kapandı; ancak bu yalnızca workflow/çıktı yayınlama başarısıdır, strateji başarısı değildir. Run summary: 20 sembol, 495.911 WS mesajı, 7.180 kapanmış 1m kline, 402 gap olayı, 0 ready symbol, 0 sinyal. Buffer'ların çoğu 359 mumda kaldı; ZECUSDT 716 mumda. 1.080 ardışık mum şartını karşılayan sembol yok.
+- Run `50478016858` için sinyal JSONL dosyası bulunmadı; bu, summary'deki `signals_detected: 0` ile uyumlu. Scan JSONL heartbeat'leri boyunca `ready_symbols: 0` ve `signals_session: 0` kaldı.
+- Run `50512729429` mevcut kontrolde devam ediyor. Bu nedenle PUMP32 için yeni doğrulanmış sinyal yok; önceki BLESSUSDT alarm epizodu hedef/stop sonucu doğrulanmadıkça başarı sayılmayacak.
+- Önemli ayrım: Son iki görünen run, Binance-only WebSocket workflow'u. CryptoHFTData backfill workflow'unun bu son kontrol penceresinde yeni tamamlanmış başarılı run/çıktısı görünmedi. Binance-only yolun 18h tamponu kuramama sorunu devam ediyor; PUMP32 eşikleri değiştirilmedi.
+- Sonraki kontrol: `50512729429` run summary/scans/signals dosyaları yayımlandığında 1.080 mum, gap, ready ve sinyal değerlerini kontrol et; aktif loglar yine 404 ise yalnızca yayımlanmış dosyalara dayanarak raporla. 
