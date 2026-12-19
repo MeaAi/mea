@@ -4449,3 +4449,8 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Binance-only run `50405643336` tamamlandı: 20 sembol, 592.311 WS mesajı, 7.180 kapanmış kline, 364 gap, 0 ready, 0 sinyal. Sembol tamponları 359 mumda kaldı (FIGHTUSDT 715); bu koşu 18 saatlik PUMP32 geçmişini oluşturamadı. Yeni aktif run `50445485922` 04:50:40 UTC'de başladı ve 09:59 UTC'de hâlâ `in_progress`; güncel log/summary henüz elde değil.
 - CryptoHFTData testleri `50379228443` ve `50382708063` başarısız; önceki kuyruk senkronizasyonu/epizot deduplikasyonu derlendi fakat 1080 dakika bootstrap'a geçilemediği için canlı süreklilik düzeltmesi henüz doğrulanmadı.
 - PUMP32 kuralları sabit: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%, 1.080 ardışık gerçek 1m mum. Sonuç: yeni doğrulanmış sinyal yok; önceki BLESSUSDT epizodu hâlâ başarı olarak sınıflandırılmıyor.
+
+
+### 10.215.4 ek kontrol — 19 Aralık 2026 09:59 UTC
+- Düzeltme sonrası run `50473505222` artık `in_progress`; checkout, Python kurulumu, bağımlılıklar ve `Compile scanner` başarılı. Ana scanner adımı çalışıyor.
+- Aktif job log URL'si bu kontrolde BlobNotFound/404 verdi. Bootstrap sonucu henüz görünür değil; ready/sinyal sayısı hakkında iddia yok.
