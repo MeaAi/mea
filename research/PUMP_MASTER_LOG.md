@@ -4439,3 +4439,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 ### 10.215.3 ek kontrol — 20:13 UTC
 - Run `50379228443` artık `in_progress`. Checkout, Python kurulumu, bağımlılıklar ve `Compile scanner` adımı başarılı; ana scanner adımı çalışıyor.
 - Job log endpoint'i bu kontrol sırasında yine BlobNotFound/404 verdi. Bu nedenle henüz bootstrap ready/gap/sinyal değerleri görülemiyor. Kod derleme kontrolü geçti; canlı davranış testi sürüyor.
+
+
+## 10.215.4 — 19 Aralık 2026 09:59 UTC PUMP32 CryptoHFTData hata kök nedeni ve düzeltme
+
+- Run `50382708063` (#CryptoHFTData) tamamlandı ve başarısız oldu. Summary: 20 sembolün 0'ı hazır, 0 sinyal. Sembol reddetme kayıtlarında çoğunlukla 1–3 eksik dakika vardı. İlk eksik timestamp `1797611460000` ve son eksik `1797618540000`; bunlar arşiv penceresinin henüz tamamlanmamış son saatine denk geliyor. Kod mevcut saati 18 saatlik tarihsel pencereye dahil ediyor ve bu saatin ilerideki dakikalarını da zorunlu sayıyordu. Dolayısıyla gerçek bir veri kaynağı eksikliği değil, arşiv penceresi sınırının yanlış seçilmesi bulundu.
+- Kök neden düzeltildi: `target_hour_for_start()` artık yalnızca bir önceki tamamen kapanmış UTC saatini seçiyor. 18 saatlik seed, 18 tamamlanmış saatten (1.080 dakika) oluşacak; güncel kısmi saat seed'e girmeyecek, Binance WebSocket canlı devam kısmı olarak kullanılacak. Commit: `34c14e60a69142327bbd9965512b8f068c92ff0b`.
+- Düzeltme sonrası otomatik GitHub Actions run `50473505222` 09:58:11 UTC'de `queued` oldu. Henüz sonuç yok; bu düzeltme ancak 1.080 gerçek dakika + en az 5 canlı overlap + arşiv sonrasındaki kesintisiz akış doğrulanırsa başarılı kabul edilecek.
+- Binance-only run `50405643336` tamamlandı: 20 sembol, 592.311 WS mesajı, 7.180 kapanmış kline, 364 gap, 0 ready, 0 sinyal. Sembol tamponları 359 mumda kaldı (FIGHTUSDT 715); bu koşu 18 saatlik PUMP32 geçmişini oluşturamadı. Yeni aktif run `50445485922` 04:50:40 UTC'de başladı ve 09:59 UTC'de hâlâ `in_progress`; güncel log/summary henüz elde değil.
+- CryptoHFTData testleri `50379228443` ve `50382708063` başarısız; önceki kuyruk senkronizasyonu/epizot deduplikasyonu derlendi fakat 1080 dakika bootstrap'a geçilemediği için canlı süreklilik düzeltmesi henüz doğrulanmadı.
+- PUMP32 kuralları sabit: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%, 1.080 ardışık gerçek 1m mum. Sonuç: yeni doğrulanmış sinyal yok; önceki BLESSUSDT epizodu hâlâ başarı olarak sınıflandırılmıyor.
