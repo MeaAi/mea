@@ -139,9 +139,11 @@ async def get_universe(limit):
                 return choose_symbols(data,limit)
 
 def target_hour_for_start():
+    # Seed only from 18 fully completed archive hours. The current hour is
+    # partial and its final minute buckets cannot exist yet; including it
+    # would reject every symbol for future/missing minutes.
     now=datetime.now(timezone.utc)
-    h=now.replace(minute=0,second=0,microsecond=0)
-    if now.minute>50: h+=timedelta(hours=1)
+    h=now.replace(minute=0,second=0,microsecond=0)-timedelta(hours=1)
     return int(h.timestamp()*1000)
 
 async def wait_for_sentinel(symbols,target_hour_ms,max_wait_minutes):
