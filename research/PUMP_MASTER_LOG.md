@@ -4482,3 +4482,16 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 ### 10.215.6 ek kontrol — 20 Aralık 2026 09:20 UTC
 - Run `50606538385` adımları yeniden kontrol edildi: checkout, Python kurulumu, bağımlılıklar ve `Compile scanner` tamamı başarılı; ana scanner adımı `in_progress`. Böylece yeni fallback kodu GitHub runner üzerinde derlendi.
 - Aktif job log endpoint'i yine BlobNotFound/404 verdi; HOURLY_ARCHIVE_READY / SYMBOL_BOOTSTRAP_READY / BOOTSTRAP_COMPLETE kayıtları henüz doğrulanamadı. Run artifact'i henüz yayımlanmadı. Binance Vision fallback'in gerçek veriyle eksikleri tamamlayıp tamamlamadığı hakkında henüz sonuç yok.
+
+
+## 10.215.7 — 20 Aralık 2026 14:45 TRT PUMP32 tarihsel pencere ve canlı örtüşme düzeltmesi
+
+- GitHub Actions run `50606538385` tamamlandı; workflow sonucu `failure`. Derleme başarılıydı ancak scanner bootstrap aşamasında 0/20 sembol hazır, 0 sinyal verdi.
+- Log kanıtı: 6 sembolde `expected exactly 1080 minute bars, got 1081`; diğer 14 sembolde `insufficient_live_overlap:0`. Bu iki hata aynı bootstrap tasarımındaki iki ayrı sınır probleminden kaynaklandı.
+- 1081 mum kök nedeni: `range(start_hour, target_hour_ms + 3600000, 60000)` bitişi dışlayıcı olduğu için 18 saatlik pencereye bir ekstra dakika ekliyordu. Düzeltildi: son dakika açılışı `target_hour_ms + 59*60000`; beklenen adet tam 1080.
+- Sıfır canlı overlap kök nedeni: WS yalnızca 09:17 UTC'de açılmışken arşiv seed'i 08:00 UTC saatinde bitiyordu (08:00–08:59); dolayısıyla canlı WS tamponunda arşivle ortak dakika bulunması imkânsızdı. Önceki “önceki kapanmış saati seç” düzeltmesi arşiv boşluğunu önlese de overlap doğrulamasını imkânsız hale getirmişti.
+- Düzeltildi: `target_hour_for_start()` artık başlatma anındaki mevcut UTC saatini seçiyor; `wait_for_sentinel()` o saatin CryptoHFTData saatlik dosyası yayımlanana kadar beklerken WS canlı mumları tamponlamaya devam ediyor. Arşiv dosyası yayımlandığında o saat tamamlanmış olacağından tarihsel pencere 18 tam saat ve en az 5 dakikalık gerçek WS overlap içerebilir. OHLC eşitliği kontrolü korunuyor.
+- Kaynak dosya commit'i: `9ba9308ad31694bba8d35765e0c7ea0b995dd485`.
+- Bu değişiklik henüz canlı testten geçmedi. Başarı şartı: 1080 gerçek dakika, en az 5 ortak canlı dakika, ortak OHLC birebir eşleşmesi, arşiv sonrasındaki dakikalarda kesintisiz +60.000 ms ilerleme. Sembol hazır olmadan sinyal üretimi yok.
+- PUMP32 eşikleri değişmedi: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%. Sentetik mum yok, otomatik emir yok, Binance REST 451 endpoint'ine tekrar istek yok; yalnızca `research/pump14-microstructure-sample` branch'i kullanılıyor.
+- Sonraki adım: bu commit'in otomatik GitHub Actions koşusunu kontrol etmek; summary/artifact üzerinden 1080/overlap/ready/signal değerlerini doğrulamak. Hâlâ başarısızsa yeni hata kod ve logla ayrıştırılacak; strateji eşiği gevşetilmeyecek.
