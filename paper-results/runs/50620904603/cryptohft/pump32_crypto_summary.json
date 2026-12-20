@@ -1,0 +1,184 @@
+{
+  "mode": "PUMP32_CRYPTOHFTDATA_BACKFILL_BINANCE_WS_SIGNAL_ONLY",
+  "finished_utc": "2026-12-20T14:26:05+00:00",
+  "requested_minutes": 120,
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "INITUSDT",
+    "ZECUSDT",
+    "MMTUSDT",
+    "BTWUSDT",
+    "ENAUSDT",
+    "SKYAIUSDT",
+    "XRPUSDT",
+    "ANTUSDT",
+    "RIVERUSDT",
+    "JELLYJELLYUSDT",
+    "1000PEPEUSDT",
+    "STRKUSDT",
+    "WLDUSDT",
+    "CYSUSDT",
+    "NVDAUSDT",
+    "EDENUSDT",
+    "USELESSUSDT",
+    "OUSDT"
+  ],
+  "history_source": "CryptoHFTData Binance Futures public trades -> 1m OHLC",
+  "live_source": "Binance USD-M Futures market WebSocket kline_1m",
+  "target_archive_hour_utc": "2026-12-20T11:00:00+00:00",
+  "ready_symbols": 13,
+  "ready": {
+    "BTCUSDT": {
+      "history_minutes": 1080,
+      "overlap_minutes": 13,
+      "archive_bytes": 13729777,
+      "trade_rows": 2157349,
+      "binance_vision_days": [],
+      "binance_vision_fallback_minutes": 0,
+      "last_open_ms": 1797769080000
+    },
+    "ETHUSDT": {
+      "history_minutes": 1080,
+      "overlap_minutes": 13,
+      "archive_bytes": 17060453,
+      "trade_rows": 2760931,
+      "binance_vision_days": [],
+      "binance_vision_fallback_minutes": 0,
+      "last_open_ms": 1797769080000
+    },
+    "MMTUSDT": {
+      "history_minutes": 1080,
+      "overlap_minutes": 13,
+      "archive_bytes": 13119027,
+      "trade_rows": 2008735,
+      "binance_vision_days": [],
+      "binance_vision_fallback_minutes": 0,
+      "last_open_ms": 1797769080000
+    },
+    "ENAUSDT": {
+      "history_minutes": 1080,
+      "overlap_minutes": 13,
+      "archive_bytes": 8858486,
+      "trade_rows": 1320833,
+      "binance_vision_days": [],
+      "binance_vision_fallback_minutes": 0,
+      "last_open_ms": 1797769080000
+    },
+    "XRPUSDT": {
+      "history_minutes": 1080,
+      "overlap_minutes": 13,
+      "archive_bytes": 3557603,
+      "trade_rows": 504061,
+      "binance_vision_days": [],
+      "binance_vision_fallback_minutes": 0,
+      "last_open_ms": 1797769080000
+    },
+    "ANTUSDT": {
+      "history_minutes": 1080,
+      "overlap_minutes": 13,
+      "archive_bytes": 2597207,
+      "trade_rows": 382255,
+      "binance_vision_days": [],
+      "binance_vision_fallback_minutes": 0,
+      "last_open_ms": 1797769080000
+    },
+    "RIVERUSDT": {
+      "history_minutes": 1080,
+      "overlap_minutes": 13,
+      "archive_bytes": 14365357,
+      "trade_rows": 2145627,
+      "binance_vision_days": [],
+      "binance_vision_fallback_minutes": 0,
+      "last_open_ms": 1797769080000
+    },
+    "JELLYJELLYUSDT": {
+      "history_minutes": 1080,
+      "overlap_minutes": 13,
+      "archive_bytes": 21087211,
+      "trade_rows": 3013849,
+      "binance_vision_days": [],
+      "binance_vision_fallback_minutes": 0,
+      "last_open_ms": 1797769080000
+    },
+    "1000PEPEUSDT": {
+      "history_minutes": 1080,
+      "overlap_minutes": 13,
+      "archive_bytes": 5818594,
+      "trade_rows": 701013,
+      "binance_vision_days": [],
+      "binance_vision_fallback_minutes": 0,
+      "last_open_ms": 1797769080000
+    },
+    "STRKUSDT": {
+      "history_minutes": 1080,
+      "overlap_minutes": 13,
+      "archive_bytes": 7763862,
+      "trade_rows": 967694,
+      "binance_vision_days": [],
+      "binance_vision_fallback_minutes": 0,
+      "last_open_ms": 1797769080000
+    },
+    "WLDUSDT": {
+      "history_minutes": 1080,
+      "overlap_minutes": 13,
+      "archive_bytes": 3021560,
+      "trade_rows": 456609,
+      "binance_vision_days": [],
+      "binance_vision_fallback_minutes": 0,
+      "last_open_ms": 1797769080000
+    },
+    "CYSUSDT": {
+      "history_minutes": 1080,
+      "overlap_minutes": 13,
+      "archive_bytes": 11734188,
+      "trade_rows": 1601307,
+      "binance_vision_days": [
+        "2026-12-19"
+      ],
+      "binance_vision_fallback_minutes": 4,
+      "last_open_ms": 1797769080000
+    },
+    "USELESSUSDT": {
+      "history_minutes": 1080,
+      "overlap_minutes": 13,
+      "archive_bytes": 8307463,
+      "trade_rows": 1149273,
+      "binance_vision_days": [],
+      "binance_vision_fallback_minutes": 0,
+      "last_open_ms": 1797769080000
+    }
+  },
+  "rejected": {
+    "INITUSDT": "RuntimeError('expected exactly 1080 minute bars, got 1081')",
+    "ZECUSDT": "RuntimeError('expected exactly 1080 minute bars, got 1081')",
+    "BTWUSDT": "RuntimeError('expected exactly 1080 minute bars, got 1081')",
+    "SKYAIUSDT": "RuntimeError('expected exactly 1080 minute bars, got 1081')",
+    "NVDAUSDT": "RuntimeError('expected exactly 1080 minute bars, got 1081')",
+    "EDENUSDT": "RuntimeError('expected exactly 1080 minute bars, got 1081')",
+    "OUSDT": "RuntimeError('expected exactly 1080 minute bars, got 1081')"
+  },
+  "overlap_minutes": {
+    "BTCUSDT": 13,
+    "ETHUSDT": 13,
+    "MMTUSDT": 13,
+    "ENAUSDT": 13,
+    "XRPUSDT": 13,
+    "ANTUSDT": 13,
+    "RIVERUSDT": 13,
+    "JELLYJELLYUSDT": 13,
+    "1000PEPEUSDT": 13,
+    "STRKUSDT": 13,
+    "WLDUSDT": 13,
+    "CYSUSDT": 13,
+    "USELESSUSDT": 13
+  },
+  "archive_bytes": 131020788,
+  "trade_rows": 19169536,
+  "signals_detected": 4,
+  "gap_events": 13,
+  "rule": "PUMP32: return_12h>=1.15%; return_3h<0.5*return_12h; recovery_from_18h_low>=3%",
+  "history_minutes_required": 1080,
+  "fatal_error": null,
+  "continuity": "No synthetic bars. Each history minute must contain real trades; archive OHLC must match overlapping Binance live kline OHLC; post-archive timestamps must be exactly +60000 ms."
+}
