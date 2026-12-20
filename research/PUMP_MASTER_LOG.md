@@ -4477,3 +4477,8 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Mevcut Binance-only run `50581634586` hâlâ `in_progress`; aktif job logları BlobNotFound/404 verdiğinden güncel ready/sinyal durumu doğrulanamadı.
 - PUMP32 eşikleri sabit: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%, 1.080 ardışık gerçek dakika. Emir yok, sentetik veri yok, yalnızca `research/pump14-microstructure-sample` branch'i kullanıldı.
 - Sonraki adım: run `50606538385` compile sonucunu, Binance Vision günlük ZIP erişimini, ortak OHLC mismatch sayısını, 1.080 dakikanın tamamlanıp tamamlanmadığını ve canlı overlap/forward continuity durumunu kontrol et. Sadece `ready_symbols > 0` ve kesintisiz canlı devam varsa sinyal testine geç.
+
+
+### 10.215.6 ek kontrol — 20 Aralık 2026 09:20 UTC
+- Run `50606538385` adımları yeniden kontrol edildi: checkout, Python kurulumu, bağımlılıklar ve `Compile scanner` tamamı başarılı; ana scanner adımı `in_progress`. Böylece yeni fallback kodu GitHub runner üzerinde derlendi.
+- Aktif job log endpoint'i yine BlobNotFound/404 verdi; HOURLY_ARCHIVE_READY / SYMBOL_BOOTSTRAP_READY / BOOTSTRAP_COMPLETE kayıtları henüz doğrulanamadı. Run artifact'i henüz yayımlanmadı. Binance Vision fallback'in gerçek veriyle eksikleri tamamlayıp tamamlamadığı hakkında henüz sonuç yok.
