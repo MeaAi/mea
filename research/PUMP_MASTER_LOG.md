@@ -4495,3 +4495,19 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Bu değişiklik henüz canlı testten geçmedi. Başarı şartı: 1080 gerçek dakika, en az 5 ortak canlı dakika, ortak OHLC birebir eşleşmesi, arşiv sonrasındaki dakikalarda kesintisiz +60.000 ms ilerleme. Sembol hazır olmadan sinyal üretimi yok.
 - PUMP32 eşikleri değişmedi: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%. Sentetik mum yok, otomatik emir yok, Binance REST 451 endpoint'ine tekrar istek yok; yalnızca `research/pump14-microstructure-sample` branch'i kullanılıyor.
 - Sonraki adım: bu commit'in otomatik GitHub Actions koşusunu kontrol etmek; summary/artifact üzerinden 1080/overlap/ready/signal değerlerini doğrulamak. Hâlâ başarısızsa yeni hata kod ve logla ayrıştırılacak; strateji eşiği gevşetilmeyecek.
+
+
+## 10.215.8 — 20 Aralık 2026 19:42 TRT PUMP32 canlı test sonucu ve sınır-verisi düzeltmesi
+
+- GitHub Actions run `50620904603` tamamlandı (`success`); kaynak commit `9ba9308ad31694bba8d35765e0c7ea0b995dd485`. Derleme ve tarayıcı adımları başarılı; sonuç artefact'ı `17370841234` ve run çıktıları aynı PUMP dalına yayımlandı.
+- Gerçek veri sonucu: 20 sembolden 13'ü 1080 dakikalık geçmişi ve 13 dakikalık Binance WS OHLC örtüşmesini geçti. Toplam 19,169,536 trade satırı işlendi; CryptoHFTData arşivi 131,020,788 byte. CYSUSDT için CryptoHFTData'daki 4 eksik dakika Binance Vision resmi 1m arşiviyle tamamlandı; örtüşen OHLC doğrulaması geçti.
+- 7 sembol `expected exactly 1080 minute bars, got 1081` ile reddedildi. İnceleme, saatlik trade dosyalarının komşu saat sınırından fazladan bir dakika taşıyabildiğini ve kodun bu pencere dışı dakikayı `bars` sözlüğünde tuttuğunu gösterdi. Düzeltildi: eksik dakika kontrolünden sonra `bars` yalnızca beklenen 1080 dakika anahtarına daraltılıyor; sahte mum veya tolerans gevşetmesi yok.
+- İlk sinyal çıktısı 4 kayıt: RIVERUSDT iki ayrı alarm zamanı (12:00 ve 12:03 UTC), STRKUSDT (12:00 UTC), CYSUSDT (12:00 UTC). Giriş/hedef/stop:
+  - RIVERUSDT 1.2232; hedef 1.46784 (+20%); stop 1.10088 (-10%).
+  - RIVERUSDT 1.2176; hedef 1.46112 (+20%); stop 1.09584 (-10%).
+  - STRKUSDT 0.04971; hedef 0.059652 (+20%); stop 0.044739 (-10%).
+  - CYSUSDT 0.04561; hedef 0.054732 (+20%); stop 0.041049 (-10%).
+- Dört sinyalin tamamı artefact'ta `UNVALIDATED`. Bu run hedefe ulaşıldı/ulaşılmadı sonucunu kaydetmedi; bu nedenle başarı sayısı şu an 0 doğrulanmış / 4 sonucu bekleyen değil, 0 doğrulanmış hedef / 4 henüz doğrulanmamış sinyal olarak raporlanmalı. Sinyaller 48 saatlik izleme penceresine sahip; OHLC yoluyla hedef ve stop sıralaması doğrulanmadan isabet sayılmayacak.
+- Önemli canlı süreklilik sorunu: bootstrap'ta 13 sembol `ready` oldu, ancak tarama heartbeat'lerinde `ready_symbols=0` ve `gap_events=13` görüldü; canlı tamponlar ileri zaman boşluğunda sıfırlandı. Bu run dolayısıyla 4 sinyal üretmiş olsa da kesintisiz canlı izleme kalitesi henüz onaylanmadı. Bu sorun ayrı olarak incelenecek.
+- Kod düzeltmesi commit'i: `47d5594ce73135eac3bfa33c95b5dcb5749505ea` (saatlik arşiv sınır taşmalarını 1080 mum penceresinden ayıkla). Bu commit'in yeni workflow testi henüz tamamlanmadı.
+- PUMP32 eşikleri sabit: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%. Otomatik emir yok; gerçek veri/gerçek mum koşulları korunuyor. Sonraki adım: yeni commit workflow sonucunu kontrol etmek, 1080 mum reddini sıfırlamak, 13 canlı gap resetinin kök nedenini bulmak ve dört sinyali 48 saat boyunca gerçek fiyat yoluyla doğrulamak.
