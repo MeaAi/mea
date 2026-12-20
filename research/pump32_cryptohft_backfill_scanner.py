@@ -7,7 +7,7 @@ is accepted only after its hourly archive overlaps and matches Binance live
 kline OHLC, then the live stream continues from the next minute.
 """
 from __future__ import annotations
-import argparse, asyncio, io, json, time, urllib.parse, urllib.request, urllib.error
+import argparse, asyncio, csv, io, json, time, urllib.parse, urllib.request, urllib.error, zipfile
 import threading
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -97,6 +97,44 @@ def trades_to_bars(body):
                       "close":float(prices[z]),"volume":float(volumes[i])}
     return bars,len(times)
 
+
+def load_binance_vision_bars(symbol, start_ms, end_ms):
+    """Read official Binance USD-M daily 1m klines for independent gap repair.
+
+    Only completed UTC days are expected to be available. These are real
+    exchange-published OHLC records, never interpolated or forward-filled.
+    """
+    start_day=datetime.fromtimestamp(start_ms/1000,timezone.utc).date()
+    end_day=datetime.fromtimestamp(end_ms/1000,timezone.utc).date()
+    day=start_day; bars={}; loaded_days=[]
+    while day<=end_day:
+        date_text=day.isoformat()
+        filename=f"{symbol}-1m-{date_text}.zip"
+        url=("https://data.binance.vision/data/futures/um/daily/klines/"
+             f"{symbol}/1m/{filename}")
+        try:
+            body=rate_limited_get(url,timeout=60)
+            with zipfile.ZipFile(io.BytesIO(body)) as archive:
+                csv_names=[n for n in archive.namelist() if n.lower().endswith(".csv")]
+                if not csv_names:
+                    raise RuntimeError(f"Binance Vision archive has no CSV: {filename}")
+                with archive.open(csv_names[0]) as raw:
+                    reader=csv.reader(io.TextIOWrapper(raw,encoding="utf-8"))
+                    for row in reader:
+                        if not row or not row[0].strip().isdigit():
+                            continue
+                        op=int(row[0]);
+                        if op<start_ms or op>end_ms or len(row)<6:
+                            continue
+                        bars[op]={"open_time":op,"open":float(row[1]),
+                                  "high":float(row[2]),"low":float(row[3]),
+                                  "close":float(row[4]),"volume":float(row[5])}
+            loaded_days.append(date_text)
+        except urllib.error.HTTPError as exc:
+            if exc.code!=404: raise
+        day+=timedelta(days=1)
+    return bars,loaded_days
+
 def load_symbol_history(symbol, target_hour_ms, prefetched):
     start_hour=target_hour_ms-17*3600_000
     bars={}; total_bytes=0; total_trades=0
@@ -108,13 +146,27 @@ def load_symbol_history(symbol, target_hour_ms, prefetched):
         total_trades+=n
         bars.update(hour_bars)
     expected=list(range(start_hour,target_hour_ms+3600_000,60_000))
+    missing_before=[m for m in expected if m not in bars]
+    vision_days=[]; vision_added=0
+    if missing_before:
+        vision_bars,vision_days=load_binance_vision_bars(symbol,expected[0],expected[-1])
+        # Cross-check every shared minute before using the independent source.
+        common=set(bars).intersection(vision_bars)
+        mismatches=[m for m in common if not same_ohlc(bars[m],vision_bars[m])]
+        if mismatches:
+            raise RuntimeError(f"Binance Vision OHLC mismatch on {len(mismatches)} overlapping minutes; first={mismatches[:5]}")
+        for minute in missing_before:
+            if minute in vision_bars:
+                bars[minute]=vision_bars[minute]
+                vision_added+=1
     missing=[m for m in expected if m not in bars]
     if missing:
-        raise RuntimeError(f"missing real-trade minute buckets: {len(missing)}; first={missing[:5]}")
+        raise RuntimeError(f"missing real OHLC minute buckets after Binance Vision fallback: {len(missing)}; first={missing[:5]}")
     if len(bars)!=HORIZON:
         raise RuntimeError(f"expected exactly {HORIZON} minute bars, got {len(bars)}")
     return {"bars":[bars[m] for m in expected],"bytes":total_bytes,"trades":total_trades,
-            "start_ms":start_hour,"end_ms":expected[-1]}
+            "start_ms":start_hour,"end_ms":expected[-1],
+            "binance_vision_days":vision_days,"binance_vision_fallback_minutes":vision_added}
 
 def choose_symbols(tickers, limit):
     rows=[]
@@ -291,6 +343,8 @@ async def scan(args):
             buffers[sym]=buf; last_processed[sym]=last
             ready[sym]={"history_minutes":HORIZON,"overlap_minutes":len(overlap),
                         "archive_bytes":hist["bytes"],"trade_rows":hist["trades"],
+                        "binance_vision_days":hist.get("binance_vision_days",[]),
+                        "binance_vision_fallback_minutes":hist.get("binance_vision_fallback_minutes",0),
                         "last_open_ms":last}
             total_bytes+=hist["bytes"]; total_trades+=hist["trades"]
             print(json.dumps({"event":"SYMBOL_BOOTSTRAP_READY","symbol":sym,
