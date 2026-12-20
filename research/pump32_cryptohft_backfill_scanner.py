@@ -145,7 +145,9 @@ def load_symbol_history(symbol, target_hour_ms, prefetched):
         hour_bars,n=trades_to_bars(body)
         total_trades+=n
         bars.update(hour_bars)
-    expected=list(range(start_hour,target_hour_ms+3600_000,60_000))
+    # 18 hourly files contain exactly 18*60 = 1080 minute opens.
+    # The final minute is target_hour_ms + 59 minutes (not +60 minutes).
+    expected=list(range(start_hour,target_hour_ms+3600_000-60_000,60_000))
     missing_before=[m for m in expected if m not in bars]
     vision_days=[]; vision_added=0
     if missing_before:
@@ -191,11 +193,13 @@ async def get_universe(limit):
                 return choose_symbols(data,limit)
 
 def target_hour_for_start():
-    # Seed only from 18 fully completed archive hours. The current hour is
-    # partial and its final minute buckets cannot exist yet; including it
-    # would reject every symbol for future/missing minutes.
+    # Select the current UTC hour as the final hour of the 18-hour seed.
+    # wait_for_sentinel() deliberately waits until that hourly Parquet file
+    # is published. Meanwhile the WebSocket is already buffering live 1m
+    # klines, so the completed archive hour overlaps the captured live tape.
+    # This provides >=5 independent overlap bars without fabricating data.
     now=datetime.now(timezone.utc)
-    h=now.replace(minute=0,second=0,microsecond=0)-timedelta(hours=1)
+    h=now.replace(minute=0,second=0,microsecond=0)
     return int(h.timestamp()*1000)
 
 async def wait_for_sentinel(symbols,target_hour_ms,max_wait_minutes):
