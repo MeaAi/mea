@@ -4511,3 +4511,14 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Önemli canlı süreklilik sorunu: bootstrap'ta 13 sembol `ready` oldu, ancak tarama heartbeat'lerinde `ready_symbols=0` ve `gap_events=13` görüldü; canlı tamponlar ileri zaman boşluğunda sıfırlandı. Bu run dolayısıyla 4 sinyal üretmiş olsa da kesintisiz canlı izleme kalitesi henüz onaylanmadı. Bu sorun ayrı olarak incelenecek.
 - Kod düzeltmesi commit'i: `47d5594ce73135eac3bfa33c95b5dcb5749505ea` (saatlik arşiv sınır taşmalarını 1080 mum penceresinden ayıkla). Bu commit'in yeni workflow testi henüz tamamlanmadı.
 - PUMP32 eşikleri sabit: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%. Otomatik emir yok; gerçek veri/gerçek mum koşulları korunuyor. Sonraki adım: yeni commit workflow sonucunu kontrol etmek, 1080 mum reddini sıfırlamak, 13 canlı gap resetinin kök nedenini bulmak ve dört sinyali 48 saat boyunca gerçek fiyat yoluyla doğrulamak.
+
+
+
+## 10.215.9 — 20 Aralık 2026 20:22 TRT: PUMP32 devam koşusu izleniyor
+
+- Önceki canlı koşu `50620904603` çıktısı yeniden incelendi. 20 sembolün 13'ü 1080 gerçek dakika + 13 dakikalık Binance WebSocket OHLC örtüşme kontrolünü geçti; 7 sembol eski sürümde 1081 dakika sınır taşması nedeniyle reddedildi. Bu 7 sembollük hata, `47d5594` commit'inde pencere dışı dakika anahtarlarının atılmasıyla düzeltildi.
+- Önceki koşu 19,169,536 trade satırı işledi ve 4 sinyal üretti: RIVERUSDT (12:00 ve 12:03 UTC), STRKUSDT (12:00 UTC), CYSUSDT (12:00 UTC). Dördü de `UNVALIDATED`; hedef/stop sıralaması için 48 saatlik gerçek fiyat yolu henüz doğrulanmadı. Bu nedenle doğrulanmış başarılı sinyal sayısı 0; başarı oranı hesaplanamaz.
+- Önceki koşunun önemli açığı: bootstrap sonrasında 13 `gap_events` oluştu ve heartbeat'te `ready_symbols=0` kaldı. Sinyal üretmiş olması kesintisiz canlı tamponun doğrulandığı anlamına gelmiyor. Bu süreklilik problemi çözülmüş kabul edilmeyecek.
+- Yeni workflow run `50654166472` (run 21), commit `3e4617265c8e389aa89912a98620df371daa6bc7` ile aynı PUMP dalında başladı. GitHub Actions kurulumu, bağımlılık yükleme ve Python compile adımları başarılı; canlı tarayıcı adımı halen `in_progress`. Bu kayıt anında yeni run artifact'i henüz yok; yeni sinyal/ready/gap sayısı raporlanamaz.
+- Yeni koşu mevcut saatlik CryptoHFTData arşivini bekleyip 18 saatlik gerçek trade geçmişini Binance WS mumlarıyla örtüştürerek doğrulayacak. Sonuç geldiğinde 1080 dakika, overlap, ready/rejected semboller ve canlı gap sayıları ayrı kontrol edilecek. Önceki 4 sinyalin 48 saatlik outcome doğrulaması ayrıca takip edilecek.
+- PUMP32 eşikleri değişmedi: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%; hedef +20%, stop -10%, 48 saat gözlem. Sentetik mum ve otomatik emir yok.
