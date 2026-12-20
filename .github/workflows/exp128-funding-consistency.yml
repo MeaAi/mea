@@ -1,0 +1,35 @@
+name: EXP-128 fixed13 funding consistency
+on:
+  push:
+    branches:
+      - research/exp128-funding-consistency
+    paths:
+      - "research/exp128_fixed13_funding_consistency.py"
+      - ".github/workflows/exp128-funding-consistency.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax check
+        run: python -m py_compile research/exp121_peak_simulator.py research/exp128_fixed13_funding_consistency.py
+      - name: Run matched two-year fixed13 replay
+        run: python research/exp128_fixed13_funding_consistency.py
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp128-fixed13-funding-consistency
+          path: research-results/exp128_fixed13_funding_consistency.json
+          if-no-files-found: error
+
+# Trigger isolated EXP-128 replay after driver and ledger registration.
+# Push-trigger refresh: 2026-12-02.
+
+# Re-run after EXP-128 signal patch-anchor correction.

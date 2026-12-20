@@ -1,0 +1,30 @@
+name: EXP-123 fixed13 long-short 70-30 allocation
+on:
+  push:
+    branches:
+      - research/exp123-fixed13-70-30-long-short
+    paths:
+      - "research/exp123_fixed13_70_30_long_short.py"
+      - ".github/workflows/exp123-fixed13-70-30-long-short.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax check
+        run: python -m py_compile research/exp121_peak_simulator.py research/exp123_fixed13_70_30_long_short.py
+      - name: Run matched two-year fixed13 replay
+        run: python research/exp123_fixed13_70_30_long_short.py
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp123-fixed13-70-30-long-short
+          path: research-results/exp123_fixed13_70_30_long_short.json
+          if-no-files-found: error
