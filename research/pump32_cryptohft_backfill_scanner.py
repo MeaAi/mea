@@ -164,6 +164,9 @@ def load_symbol_history(symbol, target_hour_ms, prefetched):
     missing=[m for m in expected if m not in bars]
     if missing:
         raise RuntimeError(f"missing real OHLC minute buckets after Binance Vision fallback: {len(missing)}; first={missing[:5]}")
+    # Hourly trade exports may contain boundary spillover rows from the
+    # adjacent hour. Keep only the exact 1080 requested minute opens.
+    bars={m:bars[m] for m in expected}
     if len(bars)!=HORIZON:
         raise RuntimeError(f"expected exactly {HORIZON} minute bars, got {len(bars)}")
     return {"bars":[bars[m] for m in expected],"bytes":total_bytes,"trades":total_trades,
