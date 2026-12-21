@@ -101,6 +101,7 @@ jobs:
                 -f "inputs[minutes]=359" \
                 -f "inputs[max_symbols]=$MAX_SYMBOLS"
               echo "HANDOFF_DISPATCHED: next runner requested from main-branch bridge."
+              echo "HANDOFF_DONE=true" >> "$GITHUB_ENV"
             fi
           fi
           wait "$SCANNER_PID"
@@ -117,7 +118,7 @@ jobs:
               cp "$f" "/tmp/pump32-run/$f"
             fi
           done
-          if [ -f paper-results/pump_ws_candles.json.gz ]; then
+          if [ "${HANDOFF_DONE:-false}" != "true" ] && [ -f paper-results/pump_ws_candles.json.gz ]; then
             cp paper-results/pump_ws_candles.json.gz /tmp/pump32-run/paper-results/pump_ws_candles.json.gz
           fi
           git fetch origin "$BRANCH"
@@ -125,7 +126,7 @@ jobs:
           mkdir -p "/tmp/pump32-publish/$RUN_DIR"
           cp -a /tmp/pump32-run/paper-results/. "/tmp/pump32-publish/$RUN_DIR/"
           git -C /tmp/pump32-publish config user.name "github-actions[bot]"
-          git -C /tmp/pump32-publish config user.email "41898282+users.noreply.github.com"
+          git -C /tmp/pump32-publish config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C /tmp/pump32-publish add -- "$RUN_DIR"
           if ! git -C /tmp/pump32-publish diff --cached --quiet; then
             git -C /tmp/pump32-publish commit -m "Publish PUMP32 runner bridge results ${GITHUB_RUN_ID}"
