@@ -1,6 +1,10 @@
 name: PUMP32 main-branch runner bridge
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/pump32-main-branch-runner.yml"
   workflow_dispatch:
     inputs:
       minutes:
