@@ -4559,3 +4559,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Handoff checkpoint içerik doğrulaması commit'i `5f51b5b5880bee604929b87e6e8d724f102b9c07` branch'e işlendi, ancak run #55 eski workflow sürümüyle çalıştığı için yeni guard henüz başarıyla doğrulanmadı. Önceki mesajda “run 55 çalışıyor” ifadesi o an için doğruydu, güncel durumda tamamlandı/başarısız.
 - Bu tarihte 18 saat hazır sembol 0, yeni sinyal 0. Önceki dört RIVER/STRK/CYS sinyali hâlâ UNVALIDATED. PUMP32 eşikleri değişmedi.
 - Sonraki adım: otomatik dispatch'i `gh workflow run` yerine aynı workflow içinde doğrulanmış `repository_dispatch`/API çağrısı veya doğrudan push tetikleyicisiyle güvenilir biçimde başlatmak; workflow dosyası ile çalıştırılan workflow sürümünü eşleştirmek; 6 saatlik runner devrini test edip checkpoint'teki son mumun devam ettiğini logla kanıtlamak. Yeni 6 saatlik koşuyu, tetikleme yolu doğrulanmadan başlatıp tekrar aynı hatayı üretme.
+
+
+## 10.215.14 — 21 Aralık 2026: dispatch hatasının gerçek nedeni doğrulandı
+
+- Önceki kayıtta belirtilen “workflow ref/sürüm bağlamı” ihtimali daraltıldı. Repo API'si varsayılan dalın `main` olduğunu doğruluyor; `.github/workflows/pump-binance-forward-validation.yml` dosyası `main` dalında bulunmuyor (Contents API 404), yalnızca `research/pump14-microstructure-sample` dalında mevcut.
+- Branch workflow YAML'ında `workflow_dispatch` tanımı bulunmasına rağmen otomatik dispatch endpoint'inin “Workflow does not have 'workflow_dispatch' trigger” dönmesi bu yerleşimle tutarlı: GitHub Actions workflow dispatch kullanılabilirliği için workflow dosyasının varsayılan dalda da bulunması gerekir. Dolayısıyla sorun scanner kodundan veya checkpoint içeriğinden kaynaklanmıyor.
+- Güvenli sınır: kullanıcı tercihi gereği `main` dalına PUMP workflow dosyası kopyalanmadı/değiştirilmedi. Bu nedenle bu oturumda otomatik runner zinciri başlatılmadı; yeni bir başarısız 6 saatlik koşu üretmekten kaçınıldı.
+- Test durumu: doğrulandı — repo varsayılan dalı `main`; workflow dosyası `main` üzerinde yok; workflow dosyası araştırma dalında var ve `workflow_dispatch` içeriyor. Henüz test edilmedi — varsayılan dala workflow eklenmesi veya başka yetkili tetikleme mekanizması ile otomatik devir. 1080 dakikalık kesintisiz mum ve sinyal üretimi de hâlâ doğrulanmadı.
+- Gerekli sonraki teknik karar: varsayılan dala yalnızca tetikleyici workflow kopyasının eklenmesine izin verilmesi (PUMP strateji/araştırma dosyaları taşınmadan) veya GitHub Actions dışı yetkili bir scheduler/token kullanılması. Kullanıcının main dalını koruma tercihi nedeniyle bu değişiklik izinsiz yapılmadı.
+- Mevcut PUMP32 sinyal durumu değişmedi: 18 saat hazır sembol 0; yeni doğrulanmış sinyal 0; önceki RIVER/STRK/CYS sinyalleri UNVALIDATED.
