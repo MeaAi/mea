@@ -1,0 +1,145 @@
+name: PUMP32 main-branch runner bridge
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Live scan duration (1-359 minutes)"
+        required: true
+        default: "359"
+        type: string
+      max_symbols:
+        description: "Maximum USDT perpetual symbols"
+        required: true
+        default: "20"
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: pump32-runner-bridge
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      DURATION: ${{ inputs.minutes || '359' }}
+      MAX_SYMBOLS: ${{ inputs.max_symbols || '20' }}
+      BRANCH: research/pump14-microstructure-sample
+    steps:
+      - name: Checkout PUMP32 research branch (strategy and data remain there)
+        uses: actions/checkout@v4
+        with:
+          ref: research/pump14-microstructure-sample
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install WebSocket client and compile scanner
+        run: |
+          python -m pip install --quiet websockets==15.0.1
+          python -m py_compile research/pump_binance_ws_signal_scanner.py
+
+      - name: Run PUMP32 and hand off before runner timeout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python research/pump_binance_ws_signal_scanner.py --minutes "$DURATION" --max-symbols "$MAX_SYMBOLS" &
+          SCANNER_PID=$!
+          HANDOFF_SECONDS=$(( (DURATION - 3) * 60 ))
+          if [ "$HANDOFF_SECONDS" -gt 0 ]; then
+            sleep "$HANDOFF_SECONDS"
+            if kill -0 "$SCANNER_PID" 2>/dev/null; then
+              DEADLINE=$((SECONDS + 180))
+              while true; do
+                AGE=$(python -c 'import os,time; p="paper-results/pump_ws_candles.json.gz"; print(int(time.time()-os.path.getmtime(p)) if os.path.exists(p) else -1)')
+                STATE_READY=$(python - <<'PY'
+          import gzip,json,time
+          p="paper-results/pump_ws_candles.json.gz"
+          try:
+              with gzip.open(p,"rt",encoding="utf-8") as f: state=json.load(f)
+              symbols=state["symbols"]; last=state["last_open"]
+              expected=(int(time.time()//60)-1)*60000
+              print("yes" if symbols and all(last.get(s) is not None and int(last[s])==expected for s in symbols) else "no")
+          except Exception:
+              print("no")
+          PY
+          )
+                if [ "$AGE" -ge 0 ] && [ "$AGE" -le 45 ] && [ "$STATE_READY" = "yes" ]; then
+                  echo "HANDOFF_CHECKPOINT_READY"
+                  break
+                fi
+                if [ "$SECONDS" -ge "$DEADLINE" ]; then
+                  echo "HANDOFF_ABORTED: checkpoint not aligned to latest closed minute"
+                  wait "$SCANNER_PID"
+                  exit $?
+                fi
+                sleep 5
+              done
+
+              git fetch origin "$BRANCH"
+              git worktree add --detach /tmp/pump32-handoff "origin/$BRANCH"
+              mkdir -p /tmp/pump32-handoff/paper-results
+              cp paper-results/pump_ws_candles.json.gz /tmp/pump32-handoff/paper-results/pump_ws_candles.json.gz
+              git -C /tmp/pump32-handoff config user.name "github-actions[bot]"
+              git -C /tmp/pump32-handoff config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git -C /tmp/pump32-handoff add -- paper-results/pump_ws_candles.json.gz
+              git -C /tmp/pump32-handoff commit -m "Publish PUMP32 continuous-run checkpoint" || true
+              git -C /tmp/pump32-handoff push origin "HEAD:$BRANCH"
+
+              gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/pump32-main-branch-runner.yml/dispatches" \
+                -f "ref=main" \
+                -f "inputs[minutes]=359" \
+                -f "inputs[max_symbols]=$MAX_SYMBOLS"
+              echo "HANDOFF_DISPATCHED: next runner requested from main-branch bridge."
+            fi
+          fi
+          wait "$SCANNER_PID"
+
+      - name: Publish run-isolated records to PUMP research branch
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          RUN_DIR="paper-results/runs/${GITHUB_RUN_ID}"
+          mkdir -p /tmp/pump32-run/paper-results
+          for f in paper-results/pump_ws_signals.jsonl paper-results/pump_ws_scans.jsonl paper-results/pump_ws_summary.json; do
+            if [ -f "$f" ]; then
+              cp "$f" "/tmp/pump32-run/$f"
+            fi
+          done
+          if [ -f paper-results/pump_ws_candles.json.gz ]; then
+            cp paper-results/pump_ws_candles.json.gz /tmp/pump32-run/paper-results/pump_ws_candles.json.gz
+          fi
+          git fetch origin "$BRANCH"
+          git worktree add --detach /tmp/pump32-publish "origin/$BRANCH"
+          mkdir -p "/tmp/pump32-publish/$RUN_DIR"
+          cp -a /tmp/pump32-run/paper-results/. "/tmp/pump32-publish/$RUN_DIR/"
+          git -C /tmp/pump32-publish config user.name "github-actions[bot]"
+          git -C /tmp/pump32-publish config user.email "41898282+users.noreply.github.com"
+          git -C /tmp/pump32-publish add -- "$RUN_DIR"
+          if ! git -C /tmp/pump32-publish diff --cached --quiet; then
+            git -C /tmp/pump32-publish commit -m "Publish PUMP32 runner bridge results ${GITHUB_RUN_ID}"
+            git -C /tmp/pump32-publish push origin "HEAD:$BRANCH"
+          fi
+
+      - name: Upload run summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pump32-run-${{ github.run_id }}
+          path: |
+            paper-results/pump_ws_summary.json
+            paper-results/pump_ws_signals.jsonl
+            paper-results/pump_ws_scans.jsonl
+          if-no-files-found: warn
+          retention-days: 90
