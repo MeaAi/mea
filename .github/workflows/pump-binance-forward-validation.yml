@@ -73,14 +73,33 @@ jobs:
             # The scanner writes an atomic gzip checkpoint every 30 seconds.
             # Wait for a fresh checkpoint, then publish it while this scanner
             # remains connected. The next run starts before this one exits.
-            DEADLINE=$((SECONDS + 120))
+            DEADLINE=$((SECONDS + 180))
             while true; do
               AGE=$(python -c 'import os,time; p="paper-results/pump_ws_candles.json.gz"; print(int(time.time()-os.path.getmtime(p)) if os.path.exists(p) else -1)')
-              if [ "$AGE" -ge 0 ] && [ "$AGE" -le 45 ]; then
+              # A fresh file is not enough: it must contain every symbol's
+              # most recently CLOSED 1m candle. Otherwise the next runner
+              # sees a false one-minute gap and clears every 18h buffer.
+              STATE_READY=$(python - <<'PY'
+import gzip, json, os, time
+p = "paper-results/pump_ws_candles.json.gz"
+try:
+    with gzip.open(p, "rt", encoding="utf-8") as f:
+        state = json.load(f)
+    symbols = state["symbols"]
+    last = state["last_open"]
+    expected = (int(time.time() // 60) - 1) * 60000
+    ready = bool(symbols) and all(last.get(s) is not None and int(last[s]) == expected for s in symbols)
+    print("yes" if ready else "no")
+except Exception:
+    print("no")
+PY
+)
+              if [ "$AGE" -ge 0 ] && [ "$AGE" -le 45 ] && [ "$STATE_READY" = "yes" ]; then
+                echo "HANDOFF_CHECKPOINT_READY: every symbol includes latest closed 1m candle."
                 break
               fi
               if [ "$SECONDS" -ge "$DEADLINE" ]; then
-                echo "HANDOFF_ABORTED: no checkpoint fresher than 45 seconds"
+                echo "HANDOFF_ABORTED: checkpoint did not include the latest closed 1m candle for every symbol"
                 wait "$SCANNER_PID"
                 exit $?
               fi
