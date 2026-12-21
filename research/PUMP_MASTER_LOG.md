@@ -4569,3 +4569,14 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Test durumu: doğrulandı — repo varsayılan dalı `main`; workflow dosyası `main` üzerinde yok; workflow dosyası araştırma dalında var ve `workflow_dispatch` içeriyor. Henüz test edilmedi — varsayılan dala workflow eklenmesi veya başka yetkili tetikleme mekanizması ile otomatik devir. 1080 dakikalık kesintisiz mum ve sinyal üretimi de hâlâ doğrulanmadı.
 - Gerekli sonraki teknik karar: varsayılan dala yalnızca tetikleyici workflow kopyasının eklenmesine izin verilmesi (PUMP strateji/araştırma dosyaları taşınmadan) veya GitHub Actions dışı yetkili bir scheduler/token kullanılması. Kullanıcının main dalını koruma tercihi nedeniyle bu değişiklik izinsiz yapılmadı.
 - Mevcut PUMP32 sinyal durumu değişmedi: 18 saat hazır sembol 0; yeni doğrulanmış sinyal 0; önceki RIVER/STRK/CYS sinyalleri UNVALIDATED.
+
+
+## 10.215.15 — 21 Aralık 2026: Silmeden PUMP32 runner köprüsü eklendi
+
+- Kullanıcı onayıyla ana dala yalnızca yeni dosya eklendi: `.github/workflows/pump32-main-branch-runner.yml`. Mevcut ana dal dosyaları silinmedi veya değiştirilmedi.
+- Ana dal commit'i: `348f472ba63a48807876a70943ebd70448ead761`. İlk oluşturma commit'i `df2499d0edbb2d5e93c571ae3d456521fc8e6204`; checkpoint devir koruması `7a25e08c464628206050047b620bab06f90a53a2`.
+- Köprü workflow ana dalda `push` ve `workflow_dispatch` ile tetiklenebilir. Tarayıcı kodunu ve checkpoint'i `research/pump14-microstructure-sample` dalından alır; PUMP32 strateji kodu ana dala kopyalanmadı. İlk koşu 359 dakikalık tarama yapacak; süre sınırından önce checkpoint'in bütün semboller için en son kapanmış 1m muma hizalı olduğunu doğrulayıp checkpoint'i araştırma dalına aktarır ve bir sonraki runner'ı ana daldaki köprü workflow üzerinden dispatch eder.
+- Sinyal/scan/summary çıktıları araştırma dalında run-ID'ye özel `paper-results/runs/<run_id>/` klasörüne yayımlanır. Handoff gerçekleşirse eski runner'ın checkpoint'i sonradan ezmesini önlemek için checkpoint kopyası run-artifact yayınından hariç tutulur.
+- Bu değişiklik yalnızca tetikleme/runner altyapısıdır; PUMP32 eşikleri, 1080 gerçek ve kesintisiz dakika şartı, +20% hedef, -10% stop ve 48 saat outcome penceresi değiştirilmedi. Emir gönderimi yok.
+- Test durumu: workflow dosyası ana dala eklendi ve push tetikleyicisiyle ilk koşu başlatılacak şekilde ayarlandı. **Henüz doğrulanmadı:** YAML/Actions ilk çalıştırma sonucu, checkpoint handoff, 1080 dakikaya ulaşma ve yeni sinyal üretimi. Başarı iddiası yok; ilk run logu ve summary kontrol edilecek.
+- Önceki dört RIVER/STRK/CYS sinyali `UNVALIDATED` kalır; bu altyapı değişikliği onların outcome doğrulamasını kendiliğinden tamamlamaz.
