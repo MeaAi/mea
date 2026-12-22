@@ -4602,3 +4602,14 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Kritik güvenlik şartı değişmedi: scanner yeniden başladıktan sonra her sembol için ilk yeni mumun önceki `last_open + 60.000 ms` olması zorunlu. Gerçek gap varsa ilgili sembol tamponu temizlenir; eksik mum üretilmez, boşluk doldurulmaz ve PUMP32 sinyal eşiği gevşetilmez.
 - Bu commit push tetikleyicisiyle yeni Actions koşusu başlatacak. **Henüz test edilmedi:** checkpoint handoff, sonraki runner'ın başarıyla başlaması, 1080 gerçek ardışık dakika ve sinyal üretimi. Sonuç, yeni run logları/summary üzerinden ayrıca doğrulanacak.
 - PUMP32 eşikleri aynı: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%; hedef +20%, stop -10%, outcome penceresi 48 saat. Emir gönderimi yok.
+
+
+## 10.215.18 — 22 Aralık 2026 19:23 TRT: PUMP32 runner zinciri ikinci koşu sonucu
+
+- Main bridge run #2 `51033236442` tamamlandı `success`; job `157562362578`. Artifact `17566428976`; run sonuçları araştırma dalına `paper-results/runs/51033236442/` altında yayımlandı.
+- Summary (2026-12-22 16:22:54 UTC): 20 sembol, 560,379 WS mesajı, 7,180 kapanmış 1m mum olayı, `ready_symbols=0`, bütün sembollerde tampon 359 dakika, `gap_events=520`, `signals_detected=0`. Dolayısıyla 18 saatlik süreklilik ve yeni sinyal yok.
+- Önemli olumlu altyapı testi: güncellenen per-symbol checkpoint watermark kontrolü handoff'u geçirdi ve workflow #3 `51107848790` otomatik olarak `workflow_dispatch` ile başladı. Böylece önceki koşudaki dispatch zinciri engeli aşıldı; run #3 kontrol anında canlı tarama adımındaydı.
+- Ancak #2'nin summary'sinde tamponların 359 dakikada kalması ve 520 gap görülmesi, scanner'ın 1080 dakikaya erişemediğini gösteriyor. Handoff tetiklenmesi tek başına mum sürekliliğinin kanıtı değil. Run #3'te `STATE_RESTORED` ve ilk yeni mumun her sembolde +60.000 ms devam edip etmediği, sonrasında 1080'e ilerleme ayrı doğrulanacak.
+- Test edildi: per-symbol watermark ile checkpoint handoff kontrolü geçti; otomatik workflow dispatch ile run #3 başladı; run sonuçları araştırma dalına yazıldı.
+- Henüz doğrulanmadı: kesintisiz 1080 dakika, ready_symbols > 0, yeni PUMP32 sinyali, önceki RIVER/STRK/CYS sinyallerinin 48 saatlik outcome sonucu.
+- PUMP32 eşikleri değişmedi: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%; hedef +20%, stop -10%, 48 saat outcome. Sentetik mum/emir yok.
