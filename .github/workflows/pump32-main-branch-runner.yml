@@ -73,7 +73,13 @@ jobs:
               with gzip.open(p,"rt",encoding="utf-8") as f: state=json.load(f)
               symbols=state["symbols"]; last=state["last_open"]
               expected=(int(time.time()//60)-1)*60000
-              print("yes" if symbols and all(last.get(s) is not None and int(last[s])==expected for s in symbols) else "no")
+              # Each symbol has its own close-event clock. Accept a recent
+              # per-symbol checkpoint; the scanner itself still enforces
+              # exact +60,000 ms continuity on the first resumed candle.
+              ages=[expected-int(last[s]) for s in symbols if last.get(s) is not None]
+              ready=(bool(symbols) and len(ages)==len(symbols)
+                     and all(0 <= age <= 180000 for age in ages))
+              print("yes" if ready else "no")
           except Exception:
               print("no")
           PY
