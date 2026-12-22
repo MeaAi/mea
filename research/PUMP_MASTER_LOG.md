@@ -4580,3 +4580,15 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Bu değişiklik yalnızca tetikleme/runner altyapısıdır; PUMP32 eşikleri, 1080 gerçek ve kesintisiz dakika şartı, +20% hedef, -10% stop ve 48 saat outcome penceresi değiştirilmedi. Emir gönderimi yok.
 - Test durumu: workflow dosyası ana dala eklendi ve push tetikleyicisiyle ilk koşu başlatılacak şekilde ayarlandı. **Henüz doğrulanmadı:** YAML/Actions ilk çalıştırma sonucu, checkpoint handoff, 1080 dakikaya ulaşma ve yeni sinyal üretimi. Başarı iddiası yok; ilk run logu ve summary kontrol edilecek.
 - Önceki dört RIVER/STRK/CYS sinyali `UNVALIDATED` kalır; bu altyapı değişikliği onların outcome doğrulamasını kendiliğinden tamamlamaz.
+
+
+## 10.215.16 — 22 Aralık 2026 13:19 TRT: main bridge ilk canlı koşu sonucu
+
+- Ana dal köprü workflow run `50861769781` (#1), job `156985206180`: completed/success. Checkout (PUMP araştırma dalı), Python 3.12, websockets kurulumu ve scanner compile başarılı.
+- Run artifact: `17492174500`; aynı run sonuçları araştırma dalına `paper-results/runs/50861769781/` altında commit `caa4f47` ile yayımlandı.
+- Gerçek WS tarama özeti (2026-12-21 23:46:53 UTC): 20 sembol, 452,085 mesaj, 7,180 kapanmış 1m mum olayı; `ready_symbols=0`; tüm sembollerde tampon 359 dakika; `gap_events=520`; yeni sinyal 0.
+- Runner köprüsünün ilk önemli testi başarısız: log `HANDOFF_ABORTED: checkpoint not aligned to latest closed minute` gösteriyor. Handoff koruması güvenli biçimde hatalı/geride checkpoint'i devretmedi; ancak otomatik runner zinciri devam etmedi. Job'un success olması strateji/veri başarısı değildir; scanner adımı handoff'u abort etti fakat kalan raporlama adımları başarılı oldu.
+- Test edilmiş: main workflow tetiklendi; research dalından scanner alındı; WS bağlantısı ve tarama gerçekleşti; run sonuçları araştırma dalına yayımlandı; 18 saat şartı sağlanmadı; handoff kontrolü zaman aşımında devri durdurdu.
+- Test edilmemiş/başarısız: kesintisiz 1080 dakika, yeni PUMP32 sinyali, otomatik runner devamlılığı, önceki dört RIVER/STRK/CYS sinyalinin outcome doğrulaması.
+- Teknik sonraki adım: checkpoint hizalama kontrolünün 20 sembolün her birinden aynı duvar-saat dakikasında kapanış beklemesi yerine, gerçek son kapanmış mumların ortak güvenli watermark'ını hesaplayıp devri bu ortak watermark'a göre yapması; runner devrinde son checkpoint mumundan sonraki ilk WS mumu ardışık olmalı. Sembol bazlı gerçek gap tespitini gevşetmek veya sentetik mum eklemek yok. Bu tasarım değişikliği ayrıca test edilmeden başarılı sayılmayacak.
+- PUMP32 kuralı, 1080 dakika koşulu, +20% hedef, -10% stop ve 48 saat outcome penceresi değişmedi. Ana dalda dosya silinmedi.
