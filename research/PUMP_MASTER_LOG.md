@@ -4592,3 +4592,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Test edilmemiş/başarısız: kesintisiz 1080 dakika, yeni PUMP32 sinyali, otomatik runner devamlılığı, önceki dört RIVER/STRK/CYS sinyalinin outcome doğrulaması.
 - Teknik sonraki adım: checkpoint hizalama kontrolünün 20 sembolün her birinden aynı duvar-saat dakikasında kapanış beklemesi yerine, gerçek son kapanmış mumların ortak güvenli watermark'ını hesaplayıp devri bu ortak watermark'a göre yapması; runner devrinde son checkpoint mumundan sonraki ilk WS mumu ardışık olmalı. Sembol bazlı gerçek gap tespitini gevşetmek veya sentetik mum eklemek yok. Bu tasarım değişikliği ayrıca test edilmeden başarılı sayılmayacak.
 - PUMP32 kuralı, 1080 dakika koşulu, +20% hedef, -10% stop ve 48 saat outcome penceresi değişmedi. Ana dalda dosya silinmedi.
+
+
+## 10.215.17 — 22 Aralık 2026: PUMP32 checkpoint devir kontrolü düzeltmesi
+
+- İlk main-bridge koşusunda handoff, 20 sembolün `last_open` değerlerinin tek bir duvar-saat dakikasına birebir eşit olmasını şart koştuğu için abort etti. Bu kontrol sembol bazlı WebSocket kapanış olaylarının küçük teslim gecikmelerini gereğinden katı biçimde ele alıyordu.
+- Ana dalda yalnızca mevcut yeni bridge dosyası `.github/workflows/pump32-main-branch-runner.yml` güncellendi; başka dosya silinmedi/değiştirilmedi. Commit: `c17f5ae2b1700e23c5b5b6e2781a57b884b7b792`.
+- Yeni kontrol: checkpoint dosyası hâlâ en fazla 45 saniye yaşında olmalı; her sembolün kendi `last_open` değeri bulunmalı ve beklenen son kapanmış UTC dakika watermark'ından en fazla 180 saniye geride olmalı. Artık bütün sembollerin aynı dakikada kapanış olayı üretmesi beklenmiyor.
+- Kritik güvenlik şartı değişmedi: scanner yeniden başladıktan sonra her sembol için ilk yeni mumun önceki `last_open + 60.000 ms` olması zorunlu. Gerçek gap varsa ilgili sembol tamponu temizlenir; eksik mum üretilmez, boşluk doldurulmaz ve PUMP32 sinyal eşiği gevşetilmez.
+- Bu commit push tetikleyicisiyle yeni Actions koşusu başlatacak. **Henüz test edilmedi:** checkpoint handoff, sonraki runner'ın başarıyla başlaması, 1080 gerçek ardışık dakika ve sinyal üretimi. Sonuç, yeni run logları/summary üzerinden ayrıca doğrulanacak.
+- PUMP32 eşikleri aynı: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%; hedef +20%, stop -10%, outcome penceresi 48 saat. Emir gönderimi yok.
