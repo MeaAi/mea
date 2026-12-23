@@ -4613,3 +4613,15 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Test edildi: per-symbol watermark ile checkpoint handoff kontrolü geçti; otomatik workflow dispatch ile run #3 başladı; run sonuçları araştırma dalına yazıldı.
 - Henüz doğrulanmadı: kesintisiz 1080 dakika, ready_symbols > 0, yeni PUMP32 sinyali, önceki RIVER/STRK/CYS sinyallerinin 48 saatlik outcome sonucu.
 - PUMP32 eşikleri değişmedi: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%; hedef +20%, stop -10%, 48 saat outcome. Sentetik mum/emir yok.
+
+
+## 10.215.19 — 23 Aralık 2026: runner devir boşluğunun kök nedeni ve düzeltmesi
+
+- Run #4 `51184751806` tamamlandı; summary `paper-results/runs/51184751806/pump_ws_summary.json`: 20 sembol, 607,799 WS mesajı, 7,180 kapanmış mum olayı, `ready_symbols=0`, tamponlar 359 dakika, `gap_events=520`, sinyal 0.
+- Job logunun doğrudan incelenmesi önemli ayrıntıyı doğruladı: başlangıçta `STATE_RESTORED` gerçekleşti ve önceki checkpoint'ten sembollerde 355-356 mum geri yüklendi. Fakat ilk yeni canlı mumlarda bazı semboller için `CANDLE_GAP_RESET gap_minutes=4` oluştu. Heartbeat tamponu tekrar 1'den büyüttü; 18 saate ulaşmadı.
+- Kök neden: main bridge workflow'unda `concurrency.group: pump32-runner-bridge` bulunması. Önceki run, successor'ı dispatch ettikten sonra 359 dakikalık scanner süresini bitirene kadar concurrency grubunu bırakmıyordu. Yeni workflow bu nedenle sıraya alınıyor; checkpoint'ten sonraki ilk yeni mum 4 dakika ileride geliyor ve scanner doğru biçimde buffer'ı sıfırlıyordu. Önceki “checkpoint restore başarısız” teşhisi eksikti: restore başarılıydı, fakat runner kuyruğu devamlılığı bozuyordu.
+- Düzeltme 23 Aralık'ta main dalındaki yalnızca mevcut `.github/workflows/pump32-main-branch-runner.yml` dosyasına uygulandı; hiçbir dosya silinmedi, strateji dosyası veya MEAFLOW dalı değiştirilmedi. Commit: `6db9f2c404bed823d1f41d7c6ef661579729bdc3`.
+- Değişiklik: workflow seviyesindeki concurrency kilidi kaldırıldı. Handoff sırasında checkpoint araştırma dalına güvenli biçimde push edildikten sonra eski scanner süreci durdurulup tamamlanıyor; ardından successor dispatch ediliyor. Böylece successor'ın 359 dakikalık önceki job bitene kadar beklemesi engelleniyor. Scanner'ın kendi katı +60.000 ms ardışıklık kontrolü aynen korundu; sentetik mum/forward-fill yok.
+- Run #5 `51245722901` bu değişiklikten önce başlamış eski workflow sürümüdür; şu anda çalışıyor. Yeni devir davranışını ancak bu run'ın successor'ı gösterebilir. Test sonucu bekleniyor.
+- Test durumu: **doğrulandı** — run #4 checkpoint restore ve 4 dakikalık gap reset logları; **uygulandı fakat henüz test edilmedi** — concurrency kaldırılmış, eski scanner'ı devirde durduran yeni workflow; **henüz sağlanmadı** — 1080 gerçek ardışık dakika, hazır sembol, yeni sinyal ve sinyal outcome doğrulaması.
+- PUMP32 kuralı ve işlem parametreleri değişmedi: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%; hedef +20%, stop -10%, 48 saat outcome. Emir yok.
