@@ -56,48 +56,16 @@ jobs:
           set -euo pipefail
           python research/pump_binance_ws_signal_scanner.py --minutes "$DURATION" --max-symbols "$MAX_SYMBOLS" &
           SCANNER_PID=$!
-          # REST bootstrap now supplies 1080 real closed 1m candles on every
-          # start. Let this scanner finish normally, then dispatch the successor.
-          # No checkpoint timing gate or forced SIGTERM is needed; this removes
-          # the handoff race while preserving exact live WS continuity checks.
+          # Every run bootstraps 1080 real closed 1m candles from Binance REST.
+          # Let the scanner exit normally; no checkpoint handoff timing race.
           sleep $((DURATION * 60 + 5))
           wait "$SCANNER_PID"
           gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/pump32-main-branch-runner.yml/dispatches" \
             -f "ref=main" \
             -f "inputs[minutes]=359" \
             -f "inputs[max_symbols]=$MAX_SYMBOLS"
-          echo "HANDOFF_DISPATCHED: scanner exited normally; successor bootstraps real REST candles."
+          echo "HANDOFF_DISPATCHED: scanner exited normally; successor bootstraps REST history."
           echo "HANDOFF_DONE=true" >> "$GITHUB_ENV"
-
-                  exit $?
-                fi
-                sleep 5
-              done
-
-              git fetch origin "$BRANCH"
-              git worktree add --detach /tmp/pump32-handoff "origin/$BRANCH"
-              mkdir -p /tmp/pump32-handoff/paper-results
-              cp paper-results/pump_ws_candles.json.gz /tmp/pump32-handoff/paper-results/pump_ws_candles.json.gz
-              git -C /tmp/pump32-handoff config user.name "github-actions[bot]"
-              git -C /tmp/pump32-handoff config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-              git -C /tmp/pump32-handoff add -- paper-results/pump_ws_candles.json.gz
-              git -C /tmp/pump32-handoff commit -m "Publish PUMP32 continuous-run checkpoint" || true
-              git -C /tmp/pump32-handoff push origin "HEAD:$BRANCH"
-
-              # Release this runner before dispatching the successor. The prior
-              # concurrency group serialized dispatches behind this 359-minute job,
-              # creating a multi-minute candle gap and resetting every buffer.
-              kill "$SCANNER_PID" 2>/dev/null || true
-              wait "$SCANNER_PID" || true
-              gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/pump32-main-branch-runner.yml/dispatches" \
-                -f "ref=main" \
-                -f "inputs[minutes]=359" \
-                -f "inputs[max_symbols]=$MAX_SYMBOLS"
-              echo "HANDOFF_DISPATCHED: previous scanner stopped; successor starts without concurrency queue."
-              echo "HANDOFF_DONE=true" >> "$GITHUB_ENV"
-            fi
-          fi
-          wait "$SCANNER_PID"
 
       - name: Publish run-isolated records to PUMP research branch
         if: always()
