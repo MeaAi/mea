@@ -56,38 +56,19 @@ jobs:
           set -euo pipefail
           python research/pump_binance_ws_signal_scanner.py --minutes "$DURATION" --max-symbols "$MAX_SYMBOLS" &
           SCANNER_PID=$!
-          HANDOFF_SECONDS=$(( (DURATION - 3) * 60 ))
-          if [ "$HANDOFF_SECONDS" -gt 0 ]; then
-            sleep "$HANDOFF_SECONDS"
-            if kill -0 "$SCANNER_PID" 2>/dev/null; then
-              DEADLINE=$((SECONDS + 180))
-              while true; do
-                AGE=$(python -c 'import os,time; p="paper-results/pump_ws_candles.json.gz"; print(int(time.time()-os.path.getmtime(p)) if os.path.exists(p) else -1)')
-                STATE_READY=$(python - <<'PY'
-          import gzip,json,time
-          p="paper-results/pump_ws_candles.json.gz"
-          try:
-              with gzip.open(p,"rt",encoding="utf-8") as f: state=json.load(f)
-              symbols=state["symbols"]; last=state["last_open"]
-              expected=(int(time.time()//60)-1)*60000
-              # Each symbol has its own close-event clock. Accept a recent
-              # per-symbol checkpoint; the scanner itself still enforces
-              # exact +60,000 ms continuity on the first resumed candle.
-              ages=[expected-int(last[s]) for s in symbols if last.get(s) is not None]
-              ready=(bool(symbols) and len(ages)==len(symbols)
-                     and all(0 <= age <= 180000 for age in ages))
-              print("yes" if ready else "no")
-          except Exception:
-              print("no")
-          PY
-          )
-                if [ "$AGE" -ge 0 ] && [ "$AGE" -le 45 ] && [ "$STATE_READY" = "yes" ]; then
-                  echo "HANDOFF_CHECKPOINT_READY"
-                  break
-                fi
-                if [ "$SECONDS" -ge "$DEADLINE" ]; then
-                  echo "HANDOFF_ABORTED: checkpoint not aligned to latest closed minute"
-                  wait "$SCANNER_PID"
+          # REST bootstrap now supplies 1080 real closed 1m candles on every
+          # start. Let this scanner finish normally, then dispatch the successor.
+          # No checkpoint timing gate or forced SIGTERM is needed; this removes
+          # the handoff race while preserving exact live WS continuity checks.
+          sleep $((DURATION * 60 + 5))
+          wait "$SCANNER_PID"
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/pump32-main-branch-runner.yml/dispatches" \
+            -f "ref=main" \
+            -f "inputs[minutes]=359" \
+            -f "inputs[max_symbols]=$MAX_SYMBOLS"
+          echo "HANDOFF_DISPATCHED: scanner exited normally; successor bootstraps real REST candles."
+          echo "HANDOFF_DONE=true" >> "$GITHUB_ENV"
+
                   exit $?
                 fi
                 sleep 5
