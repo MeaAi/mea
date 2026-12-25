@@ -58,7 +58,6 @@ jobs:
           SCANNER_PID=$!
           # Every run bootstraps 1080 real closed 1m candles from Binance REST.
           # Let the scanner exit normally; no checkpoint handoff timing race.
-          sleep $((DURATION * 60 + 5))
           wait "$SCANNER_PID"
           gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/pump32-main-branch-runner.yml/dispatches" \
             -f "ref=main" \
