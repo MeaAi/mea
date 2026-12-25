@@ -4636,3 +4636,15 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Bu değişiklikler **uygulandı, ancak canlı REST bootstrap henüz doğrulanmadı**. O sırada açık olan run #18 `51808855771` eski checkout ile başlamış olabileceğinden yeni kodun kanıtı sayılmayacak; onu izleyen yeni workflow run'ında `REST_BOOTSTRAP` olayı, sembol başına 1080 mum, `ready_symbols`, ilk WS devamlılığı ve sinyal dosyası incelenecek.
 - Test edilmedi: Binance REST'in 20 sembolde başarı oranı; REST snapshot → WS ilk mum ardışıklığı; 1080 hazır sembol; yeni sinyal; +20% hedef / -10% stop için 48 saat outcome.
 - PUMP32 eşikleri aynen korunuyor: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%; hedef +20%, stop -10%, 48 saat outcome. Emir gönderimi yok. MEAFLOW dosyalarına dokunulmadı.
+
+
+## 10.215.21 — 26 Aralık 2026 02:17 TRT: REST bootstrap bölgesel erişim engeliyle başarısız
+
+- Yeni REST-bootstrap kodunu kullanan main-bridge run #19 `51811604852`, job `160177674485`, workflow sonucu `success` ile tamamlandı; ancak bu yalnızca GitHub job adımlarının hatasız bittiğini gösterir, PUMP32 veri başlangıcı başarılı değildir.
+- Job logundaki `REST_BOOTSTRAP` kaydı açıkça 20/20 sembol için `HTTP Error 451` gösteriyor; `ready_symbols=0`, bütün başlangıç buffer'ları 0. Bu nedenle Binance USD-M REST `/fapi/v1/klines` kaynağı GitHub Actions çalıştırma bölgesinden erişilemiyor (HTTP 451). Kodun 1080 mum alma varsayımı bu ortamda doğrulanmadı.
+- Tarama 359 dakika boyunca WebSocket üzerinden devam etti: 518.581 mesaj, 7.180 kapanmış mum olayı, `gap_events=0`; fakat tamponlar yalnızca 359 dakikaya ulaştı, `ready_symbols=0`, `signals_detected=0`. Bu koşu 18 saat şartını ve stratejiyi test etmedi.
+- Run sonuçları `paper-results/runs/51811604852/` altına yayımlandı; yayın commit'i `1e711b2`. Handoff dispatch loglandı, fakat bu sonraki koşunun REST erişim problemini çözmez.
+- Kök neden artık checkpoint değil: REST hostuna HTTP 451 bölgesel/erişim kısıtı. Bir sonraki düzeltme, GitHub runner bölgesinden erişilebilen ve aynı Binance USD-M 1m mumlarını sağlayan alternatif resmî/erişilebilir veri endpoint'i veya bağımsız veri kaynağı bulup doğrulamak; 1080 mumun gerçek zaman damgalarını ve tam 60.000 ms sürekliliğini kontrol etmek. Binance erişim engelini aşmak için sentetik mum/forward-fill kullanılmayacak.
+- Test edildi: REST çağrısının 20 sembolde HTTP 451 ile reddedildiği; WS akışının 359 dakika sürdüğü; boşluk olayı olmadığı; sonuçların araştırma dalına yazıldığı.
+- Başarısız/test edilmedi: REST 1080 mum bootstrap, `ready_symbols>0`, 18 saatlik geçmişin doğrulanması, yeni sinyal, +20% hedef/-10% stop 48 saat outcome. Önceki RIVER/STRK/CYS sinyalleri de bu koşuda doğrulanmadı.
+- PUMP32 kuralı değişmedi: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%; hedef +20%, stop -10%, outcome 48 saat. Emir gönderimi yok; MEAFLOW dosyalarına dokunulmadı.
