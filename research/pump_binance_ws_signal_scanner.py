@@ -12,6 +12,7 @@ from collections import deque
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
+from urllib.request import Request, urlopen
 import websockets
 
 MARKET = "wss://fstream.binance.com/market/stream"
@@ -95,21 +96,58 @@ def load_state(path):
         print(json.dumps({"event":"STATE_REJECTED","utc":utc(),"reason":str(exc)},sort_keys=True),flush=True)
         return None
 
+def fetch_rest_history(symbol):
+    """Fetch real, closed Binance USD-M 1m candles; never synthesize missing bars."""
+    url=("https://fapi.binance.com/fapi/v1/klines?symbol="+symbol
+         +"&interval=1m&limit=1081")
+    req=Request(url,headers={"User-Agent":"PUMP32-readonly-research/1.0"})
+    with urlopen(req,timeout=20) as response:
+        rows=json.loads(response.read().decode("utf-8"))
+    now_ms=int(time.time()*1000)
+    closed=[r for r in rows if int(r[6]) < now_ms]
+    closed=closed[-HORIZON:]
+    if len(closed)!=HORIZON:
+        raise RuntimeError(f"{symbol}: expected {HORIZON} closed REST candles, got {len(closed)}")
+    opens=[int(r[0]) for r in closed]
+    if any(opens[i]-opens[i-1]!=60000 for i in range(1,len(opens))):
+        raise RuntimeError(f"{symbol}: REST history contains a 1m gap")
+    packed=[]
+    for r in closed:
+        packed.append([int(r[0]),str(r[1]),str(r[2]),str(r[3]),str(r[4]),str(r[5]),
+                       int(r[6]),str(r[7]),int(r[8]),str(r[9]),str(r[10]),str(r[11])])
+    return packed, opens[-1]
+
+async def bootstrap_rest(symbols):
+    """Parallel REST bootstrap so the 18h rule does not require waiting 18h live."""
+    semaphore=asyncio.Semaphore(5)
+    async def one(sym):
+        async with semaphore:
+            return await asyncio.to_thread(fetch_rest_history,sym)
+    results=await asyncio.gather(*(one(s) for s in symbols),return_exceptions=True)
+    buffers={s:deque(maxlen=HORIZON+2) for s in symbols}
+    last_open={s:None for s in symbols}
+    failed=[]
+    for sym,result in zip(symbols,results):
+        if isinstance(result,Exception):
+            failed.append({"symbol":sym,"error":str(result)})
+            continue
+        rows,last=result
+        buffers[sym].extend(rows)
+        last_open[sym]=last
+    print(json.dumps({"event":"REST_BOOTSTRAP","utc":utc(),
+                      "ready_symbols":sum(len(b)>=HORIZON for b in buffers.values()),
+                      "buffer_lengths":{s:len(b) for s,b in buffers.items()},
+                      "failed_symbols":failed},sort_keys=True),flush=True)
+    return buffers,last_open,failed
+
 async def scan(args):
     signal_path=Path(args.signals); scan_path=Path(args.scans)
     candle_path=Path(args.candles)
-    restored=load_state(candle_path)
-    if restored:
-        symbols,buffers,last_open,gap_events=restored
-        print(json.dumps({"event":"STATE_RESTORED","utc":utc(),"symbols":symbols,
-                          "buffer_lengths":{s:len(buffers[s]) for s in symbols},
-                          "last_open":last_open},sort_keys=True),flush=True)
-    else:
-        symbols=await get_universe(args.max_symbols)
-        buffers={s:deque(maxlen=HORIZON+2) for s in symbols}
-        last_open={s:None for s in symbols}
-        gap_events=[]
-        print(json.dumps({"event":"STATE_EMPTY_NEW_UNIVERSE","utc":utc(),"symbols":symbols},sort_keys=True),flush=True)
+    # Start with a fresh top-volume universe and real REST history. A prior
+    # checkpoint is retained for audit only; it is never trusted as the live
+    # starting point, avoiding stale/overlapping handoff state.
+    symbols=await get_universe(args.max_symbols)
+    gap_events=[]
     streams="/".join(f"{s.lower()}@kline_1m" for s in symbols)
     url=MARKET+"?streams="+quote(streams,safe="@/")
     deadline=time.time()+args.minutes*60
@@ -117,6 +155,9 @@ async def scan(args):
     last_checkpoint=0; last_report=0; scans=0
     try:
         async with websockets.connect(url,open_timeout=20,close_timeout=5,ping_interval=20,ping_timeout=20,max_size=8*1024*1024) as ws:
+            # Subscribe first, then fetch REST history while the socket buffers
+            # incoming closed candles. This minimizes the REST-to-WS handoff gap.
+            buffers,last_open,bootstrap_failures=await bootstrap_rest(symbols)
             while time.time()<deadline:
                 try:
                     raw=await asyncio.wait_for(ws.recv(),timeout=35)
@@ -194,7 +235,7 @@ async def scan(args):
              "signals_detected":len(signals),"gap_events":len(gap_events),
              "signals_file":str(signal_path),"scans_file":str(scan_path),
              "candles_file":str(candle_path),"rule":RULE,
-             "continuity":"Restored candles are accepted only if every stored bar is contiguous and the next live closed candle is exactly +60,000 ms. Any gap clears that symbol buffer; no missing bars are fabricated."}
+             "continuity":"1080 actual closed REST 1m candles bootstrap each symbol; live WS candles must continue exactly +60,000 ms. Any real gap clears that symbol buffer; no missing bars are fabricated."}
     Path("paper-results/pump_ws_summary.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({"event":"SESSION_SUMMARY",**summary},sort_keys=True),flush=True)
 
