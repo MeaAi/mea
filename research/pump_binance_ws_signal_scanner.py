@@ -158,6 +158,13 @@ async def scan(args):
             # Subscribe first, then fetch REST history while the socket buffers
             # incoming closed candles. This minimizes the REST-to-WS handoff gap.
             buffers,last_open,bootstrap_failures=await bootstrap_rest(symbols)
+            ready_after_bootstrap=sum(len(b)>=HORIZON for b in buffers.values())
+            if ready_after_bootstrap == 0:
+                # Do not waste a six-hour runner when the host cannot reach
+                # Binance REST; publish a clear failed-bootstrap summary.
+                print(json.dumps({"event":"BOOTSTRAP_ABORT","reason":"no symbol has 1080 verified REST candles",
+                                  "failed_symbols":len(bootstrap_failures),"utc":utc()},sort_keys=True),flush=True)
+                deadline=time.time()
             while time.time()<deadline:
                 try:
                     raw=await asyncio.wait_for(ws.recv(),timeout=35)
