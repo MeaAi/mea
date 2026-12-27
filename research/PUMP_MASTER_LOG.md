@@ -4648,3 +4648,12 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Test edildi: REST çağrısının 20 sembolde HTTP 451 ile reddedildiği; WS akışının 359 dakika sürdüğü; boşluk olayı olmadığı; sonuçların araştırma dalına yazıldığı.
 - Başarısız/test edilmedi: REST 1080 mum bootstrap, `ready_symbols>0`, 18 saatlik geçmişin doğrulanması, yeni sinyal, +20% hedef/-10% stop 48 saat outcome. Önceki RIVER/STRK/CYS sinyalleri de bu koşuda doğrulanmadı.
 - PUMP32 kuralı değişmedi: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%; hedef +20%, stop -10%, outcome 48 saat. Emir gönderimi yok; MEAFLOW dosyalarına dokunulmadı.
+
+
+## 10.215.22 — 27 Aralık 2026 23:00 TRT: run #48 sonucu ve devam eden paralel koşular
+
+- Run #48 `52054062355` (job `160951632294`) tamamlandı; workflow sonucu `success` olsa da PUMP32 testi başarısız/sonuçsuzdur. Job logundaki `REST_BOOTSTRAP` kaydı 20/20 sembolün tamamında `HTTP Error 451`, `ready_symbols=0` ve başlangıç buffer'larının 0 olduğunu doğruluyor.
+- WebSocket 359 dakika açık kaldı: 528.650 mesaj, 7.180 kapanmış 1m mum olayı, `gap_events=0`; her sembol buffer'ı yalnızca 359 mumda kaldı. `signals_detected=0`. 1080 gerçek ardışık mum oluşmadığından 18h PUMP32 koşulu değerlendirilemedi; sinyal doğruluğu/target reach sonucu yok.
+- Run çıktıları `paper-results/runs/52054062355/` içine yayımlandı; artifact `pump32-run-52054062355` yüklendi. Bu, strateji başarısı değil, yalnızca koşu raporunun saklandığını gösterir.
+- Kontrol anında run #55 `52134113583` ve run #56 `52134228468` aynı anda `in_progress` görünüyordu. İkisi de aynı main workflow commit'i `b9e06c2` üzerinden başlatılmış; paralel koşu durumu ayrıca incelenmeli. Her iki koşunun canlı logu henüz alınamadığından bootstrap sonucu varsayılmayacak.
+- Sonuç: yeni/başarılı PUMP32 sinyali yok; eski RIVERUSDT/STRKUSDT/CYSUSDT outcome doğrulaması da bu koşudan çıkmadı. Bir sonraki teknik adım Binance REST 451 yerine erişilebilir gerçek veri kaynağını doğrulamak ve workflow'un çift dispatch/örtüşen koşu üretmesini düzeltmek. Sentetik mum/forward-fill yok; eşikler değişmedi; emir yok.
