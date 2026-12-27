@@ -55,7 +55,7 @@ jobs:
         run: python -m pip install websockets==15.0.1 pyarrow==26.0.1 numpy
       - name: Compile scanner
         run: python -m py_compile research/pump32_cryptohft_backfill_scanner.py
-      # Diagnostic-only push run: short bounded probe, never a 6-hour wait.
+      # Probe the known archive and publication lag; a 404 for the current hour is expected before publication.
       - name: Diagnose CryptoHFTData historical and current-hour file access
         shell: bash
         run: |
@@ -89,10 +89,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # Hourly archives publish after the hour closes; allow up to 100 minutes,
+          # including the publication delay, rather than timing out after 5 minutes.
           python research/pump32_cryptohft_backfill_scanner.py \
             --minutes "$DURATION" \
             --max-symbols "$MAX_SYMBOLS" \
-            --archive-wait-minutes "$([ "$DURATION" = "1" ] && echo 5 || echo 100)" \
+            --archive-wait-minutes 100 \
             --download-workers 8 &
           SCANNER_PID=$!
 
