@@ -55,6 +55,7 @@ jobs:
         run: python -m pip install websockets==15.0.1 pyarrow==26.0.1 numpy
       - name: Compile scanner
         run: python -m py_compile research/pump32_cryptohft_backfill_scanner.py
+      # Diagnostic-only push run: short bounded probe, never a 6-hour wait.
       - name: Diagnose CryptoHFTData historical and current-hour file access
         shell: bash
         run: |
