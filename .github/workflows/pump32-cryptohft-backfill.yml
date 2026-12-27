@@ -91,7 +91,7 @@ jobs:
           python research/pump32_cryptohft_backfill_scanner.py \
             --minutes "$DURATION" \
             --max-symbols "$MAX_SYMBOLS" \
-            --archive-wait-minutes 100 \
+            --archive-wait-minutes "$([ "$DURATION" = "1" ] && echo 5 || echo 100)" \
             --download-workers 8 &
           SCANNER_PID=$!
 
