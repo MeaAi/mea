@@ -4684,3 +4684,15 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Ardından arşiv bekleme argümanının push tanısında gerçekten 5 dakika olmasını sağlayan düzeltme commit'i 6e70bf5c69db6fd27de515915528e2a7619dc8b9 ile işlendi. Bu yalnızca tanı amaçlı kısa koşudur; PUMP32 eşikleri/TP/SL değiştirilmedi.
 - Test durumu: **uygulandı, Actions tanı sonucu bekleniyor** — HTTP erişim probe'ları ve kısa scanner koşusu. **Henüz test edilmedi/başarılmadı** — 1080 ardışık gerçek mum, hazır sembol, sinyal, +20% hedef veya -10% stop outcome. Sonraki adım, Actions logundaki üç probe sonucuna göre kaynağın erişim mi, saatlik dosya yayın gecikmesi mi, dosya/şema mı olduğunu ayırmak.
 - Emir gönderimi yok. Sentetik mum/forward-fill yok. MEAFLOW etkilenmedi.
+
+
+## 10.215.26 — 28 Aralık 2026: CryptoHFTData erişimi doğrulandı; saatlik yayın gecikmesi nedeniyle bootstrap beklemesi düzeltildi
+
+- Run #24 `52165124201` tam job loguyla incelendi. Tanı probe sonuçları:
+  - Bilinen geçmiş BTCUSDT dosyası `binance_futures/2026-12-04/23/BTCUSDT_trades.parquet`: HTTP 200, 30.507.519 byte, Parquet okundu, 3.856.540 trade satırı.
+  - Önceki tamamlanmış saat `2026-12-27/19`: HTTP 200, 519.819 byte, Parquet okundu, 80.318 trade satırı.
+  - O anki açık saat `2026-12-27/20`: HTTP 404, 45 byte. Bu, dosyanın henüz yayımlanmamış olmasıyla uyumlu; genel API erişim engeli değil.
+- Scanner bu nedenle 20:00 UTC dosyasını 5 dakika bekledi, `WAITING_FOR_HOURLY_ARCHIVE` olayını tekrarladı ve 20:18:28 UTC'de TimeoutError ile durdu. Summary: `archive_bytes=0`, `trade_rows=0`, `ready_symbols=0`, `signals_detected=0`. Bu bir strateji testi değildir; 1080 gerçek mum ve sinyal outcome doğrulanmadı.
+- Kök neden düzeltmesi: workflow commit'i `ccc2d18195f2295b2243b9ff9362f38066971cd3`. Push tanı koşusunda arşiv bekleme sınırı 5 dakika yerine 100 dakika yapıldı. CryptoHFTData saatlik dosyaları saat kapanışından sonra yayımlandığı için mevcut saat dosyasına erken 404 gelmesi normal kabul ediliyor. 100 dakika, kapanmış saatlik dosyanın yayın gecikmesini beklemek için tanımlandı; scanner'ın 1080 gerçek dakika, canlı OHLC örtüşmesi ve +60.000 ms süreklilik kontrolleri değiştirilmedi.
+- Durum: **doğrulandı** — CryptoHFTData geçmiş dosya erişimi, HTTP 200, Parquet okuma ve trade satırları. **düzeltildi, Actions testi bekliyor** — 100 dakikalık yayın gecikmesi beklemesi. **henüz test edilmedi/başarılmadı** — 20 sembolde 1080 ardışık gerçek mum, hazır sembol, PUMP32 sinyali, +20% hedef/-10% stop 48 saat outcome.
+- PUMP32 eşikleri aynen korundu: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%; hedef +20%, stop -10%, 48 saat. Emir gönderimi yok; sentetik mum/forward-fill yok; MEAFLOW etkilenmedi.
