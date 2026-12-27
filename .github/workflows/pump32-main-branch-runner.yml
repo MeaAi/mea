@@ -22,6 +22,10 @@ permissions:
   contents: write
   actions: write
 
+# Only one live scanner may run at a time.
+concurrency:
+  group: pump32-live-scanner
+  cancel-in-progress: true
 
 jobs:
   scan:
@@ -59,12 +63,17 @@ jobs:
           # Every run bootstraps 1080 real closed 1m candles from Binance REST.
           # Let the scanner exit normally; no checkpoint handoff timing race.
           wait "$SCANNER_PID"
-          gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/pump32-main-branch-runner.yml/dispatches" \
-            -f "ref=main" \
-            -f "inputs[minutes]=359" \
-            -f "inputs[max_symbols]=$MAX_SYMBOLS"
-          echo "HANDOFF_DISPATCHED: scanner exited normally; successor bootstraps REST history."
-          echo "HANDOFF_DONE=true" >> "$GITHUB_ENV"
+          READY=$(python -c 'import json; p="paper-results/pump_ws_summary.json"; d=json.load(open(p)); print(int(d.get("ready_symbols",0)))')
+          if [ "$READY" -gt 0 ]; then
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/pump32-main-branch-runner.yml/dispatches" \
+              -f "ref=main" \
+              -f "inputs[minutes]=359" \
+              -f "inputs[max_symbols]=$MAX_SYMBOLS"
+            echo "HANDOFF_DISPATCHED: at least one symbol has a verified 1080-candle buffer."
+            echo "HANDOFF_DONE=true" >> "$GITHUB_ENV"
+          else
+            echo "HANDOFF_SKIPPED: no symbol passed the real-history bootstrap; stop futile repeat runs."
+          fi
 
       - name: Publish run-isolated records to PUMP research branch
         if: always()
