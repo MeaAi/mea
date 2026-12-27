@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
-      DURATION: ${{ github.event.inputs.minutes || (github.event_name == 'push' && '120') || '359' }}
+      DURATION: ${{ github.event.inputs.minutes || (github.event_name == 'push' && '1') || '359' }}
       MAX_SYMBOLS: ${{ github.event.inputs.max_symbols || '20' }}
       BRANCH: research/pump14-microstructure-sample
       HANDOFF_LEAD_MINUTES: "100"
@@ -55,6 +55,34 @@ jobs:
         run: python -m pip install websockets==15.0.1 pyarrow==26.0.1 numpy
       - name: Compile scanner
         run: python -m py_compile research/pump32_cryptohft_backfill_scanner.py
+      - name: Diagnose CryptoHFTData historical and current-hour file access
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe() {
+            local label="$1" file="$2"
+            local code
+            code=$(curl -sS -L --max-time 25 -o "/tmp/chd-$label.bin" -w '%{http_code}' "https://api.cryptohftdata.com/v1/download?file=$file" || true)
+            local bytes=0
+            [ -f "/tmp/chd-$label.bin" ] && bytes=$(wc -c < "/tmp/chd-$label.bin")
+            echo "CRYPTOHFT_PROBE label=$label http=$code bytes=$bytes file=$file"
+            if [ "$code" = "200" ]; then
+              python -c 'import pyarrow.parquet as p,sys; t=p.read_table(sys.argv[1],columns=["trade_time","price"]); print("CRYPTOHFT_PARQUET_OK rows="+str(t.num_rows))' "/tmp/chd-$label.bin" || true
+            else
+              head -c 500 "/tmp/chd-$label.bin" 2>/dev/null || true
+              echo
+            fi
+          }
+          probe known_sample binance_futures/2026-12-04/23/BTCUSDT_trades.parquet
+          read -r day hour prevday prevhour < <(python - <<'PY'
+          from datetime import datetime,timezone,timedelta
+          now=datetime.now(timezone.utc).replace(minute=0,second=0,microsecond=0)
+          prev=now-timedelta(hours=1)
+          print(now.strftime("%Y-%m-%d"),now.strftime("%H"),prev.strftime("%Y-%m-%d"),prev.strftime("%H"))
+          PY
+          )
+          probe current_hour "binance_futures/$day/$hour/BTCUSDT_trades.parquet"
+          probe previous_hour "binance_futures/$prevday/$prevhour/BTCUSDT_trades.parquet"
       - name: Run scanner and overlap next runner before timeout
         env:
           GH_TOKEN: ${{ github.token }}
