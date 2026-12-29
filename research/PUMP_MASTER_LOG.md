@@ -4696,3 +4696,13 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Kök neden düzeltmesi: workflow commit'i `ccc2d18195f2295b2243b9ff9362f38066971cd3`. Push tanı koşusunda arşiv bekleme sınırı 5 dakika yerine 100 dakika yapıldı. CryptoHFTData saatlik dosyaları saat kapanışından sonra yayımlandığı için mevcut saat dosyasına erken 404 gelmesi normal kabul ediliyor. 100 dakika, kapanmış saatlik dosyanın yayın gecikmesini beklemek için tanımlandı; scanner'ın 1080 gerçek dakika, canlı OHLC örtüşmesi ve +60.000 ms süreklilik kontrolleri değiştirilmedi.
 - Durum: **doğrulandı** — CryptoHFTData geçmiş dosya erişimi, HTTP 200, Parquet okuma ve trade satırları. **düzeltildi, Actions testi bekliyor** — 100 dakikalık yayın gecikmesi beklemesi. **henüz test edilmedi/başarılmadı** — 20 sembolde 1080 ardışık gerçek mum, hazır sembol, PUMP32 sinyali, +20% hedef/-10% stop 48 saat outcome.
 - PUMP32 eşikleri aynen korundu: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%; hedef +20%, stop -10%, 48 saat. Emir gönderimi yok; sentetik mum/forward-fill yok; MEAFLOW etkilenmedi.
+
+
+## 10.215.27 — 29 Aralık 2026: PUMP32 1079/1080 dakika sınır hatası düzeltildi
+
+- CryptoHFTData yayın bekleme düzeltmesinden sonraki Actions run #52167804428 tamamlandı; tanı adımı başarılı. Bilinen geçmiş dosya HTTP 200 (30.507.519 byte; 3.856.540 trade satırı), önceki saat HTTP 200 (519.819 byte; 80.318 satır), henüz açık saat HTTP 404 (45 byte).
+- Scanner 100 dakikalık beklemeyi tamamladı ve saatlik arşiv yayınlandı. Ancak 20/20 sembol aynı kod hatasıyla reddedildi: `expected exactly 1080 minute bars, got 1079`. Summary: `ready_symbols=0`, `archive_bytes=0`, `trade_rows=0`, `signals_detected=0`. Strateji testi değil.
+- Kök neden: Python `range(start, stop, step)` üst sınırı hariç tutar. Beklenen aralığın stop değeri `target_hour_ms + 3600_000 - 60_000` olduğundan 18 saatlik aralıkta son dakika kovası dışarıda kalıyor ve 1079 mum üretiliyordu.
+- Kod düzeltmesi commit `4a3e182870f9dae7493cff7afc50a33dc9868d64`: stop değeri `target_hour_ms + 3600_000` yapıldı; böylece 18 saatlik 1080 dakika açılış zamanı dahil edilir. Strateji eşikleri ve outcome parametreleri değiştirilmedi.
+- Durum: **kök neden bulundu ve kod düzeltildi; Actions doğrulaması bekliyor.** 1080 gerçek dakika, live OHLC overlap, kesintisiz canlı devam, sinyal ve TP/SL outcome henüz doğrulanmadı.
+- PUMP32 değişmezleri: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%; hedef +20%, stop -10%, 48 saat; sentetik mum/forward-fill yok; emir yok.
