@@ -147,7 +147,7 @@ def load_symbol_history(symbol, target_hour_ms, prefetched):
         bars.update(hour_bars)
     # 18 hourly files contain exactly 18*60 = 1080 minute opens.
     # The final minute is target_hour_ms + 59 minutes (not +60 minutes).
-    expected=list(range(start_hour,target_hour_ms+3600_000-60_000,60_000))
+    expected=list(range(start_hour,target_hour_ms+3600_000,60_000))
     missing_before=[m for m in expected if m not in bars]
     vision_days=[]; vision_added=0
     if missing_before:
