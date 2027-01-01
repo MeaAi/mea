@@ -4706,3 +4706,11 @@ Correct evaluator run `47574140831`, artifact `15955990634`: HEAD 133/133, 104,5
 - Kod düzeltmesi commit `4a3e182870f9dae7493cff7afc50a33dc9868d64`: stop değeri `target_hour_ms + 3600_000` yapıldı; böylece 18 saatlik 1080 dakika açılış zamanı dahil edilir. Strateji eşikleri ve outcome parametreleri değiştirilmedi.
 - Durum: **kök neden bulundu ve kod düzeltildi; Actions doğrulaması bekliyor.** 1080 gerçek dakika, live OHLC overlap, kesintisiz canlı devam, sinyal ve TP/SL outcome henüz doğrulanmadı.
 - PUMP32 değişmezleri: 12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%; hedef +20%, stop -10%, 48 saat; sentetik mum/forward-fill yok; emir yok.
+
+
+## 10.215.28 — 1 Ocak 2027: Binance Vision gerçek mumlarıyla boş dakika tamamlama ve PUMP32 yeniden koşusu
+
+- PUMP32 scanner kaynak kodu incelendi. CryptoHFTData saatlik trade arşivinden gerçek 1m OHLC üretildikten sonra eksik dakika kovaları için resmî Binance Vision USD-M Futures günlük 1m kline arşivi ikinci kaynak olarak okunuyor. Yalnızca gerçek yayımlanmış OHLC kayıtları ekleniyor; CryptoHFTData ile Binance Vision'ın ortak dakikalarında open/high/low/close karşılaştırması yapılıyor. Herhangi bir uyuşmazlıkta sembol reddediliyor. Sentetik mum veya forward-fill yok.
+- Bu fallback, 29 Aralık koşusunda görülen 1–3 eksik dakika sorununa yönelik kodda mevcut; ancak önceki run #52600195206 bu kodu doğrulamadan başarısız olmuştu. Run #52600195206 GitHub Actions üzerinden yeniden çalıştırma isteği başarıyla kabul edildi (1 Ocak 2027). Yeni attempt sonucu henüz alınmadı.
+- Güncel kodun koşulmasıyla doğrulanacaklar: Binance Vision arşiv HTTP erişimi, ortak dakika OHLC eşleşmesi, eksik dakikaların gerçek mumlarla tamamlanması, 1080 ardışık dakika, en az 5 canlı OHLC overlap, canlı akışta kesintisiz devam ve PUMP32 sinyal üretimi. Bunların hiçbiri henüz başarılı kabul edilmiyor.
+- Son doğrulanmış strateji sonucu değişmedi: 20 sembol için ready_symbols=0, signals_detected=0; PUMP32 sinyali ve TP/SL outcome yok. Bu yeniden koşu altyapı/veri bütünlüğü doğrulamasıdır; PUMP32 eşikleri (12h >=1.15%, 3h <0.5×12h, 18h dipten toparlanma >=3%), TP +20%, SL -10%, 48 saat outcome değiştirilmedi. Emir gönderimi yok.
